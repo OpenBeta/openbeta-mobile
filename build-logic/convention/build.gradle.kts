@@ -12,9 +12,19 @@ dependencies {
 
 gradlePlugin {
   plugins {
-    register("kotlinMultiplatform"){
+    register("kotlinMultiplatform") {
       id = "io.openbeta.kotlinMultiplatform"
-      implementationClass = "KotlinMultiplatformPlugin"
+      implementationClass = "io.openbeta.convention.plugin.KotlinMultiplatformPlugin"
+    }
+
+    register("androidApplication") {
+      id = "io.openbeta.androidApplication"
+      implementationClass = "io.openbeta.convention.plugin.AndroidApplicationPlugin"
+    }
+
+    register("androidLibrary") {
+      id = "io.openbeta.androidLibrary"
+      implementationClass = "io.openbeta.convention.plugin.AndroidLibraryPlugin"
     }
   }
 }
