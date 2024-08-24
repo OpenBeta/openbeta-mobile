@@ -15,6 +15,13 @@ kotlin {
         baseName = "OpenBeta"
 
         isStatic = !debuggable
+
+        export(project(":ui-common"))
+      }
+    }
+    val commonMain by getting {
+      dependencies {
+        api(project(":ui-common"))
       }
     }
   }
