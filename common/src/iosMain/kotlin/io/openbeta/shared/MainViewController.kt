@@ -1,4 +1,4 @@
-package io.openbeta
+package io.openbeta.shared
 
 import androidx.compose.ui.window.ComposeUIViewController
 
