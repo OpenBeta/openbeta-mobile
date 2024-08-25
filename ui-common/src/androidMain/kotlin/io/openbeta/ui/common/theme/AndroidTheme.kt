@@ -1,4 +1,4 @@
-package io.openbeta.ui_common.theme
+package io.openbeta.ui.common.theme
 
 import android.os.Build.VERSION
 import android.os.Build.VERSION_CODES

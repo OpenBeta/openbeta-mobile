@@ -1,3 +1,8 @@
+pluginManagement {
+  repositories {
+    mavenCentral()
+  }
+}
 dependencyResolutionManagement {
   repositories {
     google()

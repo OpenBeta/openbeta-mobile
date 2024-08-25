@@ -6,8 +6,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 
 class KotlinMultiplatformPlugin : Plugin<Project> {
-
-  override fun apply(target: Project): Unit = with(target) {
+  override fun apply(target: Project) = with(target) {
     with(pluginManager) {
       apply(libs.findPlugin("kotlinMultiplatform").get().get().pluginId)
     }
