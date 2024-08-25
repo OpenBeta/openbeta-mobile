@@ -6,13 +6,12 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
 internal fun Project.configureAndroid() {
-
   android {
-    compileSdkVersion(AndroidVersion.CompileSdk)
+    compileSdkVersion(AndroidVersion.COMPILE_SDK)
 
     defaultConfig {
-      minSdk = AndroidVersion.MinSdk
-      targetSdk = AndroidVersion.TargetSdk
+      minSdk = AndroidVersion.MIN_SDK
+      targetSdk = AndroidVersion.TARGET_SDK
     }
 
     compileOptions {

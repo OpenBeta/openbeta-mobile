@@ -1,5 +1,6 @@
 plugins {
   `kotlin-dsl`
+  alias(libs.plugins.ktlint)
 }
 
 group = "io.openbeta.buildlogic"
@@ -8,6 +9,12 @@ dependencies {
   compileOnly(libs.android.gradlePlugin)
   compileOnly(libs.kotlin.gradlePlugin)
   compileOnly(libs.compose.gradlePlugin)
+  compileOnly(libs.ktlint.gradlePlugin)
+}
+
+ktlint {
+  debug = true
+  android = false
 }
 
 gradlePlugin {

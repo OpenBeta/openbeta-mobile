@@ -1,4 +1,4 @@
-package io.openbeta.ui_common.theme
+package io.openbeta.ui.common.theme
 
 import androidx.compose.ui.graphics.Color
 

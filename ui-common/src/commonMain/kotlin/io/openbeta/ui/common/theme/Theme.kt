@@ -1,4 +1,4 @@
-package io.openbeta.ui_common.theme
+package io.openbeta.ui.common.theme
 
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -70,4 +70,3 @@ internal val DarkColorScheme = darkColorScheme(
   outlineVariant = darkOutlineVariant,
   scrim = darkScrim,
 )
-
