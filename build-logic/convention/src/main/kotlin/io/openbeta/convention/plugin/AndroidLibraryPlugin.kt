@@ -2,6 +2,7 @@ package io.openbeta.convention.plugin
 
 import com.android.build.gradle.LibraryExtension
 import io.openbeta.convention.configureAndroid
+import io.openbeta.convention.configureDetekt
 import io.openbeta.convention.configureKtlint
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -16,6 +17,7 @@ class AndroidLibraryPlugin : Plugin<Project> {
     extensions.configure<LibraryExtension> {
       configureAndroid()
       configureKtlint()
+      configureDetekt()
     }
   }
 }

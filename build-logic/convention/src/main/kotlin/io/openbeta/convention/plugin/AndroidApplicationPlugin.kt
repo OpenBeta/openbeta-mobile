@@ -2,6 +2,7 @@ package io.openbeta.convention.plugin
 
 import com.android.build.api.dsl.ApplicationExtension
 import io.openbeta.convention.configureAndroid
+import io.openbeta.convention.configureDetekt
 import io.openbeta.convention.configureKtlint
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -19,6 +20,7 @@ class AndroidApplicationPlugin : Plugin<Project> {
 
       configureAndroid()
       configureKtlint()
+      configureDetekt()
     }
   }
 }
