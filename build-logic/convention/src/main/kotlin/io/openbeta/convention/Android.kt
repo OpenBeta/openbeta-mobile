@@ -27,4 +27,4 @@ internal fun Project.configureAndroid() {
   }
 }
 
-fun Project.android(action: BaseExtension.() -> Unit) = extensions.configure<BaseExtension>(action)
+private fun Project.android(action: BaseExtension.() -> Unit) = extensions.configure<BaseExtension>(action)

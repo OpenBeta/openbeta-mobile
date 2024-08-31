@@ -15,9 +15,14 @@ android {
 
 kotlin {
   sourceSets {
-    val commonMain by getting {
+    commonMain {
       dependencies {
-        api(compose.material3)
+        api(compose.runtime)
+        api(libs.kotlin.stdlib)
+
+        implementation(compose.foundation)
+        implementation(compose.material3)
+        implementation(compose.ui)
       }
     }
   }

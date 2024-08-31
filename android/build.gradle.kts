@@ -18,19 +18,9 @@ android {
 }
 
 dependencies {
-  debugImplementation(compose.uiTooling)
-  implementation(project(":common"))
+  implementation(platform(libs.androidx.compose.bom))
 
-  implementation(compose.preview)
-  implementation(libs.androidx.activity.compose)
-
-  implementation(compose.runtime)
-  implementation(compose.foundation)
-  implementation(compose.material)
-  implementation(compose.ui)
-  implementation(compose.components.resources)
-  implementation(compose.components.uiToolingPreview)
-  implementation(compose.components.uiToolingPreview)
-  implementation(libs.androidx.lifecycle.viewmodel)
-  implementation(libs.androidx.lifecycle.runtime.compose)
+  implementation(libs.androidx.activity)
+  implementation(libs.androidx.compose.runtime)
+  implementation(libs.androidx.compose.preview)
 }
