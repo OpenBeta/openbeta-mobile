@@ -8,6 +8,7 @@ group = "io.openbeta.buildlogic"
 dependencies {
   compileOnly(libs.android.gradlePlugin)
   compileOnly(libs.compose.gradlePlugin)
+  compileOnly(libs.dependencyAnalysis.gradlePlugin)
   compileOnly(libs.detekt.gradlePlugin)
   compileOnly(libs.kotlin.gradlePlugin)
   compileOnly(libs.ktlint.gradlePlugin)

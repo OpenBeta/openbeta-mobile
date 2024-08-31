@@ -6,4 +6,17 @@ plugins {
   alias(libs.plugins.detekt) apply false
   alias(libs.plugins.kotlinMultiplatform) apply false
   alias(libs.plugins.ktlint) apply false
+
+  alias(libs.plugins.dependencyAnalysis)
+}
+
+dependencyAnalysis {
+  structure {
+    val versionCatalogName = "libs"
+    val versionCatalog = project.extensions.getByType<VersionCatalogsExtension>().named(versionCatalogName)
+    versionCatalog.libraryAliases.forEach { alias ->
+      val library = versionCatalog.findLibrary(alias).get()
+      map.put(library.get().toString(), "${versionCatalogName}.${alias}")
+    }
+  }
 }

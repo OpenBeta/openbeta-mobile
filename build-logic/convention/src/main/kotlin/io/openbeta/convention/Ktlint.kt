@@ -12,4 +12,4 @@ internal fun Project.configureKtlint() {
   }
 }
 
-fun Project.ktlint(action: KtlintExtension.() -> Unit) = extensions.configure<KtlintExtension>(action)
+private fun Project.ktlint(action: KtlintExtension.() -> Unit) = extensions.configure<KtlintExtension>(action)

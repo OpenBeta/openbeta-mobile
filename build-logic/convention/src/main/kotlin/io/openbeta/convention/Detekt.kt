@@ -6,7 +6,7 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.assign
 import org.gradle.kotlin.dsl.withType
 
-fun Project.configureDetekt() {
+internal fun Project.configureDetekt() {
   pluginManager.apply("io.gitlab.arturbosch.detekt")
 
   detekt {
@@ -25,4 +25,4 @@ fun Project.configureDetekt() {
   }
 }
 
-fun Project.detekt(action: Detekt.() -> Unit) = tasks.withType<Detekt>().configureEach(action)
+private fun Project.detekt(action: Detekt.() -> Unit) = tasks.withType<Detekt>().configureEach(action)

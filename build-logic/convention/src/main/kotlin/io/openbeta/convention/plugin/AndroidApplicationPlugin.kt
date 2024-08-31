@@ -2,6 +2,7 @@ package io.openbeta.convention.plugin
 
 import com.android.build.api.dsl.ApplicationExtension
 import io.openbeta.convention.configureAndroid
+import io.openbeta.convention.configureDependencyAnalysis
 import io.openbeta.convention.configureDetekt
 import io.openbeta.convention.configureKtlint
 import org.gradle.api.Plugin
@@ -12,7 +13,6 @@ class AndroidApplicationPlugin : Plugin<Project> {
   override fun apply(target: Project) = with(target) {
     with(pluginManager) {
       apply("com.android.application")
-      apply("org.jetbrains.kotlin.android")
     }
 
     extensions.configure<ApplicationExtension> {
@@ -21,6 +21,7 @@ class AndroidApplicationPlugin : Plugin<Project> {
       configureAndroid()
       configureKtlint()
       configureDetekt()
+      configureDependencyAnalysis()
     }
   }
 }

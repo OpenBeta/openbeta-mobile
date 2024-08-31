@@ -9,26 +9,29 @@ plugins {
 }
 
 kotlin {
-  sourceSets {
-    targets.withType<KotlinNativeTarget>().configureEach {
-      binaries.withType<Framework> {
-        baseName = "OpenBeta"
+  targets.withType<KotlinNativeTarget>().configureEach {
+    binaries.withType<Framework> {
+      baseName = "OpenBeta"
 
-        isStatic = !debuggable
+      isStatic = !debuggable
 
-        export(project(":ui-common"))
-      }
+      export(project(":ui-common"))
     }
-    val commonMain by getting {
-      dependencies {
-        api(project(":ui-common"))
-      }
+  }
+  sourceSets {
+    commonMain.dependencies {
+      api(project(":ui-common"))
+      api(compose.runtime)
+      api(libs.kotlin.stdlib)
+
+      implementation(compose.material3)
+      implementation(compose.ui)
     }
   }
 }
 
 android {
-  namespace = "io.openbeta.shared"
+  namespace = "io.openbeta.common"
 
   buildFeatures {
     compose = true
