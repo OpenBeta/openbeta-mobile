@@ -19,8 +19,14 @@ android {
 
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
+  implementation(platform(libs.koin.bom))
+
+  implementation(project(":common"))
 
   implementation(libs.androidx.activity)
   implementation(libs.androidx.compose.runtime)
   implementation(libs.androidx.compose.preview)
+  implementation(libs.koin.android)
+  implementation(libs.koin.core)
+  implementation(libs.kotlin.stdlib)
 }

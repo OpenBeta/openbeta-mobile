@@ -21,7 +21,12 @@ kotlin {
   sourceSets {
     commonMain.dependencies {
       api(project(":ui-common"))
+
+      api(project.dependencies.platform(libs.koin.bom))
+
       api(compose.runtime)
+      api(libs.koin.compose)
+      api(libs.koin.core)
       api(libs.kotlin.stdlib)
 
       implementation(compose.material3)
