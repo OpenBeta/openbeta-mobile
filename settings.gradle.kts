@@ -23,5 +23,6 @@ rootProject.name = "OpenBeta"
 include(
   ":android",
   ":common",
+  ":navigation",
   ":ui-common",
 )
