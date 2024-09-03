@@ -20,6 +20,7 @@ kotlin {
   }
   sourceSets {
     commonMain.dependencies {
+      api(project(":navigation"))
       api(project(":ui-common"))
 
       api(project.dependencies.platform(libs.koin.bom))
@@ -28,6 +29,7 @@ kotlin {
       api(libs.koin.compose)
       api(libs.koin.core)
       api(libs.kotlin.stdlib)
+      api(libs.voyager.navigator)
 
       implementation(compose.material3)
       implementation(compose.ui)
