@@ -25,4 +25,6 @@ include(
   ":common",
   ":navigation",
   ":ui-common",
+  ":util",
+  ":util:common",
 )

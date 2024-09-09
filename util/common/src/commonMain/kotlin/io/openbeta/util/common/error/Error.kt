@@ -1,0 +1,49 @@
+package io.openbeta.util.common.error
+
+/**
+ * Presentation level error interface. Low level exceptions are mapped to the implementations of this interface.
+ */
+sealed interface Error {
+
+  /**
+   * Represents a problem with your network connection.
+   */
+  data object Network : Error
+
+  /**
+   * Represents errors when reading or writing to a database.
+   */
+  sealed interface DbError : Error {
+
+    /**
+     * The data you are looking for is not in this database.
+     */
+    data object DataNotFound : DbError
+
+    /**
+     * There was a problem writing to this database.
+     */
+    data object WriteError : DbError
+
+    /**
+     * There was a problem reading from this database.
+     */
+    data object ReadError : DbError
+  }
+
+  /**
+   * Represents request or response errors when making a network request.
+   */
+  sealed interface HttpError : Error {
+
+    /**
+     * There was a problem with your request.
+     */
+    data object RequestError : HttpError
+
+    /**
+     * There was a problem with the server.
+     */
+    data object ResponseError : HttpError
+  }
+}
