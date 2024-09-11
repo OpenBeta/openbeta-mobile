@@ -1,14 +1,11 @@
 package io.openbeta.shared
 
 import androidx.compose.runtime.Composable
-import io.openbeta.shared.di.appModule
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import org.koin.compose.KoinApplication
+import org.koin.compose.KoinContext
 
 @Composable
-fun App() = KoinApplication(
-  moduleList = { listOf(appModule) },
-) {
+fun App() = KoinContext {
   OpenBetaTheme {
     MainNavGraph()
   }

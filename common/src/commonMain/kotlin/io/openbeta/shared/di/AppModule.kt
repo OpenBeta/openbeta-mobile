@@ -1,9 +1,17 @@
 package io.openbeta.shared.di
 
-import io.openbeta.navigation.navigationModule
+import io.openbeta.data.di.dataModule
+import io.openbeta.features.di.featuresModule
+import io.openbeta.navigation.di.navigationModule
+import io.openbeta.util.coroutines.di.coroutinesModule
 import org.koin.dsl.module
 
-internal val appModule = module {
+val appModule = module {
 
-  includes(navigationModule)
+  includes(
+    dataModule,
+    featuresModule,
+    navigationModule,
+    coroutinesModule,
+  )
 }

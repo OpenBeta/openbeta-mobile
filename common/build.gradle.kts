@@ -15,13 +15,20 @@ kotlin {
 
       isStatic = !debuggable
 
+      export(project(":data"))
+      export(project(":features"))
+      export(project(":navigation"))
       export(project(":ui-common"))
+      export(project(":util:coroutines"))
     }
   }
   sourceSets {
     commonMain.dependencies {
+      api(project(":data"))
+      api(project(":features"))
       api(project(":navigation"))
       api(project(":ui-common"))
+      api(project(":util:coroutines"))
 
       api(project.dependencies.platform(libs.koin.bom))
 
