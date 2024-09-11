@@ -1,0 +1,33 @@
+plugins {
+  id("io.openbeta.androidLibrary")
+  id("io.openbeta.kotlinMultiplatform")
+  alias(libs.plugins.compose)
+  alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.ksp)
+  alias(libs.plugins.ktorfit)
+}
+
+android {
+  namespace = "io.openbeta.data"
+
+  buildFeatures {
+    compose = true
+  }
+}
+
+kotlin {
+  sourceSets {
+    commonMain.dependencies {
+      api(project.dependencies.platform(libs.koin.bom))
+
+      api(libs.koin.core)
+      api(libs.kotlinx.collections.immutable)
+      api(libs.kotlinx.coroutines.core)
+      api(compose.runtime)
+
+      implementation(project(":data:local"))
+      implementation(project(":data:remote"))
+      implementation(project(":util:coroutines"))
+    }
+  }
+}

@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-  namespace = "io.openbeta.ui.common"
+  namespace = "io.openbeta.navigation"
 }
 
 kotlin {
@@ -14,6 +14,7 @@ kotlin {
         api(project.dependencies.platform(libs.koin.bom))
 
         api(libs.kotlin.stdlib)
+        api(libs.kotlinx.coroutines.core)
         api(libs.koin.core)
         api(libs.voyager.navigator)
       }

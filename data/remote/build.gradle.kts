@@ -1,0 +1,64 @@
+import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
+import java.util.Properties
+
+buildscript {
+  repositories {
+    mavenCentral()
+  }
+  dependencies {
+    classpath(libs.buildKonfig.gradlePlugin)
+  }
+}
+
+plugins {
+  id("io.openbeta.androidLibrary")
+  id("io.openbeta.kotlinMultiplatform")
+  alias(libs.plugins.buildKonfig)
+  alias(libs.plugins.ksp)
+  alias(libs.plugins.ktorfit)
+  alias(libs.plugins.kotlin.serialization)
+}
+
+android {
+  namespace = "io.openbeta.data.remote"
+}
+
+kotlin {
+  sourceSets {
+    commonMain.dependencies {
+      api(project.dependencies.platform(libs.koin.bom))
+
+      api(project(":util:common"))
+      api(libs.koin.core)
+
+      implementation(libs.kermit)
+      implementation(libs.kotlin.stdlib)
+      implementation(libs.kotlinx.serialization)
+      implementation(libs.ktor.client.auth)
+      implementation(libs.ktor.client.contentNegotiation)
+      implementation(libs.ktor.serialization)
+      implementation(libs.ktorfit)
+    }
+  }
+}
+
+buildkonfig {
+  packageName = "io.openbeta.data.remote"
+
+  defaultConfigs {
+    val localPropertiesFile = project.rootProject.file("local.properties")
+    val properties = Properties()
+    properties.load(localPropertiesFile.inputStream())
+
+    buildConfigField(
+      type = STRING,
+      name = "TYPE_SENSE_API_KEY",
+      value = properties.getProperty("TYPE_SENSE_API_KEY"),
+    )
+    buildConfigField(
+      type = STRING,
+      name = "TYPE_SENSE_HOST",
+      value = properties.getProperty("TYPE_SENSE_HOST"),
+    )
+  }
+}

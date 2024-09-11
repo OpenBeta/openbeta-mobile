@@ -34,16 +34,5 @@ sealed interface Error {
   /**
    * Represents request or response errors when making a network request.
    */
-  sealed interface HttpError : Error {
-
-    /**
-     * There was a problem with your request.
-     */
-    data object RequestError : HttpError
-
-    /**
-     * There was a problem with the server.
-     */
-    data object ResponseError : HttpError
-  }
+  data object HttpError : Error
 }

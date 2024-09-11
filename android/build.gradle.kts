@@ -24,6 +24,7 @@ dependencies {
   implementation(project(":common"))
 
   implementation(libs.androidx.activity)
+  implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.compose.runtime)
   implementation(libs.androidx.compose.preview)
   implementation(libs.koin.android)
