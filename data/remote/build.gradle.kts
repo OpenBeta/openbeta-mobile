@@ -13,6 +13,7 @@ buildscript {
 plugins {
   id("io.openbeta.androidLibrary")
   id("io.openbeta.kotlinMultiplatform")
+  alias(libs.plugins.apollo)
   alias(libs.plugins.buildKonfig)
   alias(libs.plugins.ksp)
   alias(libs.plugins.ktorfit)
@@ -31,6 +32,8 @@ kotlin {
       api(project(":util:common"))
       api(libs.koin.core)
 
+      implementation(libs.apollo.api)
+      implementation(libs.apollo.runtime)
       implementation(libs.kermit)
       implementation(libs.kotlin.stdlib)
       implementation(libs.kotlinx.serialization)
@@ -60,5 +63,11 @@ buildkonfig {
       name = "TYPE_SENSE_HOST",
       value = properties.getProperty("TYPE_SENSE_HOST"),
     )
+  }
+}
+
+apollo {
+  service("open_beta") {
+    packageName.set("io.openbeta.data.remote")
   }
 }

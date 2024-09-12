@@ -9,6 +9,12 @@ internal fun Project.configureKtlint() {
   ktlint {
     debug.set(true)
     android.set(true)
+
+    filter {
+      exclude { element ->
+        element.file.path.contains("generated")
+      }
+    }
   }
 }
 

@@ -5,7 +5,7 @@ import okio.Path.Companion.toPath
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
-actual val dataDirectoryModule = module {
+internal actual val dataDirectoryModule = module {
 
   single<Path>(PreferencesPath) {
     val preferencesFileName = get<String>(PreferencesFileName)
@@ -13,6 +13,15 @@ actual val dataDirectoryModule = module {
     androidContext()
       .filesDir
       .resolve(preferencesFileName)
+      .absolutePath
+      .toPath()
+  }
+
+  single<Path>(DatabasePath) {
+    val databaseFileName = get<String>(DatabaseFileName)
+
+    androidContext()
+      .getDatabasePath(databaseFileName)
       .absolutePath
       .toPath()
   }

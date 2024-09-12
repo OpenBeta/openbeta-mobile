@@ -1,0 +1,6 @@
+fragment gradesFragment on GradeType {
+  french
+  font
+  vscale
+  yds
+}

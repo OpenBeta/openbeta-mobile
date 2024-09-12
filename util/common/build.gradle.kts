@@ -11,6 +11,8 @@ kotlin {
   sourceSets {
     commonMain.dependencies {
       api(libs.kermit)
+      api(libs.kotlin.stdlib)
+      api(libs.kotlinx.datetime)
     }
   }
 }
