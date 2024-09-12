@@ -17,6 +17,12 @@ dependencies {
 ktlint {
   debug = true
   android = false
+
+  filter {
+    exclude { element ->
+      element.file.path.contains("generated")
+    }
+  }
 }
 
 gradlePlugin {

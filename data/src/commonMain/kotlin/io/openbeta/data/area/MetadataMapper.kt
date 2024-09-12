@@ -1,0 +1,17 @@
+package io.openbeta.data.area
+
+import io.openbeta.util.common.date.toLocalDate
+import io.openbeta.data.local.area.Area as LocalArea
+import io.openbeta.data.remote.AreaQuery.Area as RemoteArea
+
+internal fun RemoteArea.getMetadataDomainModel() = Area.Metadata(
+  createdAt = (authorMetadata.authorMetadataFragment.createdAt as Long).toLocalDate(),
+  updatedAt = (authorMetadata.authorMetadataFragment.updatedAt as Long).toLocalDate(),
+  isLeaf = metadata.leaf,
+)
+
+internal fun LocalArea.MetaData.toDomainModel() = Area.Metadata(
+  createdAt = createdAt.toLocalDate(),
+  updatedAt = updatedAt.toLocalDate(),
+  isLeaf = isLeaf,
+)

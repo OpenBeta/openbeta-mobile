@@ -23,11 +23,13 @@ kotlin {
       api(libs.koin.core)
       api(libs.kotlinx.collections.immutable)
       api(libs.kotlinx.coroutines.core)
+      api(libs.kotlinx.datetime)
       api(compose.runtime)
 
       implementation(project(":data:local"))
       implementation(project(":data:remote"))
       implementation(project(":util:coroutines"))
+      implementation(libs.apollo.api)
     }
   }
 }

@@ -1,0 +1,20 @@
+package io.openbeta.data.area
+
+import io.openbeta.data.climb.toDomainModel
+import io.openbeta.data.climb.toDomainModels
+import kotlinx.collections.immutable.toImmutableList
+import kotlin.jvm.JvmName
+import io.openbeta.data.remote.AreaQuery as RemoteArea
+
+@JvmName("remoteClimbsToDomainModels")
+internal fun List<RemoteArea.Climb?>.toDomainModels() = filterNotNull()
+  .map { it.toDomainModel() }
+  .toImmutableList()
+
+internal fun RemoteArea.Climb.toDomainModel() = Area.Climb(
+  id = uuid,
+  grade = grades?.gradesFragment?.toDomainModel(type.typeFragment.bouldering == true),
+  name = name,
+  types = type.typeFragment.toDomainModels(),
+  numberOfPitches = pitches?.count() ?: 1,
+)

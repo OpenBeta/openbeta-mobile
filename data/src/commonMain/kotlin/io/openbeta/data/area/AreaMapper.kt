@@ -1,0 +1,84 @@
+package io.openbeta.data.area
+
+import io.openbeta.data.climb.Type
+import io.openbeta.data.climb.toDomainModel
+import io.openbeta.data.climb.toTypes
+import io.openbeta.data.location.getLocationDomainModel
+import io.openbeta.data.location.toDomainModel
+import io.openbeta.data.media.getMediaUrl
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
+import kotlin.jvm.JvmName
+import io.openbeta.data.local.area.Area.Climb as LocalClimb
+import io.openbeta.data.local.area.AreaWithClimbsAndChildren as LocalArea
+import io.openbeta.data.local.area.Child as LocalChild
+import io.openbeta.data.remote.AreaQuery.Area as RemoteArea
+import io.openbeta.data.remote.AreaQuery.Child as RemoteAreaChild
+
+internal fun RemoteArea.toDomainModel() = Area(
+  id = uuid,
+  metadata = getMetadataDomainModel(),
+  name = areaName,
+  description = content?.description ?: "",
+  path = pathTokens.filterNotNull().toImmutableList(),
+  ancestorIds = ancestors.filterNotNull().toImmutableList(),
+  gradeMap = getGradeMap(),
+  location = metadata.getLocationDomainModel(),
+  children = children?.toDomainModels() ?: persistentListOf(),
+  climbCount = getClimbCountDomainModel(),
+  climbs = climbs?.toDomainModels() ?: persistentListOf(),
+  organizations = organizations?.toDomainModels() ?: persistentListOf(),
+  media = media?.mapNotNull { it?.mediaFragment?.getMediaUrl() }?.toImmutableList() ?: persistentListOf(),
+)
+
+@JvmName("remoteChildrenToDomainModels")
+private fun List<RemoteAreaChild?>.toDomainModels() = filterNotNull()
+  .map { it.toDomainModel() }
+  .toImmutableList()
+
+private fun RemoteAreaChild.toDomainModel() = Area.Child(
+  id = uuid,
+  name = areaName,
+  totalClimbs = totalClimbs,
+  numberOfChildren = children?.filterNotNull()?.count() ?: 0,
+)
+
+internal fun LocalArea.toDomainModel() = Area(
+  id = area.id,
+  metadata = area.metadata.toDomainModel(),
+  name = area.name,
+  description = area.description,
+  path = area.path.toImmutableList(),
+  ancestorIds = area.ancestorIds.toImmutableList(),
+  gradeMap = area.gradeMap.toImmutableMap(),
+  location = area.location.toDomainModel(),
+  children = children.toDomainModels(),
+  climbCount = area.climbCount.toDomainModel(),
+  climbs = climbs.toDomainModels(),
+  organizations = persistentListOf(), // Organizations aren't important to save for offline use.
+  media = area.media.toImmutableList(),
+)
+
+@JvmName("localChildrenToDomainModels")
+private fun List<LocalChild>.toDomainModels() = map { it.toDomainModel() }
+  .toImmutableList()
+
+private fun LocalChild.toDomainModel() = Area.Child(
+  id = id,
+  name = name,
+  totalClimbs = totalClimbs,
+  numberOfChildren = numberOfChildren,
+)
+
+@JvmName("localClimbsToDomainModels")
+private fun List<LocalClimb>.toDomainModels() = map { it.toDomainModel() }
+  .toImmutableList()
+
+private fun LocalClimb.toDomainModel() = Area.Climb(
+  id = id,
+  name = name,
+  grade = grades.toDomainModel(types.contains(Type.BOULDERING.toString())),
+  types = types.toTypes(),
+  numberOfPitches = numberOfPitches,
+)

@@ -3,24 +3,55 @@ package io.openbeta.data.local.di
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.room.RoomDatabase
+import androidx.sqlite.SQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import io.openbeta.data.local.area.AreaDao
+import io.openbeta.data.local.area.AreaLocalDataSource
+import io.openbeta.data.local.area.AreaRoomDataSource
+import io.openbeta.data.local.climb.ClimbDao
+import io.openbeta.data.local.db.OpenBetaDataBase
 import io.openbeta.data.local.search.SearchHistoryDataSource
 import io.openbeta.data.local.search.SearchHistoryDataStore
+import io.openbeta.util.coroutines.di.IoContext
 import okio.Path
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import kotlin.coroutines.CoroutineContext
 
 val localDataModule = module {
 
-  includes(dataDirectoryModule)
-
-  singleOf(::SearchHistoryDataStore) bind SearchHistoryDataSource::class
+  includes(
+    dataDirectoryModule,
+    roomDatabaseBuilderModule,
+  )
 
   single<String>(PreferencesFileName) { "preferences.preferences_pb" }
+
+  single<String>(DatabaseFileName) { "openbeta_database" }
 
   single<DataStore<Preferences>> {
     PreferenceDataStoreFactory.createWithPath {
       get<Path>(PreferencesPath)
     }
   }
+
+  singleOf(::SearchHistoryDataStore) bind SearchHistoryDataSource::class
+
+  singleOf(::BundledSQLiteDriver) bind SQLiteDriver::class
+
+  single<OpenBetaDataBase> {
+    get<RoomDatabase.Builder<OpenBetaDataBase>>()
+      .fallbackToDestructiveMigrationOnDowngrade(true)
+      .setDriver(get<SQLiteDriver>())
+      .setQueryCoroutineContext(get<CoroutineContext>(IoContext))
+      .build()
+  }
+
+  single<AreaDao> { get<OpenBetaDataBase>().areaDao }
+
+  single<ClimbDao> { get<OpenBetaDataBase>().climbDao }
+
+  singleOf(::AreaRoomDataSource) bind AreaLocalDataSource::class
 }

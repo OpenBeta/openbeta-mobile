@@ -10,7 +10,6 @@ internal fun List<RemoteClimbSearchResult>.mapToDomainModels() = map {
   it.toDomainModel()
 }.toImmutableList()
 
-@JvmName("toDomainModelClimbSearchResult")
 internal fun RemoteClimbSearchResult.toDomainModel() = ClimbSearchResult(
   id = id,
   name = name,
@@ -24,7 +23,6 @@ internal fun List<RemoteAreaSearchResult>.mapToDomainModels() = map {
   it.toDomainModel()
 }.toImmutableList()
 
-@JvmName("toDomainModelAreaSearchResult")
 internal fun RemoteAreaSearchResult.toDomainModel() = AreaSearchResult(
   id = id,
   name = name,
