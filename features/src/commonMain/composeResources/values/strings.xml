@@ -1,7 +1,40 @@
 <resources>
+  <string name="area_screen_description_header">Description</string>
+  <string name="area_screen_description_placeholder">No description available. Consider contributing to this area at</string>
+  <string name="area_screen_empty_area_placeholder">Looks like this area is empty. Consider contributing to this area at</string>
+  <string name="area_screen_empty_area_header">0 Areas and 0 Climbs</string>
+  <string name="area_screen_expand_description_button_label">See More</string>
+  <plurals name="area_screen_number_of_climbs">
+    <item quantity="one">%1$d Climb</item>
+    <item quantity="other">%1$d Climbs</item>
+  </plurals>
+  <plurals name="area_screen_number_of_areas">
+    <item quantity="one">%1$d Area</item>
+    <item quantity="other">%1$d Areas</item>
+  </plurals>
+  <string name="area_screen_organizations_header">Local climbing organizations</string>
+  <plurals name="area_screen_number_of_pitches">
+    <item quantity="one">%1$d Pitch</item>
+    <item quantity="other">%1$d Pitches</item>
+  </plurals>
+  <string name="area_screen_show_all_images_button_label">Show All</string>
+  <string name="area_screen_updated_title">Updated:</string>
+  <string name="area_screen_v_scale_header">%1$d Boulders</string>
+  <string name="area_screen_yds_header">%1$d Routes</string>
+
+  <string name="common_bookmark_button_label">Bookmark</string>
+  <string name="common_download_button_label">Download</string>
   <string name="common_generic_error_message">Something went wrong</string>
   <string name="common_network_error_message">No internet connection</string>
   <string name="common_retry_label">Retry</string>
+  <string name="common_share_button_label">Share</string>
+
+  <string name="common_urls_open_beta">openbeta.io</string>
+
+  <string name="metadata_card_created_title">Created:</string>
+  <string name="metadata_card_fa_title">FA:</string>
+  <string name="metadata_card_location_title">Lat, Lng:</string>
+  <string name="metadata_card_updated_title">Updated:</string>
 
   <string name="search_screen_climb_filter_text">Climbs</string>
   <string name="search_screen_climbs_header">Climbs</string>
@@ -9,4 +42,17 @@
   <string name="search_screen_area_filter_text">Areas</string>
   <string name="search_screen_no_results_message">No results found</string>
   <string name="search_screen_search_placeholder">Search for areas or climbs</string>
+
+  <string-array name="climb_types">
+    <item>Aid</item>
+    <item>Boulder</item>
+    <item>Alpine</item>
+    <item>Deep Water Solo</item>
+    <item>Ice</item>
+    <item>Mixed</item>
+    <item>Sport</item>
+    <item>Snow</item>
+    <item>Top Rope</item>
+    <item>Trad</item>
+  </string-array>
 </resources>

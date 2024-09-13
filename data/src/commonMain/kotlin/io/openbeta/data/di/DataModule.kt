@@ -1,7 +1,13 @@
 package io.openbeta.data.di
 
+import io.openbeta.data.area.AreaRepository
+import io.openbeta.data.area.DefaultAreaRepository
+import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.data.climb.DefaultClimbRepository
 import io.openbeta.data.local.di.localDataModule
 import io.openbeta.data.local.search.SearchHistoryDataSource
+import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.di.remoteDataModule
 import io.openbeta.data.remote.search.SearchDataSource
 import io.openbeta.data.search.DefaultSearchHistoryRepository
@@ -33,4 +39,18 @@ val dataModule = module {
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind SearchHistoryRepository::class
+
+  single {
+    DefaultAreaRepository(
+      remoteDataSource = get<AreaRemoteDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  } bind AreaRepository::class
+
+  single {
+    DefaultClimbRepository(
+      remoteDataSource = get<ClimbRemoteDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  } bind ClimbRepository::class
 }

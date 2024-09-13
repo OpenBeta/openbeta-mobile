@@ -1,0 +1,139 @@
+package io.openbeta.features.area
+
+import cafe.adriel.voyager.core.model.ScreenModel
+import cafe.adriel.voyager.core.model.screenModelScope
+import io.openbeta.data.area.Area
+import io.openbeta.data.area.AreaRepository
+import io.openbeta.navigation.Navigator
+import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.onFailure
+import io.openbeta.util.common.result.onSuccess
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+internal class AreaScreenModel(
+  private val args: AreaScreenArgs,
+  private val areaRepository: AreaRepository,
+  private val navigator: Navigator,
+) : ScreenModel {
+
+  private val _viewState = MutableStateFlow<AreaViewState>(
+    AreaViewState.Loading(
+      name = args.name,
+      path = args.path.toImmutableList(),
+    ),
+  )
+  val viewState = _viewState.asStateFlow()
+
+  init {
+    fetchArea(args.id)
+  }
+
+  private fun fetchArea(areaId: String) = screenModelScope.launch {
+    areaRepository.getArea(areaId)
+      .onSuccess(::onFetchAreaSuccess)
+      .onFailure(::onFetchAreaFailure)
+  }
+
+  private fun onFetchAreaSuccess(area: Area) = _viewState.update {
+    AreaViewState.Content(area)
+  }
+
+  private fun onFetchAreaFailure(error: Error) = _viewState.update {
+    if (error is Error.Network) {
+      AreaViewState.NetworkError(
+        name = it.name,
+        path = it.path,
+      )
+    } else {
+      AreaViewState.UnknownError(
+        name = it.name,
+        path = it.path,
+      )
+    }
+  }
+
+  fun onBackClick() = navigator.popBackStack()
+
+  fun onHomeClick() {
+    TODO("Not implemented")
+  }
+
+  fun onBookmarkClick() {
+    TODO("Not implemented")
+  }
+
+  fun onDownloadClick() {
+    TODO("Not implemented")
+  }
+
+  fun onShareClick() {
+    TODO("Not implemented")
+  }
+
+  fun onPathSectionClick(pathSection: String) = (viewState.value as? AreaViewState.Content)?.run {
+    val pathIndex = area.path.indexOf(pathSection)
+    val ancestorId = area.ancestorIds[pathIndex]
+    val ancestorPath = area.path.subList(0, pathIndex + 1)
+
+    navigator.navigate(
+      AreaScreen(
+        id = ancestorId,
+        name = pathSection,
+        path = ArrayList(ancestorPath),
+      ),
+    )
+  }
+
+  fun onLocationClick() = (viewState.value as? AreaViewState.Content)?.run {
+    TODO("Launch maps with area coordinates")
+  }
+
+  fun onOrganizationClick(organization: Area.Organization) {
+    TODO("Navigate to organization screen")
+  }
+
+  fun onFilterClimbsClick() {
+    TODO("Not implemented")
+  }
+
+  fun onClimbClick(id: String) = (viewState.value as? AreaViewState.Content)?.run {
+    val climb = area.climbs
+      .first { it.id == id }
+
+    TODO("Navigate to climb screen")
+  }
+
+  fun onAreaClick(id: String) = (viewState.value as? AreaViewState.Content)?.run {
+    val child = area.children
+      .first { it.id == id }
+    navigator.navigate(
+      AreaScreen(
+        id = id,
+        name = child.name,
+        path = ArrayList(area.path + child.name),
+      )
+    )
+  }
+
+  fun onShowAllImagesClick() = (viewState.value as? AreaViewState.Content)?.run {
+    TODO("Navigate to gallery screen")
+  }
+
+  fun onImageClick(index: Int) = (viewState.value as? AreaViewState.Content)?.run {
+    TODO("Navigate to image viewer")
+  }
+
+  fun onRetryClick() {
+    _viewState.update {
+      AreaViewState.Loading(
+        name = it.name,
+        path = it.path,
+      )
+    }
+    fetchArea(args.id)
+  }
+}

@@ -5,10 +5,12 @@ import cafe.adriel.voyager.core.model.screenModelScope
 import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchResults
 import io.openbeta.data.search.SearchService
+import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.search.SearchViewState.NetworkError
 import io.openbeta.features.search.SearchViewState.ShowingHistory
 import io.openbeta.features.search.SearchViewState.ShowingResults
 import io.openbeta.features.search.SearchViewState.UnknownError
+import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -28,6 +30,7 @@ private const val SEARCH_DEBOUNCE_MS = 200L
 internal class SearchScreenModel(
   private val searchService: SearchService,
   private val searchHistoryRepository: SearchHistoryRepository,
+  private val navigator: Navigator,
 ) : ScreenModel {
 
   private val currentSearchHistory: List<String>
@@ -175,7 +178,13 @@ internal class SearchScreenModel(
 
     val result = (viewState.value as ShowingResults).areaSearchResults
       .first { it.id == id }
-    // TODO: navigate to area screen
+    navigator.navigate(
+      AreaScreen(
+        id = id,
+        name = result.name,
+        path = ArrayList(result.pathTokens),
+      ),
+    )
   }
 
   fun onClimbSearchResultClick(id: String) {

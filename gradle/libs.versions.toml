@@ -2,13 +2,14 @@
 agp = "8.5.2"
 androidx-activity = "1.9.1"
 androidx-compose-bom = "2024.08.00"
-androidx-compose-constraintLayout = "0.4.0"
+androidx-compose-constraintLayout = "0.5.0-alpha03"
 androidx-datastore = "1.1.1"
 androidx-lifecycle = "2.8.0"
 androidx-room = "2.7.0-alpha07"
 androidx-sqlite = "2.4.0"
 apollo = "4.0.0"
 buildKonfig = "0.15.2"
+coil = "3.0.0-alpha10"
 compose-plugin = "1.7.0-dev1783"
 dependency-analysis = "2.0.1"
 detekt = "1.23.6"
@@ -16,13 +17,14 @@ kermit = "2.0.4"
 koin = "3.5.1"
 kotlin = "2.0.20"
 kotlinx-collections-immutable = "0.3.7"
-kotlinx-coroutines = "1.8.0"
-kotlinx-datetime = "0.6.0"
+kotlinx-coroutines = "1.8.1"
+kotlinx-datetime = "0.6.1"
 kotlinx-serialization = "1.7.2"
 ksp = "2.0.20-1.0.24"
 ktlint = "12.1.1"
 ktor = "2.3.12"
 ktorfit = "2.1.0"
+vico = "2.0.0-alpha.28"
 voyager = "1.1.0-beta02"
 
 [libraries]
@@ -43,6 +45,10 @@ androidx-sqlite = { group = "androidx.sqlite", name = "sqlite-bundled", version.
 apollo-api = { group = "com.apollographql.apollo", name = "apollo-api", version.ref = "apollo" }
 apollo-runtime = { group = "com.apollographql.apollo", name = "apollo-runtime", version.ref = "apollo" }
 buildKonfig-gradlePlugin = { group = "com.codingfeline.buildkonfig", name = "buildkonfig-gradle-plugin", version.ref = "buildKonfig"}
+coil-bom = { group = "io.coil-kt.coil3", name = "coil-bom", version.ref = "coil" }
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose" }
+coil-compose-core = { group = "io.coil-kt.coil3", name = "coil-compose-core" }
+coil-network-ktor = { group = "io.coil-kt.coil3", name = "coil-network-ktor2", version.ref = "coil" }
 compose-gradlePlugin = { group = "org.jetbrains.compose", name = "org.jetbrains.compose.gradle.plugin", version.ref = "compose-plugin" }
 dependencyAnalysis-gradlePlugin = { group = "com.autonomousapps.dependency-analysis", name = "com.autonomousapps.dependency-analysis.gradle.plugin", version.ref = "dependency-analysis" }
 detekt-gradlePlugin = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
@@ -62,6 +68,8 @@ ktor-client-contentNegotiation = { group = "io.ktor", name = "ktor-client-conten
 ktor-client-auth = { group = "io.ktor", name = "ktor-client-auth", version.ref = "ktor" }
 ktor-serialization = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
 ktorfit = { group = "de.jensklingenberg.ktorfit", name = "ktorfit-lib", version.ref = "ktorfit" }
+vico-core = { group = "com.patrykandpatrick.vico", name = "core", version.ref = "vico" }
+vico-compose = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }
 voyager-koin = { group = "cafe.adriel.voyager", name = "voyager-koin", version.ref = "voyager" }
 voyager-navigator = { group = "cafe.adriel.voyager", name = "voyager-navigator", version.ref = "voyager" }
 voyager-screenModel = { group = "cafe.adriel.voyager", name = "voyager-screenmodel", version.ref = "voyager" }

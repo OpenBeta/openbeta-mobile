@@ -23,7 +23,9 @@ kotlin {
       api(project(":navigation"))
       api(project(":ui-common"))
       api(project(":util:common"))
+      api(project(":util:markdown"))
 
+      api(project.dependencies.platform(libs.coil.bom))
       api(project.dependencies.platform(libs.koin.bom))
 
       api(compose.runtime)
@@ -38,6 +40,11 @@ kotlin {
       implementation(compose.ui)
       implementation(libs.androidx.compose.constraintLayout)
       implementation(libs.androidx.lifecycle.runtime.compose)
+      implementation(libs.coil.compose)
+      implementation(libs.coil.compose.core)
+      implementation(libs.coil.network.ktor)
+      implementation(libs.vico.core)
+      implementation(libs.vico.compose)
       implementation(libs.voyager.koin)
       implementation(libs.voyager.screenModel)
     }
