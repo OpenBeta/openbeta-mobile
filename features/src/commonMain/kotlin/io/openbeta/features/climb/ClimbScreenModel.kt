@@ -5,6 +5,8 @@ import cafe.adriel.voyager.core.model.screenModelScope
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.gallery.GalleryScreen
+import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -76,10 +78,17 @@ internal class ClimbScreenModel(
   }
 
   fun onShowAllImagesClick() = (viewState.value as? ClimbViewState.Content)?.run {
-    TODO("Open gallery screen")
+    navigator.navigate(
+      GalleryScreen(urls = ArrayList(climb.media)),
+    )
   }
 
   fun onImageClick(index: Int) = (viewState.value as? ClimbViewState.Content)?.run {
-    TODO("Open image viewer screen")
+    navigator.navigate(
+      ImageViewerScreen(
+        urls = ArrayList(climb.media),
+        index = index,
+      ),
+    )
   }
 }
