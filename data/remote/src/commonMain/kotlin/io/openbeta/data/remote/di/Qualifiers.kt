@@ -4,3 +4,4 @@ import org.koin.core.qualifier.StringQualifier
 
 internal val TypeSenseApiKey = StringQualifier("type-sense-api-key")
 internal val TypeSenseHost = StringQualifier("type-sense-host")
+internal val OpenBetaHost = StringQualifier("open-beta-host")

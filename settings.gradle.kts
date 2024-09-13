@@ -36,4 +36,5 @@ include(
   ":util",
   ":util:common",
   ":util:coroutines",
+  ":util:markdown",
 )
