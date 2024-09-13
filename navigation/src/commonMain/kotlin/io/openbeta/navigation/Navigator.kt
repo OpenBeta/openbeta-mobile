@@ -3,6 +3,7 @@ package io.openbeta.navigation
 import cafe.adriel.voyager.core.screen.Screen
 import io.openbeta.navigation.NavEvent.Navigate
 import io.openbeta.navigation.NavEvent.PopBackstack
+import io.openbeta.util.common.log.log
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
@@ -15,10 +16,12 @@ class Navigator {
   val navEvents = _navEvents.asSharedFlow()
 
   fun navigate(screen: Screen) {
+    log.d("Navigating to ${screen.key}")
     _navEvents.tryEmit(Navigate(screen))
   }
 
   fun popBackStack() {
+    log.d("Popping back stack")
     _navEvents.tryEmit(PopBackstack)
   }
 }

@@ -4,6 +4,7 @@ import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import io.openbeta.data.area.Area
 import io.openbeta.data.area.AreaRepository
+import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
@@ -104,7 +105,13 @@ internal class AreaScreenModel(
     val climb = area.climbs
       .first { it.id == id }
 
-    TODO("Navigate to climb screen")
+    navigator.navigate(
+      ClimbScreen(
+        id = id,
+        name = climb.name,
+        path = ArrayList(area.path),
+      ),
+    )
   }
 
   fun onAreaClick(id: String) = (viewState.value as? AreaViewState.Content)?.run {
@@ -115,7 +122,7 @@ internal class AreaScreenModel(
         id = id,
         name = child.name,
         path = ArrayList(area.path + child.name),
-      )
+      ),
     )
   }
 

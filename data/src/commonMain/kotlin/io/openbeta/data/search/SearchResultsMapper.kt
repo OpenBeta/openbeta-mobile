@@ -13,7 +13,7 @@ internal fun List<RemoteClimbSearchResult>.mapToDomainModels() = map {
 internal fun RemoteClimbSearchResult.toDomainModel() = ClimbSearchResult(
   id = id,
   name = name,
-  pathTokens = pathTokens.toImmutableList(),
+  path = path.toImmutableList(),
   grade = grade,
   type = types.firstOrNull() ?: "",
 )

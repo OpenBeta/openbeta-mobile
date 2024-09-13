@@ -11,7 +11,7 @@ private fun MarkdownViewPreview() = OpenBetaTheme {
   Surface {
     MarkdownView(
       text =
-      """
+        """
         # Headline Large
         ## Headline Medium
         ### Headline Small
@@ -30,7 +30,7 @@ private fun MarkdownViewPreview() = OpenBetaTheme {
         
         
         [Learn more about Compose](https://developer.android.com/jetpack/compose)
-      """.trimIndent(),
+        """.trimIndent(),
     )
   }
 }

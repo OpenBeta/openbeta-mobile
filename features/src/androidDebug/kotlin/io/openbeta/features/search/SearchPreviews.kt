@@ -59,7 +59,7 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
         ClimbSearchResult(
           id = "c1",
           name = "Atlantis",
-          pathTokens = persistentListOf("USA", "Utah", "Southwest Utah", "Saint George", "Black Rocks", "Shady Side"),
+          path = persistentListOf("USA", "Utah", "Southwest Utah", "Saint George", "Black Rocks", "Shady Side"),
           grade = "5.10b",
           type = "sport",
         ),

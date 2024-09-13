@@ -23,9 +23,7 @@ private const val BOLD_ITALIC_ANNOTATION_LENGTH = 3
 private const val BOLD_ANNOTATION_LENGTH = 2
 
 @Composable
-internal fun MarkdownView(
-  text: String,
-) = Column {
+internal fun MarkdownView(text: String) = Column {
   val lineProcessors = remember { listOf(HeadingProcessor(), ListItemProcessor()) }
   val markdownParser = remember { MarkdownParser(lineProcessors) }
   val markdownElements = remember(text) { markdownParser.parse(text.lines()) }

@@ -13,6 +13,8 @@ kotlin {
       dependencies {
         api(project.dependencies.platform(libs.koin.bom))
 
+        api(project(":util:common"))
+
         api(libs.kotlin.stdlib)
         api(libs.kotlinx.coroutines.core)
         api(libs.koin.core)

@@ -22,6 +22,23 @@
   <string name="area_screen_v_scale_header">%1$d Boulders</string>
   <string name="area_screen_yds_header">%1$d Routes</string>
 
+  <string name="climb_info_card_height_ft_label">%1$d ft</string>
+  <string name="climb_info_card_grade_na_label">NA</string>
+  <plurals name="climb_info_card_number_of_pitches">
+    <item quantity="one">%1$d Pitch</item>
+    <item quantity="other">%1$d Pitches</item>
+  </plurals>
+
+  <string name="climb_screen_created_title">Created:</string>
+  <string name="climb_screen_description_header">Description</string>
+  <string name="climb_screen_description_placeholder">No description available. Consider contributing to this climb at</string>
+  <string name="climb_screen_expand_description_button_label">See More</string>
+  <string name="climb_screen_location_header">Location</string>
+  <string name="climb_screen_location_title">Lat, Lng:</string>
+  <string name="climb_screen_protection_header">Protection</string>
+  <string name="climb_screen_show_all_images_button_label">Show All</string>
+  <string name="climb_screen_updated_title">Updated:</string>
+
   <string name="common_bookmark_button_label">Bookmark</string>
   <string name="common_download_button_label">Download</string>
   <string name="common_generic_error_message">Something went wrong</string>

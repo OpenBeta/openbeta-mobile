@@ -8,15 +8,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 
-inline fun <R : Any> AnnotatedString.Builder.bold(
-  block: AnnotatedString.Builder.() -> R,
-): R = withStyle(
+inline fun <R : Any> AnnotatedString.Builder.bold(block: AnnotatedString.Builder.() -> R): R = withStyle(
   SpanStyle(fontWeight = FontWeight.Bold),
 ) { block() }
 
-inline fun <R : Any> AnnotatedString.Builder.underline(
-  block: AnnotatedString.Builder.() -> R,
-): R = withStyle(
+inline fun <R : Any> AnnotatedString.Builder.underline(block: AnnotatedString.Builder.() -> R): R = withStyle(
   SpanStyle(textDecoration = TextDecoration.Underline),
 ) { block() }
 
@@ -78,8 +74,6 @@ fun AnnotatedString.isAnnotatedAtIndex(
   .map { it.item }
   .contains(annotation)
 
-fun AnnotatedString.getAnnotationAt(
-  index: Int,
-) = getStringAnnotations(start = index, end = index)
+fun AnnotatedString.getAnnotationAt(index: Int) = getStringAnnotations(start = index, end = index)
   .map { it.item }
   .firstOrNull()
