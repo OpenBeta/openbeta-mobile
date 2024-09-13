@@ -1,13 +1,10 @@
 package io.openbeta.features.area
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.openbeta.ui.common.theme.OpenBetaTheme
 
-@RequiresApi(Build.VERSION_CODES.O)
 @PreviewLightDark
 @Composable
 private fun LoadingPreview() = OpenBetaTheme {
@@ -27,7 +24,6 @@ private fun LoadingPreview() = OpenBetaTheme {
   }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @PreviewLightDark
 @Composable
 private fun AreaWithChildrenPreview() = OpenBetaTheme {
@@ -58,7 +54,6 @@ private fun AreaWithChildrenPreview() = OpenBetaTheme {
   }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @PreviewLightDark
 @Composable
 private fun AreaWithClimbsPreview() = OpenBetaTheme {
@@ -89,7 +84,6 @@ private fun AreaWithClimbsPreview() = OpenBetaTheme {
   }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @PreviewLightDark
 @Composable
 private fun EmptyAreaPreview() = OpenBetaTheme {
@@ -120,7 +114,6 @@ private fun EmptyAreaPreview() = OpenBetaTheme {
   }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @PreviewLightDark
 @Composable
 private fun NetworkErrorPreview() = OpenBetaTheme {
@@ -141,7 +134,6 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
   }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @PreviewLightDark
 @Composable
 private fun UnknownErrorPreview() = OpenBetaTheme {

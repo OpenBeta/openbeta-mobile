@@ -1,0 +1,136 @@
+package io.openbeta.features.imageviewer
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.koin.koinScreenModel
+import coil3.compose.AsyncImagePainter
+import coil3.compose.LocalPlatformContext
+import coil3.compose.rememberAsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import coil3.size.Size.Companion.ORIGINAL
+import kotlinx.collections.immutable.ImmutableList
+import org.koin.core.parameter.parametersOf
+
+internal data class ImageViewerScreen(
+  private val urls: ArrayList<String>,
+  private val index: Int,
+) : Screen {
+
+  @Composable
+  override fun Content() {
+    val viewModel = koinScreenModel<ImageViewerScreenModel> {
+      parametersOf(
+        ImageViewerScreenArgs(
+          urls = urls,
+          index = index,
+        ),
+      )
+    }
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+
+    ImageViewerScreenContent(
+      urls = viewState.urls,
+      index = viewState.index,
+      onBackClick = viewModel::onBackClick,
+    )
+  }
+}
+
+@Suppress("UnusedMaterial3ScaffoldPaddingParameter")
+@Composable
+private fun ImageViewerScreenContent(
+  urls: ImmutableList<String>,
+  index: Int,
+  onBackClick: () -> Unit,
+) = Scaffold(
+  modifier = Modifier.background(Color.Black),
+  topBar = {
+    TopAppBar(
+      onBackClick = { onBackClick() },
+    )
+  },
+) {
+  val pagerState = rememberPagerState(
+    initialPage = index,
+    pageCount = { urls.size },
+  )
+
+  HorizontalPager(
+    state = pagerState,
+    modifier = Modifier
+      .fillMaxSize()
+      .background(color = Color.Black),
+  ) { page ->
+    val painter = rememberAsyncImagePainter(
+      model = ImageRequest.Builder(LocalPlatformContext.current)
+        .data(urls[page])
+        .size(ORIGINAL)
+        .crossfade(true)
+        .build(),
+    )
+
+    if (painter.state.value is AsyncImagePainter.State.Loading) {
+      Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+      ) {
+        CircularProgressIndicator()
+      }
+    } else {
+      Image(
+        painter = painter,
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = Modifier
+          .fillMaxSize(),
+      )
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TopAppBar(onBackClick: () -> Unit) = TopAppBar(
+  colors = TopAppBarDefaults.topAppBarColors(
+    containerColor = Color.Transparent,
+    navigationIconContentColor = Color.White,
+  ),
+  title = { },
+  navigationIcon = {
+    NavigationButton(
+      onClick = { onBackClick() },
+    )
+  },
+)
+
+@Composable
+private fun NavigationButton(onClick: () -> Unit) = IconButton(
+  onClick = { onClick() },
+) {
+  Icon(
+    imageVector = Icons.AutoMirrored.Default.ArrowBack,
+    contentDescription = null,
+  )
+}
