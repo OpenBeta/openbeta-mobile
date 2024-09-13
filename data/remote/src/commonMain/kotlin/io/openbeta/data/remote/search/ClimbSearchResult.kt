@@ -10,7 +10,7 @@ data class ClimbSearchResult(
   @SerialName("climbName")
   val name: String,
   @SerialName("areaNames")
-  val pathTokens: List<String>,
+  val path: List<String>,
   @SerialName("grade")
   val grade: String,
   @SerialName("disciplines")

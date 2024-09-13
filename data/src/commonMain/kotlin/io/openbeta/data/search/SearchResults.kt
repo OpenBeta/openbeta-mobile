@@ -13,11 +13,11 @@ data class SearchResults(
 data class ClimbSearchResult(
   val id: String,
   val name: String,
-  val pathTokens: ImmutableList<String>,
+  val path: ImmutableList<String>,
   val grade: String,
   val type: String,
 ) {
-  val pathText = pathTokens.drop(1).joinToString(" / ")
+  val pathText = path.drop(1).joinToString(" / ")
 
   val subtitle = listOf(type, grade)
     .filter { it.isNotEmpty() }

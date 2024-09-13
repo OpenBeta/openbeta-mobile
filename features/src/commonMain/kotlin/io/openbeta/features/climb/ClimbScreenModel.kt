@@ -1,0 +1,85 @@
+package io.openbeta.features.climb
+
+import cafe.adriel.voyager.core.model.ScreenModel
+import cafe.adriel.voyager.core.model.screenModelScope
+import io.openbeta.data.climb.Climb
+import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.features.area.AreaScreen
+import io.openbeta.navigation.Navigator
+import io.openbeta.util.common.result.onFailure
+import io.openbeta.util.common.result.onSuccess
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+internal class ClimbScreenModel(
+  args: ClimbScreenArgs,
+  private val climbRepository: ClimbRepository,
+  private val navigator: Navigator,
+) : ScreenModel {
+
+  private val _viewState = MutableStateFlow<ClimbViewState>(
+    ClimbViewState.Loading(
+      name = args.name,
+      path = args.path.toImmutableList(),
+    ),
+  )
+  val viewState = _viewState.asStateFlow()
+
+  init {
+    fetchClimb(args.id)
+  }
+
+  private fun fetchClimb(climbId: String) = screenModelScope.launch {
+    climbRepository.getClimb(climbId)
+      .onSuccess(::onFetchClimbSuccess)
+      .onFailure { onFetchClimbFailure() }
+  }
+
+  private fun onFetchClimbSuccess(climb: Climb) = _viewState.update {
+    ClimbViewState.Content(climb)
+  }
+
+  private fun onFetchClimbFailure() {
+    _viewState.update { ClimbViewState.Idle }
+  }
+
+  fun onBackClick() = navigator.popBackStack()
+
+  fun onBookmarkClick() {
+    TODO("Not implemented")
+  }
+
+  fun onShareClick() {
+    TODO("Not implemented")
+  }
+
+  fun onPathSectionClick(pathSection: String) = (viewState.value as? ClimbViewState.Content)?.run {
+    val pathIndex = climb.pathTokens.indexOf(pathSection)
+    val ancestorId = climb.ancestorIds[pathIndex]
+    val ancestorPath = climb.pathTokens.subList(0, pathIndex + 1)
+
+    navigator.navigate(
+      AreaScreen(
+        id = ancestorId,
+        name = pathSection,
+        path = ArrayList(ancestorPath),
+      ),
+    )
+  }
+
+  fun onLocationClick() = (viewState.value as? ClimbViewState.Content)?.run {
+    val location = climb.location ?: return@run
+    TODO("Launch map with climb location")
+  }
+
+  fun onShowAllImagesClick() = (viewState.value as? ClimbViewState.Content)?.run {
+    TODO("Open gallery screen")
+  }
+
+  fun onImageClick(index: Int) = (viewState.value as? ClimbViewState.Content)?.run {
+    TODO("Open image viewer screen")
+  }
+}

@@ -94,11 +94,13 @@ import org.koin.core.parameter.parametersOf
 
 private const val MIN_GALLERY_IMAGE = 6
 
-class AreaScreen(
+internal data class AreaScreen(
   private val id: String,
   private val name: String,
   private val path: ArrayList<String>,
 ) : Screen {
+
+  override val key = "${this::class.simpleName}/$id"
 
   @Composable
   override fun Content() {
@@ -199,9 +201,7 @@ internal fun AreaScreenScaffold(
 }
 
 @Composable
-internal fun Loading(
-  modifier: Modifier = Modifier,
-) = Box(
+internal fun Loading(modifier: Modifier = Modifier) = Box(
   modifier = modifier
     .fillMaxSize(),
   contentAlignment = Alignment.Center,
@@ -316,8 +316,6 @@ internal fun Content(
           margin = 8.dp,
         )
         start.linkTo(parent.start)
-
-        visibility = if (area.climbCount.roped >= 10) Visibility.Visible else Visibility.Gone
       }
       .padding(
         start = 16.dp,
@@ -329,7 +327,7 @@ internal fun Content(
     style = MaterialTheme.typography.titleMedium,
   )
 
-  //TODO: Placeholder for yds grade chart
+  // TODO: Placeholder for yds grade chart
   Box(
     modifier = Modifier
       .constrainAs(ydsChart) {
@@ -341,7 +339,6 @@ internal fun Content(
         end.linkTo(parent.end)
 
         width = Dimension.fillToConstraints
-        visibility = if (area.climbCount.roped >= 10) Visibility.Visible else Visibility.Gone
       }
       .heightIn(
         max = 100.dp,
@@ -359,8 +356,6 @@ internal fun Content(
           margin = 16.dp,
         )
         start.linkTo(parent.start)
-
-        visibility = if (area.climbCount.bouldering >= 10) Visibility.Visible else Visibility.Gone
       }
       .padding(
         start = 16.dp,
@@ -372,7 +367,7 @@ internal fun Content(
     style = MaterialTheme.typography.titleMedium,
   )
 
-  //TODO: Placeholder for vscale grade chart
+  // TODO: Placeholder for vscale grade chart
   Box(
     modifier = Modifier
       .constrainAs(vScaleChart) {
@@ -384,7 +379,6 @@ internal fun Content(
         end.linkTo(parent.end)
 
         width = Dimension.fillToConstraints
-        visibility = if (area.climbCount.bouldering >= 10) Visibility.Visible else Visibility.Gone
       }
       .heightIn(
         max = 100.dp,
@@ -474,9 +468,7 @@ private fun TopAppBar(
 )
 
 @Composable
-private fun NavigationButton(
-  onClick: () -> Unit,
-) = IconButton(
+private fun NavigationButton(onClick: () -> Unit) = IconButton(
   onClick = { onClick() },
 ) {
   Icon(
@@ -617,9 +609,7 @@ private fun ButtonRow(
 }
 
 @Composable
-private fun BookmarkButton(
-  onClick: () -> Unit,
-) = AssistChip(
+private fun BookmarkButton(onClick: () -> Unit) = AssistChip(
   onClick = { onClick() },
   leadingIcon = {
     Icon(
@@ -631,9 +621,7 @@ private fun BookmarkButton(
 )
 
 @Composable
-private fun DownloadButton(
-  onClick: () -> Unit,
-) = AssistChip(
+private fun DownloadButton(onClick: () -> Unit) = AssistChip(
   onClick = { onClick() },
   leadingIcon = {
     Icon(
@@ -645,9 +633,7 @@ private fun DownloadButton(
 )
 
 @Composable
-private fun ShareButton(
-  onClick: () -> Unit,
-) = AssistChip(
+private fun ShareButton(onClick: () -> Unit) = AssistChip(
   onClick = { onClick() },
   leadingIcon = {
     Icon(
@@ -659,9 +645,7 @@ private fun ShareButton(
 )
 
 @Composable
-private fun OrganizationsHeader(
-  modifier: Modifier = Modifier,
-) = Text(
+private fun OrganizationsHeader(modifier: Modifier = Modifier) = Text(
   modifier = modifier,
   text = stringResource(Res.string.area_screen_organizations_header),
   style = MaterialTheme.typography.titleLarge,
@@ -886,9 +870,7 @@ private fun ClimbListItemSubtitle(climb: Area.Climb) {
 }
 
 @Composable
-internal fun EmptyAreaPlaceholder(
-  modifier: Modifier = Modifier,
-) = Column(
+internal fun EmptyAreaPlaceholder(modifier: Modifier = Modifier) = Column(
   modifier = modifier,
 ) {
   Text(

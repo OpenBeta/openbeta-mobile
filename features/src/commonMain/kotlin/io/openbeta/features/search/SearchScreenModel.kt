@@ -6,6 +6,7 @@ import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchResults
 import io.openbeta.data.search.SearchService
 import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.search.SearchViewState.NetworkError
 import io.openbeta.features.search.SearchViewState.ShowingHistory
 import io.openbeta.features.search.SearchViewState.ShowingResults
@@ -192,7 +193,13 @@ internal class SearchScreenModel(
 
     val result = (viewState.value as ShowingResults).climbSearchResults
       .first { it.id == id }
-    // TODO: navigate to climb screen
+    navigator.navigate(
+      ClimbScreen(
+        id = id,
+        name = result.name,
+        path = ArrayList(result.path),
+      ),
+    )
   }
 
   fun onSearchHistoryEntryClick(entry: String) {
