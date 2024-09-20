@@ -42,6 +42,9 @@ kotlin {
       implementation(libs.ktor.serialization)
       implementation(libs.ktorfit)
     }
+    iosMain.dependencies {
+      implementation(libs.ktor.client.darwin)
+    }
   }
 }
 

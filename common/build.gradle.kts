@@ -1,4 +1,3 @@
-import org.jetbrains.kotlin.gradle.plugin.mpp.Framework
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 plugins {
@@ -10,8 +9,8 @@ plugins {
 
 kotlin {
   targets.withType<KotlinNativeTarget>().configureEach {
-    binaries.withType<Framework> {
-      baseName = "OpenBeta"
+    binaries.framework {
+      baseName = "Common"
 
       isStatic = !debuggable
 
