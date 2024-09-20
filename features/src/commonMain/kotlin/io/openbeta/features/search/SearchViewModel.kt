@@ -1,7 +1,7 @@
 package io.openbeta.features.search
 
-import cafe.adriel.voyager.core.model.ScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchResults
 import io.openbeta.data.search.SearchService
@@ -28,11 +28,11 @@ import kotlinx.coroutines.launch
 private const val SEARCH_DEBOUNCE_MS = 200L
 
 @OptIn(FlowPreview::class)
-internal class SearchScreenModel(
+internal class SearchViewModel(
   private val searchService: SearchService,
   private val searchHistoryRepository: SearchHistoryRepository,
   private val navigator: Navigator,
-) : ScreenModel {
+) : ViewModel() {
 
   private val currentSearchHistory: List<String>
     get() = searchHistoryRepository.searchHistory.value
@@ -49,7 +49,7 @@ internal class SearchScreenModel(
   private var searchJob: Job? = null
 
   init {
-    screenModelScope.launch {
+    viewModelScope.launch {
       searchQuery.debounce(SEARCH_DEBOUNCE_MS)
         .filter { it.isNotBlank() }
         .collect { search(it) }
@@ -58,7 +58,7 @@ internal class SearchScreenModel(
     collectSearchHistory()
   }
 
-  private fun collectSearchHistory() = screenModelScope.launch {
+  private fun collectSearchHistory() = viewModelScope.launch {
     searchHistoryRepository.searchHistory
       .collect { onSearchHistoryChange(it) }
   }
@@ -92,14 +92,14 @@ internal class SearchScreenModel(
 
   private fun search(query: String) {
     cancelOngoingSearch()
-    searchJob = screenModelScope.launch {
+    searchJob = viewModelScope.launch {
       searchService.search(query)
         .onSuccess(::onSearchSuccess)
         .onFailure(::onSearchFailure)
     }
   }
 
-  private fun saveSearchQuery(query: String) = screenModelScope.launch {
+  private fun saveSearchQuery(query: String) = viewModelScope.launch {
     searchHistoryRepository.addSearchQuery(query)
   }
 

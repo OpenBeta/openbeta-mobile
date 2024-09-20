@@ -3,6 +3,7 @@ plugins {
   id("io.openbeta.kotlinMultiplatform")
   alias(libs.plugins.compose)
   alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -31,8 +32,9 @@ kotlin {
       api(compose.runtime)
       api(libs.koin.compose)
       api(libs.koin.core)
+      api(libs.koin.viewmodel)
       api(libs.kotlin.stdlib)
-      api(libs.voyager.navigator)
+      api(libs.kotlinx.serialization)
 
       implementation(compose.components.resources)
       implementation(compose.material3)
@@ -45,8 +47,6 @@ kotlin {
       implementation(libs.coil.network.ktor)
       implementation(libs.vico.core)
       implementation(libs.vico.compose)
-      implementation(libs.voyager.koin)
-      implementation(libs.voyager.screenModel)
     }
   }
 }

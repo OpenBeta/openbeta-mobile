@@ -1,7 +1,7 @@
 package io.openbeta.features.climb
 
-import cafe.adriel.voyager.core.model.ScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.features.area.AreaScreen
@@ -16,11 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal class ClimbScreenModel(
+internal class ClimbViewModel(
   args: ClimbScreenArgs,
   private val climbRepository: ClimbRepository,
   private val navigator: Navigator,
-) : ScreenModel {
+) : ViewModel() {
 
   private val _viewState = MutableStateFlow<ClimbViewState>(
     ClimbViewState.Loading(
@@ -34,7 +34,7 @@ internal class ClimbScreenModel(
     fetchClimb(args.id)
   }
 
-  private fun fetchClimb(climbId: String) = screenModelScope.launch {
+  private fun fetchClimb(climbId: String) = viewModelScope.launch {
     climbRepository.getClimb(climbId)
       .onSuccess(::onFetchClimbSuccess)
       .onFailure { onFetchClimbFailure() }

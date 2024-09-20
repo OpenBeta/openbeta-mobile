@@ -22,25 +22,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.koin.koinScreenModel
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Size.Companion.ORIGINAL
+import io.openbeta.navigation.Screen
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.serialization.Serializable
+import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-internal data class ImageViewerScreen(
+@Serializable
+data class ImageViewerScreen(
   private val urls: ArrayList<String>,
   private val index: Int,
 ) : Screen {
 
   @Composable
   override fun Content() {
-    val viewModel = koinScreenModel<ImageViewerScreenModel> {
+    val viewModel = koinViewModel<ImageViewerViewModel> {
       parametersOf(
         ImageViewerScreenArgs(
           urls = urls,

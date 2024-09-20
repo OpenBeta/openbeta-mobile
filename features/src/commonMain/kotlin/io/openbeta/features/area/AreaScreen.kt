@@ -55,19 +55,20 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.koin.koinScreenModel
 import io.openbeta.data.area.Area
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.Images
 import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
+import io.openbeta.features.common.YdsGradeChart
+import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_description_header
 import openbeta.features.generated.resources.area_screen_description_placeholder
@@ -90,44 +91,44 @@ import openbeta.features.generated.resources.common_urls_open_beta
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 private const val MIN_GALLERY_IMAGE = 6
 
-internal data class AreaScreen(
+@Serializable
+data class AreaScreen(
   private val id: String,
   private val name: String,
   private val path: ArrayList<String>,
 ) : Screen {
 
-  override val key = "${this::class.simpleName}/$id"
-
   @Composable
   override fun Content() {
-    val screenModel = koinScreenModel<AreaScreenModel> { parametersOf(AreaScreenArgs(id, name, path)) }
-    val viewState by screenModel.viewState.collectAsStateWithLifecycle()
+    val viewModel = koinViewModel<AreaViewModel> { parametersOf(AreaScreenArgs(id, name, path)) }
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
     AreaScreenScaffold(
       scrollable = viewState is AreaViewState.Content,
       path = viewState.path,
       name = viewState.name,
-      onBackClick = screenModel::onBackClick,
-      onHomeClick = screenModel::onHomeClick,
-      onPathSectionClick = screenModel::onPathSectionClick,
+      onBackClick = viewModel::onBackClick,
+      onHomeClick = viewModel::onHomeClick,
+      onPathSectionClick = viewModel::onPathSectionClick,
     ) {
       when (val currentViewState = viewState) {
         is AreaViewState.Content -> Content(
           area = currentViewState.area,
-          onLocationClick = screenModel::onLocationClick,
-          onBookmarkClick = screenModel::onBookmarkClick,
-          onDownloadClick = screenModel::onDownloadClick,
-          onShareClick = screenModel::onShareClick,
-          onOrganizationClick = screenModel::onOrganizationClick,
-          onClimbClick = screenModel::onClimbClick,
-          onFilterClimbsClick = screenModel::onFilterClimbsClick,
-          onAreaClick = screenModel::onAreaClick,
-          onShowAllImagesClick = screenModel::onShowAllImagesClick,
-          onImageClick = screenModel::onImageClick,
+          onLocationClick = viewModel::onLocationClick,
+          onBookmarkClick = viewModel::onBookmarkClick,
+          onDownloadClick = viewModel::onDownloadClick,
+          onShareClick = viewModel::onShareClick,
+          onOrganizationClick = viewModel::onOrganizationClick,
+          onClimbClick = viewModel::onClimbClick,
+          onFilterClimbsClick = viewModel::onFilterClimbsClick,
+          onAreaClick = viewModel::onAreaClick,
+          onShowAllImagesClick = viewModel::onShowAllImagesClick,
+          onImageClick = viewModel::onImageClick,
         )
 
         is AreaViewState.Loading -> Loading(
@@ -135,11 +136,11 @@ internal data class AreaScreen(
         )
 
         is AreaViewState.NetworkError -> NetworkError(
-          onRetryClick = screenModel::onRetryClick,
+          onRetryClick = viewModel::onRetryClick,
         )
 
         is AreaViewState.UnknownError -> UnknownError(
-          onRetryClick = screenModel::onRetryClick,
+          onRetryClick = viewModel::onRetryClick,
         )
       }
     }
