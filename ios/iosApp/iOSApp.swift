@@ -1,10 +1,11 @@
 import SwiftUI
+import Common
 
 @main
 struct iOSApp: App {
 
     init() {
-        KoinHelperKt.doInitKoin()
+        KoinHelperKt.setUpKoin()
     }
 
     var body: some Scene {

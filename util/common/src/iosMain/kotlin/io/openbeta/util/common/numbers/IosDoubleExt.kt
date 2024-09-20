@@ -1,7 +1,12 @@
 package io.openbeta.util.common.numbers
 
+import platform.Foundation.NSNumber
+import platform.Foundation.NSNumberFormatter
+
 actual fun Double.format(pattern: String): String {
   val numberFormatter = NSNumberFormatter()
   numberFormatter.positiveFormat = pattern
-  return numberFormatter.stringFromNumber(NSNumber(this))
+  return checkNotNull(numberFormatter.stringFromNumber(NSNumber(this))) {
+    "Invalid pattern $pattern"
+  }
 }
