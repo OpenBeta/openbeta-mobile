@@ -1,16 +1,16 @@
 package io.openbeta.features.gallery
 
-import cafe.adriel.voyager.core.model.ScreenModel
+import androidx.lifecycle.ViewModel
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.navigation.Navigator
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal class GalleryScreenModel(
+internal class GalleryViewModel(
   args: GalleryScreenArgs,
   private val navigator: Navigator,
-) : ScreenModel {
+) : ViewModel() {
 
   private val _viewState = MutableStateFlow(GalleryViewState(args.urls.toImmutableList()))
   val viewState = _viewState.asStateFlow()

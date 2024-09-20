@@ -38,17 +38,17 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.koin.koinScreenModel
 import io.openbeta.data.climb.Climb
 import io.openbeta.features.common.Images
 import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
+import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
+import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
 import openbeta.features.generated.resources.climb_screen_description_placeholder
@@ -59,25 +59,25 @@ import openbeta.features.generated.resources.common_bookmark_button_label
 import openbeta.features.generated.resources.common_share_button_label
 import openbeta.features.generated.resources.common_urls_open_beta
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 private const val MIN_GALLERY_IMAGE = 6
 
-internal data class ClimbScreen(
+@Serializable
+data class ClimbScreen(
   private val id: String,
   private val name: String,
   private val path: ArrayList<String>,
 ) : Screen {
 
-  override val key = "${this::class.simpleName}/$id"
-
   @OptIn(ExperimentalMaterial3Api::class)
   @Composable
   override fun Content() {
-    val screenModel = koinScreenModel<ClimbScreenModel> {
+    val viewModel = koinViewModel<ClimbViewModel> {
       parametersOf(ClimbScreenArgs(id, name, path))
     }
-    val viewState by screenModel.viewState.collectAsStateWithLifecycle()
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 
@@ -85,7 +85,7 @@ internal data class ClimbScreen(
       modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
       topBar = {
         TopAppBar(
-          onBackClick = screenModel::onBackClick,
+          onBackClick = viewModel::onBackClick,
           scrollBehavior = scrollBehavior,
         )
       },
@@ -97,12 +97,12 @@ internal data class ClimbScreen(
             .padding(top = padding.calculateTopPadding())
             .verticalScroll(rememberScrollState()),
           climb = currentViewState.climb,
-          onPathSectionClick = screenModel::onPathSectionClick,
-          onLocationClick = screenModel::onLocationClick,
-          onShowAllImagesClick = screenModel::onShowAllImagesClick,
-          onBookmarkClick = screenModel::onBookmarkClick,
-          onShareClick = screenModel::onShareClick,
-          onImageClick = screenModel::onImageClick,
+          onPathSectionClick = viewModel::onPathSectionClick,
+          onLocationClick = viewModel::onLocationClick,
+          onShowAllImagesClick = viewModel::onShowAllImagesClick,
+          onBookmarkClick = viewModel::onBookmarkClick,
+          onShareClick = viewModel::onShareClick,
+          onImageClick = viewModel::onImageClick,
         )
 
         is ClimbViewState.Loading -> Loading(

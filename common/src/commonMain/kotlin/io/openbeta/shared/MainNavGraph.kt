@@ -2,27 +2,61 @@ package io.openbeta.shared
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import cafe.adriel.voyager.navigator.CurrentScreen
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.gallery.GalleryScreen
+import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.search.SearchScreen
 import io.openbeta.navigation.NavEvent
 import io.openbeta.navigation.Navigator
+import io.openbeta.navigation.util.showDialog
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.koin.compose.koinInject
-import cafe.adriel.voyager.navigator.Navigator as VoyagerNavigator
 
 @Composable
-internal fun MainNavGraph(navigator: Navigator = koinInject()) {
-  VoyagerNavigator(SearchScreen()) { voyagerNavigator ->
-    CurrentScreen()
-
-    LaunchedEffect("navigation") {
-      navigator.navEvents.onEach {
-        when (it) {
-          is NavEvent.Navigate -> voyagerNavigator.push(it.screen)
-          is NavEvent.PopBackstack -> voyagerNavigator.pop()
-        }
-      }.launchIn(this)
+internal fun MainNavGraph(
+  navigator: Navigator = koinInject(),
+  navController: NavHostController = rememberNavController(),
+) {
+  NavHost(
+    navController = navController,
+    startDestination = SearchScreen(),
+  ) {
+    composable<SearchScreen> { backStackEntry ->
+      val screen = backStackEntry.toRoute<SearchScreen>()
+      screen.Content()
     }
+    composable<AreaScreen> { backStackEntry ->
+      val screen = backStackEntry.toRoute<AreaScreen>()
+      screen.Content()
+    }
+    composable<ClimbScreen> { backStackEntry ->
+      val screen = backStackEntry.toRoute<ClimbScreen>()
+      screen.Content()
+    }
+    composable<ImageViewerScreen> { backStackEntry ->
+      val screen = backStackEntry.toRoute<ImageViewerScreen>()
+      screen.Content()
+    }
+    composable<GalleryScreen> { backStackEntry ->
+      val screen = backStackEntry.toRoute<GalleryScreen>()
+      screen.Content()
+    }
+  }
+
+  LaunchedEffect("navigation") {
+    navigator.navEvents.onEach {
+      when (it) {
+        is NavEvent.Navigate -> navController.navigate(it.screen)
+        is NavEvent.ShowDialog -> navController.showDialog(it.dialog)
+        is NavEvent.PopBackstack -> navController.popBackStack()
+      }
+    }.launchIn(this)
   }
 }

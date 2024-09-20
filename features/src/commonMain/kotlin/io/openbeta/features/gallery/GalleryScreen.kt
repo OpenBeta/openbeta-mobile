@@ -26,33 +26,35 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.koin.koinScreenModel
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.features.common.ImagePlaceholder
+import io.openbeta.navigation.Screen
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.serialization.Serializable
+import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 private const val CROSS_FADE_DURATION_MS = 200
 
-internal data class GalleryScreen(
+@Serializable
+data class GalleryScreen(
   private val urls: ArrayList<String>,
 ) : Screen {
 
   @Composable
   override fun Content() {
-    val screenModel = koinScreenModel<GalleryScreenModel> {
+    val viewModel = koinViewModel<GalleryViewModel> {
       parametersOf(GalleryScreenArgs(urls))
     }
-    val viewState by screenModel.viewState.collectAsStateWithLifecycle()
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
     GalleryScreenContent(
       urls = viewState.urls,
-      onBackClick = screenModel::onBackClick,
-      onImageClick = screenModel::onImageClick,
+      onBackClick = viewModel::onBackClick,
+      onImageClick = viewModel::onImageClick,
     )
   }
 }

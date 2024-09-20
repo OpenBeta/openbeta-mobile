@@ -50,11 +50,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.koin.koinScreenModel
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.ErrorPlaceholder
+import io.openbeta.navigation.Screen
+import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
@@ -65,27 +65,29 @@ import openbeta.features.generated.resources.search_screen_climbs_header
 import openbeta.features.generated.resources.search_screen_no_results_message
 import openbeta.features.generated.resources.search_screen_search_placeholder
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
+@Serializable
 class SearchScreen : Screen {
 
   @Composable
   override fun Content() {
-    val screenModel = koinScreenModel<SearchScreenModel>()
-    val viewState by screenModel.viewState.collectAsStateWithLifecycle()
+    val viewModel = koinViewModel<SearchViewModel>()
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
     SearchScreenContent(
       viewState = viewState,
-      onSearchQueryChange = screenModel::onSearchQueryChange,
-      onSearchExpandedChange = screenModel::onSearchExpandedChange,
-      onBackClick = screenModel::onBackClick,
-      onClearClick = screenModel::onClearClick,
-      onSearch = screenModel::onSearch,
-      onAreaFilterClick = screenModel::onAreaFilterClick,
-      onClimbFilterClick = screenModel::onClimbFilterClick,
-      onAreaSearchResultClick = screenModel::onAreaSearchResultClick,
-      onClimbSearchResultClick = screenModel::onClimbSearchResultClick,
-      onSearchHistoryEntryClick = screenModel::onSearchHistoryEntryClick,
-      onRetryClick = screenModel::onRetryClick,
+      onSearchQueryChange = viewModel::onSearchQueryChange,
+      onSearchExpandedChange = viewModel::onSearchExpandedChange,
+      onBackClick = viewModel::onBackClick,
+      onClearClick = viewModel::onClearClick,
+      onSearch = viewModel::onSearch,
+      onAreaFilterClick = viewModel::onAreaFilterClick,
+      onClimbFilterClick = viewModel::onClimbFilterClick,
+      onAreaSearchResultClick = viewModel::onAreaSearchResultClick,
+      onClimbSearchResultClick = viewModel::onClimbSearchResultClick,
+      onSearchHistoryEntryClick = viewModel::onSearchHistoryEntryClick,
+      onRetryClick = viewModel::onRetryClick,
     )
   }
 }
