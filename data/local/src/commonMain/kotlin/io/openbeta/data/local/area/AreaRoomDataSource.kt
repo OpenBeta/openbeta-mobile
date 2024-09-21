@@ -24,7 +24,7 @@ internal class AreaRoomDataSource(
   }
 
   override suspend fun putArea(area: Area) = try {
-    areaDao.insertOneArea(area)
+    areaDao.putArea(area)
 
     Result.success(Unit)
   } catch (e: SQLiteException) {

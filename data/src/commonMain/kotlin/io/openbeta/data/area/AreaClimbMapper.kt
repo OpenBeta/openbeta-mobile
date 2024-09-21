@@ -1,6 +1,6 @@
 package io.openbeta.data.area
 
-import io.openbeta.data.climb.toDomainModel
+import io.openbeta.data.climb.toGradeString
 import io.openbeta.data.climb.toDomainModels
 import kotlinx.collections.immutable.toImmutableList
 import kotlin.jvm.JvmName
@@ -13,7 +13,7 @@ internal fun List<RemoteArea.Climb?>.toDomainModels() = filterNotNull()
 
 internal fun RemoteArea.Climb.toDomainModel() = Area.Climb(
   id = uuid,
-  grade = grades?.gradesFragment?.toDomainModel(type.typeFragment.bouldering == true),
+  grade = grades?.gradesFragment?.toGradeString(type.typeFragment.bouldering == true),
   name = name,
   types = type.typeFragment.toDomainModels(),
   numberOfPitches = pitches?.count() ?: 1,

@@ -69,8 +69,11 @@ internal class AreaViewModel(
     TODO("Not implemented")
   }
 
-  fun onDownloadClick() {
-    TODO("Not implemented")
+  fun onDownloadClick() = viewModelScope.launch {
+    areaRepository.downloadArea(args.id)
+      .onFailure {
+        // TODO: Show snackbar
+      }
   }
 
   fun onShareClick() {
