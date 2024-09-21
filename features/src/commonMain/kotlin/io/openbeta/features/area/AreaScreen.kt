@@ -60,7 +60,6 @@ import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.Images
 import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
-import io.openbeta.features.common.YdsGradeChart
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable

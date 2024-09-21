@@ -5,7 +5,6 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import io.openbeta.data.local.climb.Climb
-import io.openbeta.data.local.climb.Grades
 import io.openbeta.data.local.climb.Location
 
 @Entity(tableName = "areas")
@@ -23,7 +22,6 @@ data class Area(
   val location: Location,
   @Embedded
   val climbCount: ClimbCount,
-  val totalClimbs: Int,
   val media: List<String>,
 ) {
 
@@ -44,8 +42,7 @@ data class Area(
   data class Climb(
     val id: String,
     val name: String,
-    @Embedded
-    val grades: Grades,
+    val grade: String?,
     val types: List<String>,
     val numberOfPitches: Int,
   )

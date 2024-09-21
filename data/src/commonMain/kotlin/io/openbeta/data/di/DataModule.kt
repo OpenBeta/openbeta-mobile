@@ -43,6 +43,7 @@ val dataModule = module {
   single {
     DefaultAreaRepository(
       remoteDataSource = get<AreaRemoteDataSource>(),
+      localDataSource = get<AreaLocalDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind AreaRepository::class

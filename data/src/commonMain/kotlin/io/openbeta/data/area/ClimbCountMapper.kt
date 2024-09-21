@@ -18,3 +18,11 @@ internal fun LocalArea.ClimbCount.toDomainModel() = Area.ClimbCount(
   tr = tr,
   bouldering = bouldering,
 )
+
+internal fun RemoteArea.getClimbCountLocalModel() = LocalArea.ClimbCount(
+  total = totalClimbs,
+  sport = aggregate?.byDiscipline?.sport?.total ?: 0,
+  trad = aggregate?.byDiscipline?.trad?.total ?: 0,
+  tr = aggregate?.byDiscipline?.tr?.total ?: 0,
+  bouldering = aggregate?.byDiscipline?.bouldering?.total ?: 0,
+)

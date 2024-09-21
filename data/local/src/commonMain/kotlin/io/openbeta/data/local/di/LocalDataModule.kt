@@ -4,8 +4,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.room.RoomDatabase
-import androidx.sqlite.SQLiteDriver
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.openbeta.data.local.area.AreaDao
 import io.openbeta.data.local.area.AreaLocalDataSource
 import io.openbeta.data.local.area.AreaRoomDataSource
@@ -39,12 +37,9 @@ val localDataModule = module {
 
   singleOf(::SearchHistoryDataStore) bind SearchHistoryDataSource::class
 
-  singleOf(::BundledSQLiteDriver) bind SQLiteDriver::class
-
   single<OpenBetaDataBase> {
     get<RoomDatabase.Builder<OpenBetaDataBase>>()
       .fallbackToDestructiveMigrationOnDowngrade(true)
-      .setDriver(get<SQLiteDriver>())
       .setQueryCoroutineContext(get<CoroutineContext>(IoContext))
       .build()
   }

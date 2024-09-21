@@ -50,6 +50,21 @@ inline fun <R, T> Result<T>.map(transform: (value: T) -> R): Result<R> = when (t
 }
 
 /**
+ * Transforms the value contained in this [Result] if it is successful. If the [Result] is a
+ * [Result.Failure], it will return the failure as is, preserving the error state.
+ *
+ * This function is useful for chaining operations that may each result in a failure,
+ * allowing you to handle errors in a clean and functional manner.
+ *
+ * @param transform the transformation function
+ * @return the transformed [Result]
+ */
+inline fun <R, T> Result<T>.flatMap(transform: (value: T) -> Result<R>): Result<R> = when (this) {
+  is Result.Success -> transform(value)
+  is Result.Failure -> Result.failure(error)
+}
+
+/**
  * Performs the given [action] on the encapsulated error if this [Result] is [Result.Failure].
  *
  * This function returns the original [Result] unchanged.

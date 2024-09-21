@@ -1,17 +1,17 @@
 package io.openbeta.data.area
 
-import io.openbeta.data.climb.Type
-import io.openbeta.data.climb.toDomainModel
 import io.openbeta.data.climb.toTypes
 import io.openbeta.data.location.getLocationDomainModel
+import io.openbeta.data.location.getLocationLocalModel
 import io.openbeta.data.location.toDomainModel
 import io.openbeta.data.media.getMediaUrl
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlin.jvm.JvmName
+import io.openbeta.data.local.area.Area as LocalArea
 import io.openbeta.data.local.area.Area.Climb as LocalClimb
-import io.openbeta.data.local.area.AreaWithClimbsAndChildren as LocalArea
+import io.openbeta.data.local.area.AreaWithClimbsAndChildren as LocalAreaWithClimbsAndChildren
 import io.openbeta.data.local.area.Child as LocalChild
 import io.openbeta.data.remote.AreaQuery.Area as RemoteArea
 import io.openbeta.data.remote.AreaQuery.Child as RemoteAreaChild
@@ -44,7 +44,7 @@ private fun RemoteAreaChild.toDomainModel() = Area.Child(
   numberOfChildren = children?.filterNotNull()?.count() ?: 0,
 )
 
-internal fun LocalArea.toDomainModel() = Area(
+internal fun LocalAreaWithClimbsAndChildren.toDomainModel() = Area(
   id = area.id,
   metadata = area.metadata.toDomainModel(),
   name = area.name,
@@ -78,7 +78,24 @@ private fun List<LocalClimb>.toDomainModels() = map { it.toDomainModel() }
 private fun LocalClimb.toDomainModel() = Area.Climb(
   id = id,
   name = name,
-  grade = grades.toDomainModel(types.contains(Type.BOULDERING.toString())),
+  grade = grade,
   types = types.toTypes(),
   numberOfPitches = numberOfPitches,
+)
+
+internal fun RemoteArea.toLocalModel() = LocalArea(
+  id = uuid,
+  metadata = getMetadataLocalModel(),
+  name = areaName,
+  description = content?.description ?: "",
+  path = pathTokens.filterNotNull()
+    .toImmutableList(),
+  ancestorIds = ancestors.filterNotNull()
+    .toImmutableList(),
+  gradeMap = getGradeMap(),
+  location = metadata.getLocationLocalModel(),
+  climbCount = getClimbCountLocalModel(),
+  media = media?.mapNotNull { it?.mediaFragment?.getMediaUrl() }
+    ?.toImmutableList()
+    ?: persistentListOf(),
 )
