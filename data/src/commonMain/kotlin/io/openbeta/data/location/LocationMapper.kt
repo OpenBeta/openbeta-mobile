@@ -13,6 +13,15 @@ internal fun RemoteClimbMetadata.getLocationDomainModel(): Location? {
   )
 }
 
+internal fun RemoteClimbMetadata.getLocationLocalModel(): LocalLocation? {
+  if (lat == null || lng == null) return null
+
+  return LocalLocation(
+    latitude = lat!!,
+    longitude = lng!!,
+  )
+}
+
 internal fun RemoteAreaMetadata.getLocationDomainModel() = Location(
   latitude = lat,
   longitude = lng,
@@ -21,4 +30,9 @@ internal fun RemoteAreaMetadata.getLocationDomainModel() = Location(
 internal fun LocalLocation.toDomainModel() = Location(
   latitude = latitude,
   longitude = longitude,
+)
+
+internal fun RemoteAreaMetadata.getLocationLocalModel() = LocalLocation(
+  latitude = lat,
+  longitude = lng,
 )

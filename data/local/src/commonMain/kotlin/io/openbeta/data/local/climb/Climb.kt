@@ -19,20 +19,19 @@ data class Climb(
   val ancestorIds: List<String>,
   @Embedded
   val description: Description,
-  val length: Int,
+  val length: Int?,
   val boltCount: Int?,
   val fa: String,
   val types: List<String>,
-  @Embedded
-  val grades: Grades?,
+  val grade: String?,
   val numberOfPitches: Int,
   val media: List<String>,
 ) {
 
   data class MetaData(
     val leftRightIndex: Int?,
-    val createdAt: Long,
-    val updatedAt: Long,
+    val createdAt: Long?,
+    val updatedAt: Long?,
   )
 
   data class Description(
@@ -41,11 +40,6 @@ data class Climb(
     val protection: String,
   )
 }
-
-data class Grades(
-  val yds: String?,
-  val vScale: String?,
-)
 
 data class Location(
   val latitude: Double,

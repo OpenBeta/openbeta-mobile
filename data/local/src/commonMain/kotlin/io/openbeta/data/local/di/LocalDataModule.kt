@@ -8,6 +8,8 @@ import io.openbeta.data.local.area.AreaDao
 import io.openbeta.data.local.area.AreaLocalDataSource
 import io.openbeta.data.local.area.AreaRoomDataSource
 import io.openbeta.data.local.climb.ClimbDao
+import io.openbeta.data.local.climb.ClimbLocalDataSource
+import io.openbeta.data.local.climb.ClimbRoomDataSource
 import io.openbeta.data.local.db.OpenBetaDataBase
 import io.openbeta.data.local.search.SearchHistoryDataSource
 import io.openbeta.data.local.search.SearchHistoryDataStore
@@ -49,4 +51,6 @@ val localDataModule = module {
   single<ClimbDao> { get<OpenBetaDataBase>().climbDao }
 
   singleOf(::AreaRoomDataSource) bind AreaLocalDataSource::class
+
+  singleOf(::ClimbRoomDataSource) bind ClimbLocalDataSource::class
 }

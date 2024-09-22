@@ -129,3 +129,19 @@ inline fun <T1, T2, R> Result<T1>.combine(
 
   return Result.success(transform((this as Result.Success).value, (result as Result.Success).value))
 }
+
+/**
+ * Combines this [Result] with another [result] with no transform and ignores the result.
+ *
+ * This function is useful for handling the errors from multiple [Result]s when you don't care about
+ * the value of the [Result]s
+ *
+ * @param result the other [Result] to combine
+ */
+@Suppress("ReturnCount")
+fun <T1, T2> Result<T1>.combineIgnoringResult(result: Result<T2>): Result<Unit> {
+  (this as? Result.Failure)?.let { return Result.failure(it.error) }
+  (result as? Result.Failure)?.let { return Result.failure(it.error) }
+
+  return Result.success(Unit)
+}
