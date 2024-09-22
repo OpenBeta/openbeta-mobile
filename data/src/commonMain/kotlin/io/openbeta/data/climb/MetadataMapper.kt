@@ -12,6 +12,12 @@ internal fun RemoteClimb.getMetadataDomainModel() = Climb.Metadata(
 
 internal fun LocalClimb.MetaData.toDomainModel() = Climb.Metadata(
   leftRightIndex = leftRightIndex,
-  createdAt = createdAt.toLocalDate(),
-  updatedAt = updatedAt.toLocalDate(),
+  createdAt = createdAt?.toLocalDate(),
+  updatedAt = updatedAt?.toLocalDate(),
+)
+
+internal fun RemoteClimb.getMetadataLocalModel() = LocalClimb.MetaData(
+  leftRightIndex = metadata.leftRightIndex,
+  createdAt = (authorMetadata.authorMetadataFragment.createdAt as? Long),
+  updatedAt = (authorMetadata.authorMetadataFragment.updatedAt as? Long),
 )

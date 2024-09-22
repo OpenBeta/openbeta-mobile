@@ -16,7 +16,7 @@ internal fun RemotePitch.toDomainModel() = Pitch(
   description = description ?: "",
   length = length,
   boltCount = boltsCount,
-  grade = grades?.gradesFragment?.toDomainModel(false),
+  grade = grades?.gradesFragment?.toGradeString(false),
   types = type?.typeFragment?.toDomainModels(),
 )
 
@@ -29,6 +29,21 @@ internal fun LocalPitch.toDomainModel() = Pitch(
   description = description,
   length = length,
   boltCount = boltCount,
-  grade = grades?.toDomainModel(false),
-  types = type?.toTypes(),
+  grade = grade,
+  types = types?.toTypes(),
+)
+
+@JvmName("remotePitchesToDomainModels")
+internal fun List<RemotePitch?>?.toLocalModels(climbId: String) = this?.mapNotNull {
+  it?.toLocalModel(climbId)
+} ?: emptyList()
+
+internal fun RemotePitch.toLocalModel(climbId: String) = LocalPitch(
+  climbId = climbId,
+  pitchNumber = pitchNumber,
+  description = description ?: "",
+  length = length,
+  boltCount = boltsCount,
+  grade = grades?.gradesFragment?.toGradeString(false),
+  types = type?.typeFragment?.toLocalModels(),
 )

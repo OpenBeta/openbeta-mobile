@@ -2,6 +2,7 @@ package io.openbeta.data.local.climb
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy.Companion.REPLACE
 import androidx.room.Query
 import androidx.room.Transaction
 
@@ -16,12 +17,12 @@ internal interface ClimbDao {
   @Query("SELECT * FROM climbs WHERE id = :id")
   suspend fun getClimbById(id: String): ClimbWithPitches?
 
-  @Insert
-  suspend fun insertAllClimbs(climb: List<Climb>)
+  @Insert(onConflict = REPLACE)
+  suspend fun putClimbs(climb: List<Climb>)
 
-  @Insert
-  suspend fun insertClimb(climb: Climb)
+  @Insert(onConflict = REPLACE)
+  suspend fun putClimb(climb: Climb)
 
-  @Insert
-  suspend fun insertPitches(pitches: List<Pitch>)
+  @Insert(onConflict = REPLACE)
+  suspend fun putPitches(pitches: List<Pitch>)
 }

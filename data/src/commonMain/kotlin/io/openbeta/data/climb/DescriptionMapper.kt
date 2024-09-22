@@ -14,3 +14,9 @@ internal fun LocalClimb.Description.toDomainModel() = Climb.Description(
   location = location,
   protection = protection,
 )
+
+internal fun RemoteClimb.getDescriptionLocalModel() = LocalClimb.Description(
+  general = content.description ?: "",
+  location = content.location ?: "",
+  protection = content.protection ?: "",
+)
