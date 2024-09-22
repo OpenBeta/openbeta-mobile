@@ -8,13 +8,15 @@ import kotlin.reflect.KProperty
  */
 class LogDelegate<T : Any> {
 
-  private var logger: Logger? = null
+  private val loggerMap = mutableMapOf<String, Logger>()
 
   operator fun getValue(
     thisRef: T,
     property: KProperty<*>,
-  ) = logger ?: Logger.withTag(thisRef::class.simpleName ?: "")
-    .also { logger = it }
+  ): Logger {
+    val className = thisRef::class.simpleName ?: ""
+    return loggerMap.getOrPut(className) { Logger.withTag(className) }
+  }
 }
 
 val <T : Any> T.log: Logger by LogDelegate<T>()
