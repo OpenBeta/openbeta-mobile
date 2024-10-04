@@ -7,6 +7,7 @@ import io.openbeta.data.area.AreaRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
@@ -98,9 +99,15 @@ internal class AreaViewModel(
     TODO("Launch maps with area coordinates")
   }
 
-  fun onOrganizationClick(organization: Area.Organization) {
-    TODO("Navigate to organization screen")
-  }
+  fun onOrganizationClick(organization: Area.Organization) = navigator.navigate(
+    OrganizationDialog(
+      name = organization.name,
+      websiteUrl = organization.website,
+      description = organization.description,
+      facebookUrl = organization.facebookUrl,
+      instagramUrl = organization.instagramUrl,
+    ),
+  )
 
   fun onFilterClimbsClick() {
     TODO("Not implemented")
