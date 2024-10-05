@@ -5,12 +5,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.features.search.SearchScreen
 import io.openbeta.navigation.NavEvent
 import io.openbeta.navigation.Navigator
@@ -47,6 +49,10 @@ internal fun MainNavGraph(
     composable<GalleryScreen> { backStackEntry ->
       val screen = backStackEntry.toRoute<GalleryScreen>()
       screen.Content()
+    }
+    dialog<OrganizationDialog> { backStackEntry ->
+      val dialog = backStackEntry.toRoute<OrganizationDialog>()
+      dialog.Content()
     }
   }
 
