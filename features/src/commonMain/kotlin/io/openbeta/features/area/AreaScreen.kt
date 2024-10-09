@@ -87,6 +87,7 @@ import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.common_share_button_label
 import openbeta.features.generated.resources.common_urls_open_beta
+import openbeta.features.generated.resources.common_urls_open_beta_no_scheme
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
@@ -530,9 +531,10 @@ private fun DescriptionPlaceholder() {
     append(" ")
 
     val openBetaUrl = stringResource(Res.string.common_urls_open_beta)
+    val openBetaUrlNoScheme = stringResource(Res.string.common_urls_open_beta_no_scheme)
     underline {
       url(openBetaUrl) {
-        append(openBetaUrl)
+        append(openBetaUrlNoScheme)
       }
       append("!")
     }

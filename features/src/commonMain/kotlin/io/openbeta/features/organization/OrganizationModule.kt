@@ -1,6 +1,7 @@
 package io.openbeta.features.organization
 
 import io.openbeta.navigation.Navigator
+import io.openbeta.ui.common.web.WebLauncher
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -10,6 +11,7 @@ internal val organizationModule = module {
     OrganizationViewModel(
       args = parameters.get<OrganizationScreenArgs>(),
       navigator = get<Navigator>(),
+      webLauncher = get<WebLauncher>(),
     )
   }
 }

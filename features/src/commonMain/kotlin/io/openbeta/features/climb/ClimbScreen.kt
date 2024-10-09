@@ -58,6 +58,7 @@ import openbeta.features.generated.resources.climb_screen_show_all_images_button
 import openbeta.features.generated.resources.common_bookmark_button_label
 import openbeta.features.generated.resources.common_share_button_label
 import openbeta.features.generated.resources.common_urls_open_beta
+import openbeta.features.generated.resources.common_urls_open_beta_no_scheme
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -522,9 +523,10 @@ private fun DescriptionPlaceholder() {
     append(" ")
 
     val openBetaUrl = stringResource(Res.string.common_urls_open_beta)
+    val openBetaUrlNoScheme = stringResource(Res.string.common_urls_open_beta_no_scheme)
     underline {
       url(openBetaUrl) {
-        append(openBetaUrl)
+        append(openBetaUrlNoScheme)
       }
       append("!")
     }
