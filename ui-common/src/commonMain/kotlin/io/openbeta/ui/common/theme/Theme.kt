@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 @Composable
 fun OpenBetaTheme(content: @Composable () -> Unit) = MaterialTheme(
   colorScheme = openBetaColorScheme(),
+  typography = OpenBetaTypography(),
   content = content,
 )
 

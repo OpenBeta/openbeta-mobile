@@ -20,6 +20,7 @@ kotlin {
         api(compose.runtime)
         api(libs.kotlin.stdlib)
 
+        implementation(compose.components.resources)
         implementation(compose.foundation)
         implementation(compose.material3)
         implementation(compose.ui)
