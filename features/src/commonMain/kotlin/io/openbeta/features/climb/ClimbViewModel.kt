@@ -8,6 +8,7 @@ import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.navigation.Navigator
+import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
@@ -20,6 +21,7 @@ internal class ClimbViewModel(
   args: ClimbScreenArgs,
   private val climbRepository: ClimbRepository,
   private val navigator: Navigator,
+  private val mapLauncher: MapLauncher,
 ) : ViewModel() {
 
   private val _viewState = MutableStateFlow<ClimbViewState>(
@@ -74,7 +76,11 @@ internal class ClimbViewModel(
 
   fun onLocationClick() = (viewState.value as? ClimbViewState.Content)?.run {
     val location = climb.location ?: return@run
-    TODO("Launch map with climb location")
+
+    mapLauncher.openMap(
+      location = location,
+      name = climb.name,
+    )
   }
 
   fun onShowAllImagesClick() = (viewState.value as? ClimbViewState.Content)?.run {
