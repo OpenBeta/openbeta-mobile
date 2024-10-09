@@ -3,6 +3,7 @@ package io.openbeta.shared.di
 import io.openbeta.data.di.dataModule
 import io.openbeta.features.di.featuresModule
 import io.openbeta.navigation.di.navigationModule
+import io.openbeta.ui.common.di.commonUiModule
 import io.openbeta.util.coroutines.di.coroutinesModule
 import org.koin.dsl.module
 
@@ -13,5 +14,6 @@ val appModule = module {
     featuresModule,
     navigationModule,
     coroutinesModule,
+    commonUiModule,
   )
 }

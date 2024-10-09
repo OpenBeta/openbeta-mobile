@@ -2,12 +2,14 @@ package io.openbeta.features.organization
 
 import androidx.lifecycle.ViewModel
 import io.openbeta.navigation.Navigator
+import io.openbeta.ui.common.web.WebLauncher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 internal class OrganizationViewModel(
   args: OrganizationScreenArgs,
   private val navigator: Navigator,
+  private val webLauncher: WebLauncher,
 ) : ViewModel() {
 
   private val _viewState = MutableStateFlow(
@@ -23,12 +25,12 @@ internal class OrganizationViewModel(
 
   fun onFacebookClick() {
     val url = requireNotNull(viewState.value.facebookUrl)
-    TODO("Launch webpage")
+    webLauncher.openUrl(url)
   }
 
   fun onInstagramClick() {
     val url = requireNotNull(viewState.value.instagramUrl)
-    TODO("Launch webpage")
+    webLauncher.openUrl(url)
   }
 
   fun onDismissRequest() = navigator.popBackStack()
