@@ -9,6 +9,7 @@ import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.navigation.Navigator
+import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -21,6 +22,7 @@ import kotlinx.coroutines.launch
 internal class AreaViewModel(
   private val args: AreaScreenArgs,
   private val areaRepository: AreaRepository,
+  private val mapLauncher: MapLauncher,
   private val navigator: Navigator,
 ) : ViewModel() {
 
@@ -96,7 +98,10 @@ internal class AreaViewModel(
   }
 
   fun onLocationClick() = (viewState.value as? AreaViewState.Content)?.run {
-    TODO("Launch maps with area coordinates")
+    mapLauncher.openMap(
+      location = area.location,
+      name = area.name,
+    )
   }
 
   fun onOrganizationClick(organization: Area.Organization) = navigator.navigate(

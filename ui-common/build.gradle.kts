@@ -23,6 +23,8 @@ kotlin {
         api(libs.kotlin.stdlib)
         api(libs.koin.core)
 
+        implementation(project(":data"))
+        implementation(project(":util:common"))
         implementation(compose.components.resources)
         implementation(compose.foundation)
         implementation(compose.material3)
