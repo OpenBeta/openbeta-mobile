@@ -17,8 +17,11 @@ kotlin {
   sourceSets {
     commonMain {
       dependencies {
+        api(project.dependencies.platform(libs.koin.bom))
+
         api(compose.runtime)
         api(libs.kotlin.stdlib)
+        api(libs.koin.core)
 
         implementation(compose.components.resources)
         implementation(compose.foundation)
