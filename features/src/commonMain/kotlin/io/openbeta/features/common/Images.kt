@@ -3,7 +3,6 @@ package io.openbeta.features.common
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrokenImage
@@ -35,14 +34,12 @@ internal fun Images(
   onImageClick: (Int) -> Unit,
 ) = if (urls.isEmpty()) {
   ImagePlaceholder(
-    modifier = modifier
-      .padding(horizontal = 8.dp),
+    modifier = modifier,
   )
 } else if (urls.size == 1) {
   // Carousel with one item looks odd, so we use a normal AsyncImage here.
   SubcomposeAsyncImage(
     modifier = modifier
-      .padding(horizontal = 8.dp)
       .clip(RoundedCornerShape(32.dp))
       .clickable { onImageClick(0) },
     model = urls.first(),
@@ -70,8 +67,7 @@ internal fun Images(
   )
   HorizontalMultiBrowseCarousel(
     modifier = modifier
-      .height(250.dp)
-      .padding(horizontal = 8.dp),
+      .height(250.dp),
     state = carouselState,
     preferredItemWidth = 300.dp,
     itemSpacing = 8.dp,
