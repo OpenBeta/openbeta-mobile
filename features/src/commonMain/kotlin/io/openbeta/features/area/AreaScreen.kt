@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -51,9 +53,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
-import androidx.constraintlayout.compose.Visibility
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.area.Area
 import io.openbeta.features.common.ErrorPlaceholder
@@ -224,86 +223,57 @@ internal fun Content(
   onAreaClick: (String) -> Unit,
   onShowAllImagesClick: () -> Unit,
   onImageClick: (Int) -> Unit,
-) = ConstraintLayout(
+) = Column(
   modifier = modifier
+    .padding(vertical = 16.dp)
     .fillMaxWidth(),
 ) {
-  val (
-    image,
-    metadataCard,
-    showAllImages,
-    ydsChartHeader,
-    ydsChart,
-    vScaleChartHeader,
-    vScaleChart,
-    description,
-    buttonRow,
-    organizations,
-    listContent,
-  ) = createRefs()
-
   Images(
     modifier = Modifier
-      .constrainAs(image) {
-        top.linkTo(
-          anchor = parent.top,
-          margin = 16.dp,
-        )
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-        width = Dimension.fillToConstraints
-      }
-      .heightIn(
-        min = 250.dp,
-        max = 250.dp,
+      .padding(
+        start = 16.dp,
+        end = 16.dp,
       )
-      .padding(horizontal = 8.dp),
+      .fillMaxWidth()
+      .height(250.dp),
     urls = area.media,
     onImageClick = { onImageClick(it) },
   )
 
-  MetadataCard(
-    modifier = Modifier
-      .constrainAs(metadataCard) {
-        start.linkTo(parent.start)
-        top.linkTo(image.bottom)
-      }
+  Row(
+    modifier = Modifier.fillMaxWidth()
+      .wrapContentHeight()
       .padding(
-        top = 16.dp,
         start = 16.dp,
-        end = 16.dp,
-      )
-      .wrapContentWidth(),
-    location = area.location,
-    createdAt = area.metadata.createdAt.monthYearFormat(),
-    updatedAt = area.metadata.updatedAt.monthYearFormat(),
-    onLocationClick = { onLocationClick() },
-    firstAscent = null,
-  )
-
-  TextButton(
-    modifier = Modifier
-      .constrainAs(showAllImages) {
-        top.linkTo(image.bottom)
-        end.linkTo(parent.end)
-
-        visibility = if (area.media.size >= MIN_GALLERY_IMAGE) Visibility.Visible else Visibility.Gone
-      }
-      .padding(
         end = 8.dp,
       ),
-    onClick = { onShowAllImagesClick() },
+    horizontalArrangement = Arrangement.SpaceBetween,
   ) {
-    Text(
-      text = stringResource(Res.string.area_screen_show_all_images_button_label),
+    MetadataCard(
+      modifier = Modifier
+        .wrapContentSize()
+        .padding(top = 16.dp)
+        .wrapContentWidth(),
+      location = area.location,
+      createdAt = area.metadata.createdAt.monthYearFormat(),
+      updatedAt = area.metadata.updatedAt.monthYearFormat(),
+      onLocationClick = { onLocationClick() },
+      firstAscent = null,
     )
+
+    if (area.media.size < MIN_GALLERY_IMAGE) return@Row
+
+    TextButton(
+      onClick = { onShowAllImagesClick() },
+    ) {
+      Text(
+        text = stringResource(Res.string.area_screen_show_all_images_button_label),
+      )
+    }
   }
 
   ButtonRow(
-    modifier = Modifier.constrainAs(buttonRow) {
-      top.linkTo(metadataCard.bottom)
-      start.linkTo(parent.start)
-    },
+    modifier = Modifier.wrapContentSize(),
     onBookmarkClick = { onBookmarkClick() },
     onDownloadClick = { onDownloadClick() },
     onShareClick = { onShareClick() },
@@ -311,14 +281,8 @@ internal fun Content(
 
   Text(
     modifier = Modifier
-      .constrainAs(ydsChartHeader) {
-        top.linkTo(
-          anchor = buttonRow.bottom,
-          margin = 8.dp,
-        )
-        start.linkTo(parent.start)
-      }
       .padding(
+        top = 8.dp,
         start = 16.dp,
       ),
     text = stringResource(
@@ -331,34 +295,19 @@ internal fun Content(
   // TODO: Placeholder for yds grade chart
   Box(
     modifier = Modifier
-      .constrainAs(ydsChart) {
-        top.linkTo(
-          anchor = ydsChartHeader.bottom,
-          margin = 4.dp,
-        )
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-
-        width = Dimension.fillToConstraints
-      }
-      .heightIn(
-        max = 100.dp,
-      )
+      .fillMaxWidth()
+      .height(100.dp)
       .padding(
-        horizontal = 16.dp,
+        top = 4.dp,
+        start = 16.dp,
+        end = 16.dp,
       ),
   )
 
   Text(
     modifier = Modifier
-      .constrainAs(vScaleChartHeader) {
-        top.linkTo(
-          anchor = ydsChart.bottom,
-          margin = 16.dp,
-        )
-        start.linkTo(parent.start)
-      }
       .padding(
+        top = 8.dp,
         start = 16.dp,
       ),
     text = stringResource(
@@ -371,33 +320,18 @@ internal fun Content(
   // TODO: Placeholder for vscale grade chart
   Box(
     modifier = Modifier
-      .constrainAs(vScaleChart) {
-        top.linkTo(
-          anchor = vScaleChartHeader.bottom,
-          margin = 4.dp,
-        )
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-
-        width = Dimension.fillToConstraints
-      }
-      .heightIn(
-        max = 100.dp,
-      )
+      .fillMaxWidth()
+      .height(100.dp)
       .padding(
-        horizontal = 16.dp,
+        top = 4.dp,
+        start = 16.dp,
+        end = 16.dp,
       ),
   )
 
   Description(
     modifier = Modifier
-      .constrainAs(description) {
-        top.linkTo(vScaleChart.bottom)
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-
-        width = Dimension.fillToConstraints
-      }
+      .fillMaxWidth()
       .padding(
         top = 8.dp,
         start = 16.dp,
@@ -406,34 +340,19 @@ internal fun Content(
     text = area.description,
   )
 
-  Organizations(
-    modifier = Modifier
-      .constrainAs(organizations) {
-        top.linkTo(description.bottom)
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-
-        width = Dimension.fillToConstraints
-        visibility = if (area.organizations.isEmpty()) Visibility.Gone else Visibility.Visible
-      }
-      .padding(top = 8.dp),
-    organizations = area.organizations,
-    onOrganizationClick = { onOrganizationClick(it) },
-  )
+  if (area.organizations.isNotEmpty()) {
+    Organizations(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(top = 8.dp),
+      organizations = area.organizations,
+      onOrganizationClick = { onOrganizationClick(it) },
+    )
+  }
 
   ListContent(
     modifier = Modifier
-      .constrainAs(listContent) {
-        top.linkTo(organizations.bottom)
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-        bottom.linkTo(
-          anchor = parent.bottom,
-          margin = 16.dp,
-        )
-
-        width = Dimension.fillToConstraints
-      }
+      .fillMaxWidth()
       .padding(top = 16.dp),
     area = area,
     onFilterClimbsClick = { onFilterClimbsClick() },
