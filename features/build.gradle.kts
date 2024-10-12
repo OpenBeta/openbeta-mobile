@@ -18,6 +18,7 @@ kotlin {
   sourceSets {
     androidMain.dependencies {
       implementation(compose.preview)
+      implementation(compose.uiTooling)
     }
     commonMain.dependencies {
       api(project(":data"))
