@@ -1,0 +1,101 @@
+package io.openbeta.features.common
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.dp
+import io.github.koalaplot.core.ChartLayout
+import io.github.koalaplot.core.bar.BarScope
+import io.github.koalaplot.core.bar.DefaultVerticalBar
+import io.github.koalaplot.core.bar.DefaultVerticalBarPlotEntry
+import io.github.koalaplot.core.bar.DefaultVerticalBarPosition
+import io.github.koalaplot.core.bar.VerticalBarPlot
+import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.xygraph.CategoryAxisModel
+import io.github.koalaplot.core.xygraph.IntLinearAxisModel
+import io.github.koalaplot.core.xygraph.TickPosition
+import io.github.koalaplot.core.xygraph.XYGraph
+import io.github.koalaplot.core.xygraph.rememberAxisStyle
+import kotlinx.collections.immutable.ImmutableMap
+
+@OptIn(ExperimentalKoalaPlotApi::class)
+@Composable
+internal fun GradeGraph(
+  modifier: Modifier = Modifier,
+  gradeToCountMap: ImmutableMap<String, Int>,
+) = ChartLayout(
+  modifier = modifier,
+) {
+  val xAxisLabels = remember(gradeToCountMap) { gradeToCountMap.keys.toList() }
+  val xAxisModel = remember(gradeToCountMap) {
+    CategoryAxisModel(
+      categories = gradeToCountMap.keys.toList(),
+    )
+  }
+  val yAxisModel = remember(gradeToCountMap) {
+    IntLinearAxisModel(
+      range = 0..(gradeToCountMap.values.maxOrNull() ?: 0),
+      allowPanning = false,
+      allowZooming = false,
+    )
+  }
+  val xAxisStyle = rememberAxisStyle(
+    color = MaterialTheme.colorScheme.secondary,
+    majorTickSize = 0.dp,
+    minorTickSize = 0.dp,
+    lineWidth = 1.dp,
+  )
+  val yAxisStyle = rememberAxisStyle(
+    color = Color.Transparent,
+    tickPosition = TickPosition.None,
+    majorTickSize = 0.dp,
+    minorTickSize = 0.dp,
+    lineWidth = 0.dp,
+  )
+  val graphEntries = remember(gradeToCountMap) { gradeToCountMap.toGraphEntries() }
+
+  XYGraph(
+    xAxisModel = xAxisModel,
+    yAxisModel = yAxisModel,
+    xAxisStyle = xAxisStyle,
+    xAxisLabels = { it.takeIf { xAxisLabels.indexOf(it) % 2 == 0 } ?: "" },
+    yAxisStyle = yAxisStyle,
+    yAxisLabels = { "" },
+    yAxisTitle = null,
+    horizontalMajorGridLineStyle = null,
+    horizontalMinorGridLineStyle = null,
+    verticalMajorGridLineStyle = null,
+    verticalMinorGridLineStyle = null,
+    panZoomEnabled = false,
+  ) {
+    VerticalBarPlot(
+      data = graphEntries,
+      bar = { VerticalBar() },
+    )
+  }
+}
+
+@Composable
+private fun BarScope.VerticalBar() = DefaultVerticalBar(
+  modifier = Modifier.fillMaxWidth(),
+  brush = SolidColor(MaterialTheme.colorScheme.secondary),
+  shape = RoundedCornerShape(
+    topStart = 4.dp,
+    topEnd = 4.dp,
+  ),
+)
+
+private fun Map<String, Int>.toGraphEntries() = map { (x, y) ->
+  DefaultVerticalBarPlotEntry(
+    x = x,
+    y = DefaultVerticalBarPosition(
+      yMin = 0,
+      yMax = y,
+    ),
+  )
+}

@@ -18,6 +18,7 @@ kotlin {
   sourceSets {
     androidMain.dependencies {
       implementation(compose.preview)
+      implementation(compose.uiTooling)
     }
     commonMain.dependencies {
       api(project(":data"))
@@ -45,6 +46,7 @@ kotlin {
       implementation(libs.coil.compose)
       implementation(libs.coil.compose.core)
       implementation(libs.coil.network.ktor)
+      implementation(libs.koalaplot.core)
       implementation(libs.vico.core)
       implementation(libs.vico.compose)
     }

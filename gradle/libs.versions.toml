@@ -16,6 +16,7 @@ compose-plugin = "1.7.0-rc01"
 dependency-analysis = "2.0.1"
 detekt = "1.23.6"
 kermit = "2.0.4"
+koalaplot = "0.6.0"
 koin = "4.0.0"
 kotlin = "2.0.20"
 kotlinx-collections-immutable = "0.3.7"
@@ -56,6 +57,7 @@ compose-gradlePlugin = { group = "org.jetbrains.compose", name = "org.jetbrains.
 dependencyAnalysis-gradlePlugin = { group = "com.autonomousapps.dependency-analysis", name = "com.autonomousapps.dependency-analysis.gradle.plugin", version.ref = "dependency-analysis" }
 detekt-gradlePlugin = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
 kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
+koalaplot-core = { group = "io.github.koalaplot", name = "koalaplot-core", version.ref = "koalaplot" }
 koin-android = { group = "io.insert-koin", name = "koin-android" }
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koin" }
 koin-compose = { group = "io.insert-koin", name = "koin-compose" }
