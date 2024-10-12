@@ -59,6 +59,8 @@ import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.Images
 import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
+import io.openbeta.features.common.VScaleGradeGraph
+import io.openbeta.features.common.YdsGradeGraph
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
@@ -279,55 +281,52 @@ internal fun Content(
     onShareClick = { onShareClick() },
   )
 
-  Text(
-    modifier = Modifier
-      .padding(
-        top = 8.dp,
-        start = 16.dp,
-      ),
-    text = stringResource(
-      resource = Res.string.area_screen_yds_header,
-      formatArgs = arrayOf(area.climbCount.roped),
-    ),
-    style = MaterialTheme.typography.titleMedium,
-  )
+  if (area.climbCount.roped >= 10) {
 
-  // TODO: Placeholder for yds grade chart
-  Box(
-    modifier = Modifier
-      .fillMaxWidth()
-      .height(100.dp)
-      .padding(
-        top = 4.dp,
-        start = 16.dp,
-        end = 16.dp,
+    Text(
+      modifier = Modifier
+        .padding(
+          top = 8.dp,
+          start = 16.dp,
+        ),
+      text = stringResource(
+        resource = Res.string.area_screen_yds_header,
+        formatArgs = arrayOf(area.climbCount.roped),
       ),
-  )
+      style = MaterialTheme.typography.titleMedium,
+    )
 
-  Text(
-    modifier = Modifier
-      .padding(
-        top = 8.dp,
-        start = 16.dp,
-      ),
-    text = stringResource(
-      resource = Res.string.area_screen_v_scale_header,
-      formatArgs = arrayOf(area.climbCount.bouldering),
-    ),
-    style = MaterialTheme.typography.titleMedium,
-  )
+    YdsGradeGraph(
+      modifier = Modifier
+        .fillMaxWidth()
+        .height(100.dp)
+        .padding(top = 4.dp),
+      gradeToCountMap = area.gradeMap,
+    )
+  }
 
-  // TODO: Placeholder for vscale grade chart
-  Box(
-    modifier = Modifier
-      .fillMaxWidth()
-      .height(100.dp)
-      .padding(
-        top = 4.dp,
-        start = 16.dp,
-        end = 16.dp,
+  if (area.climbCount.bouldering >= 10) {
+    Text(
+      modifier = Modifier
+        .padding(
+          top = 8.dp,
+          start = 16.dp,
+        ),
+      text = stringResource(
+        resource = Res.string.area_screen_v_scale_header,
+        formatArgs = arrayOf(area.climbCount.bouldering),
       ),
-  )
+      style = MaterialTheme.typography.titleMedium,
+    )
+
+    VScaleGradeGraph(
+      modifier = Modifier
+        .fillMaxWidth()
+        .height(100.dp)
+        .padding(top = 4.dp),
+      gradeToCountMap = area.gradeMap,
+    )
+  }
 
   Description(
     modifier = Modifier
