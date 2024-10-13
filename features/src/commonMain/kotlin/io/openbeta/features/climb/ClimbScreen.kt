@@ -1,11 +1,12 @@
 package io.openbeta.features.climb
 
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
@@ -30,6 +31,7 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
@@ -48,6 +50,7 @@ import io.openbeta.ui.common.compose.clickable
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
@@ -72,7 +75,6 @@ data class ClimbScreen(
   private val path: ArrayList<String>,
 ) : Screen {
 
-  @OptIn(ExperimentalMaterial3Api::class)
   @Composable
   override fun Content() {
     val viewModel = koinViewModel<ClimbViewModel> {
@@ -80,25 +82,16 @@ data class ClimbScreen(
     }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
-
-    Scaffold(
-      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-      topBar = {
-        TopAppBar(
-          onBackClick = viewModel::onBackClick,
-          scrollBehavior = scrollBehavior,
-        )
-      },
-    ) { padding ->
-
+    ClimbScreenScaffold(
+      scrollable = viewState is ClimbViewState.Content,
+      path = viewState.path,
+      name = viewState.name,
+      onBackClick = viewModel::onBackClick,
+      onPathSectionClick = viewModel::onPathSectionClick,
+    ) {
       when (val currentViewState = viewState) {
         is ClimbViewState.Content -> Content(
-          modifier = Modifier
-            .padding(top = padding.calculateTopPadding())
-            .verticalScroll(rememberScrollState()),
           climb = currentViewState.climb,
-          onPathSectionClick = viewModel::onPathSectionClick,
           onLocationClick = viewModel::onLocationClick,
           onShowAllImagesClick = viewModel::onShowAllImagesClick,
           onBookmarkClick = viewModel::onBookmarkClick,
@@ -106,63 +99,79 @@ data class ClimbScreen(
           onImageClick = viewModel::onImageClick,
         )
 
-        is ClimbViewState.Loading -> Loading(
-          modifier = Modifier.padding(top = padding.calculateTopPadding()),
-          viewState = currentViewState,
-        )
+        is ClimbViewState.Loading -> Loading()
 
-        ClimbViewState.Idle -> Unit
+        is ClimbViewState.Idle -> Unit
       }
     }
   }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun Loading(
-  modifier: Modifier = Modifier,
-  viewState: ClimbViewState.Loading,
-) = ConstraintLayout(
-  modifier = modifier.fillMaxSize(),
+internal fun ClimbScreenScaffold(
+  scrollable: Boolean,
+  path: ImmutableList<String>,
+  name: String,
+  onBackClick: () -> Unit,
+  onPathSectionClick: (String) -> Unit,
+  content: @Composable () -> Unit,
 ) {
-  val (path, name, loadingIndicator) = createRefs()
+  val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 
-  Path(
-    modifier = Modifier
-      .constrainAs(path) {
-        start.linkTo(parent.start)
-        top.linkTo(parent.top)
-      }
-      .padding(horizontal = 16.dp),
-    path = viewState.path,
-    onPathSectionClick = { },
-  )
-
-  Text(
-    modifier = Modifier
-      .constrainAs(name) {
-        start.linkTo(parent.start)
-        top.linkTo(path.bottom)
-      }
-      .padding(horizontal = 16.dp),
-    text = viewState.name,
-    style = MaterialTheme.typography.headlineMedium,
-  )
-
-  CircularProgressIndicator(
-    modifier = Modifier.constrainAs(loadingIndicator) {
-      top.linkTo(name.bottom)
-      start.linkTo(parent.start)
-      end.linkTo(parent.end)
-      bottom.linkTo(parent.bottom)
+  Scaffold(
+    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    topBar = {
+      TopAppBar(
+        onBackClick = { onBackClick() },
+        scrollBehavior = scrollBehavior,
+      )
     },
-  )
+  ) { padding ->
+    Column(
+      modifier = if (scrollable) {
+        Modifier.verticalScroll(rememberScrollState())
+      } else {
+        Modifier
+      },
+    ) {
+      Path(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(
+            top = padding.calculateTopPadding(),
+            start = 16.dp,
+            end = 16.dp,
+          ),
+        path = path,
+        onPathSectionClick = { onPathSectionClick(it) },
+      )
+
+      Text(
+        modifier = Modifier
+          .padding(horizontal = 16.dp),
+        text = name,
+        style = MaterialTheme.typography.headlineMedium,
+      )
+
+      content()
+    }
+  }
+}
+
+@Composable
+internal fun Loading(modifier: Modifier = Modifier) = Box(
+  modifier = modifier
+    .fillMaxSize(),
+  contentAlignment = Alignment.Center,
+) {
+  CircularProgressIndicator()
 }
 
 @Composable
 internal fun Content(
   modifier: Modifier = Modifier,
   climb: Climb,
-  onPathSectionClick: (String) -> Unit,
   onLocationClick: () -> Unit,
   onShowAllImagesClick: () -> Unit,
   onBookmarkClick: () -> Unit,
@@ -172,8 +181,6 @@ internal fun Content(
   modifier = modifier.fillMaxWidth(),
 ) {
   val (
-    path,
-    name,
     image,
     metadataCard,
     showAllImages,
@@ -184,44 +191,19 @@ internal fun Content(
     protection,
   ) = createRefs()
 
-  Path(
-    modifier = Modifier
-      .constrainAs(path) {
-        start.linkTo(parent.start)
-        top.linkTo(parent.top)
-      }
-      .padding(horizontal = 16.dp),
-    path = climb.pathTokens,
-    onPathSectionClick = onPathSectionClick,
-  )
-
-  Text(
-    modifier = Modifier
-      .constrainAs(name) {
-        start.linkTo(parent.start)
-        top.linkTo(path.bottom)
-      }
-      .padding(horizontal = 16.dp),
-    text = climb.name,
-    style = MaterialTheme.typography.headlineMedium,
-  )
-
   Images(
     modifier = Modifier
       .constrainAs(image) {
         top.linkTo(
-          anchor = name.bottom,
+          anchor = parent.top,
           margin = 16.dp,
         )
         start.linkTo(parent.start)
         end.linkTo(parent.end)
         width = Dimension.fillToConstraints
       }
-      .heightIn(
-        min = 250.dp,
-        max = 250.dp,
-      )
-      .padding(horizontal = 8.dp),
+      .height(250.dp)
+      .padding(horizontal = 16.dp),
     urls = climb.media,
     onImageClick = { onImageClick(it) },
   )

@@ -282,7 +282,6 @@ internal fun Content(
   )
 
   if (area.climbCount.roped >= 10) {
-
     Text(
       modifier = Modifier
         .padding(

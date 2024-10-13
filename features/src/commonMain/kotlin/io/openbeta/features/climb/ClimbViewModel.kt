@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class ClimbViewModel(
-  args: ClimbScreenArgs,
+  private val args: ClimbScreenArgs,
   private val climbRepository: ClimbRepository,
   private val navigator: Navigator,
   private val mapLauncher: MapLauncher,
@@ -47,7 +47,12 @@ internal class ClimbViewModel(
   }
 
   private fun onFetchClimbFailure() {
-    _viewState.update { ClimbViewState.Idle }
+    _viewState.update {
+      ClimbViewState.Idle(
+        name = args.name,
+        path = args.path.toImmutableList(),
+      )
+    }
   }
 
   fun onBackClick() = navigator.popBackStack()
