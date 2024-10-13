@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.area.Area
+import io.openbeta.data.climb.Type
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.Images
 import io.openbeta.features.common.MarkdownView
@@ -782,15 +783,16 @@ private fun ClimbListItem(
 @Composable
 private fun ClimbListItemSubtitle(climb: Area.Climb) {
   val typeNames = stringArrayResource(Res.array.climb_types)
-  val types = climb.types.joinToString(
-    separator = ", ",
-  ) { typeNames[it.ordinal] }
+  val types = climb.types.joinToString(", ") { typeNames[it.ordinal] }
   val pitches = pluralStringResource(
     resource = Res.plurals.area_screen_number_of_pitches,
     quantity = climb.numberOfPitches,
     formatArgs = arrayOf(climb.numberOfPitches),
   )
-  Text("$types • $pitches")
+  val isBoulder = climb.types.contains(Type.BOULDERING)
+  val subtitle = if (isBoulder) types else "$types • $pitches"
+
+  Text(subtitle)
 }
 
 @Composable
