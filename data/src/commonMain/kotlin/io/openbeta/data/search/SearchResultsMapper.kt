@@ -15,7 +15,7 @@ internal fun RemoteClimbSearchResult.toDomainModel() = ClimbSearchResult(
   name = name,
   path = path.toImmutableList(),
   grade = grade,
-  type = types.firstOrNull() ?: "",
+  type = types.joinToString(", "),
 )
 
 @JvmName("mapToDomainModelsAreaSearchResult")
