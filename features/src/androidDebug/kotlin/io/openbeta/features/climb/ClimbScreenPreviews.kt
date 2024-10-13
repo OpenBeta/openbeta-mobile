@@ -38,7 +38,6 @@ private fun ClimbScreenPreview() = OpenBetaTheme {
     ) {
       Content(
         climb = fakeClimbs[0],
-        onPathSectionClick = { },
         onLocationClick = { },
         onShowAllImagesClick = { },
         onBookmarkClick = { },

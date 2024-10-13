@@ -1,14 +1,17 @@
 package io.openbeta.features.climb
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -36,9 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
-import androidx.constraintlayout.compose.Visibility
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.climb.Climb
 import io.openbeta.features.common.Images
@@ -177,132 +177,94 @@ internal fun Content(
   onBookmarkClick: () -> Unit,
   onShareClick: () -> Unit,
   onImageClick: (Int) -> Unit,
-) = ConstraintLayout(
-  modifier = modifier.fillMaxWidth(),
+) = Column(
+  modifier = modifier.fillMaxWidth()
+    .wrapContentHeight()
+    .padding(vertical = 16.dp),
 ) {
-  val (
-    image,
-    metadataCard,
-    showAllImages,
-    buttonRow,
-    description,
-    location,
-    protection,
-  ) = createRefs()
-
   Images(
     modifier = Modifier
-      .constrainAs(image) {
-        top.linkTo(
-          anchor = parent.top,
-          margin = 16.dp,
-        )
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-        width = Dimension.fillToConstraints
-      }
+      .fillMaxWidth()
       .height(250.dp)
       .padding(horizontal = 16.dp),
     urls = climb.media,
     onImageClick = { onImageClick(it) },
   )
 
-  TextButton(
-    modifier = Modifier
-      .constrainAs(showAllImages) {
-        top.linkTo(image.bottom)
-        end.linkTo(parent.end)
-
-        visibility = if (climb.media.size >= MIN_GALLERY_IMAGE) Visibility.Visible else Visibility.Gone
-      }
+  Row(
+    modifier = Modifier.fillMaxWidth()
+      .wrapContentHeight()
       .padding(
+        start = 16.dp,
         end = 8.dp,
       ),
-    onClick = { onShowAllImagesClick() },
+    horizontalArrangement = Arrangement.SpaceBetween,
   ) {
-    Text(
-      text = stringResource(Res.string.climb_screen_show_all_images_button_label),
+    MetadataCard(
+      modifier = Modifier
+        .wrapContentSize()
+        .padding(top = 16.dp),
+      location = climb.location,
+      createdAt = climb.metadata.createdAt?.monthYearFormat(),
+      updatedAt = climb.metadata.updatedAt?.monthYearFormat(),
+      onLocationClick = onLocationClick,
+      firstAscent = climb.fa,
     )
+
+    if (climb.media.size < MIN_GALLERY_IMAGE) return@Row
+
+    TextButton(
+      onClick = { onShowAllImagesClick() },
+    ) {
+      Text(
+        text = stringResource(Res.string.climb_screen_show_all_images_button_label),
+      )
+    }
   }
 
-  MetadataCard(
-    modifier = Modifier
-      .constrainAs(metadataCard) {
-        top.linkTo(
-          anchor = image.bottom,
-          margin = 16.dp,
-        )
-        start.linkTo(parent.start)
-
-        visibility = if (climb.hasMetadata) Visibility.Visible else Visibility.Gone
-      }
-      .padding(start = 16.dp)
-      .wrapContentWidth(),
-    location = climb.location,
-    createdAt = climb.metadata.createdAt?.monthYearFormat(),
-    updatedAt = climb.metadata.updatedAt?.monthYearFormat(),
-    onLocationClick = onLocationClick,
-    firstAscent = climb.fa,
-  )
-
   ButtonRow(
-    modifier = Modifier.constrainAs(buttonRow) {
-      top.linkTo(metadataCard.bottom)
-      start.linkTo(parent.start)
-    },
+    modifier = Modifier.wrapContentSize()
+      .padding(top = 8.dp),
     onBookmarkClick = { onBookmarkClick() },
     onShareClick = { onShareClick() },
   )
 
   Description(
     modifier = Modifier
-      .constrainAs(description) {
-        top.linkTo(
-          anchor = buttonRow.bottom,
-          margin = 8.dp,
-        )
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-
-        width = Dimension.fillToConstraints
-      }
-      .padding(horizontal = 16.dp),
+      .fillMaxWidth()
+      .padding(
+        top = 8.dp,
+        start = 16.dp,
+        end = 16.dp,
+      ),
     text = climb.description.general,
   )
 
-  Location(
-    modifier = Modifier
-      .constrainAs(location) {
-        top.linkTo(
-          anchor = description.bottom,
-          margin = 8.dp,
-        )
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
+  if (climb.description.location.isNotEmpty()) {
+    Location(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(
+          top = 8.dp,
+          start = 16.dp,
+          end = 16.dp,
+        ),
+      text = climb.description.location,
+    )
+  }
 
-        width = Dimension.fillToConstraints
-        visibility = if (climb.description.location.isNotBlank()) Visibility.Visible else Visibility.Gone
-      }
-      .padding(horizontal = 16.dp),
-    text = climb.description.location,
-  )
-
-  Protection(
-    modifier = Modifier
-      .constrainAs(protection) {
-        top.linkTo(
-          anchor = location.bottom,
-          margin = 8.dp,
-        )
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-
-        width = Dimension.fillToConstraints
-        visibility = if (climb.description.protection.isNotBlank()) Visibility.Visible else Visibility.Gone
-      }
-      .padding(horizontal = 16.dp),
-    text = climb.description.protection,
-  )
+  if (climb.description.protection.isNotEmpty()) {
+    Protection(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(
+          top = 8.dp,
+          start = 16.dp,
+          end = 16.dp,
+        ),
+      text = climb.description.protection,
+    )
+  }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -368,9 +330,7 @@ private fun ButtonRow(
   onBookmarkClick: () -> Unit,
   onShareClick: () -> Unit,
 ) = LazyRow(
-  modifier = modifier.padding(
-    top = 8.dp,
-  ),
+  modifier = modifier,
   contentPadding = PaddingValues(
     horizontal = 16.dp,
   ),
@@ -436,12 +396,7 @@ private fun Location(
   modifier = modifier,
 ) {
   LocationHeader()
-
-  if (text.isNotBlank()) {
-    MarkdownView(text)
-  } else {
-    DescriptionPlaceholder()
-  }
+  MarkdownView(text)
 }
 
 @Composable
@@ -452,12 +407,7 @@ private fun Protection(
   modifier = modifier,
 ) {
   ProtectionHeader()
-
-  if (text.isNotBlank()) {
-    MarkdownView(text)
-  } else {
-    DescriptionPlaceholder()
-  }
+  MarkdownView(text)
 }
 
 @Composable
