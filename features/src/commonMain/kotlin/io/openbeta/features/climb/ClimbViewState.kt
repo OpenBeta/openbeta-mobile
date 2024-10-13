@@ -15,13 +15,21 @@ internal sealed interface ClimbViewState {
     override val path: ImmutableList<String>,
   ) : ClimbViewState
 
+  @Immutable
   data class Content(
     val climb: Climb,
     override val name: String = climb.name,
     override val path: ImmutableList<String> = climb.pathTokens,
   ) : ClimbViewState
 
-  data class Idle(
+  @Immutable
+  data class NetworkError(
+    override val name: String,
+    override val path: ImmutableList<String>,
+  ) : ClimbViewState
+
+  @Immutable
+  data class UnknownError(
     override val name: String,
     override val path: ImmutableList<String>,
   ) : ClimbViewState

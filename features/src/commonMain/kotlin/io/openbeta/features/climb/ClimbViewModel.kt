@@ -9,6 +9,7 @@ import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
+import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
@@ -18,7 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class ClimbViewModel(
-  private val args: ClimbScreenArgs,
+  val args: ClimbScreenArgs,
   private val climbRepository: ClimbRepository,
   private val navigator: Navigator,
   private val mapLauncher: MapLauncher,
@@ -39,18 +40,23 @@ internal class ClimbViewModel(
   private fun fetchClimb(climbId: String) = viewModelScope.launch {
     climbRepository.getClimb(climbId)
       .onSuccess(::onFetchClimbSuccess)
-      .onFailure { onFetchClimbFailure() }
+      .onFailure(::onFetchClimbFailure)
   }
 
   private fun onFetchClimbSuccess(climb: Climb) = _viewState.update {
     ClimbViewState.Content(climb)
   }
 
-  private fun onFetchClimbFailure() {
-    _viewState.update {
-      ClimbViewState.Idle(
-        name = args.name,
-        path = args.path.toImmutableList(),
+  private fun onFetchClimbFailure(error: Error) = _viewState.update {
+    if (error is Error.Network) {
+      ClimbViewState.NetworkError(
+        name = it.name,
+        path = it.path,
+      )
+    } else {
+      ClimbViewState.UnknownError(
+        name = it.name,
+        path = it.path,
       )
     }
   }
@@ -101,5 +107,15 @@ internal class ClimbViewModel(
         index = index,
       ),
     )
+  }
+
+  fun onRetryClick() {
+    _viewState.update {
+      ClimbViewState.Loading(
+        name = it.name,
+        path = it.path,
+      )
+    }
+    fetchClimb(args.id)
   }
 }
