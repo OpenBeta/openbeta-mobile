@@ -1,13 +1,17 @@
 package io.openbeta.features.climb
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,6 +19,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,15 +36,14 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
-import androidx.constraintlayout.compose.Visibility
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.climb.Climb
+import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.Images
 import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
@@ -48,6 +53,7 @@ import io.openbeta.ui.common.compose.clickable
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
@@ -55,10 +61,14 @@ import openbeta.features.generated.resources.climb_screen_description_placeholde
 import openbeta.features.generated.resources.climb_screen_location_header
 import openbeta.features.generated.resources.climb_screen_protection_header
 import openbeta.features.generated.resources.climb_screen_show_all_images_button_label
+import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.common_bookmark_button_label
+import openbeta.features.generated.resources.common_generic_error_message
+import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.common_share_button_label
 import openbeta.features.generated.resources.common_urls_open_beta
 import openbeta.features.generated.resources.common_urls_open_beta_no_scheme
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -72,7 +82,6 @@ data class ClimbScreen(
   private val path: ArrayList<String>,
 ) : Screen {
 
-  @OptIn(ExperimentalMaterial3Api::class)
   @Composable
   override fun Content() {
     val viewModel = koinViewModel<ClimbViewModel> {
@@ -80,25 +89,16 @@ data class ClimbScreen(
     }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
-
-    Scaffold(
-      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-      topBar = {
-        TopAppBar(
-          onBackClick = viewModel::onBackClick,
-          scrollBehavior = scrollBehavior,
-        )
-      },
-    ) { padding ->
-
+    ClimbScreenScaffold(
+      scrollable = viewState is ClimbViewState.Content,
+      path = viewState.path,
+      name = viewState.name,
+      onBackClick = viewModel::onBackClick,
+      onPathSectionClick = viewModel::onPathSectionClick,
+    ) {
       when (val currentViewState = viewState) {
         is ClimbViewState.Content -> Content(
-          modifier = Modifier
-            .padding(top = padding.calculateTopPadding())
-            .verticalScroll(rememberScrollState()),
           climb = currentViewState.climb,
-          onPathSectionClick = viewModel::onPathSectionClick,
           onLocationClick = viewModel::onLocationClick,
           onShowAllImagesClick = viewModel::onShowAllImagesClick,
           onBookmarkClick = viewModel::onBookmarkClick,
@@ -106,240 +106,195 @@ data class ClimbScreen(
           onImageClick = viewModel::onImageClick,
         )
 
-        is ClimbViewState.Loading -> Loading(
-          modifier = Modifier.padding(top = padding.calculateTopPadding()),
-          viewState = currentViewState,
+        is ClimbViewState.Loading -> Loading()
+
+        is ClimbViewState.NetworkError -> NetworkError(
+          onRetryClick = viewModel::onRetryClick,
         )
 
-        ClimbViewState.Idle -> Unit
+        is ClimbViewState.UnknownError -> UnknownError(
+          onRetryClick = viewModel::onRetryClick,
+        )
       }
     }
   }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun Loading(
-  modifier: Modifier = Modifier,
-  viewState: ClimbViewState.Loading,
-) = ConstraintLayout(
-  modifier = modifier.fillMaxSize(),
+internal fun ClimbScreenScaffold(
+  scrollable: Boolean,
+  path: ImmutableList<String>,
+  name: String,
+  onBackClick: () -> Unit,
+  onPathSectionClick: (String) -> Unit,
+  content: @Composable () -> Unit,
 ) {
-  val (path, name, loadingIndicator) = createRefs()
+  val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 
-  Path(
-    modifier = Modifier
-      .constrainAs(path) {
-        start.linkTo(parent.start)
-        top.linkTo(parent.top)
-      }
-      .padding(horizontal = 16.dp),
-    path = viewState.path,
-    onPathSectionClick = { },
-  )
-
-  Text(
-    modifier = Modifier
-      .constrainAs(name) {
-        start.linkTo(parent.start)
-        top.linkTo(path.bottom)
-      }
-      .padding(horizontal = 16.dp),
-    text = viewState.name,
-    style = MaterialTheme.typography.headlineMedium,
-  )
-
-  CircularProgressIndicator(
-    modifier = Modifier.constrainAs(loadingIndicator) {
-      top.linkTo(name.bottom)
-      start.linkTo(parent.start)
-      end.linkTo(parent.end)
-      bottom.linkTo(parent.bottom)
+  Scaffold(
+    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    topBar = {
+      TopAppBar(
+        onBackClick = { onBackClick() },
+        scrollBehavior = scrollBehavior,
+      )
     },
-  )
+  ) { padding ->
+    Column(
+      modifier = if (scrollable) {
+        Modifier.verticalScroll(rememberScrollState())
+      } else {
+        Modifier
+      },
+    ) {
+      Path(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(
+            top = padding.calculateTopPadding(),
+            start = 16.dp,
+            end = 16.dp,
+          ),
+        path = path,
+        onPathSectionClick = { onPathSectionClick(it) },
+      )
+
+      Text(
+        modifier = Modifier
+          .padding(horizontal = 16.dp),
+        text = name,
+        style = MaterialTheme.typography.headlineMedium,
+      )
+
+      content()
+    }
+  }
+}
+
+@Composable
+internal fun Loading(modifier: Modifier = Modifier) = Box(
+  modifier = modifier
+    .fillMaxSize(),
+  contentAlignment = Alignment.Center,
+) {
+  CircularProgressIndicator()
 }
 
 @Composable
 internal fun Content(
   modifier: Modifier = Modifier,
   climb: Climb,
-  onPathSectionClick: (String) -> Unit,
   onLocationClick: () -> Unit,
   onShowAllImagesClick: () -> Unit,
   onBookmarkClick: () -> Unit,
   onShareClick: () -> Unit,
   onImageClick: (Int) -> Unit,
-) = ConstraintLayout(
-  modifier = modifier.fillMaxWidth(),
+) = Column(
+  modifier = modifier.fillMaxWidth()
+    .wrapContentHeight(),
 ) {
-  val (
-    path,
-    name,
-    image,
-    metadataCard,
-    showAllImages,
-    climbInfoCard,
-    buttonRow,
-    description,
-    location,
-    protection,
-  ) = createRefs()
+  val typeNames = stringArrayResource(Res.array.climb_types)
+  val types = climb.types.joinToString(", ") { typeNames[it.ordinal] }
+  val subtitle = listOf(climb.grade, types).joinToString(" • ")
 
-  Path(
-    modifier = Modifier
-      .constrainAs(path) {
-        start.linkTo(parent.start)
-        top.linkTo(parent.top)
-      }
-      .padding(horizontal = 16.dp),
-    path = climb.pathTokens,
-    onPathSectionClick = onPathSectionClick,
-  )
-
-  Text(
-    modifier = Modifier
-      .constrainAs(name) {
-        start.linkTo(parent.start)
-        top.linkTo(path.bottom)
-      }
-      .padding(horizontal = 16.dp),
-    text = climb.name,
-    style = MaterialTheme.typography.headlineMedium,
-  )
+  if (subtitle.isNotEmpty()) {
+    Text(
+      modifier = Modifier.padding(
+        start = 16.dp,
+      ),
+      text = subtitle,
+      style = MaterialTheme.typography.titleLarge,
+    )
+  }
 
   Images(
     modifier = Modifier
-      .constrainAs(image) {
-        top.linkTo(
-          anchor = name.bottom,
-          margin = 16.dp,
-        )
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-        width = Dimension.fillToConstraints
-      }
-      .heightIn(
-        min = 250.dp,
-        max = 250.dp,
-      )
-      .padding(horizontal = 8.dp),
+      .fillMaxWidth()
+      .height(250.dp)
+      .padding(
+        top = 16.dp,
+        start = 16.dp,
+        end = 16.dp,
+      ),
     urls = climb.media,
     onImageClick = { onImageClick(it) },
   )
 
-  TextButton(
-    modifier = Modifier
-      .constrainAs(showAllImages) {
-        top.linkTo(image.bottom)
-        end.linkTo(parent.end)
-
-        visibility = if (climb.media.size >= MIN_GALLERY_IMAGE) Visibility.Visible else Visibility.Gone
-      }
+  Row(
+    modifier = Modifier.fillMaxWidth()
+      .wrapContentHeight()
       .padding(
+        start = 16.dp,
         end = 8.dp,
       ),
-    onClick = { onShowAllImagesClick() },
+    horizontalArrangement = Arrangement.SpaceBetween,
   ) {
-    Text(
-      text = stringResource(Res.string.climb_screen_show_all_images_button_label),
+    MetadataCard(
+      modifier = Modifier
+        .wrapContentSize()
+        .padding(top = 16.dp),
+      location = climb.location,
+      createdAt = climb.metadata.createdAt?.monthYearFormat(),
+      updatedAt = climb.metadata.updatedAt?.monthYearFormat(),
+      onLocationClick = onLocationClick,
+      firstAscent = climb.fa,
     )
+
+    if (climb.media.size < MIN_GALLERY_IMAGE) return@Row
+
+    TextButton(
+      onClick = { onShowAllImagesClick() },
+    ) {
+      Text(
+        text = stringResource(Res.string.climb_screen_show_all_images_button_label),
+      )
+    }
   }
 
-  MetadataCard(
-    modifier = Modifier
-      .constrainAs(metadataCard) {
-        top.linkTo(
-          anchor = image.bottom,
-          margin = 16.dp,
-        )
-        start.linkTo(parent.start)
-
-        visibility = if (climb.hasMetadata) Visibility.Visible else Visibility.Gone
-      }
-      .padding(start = 16.dp)
-      .wrapContentWidth(),
-    location = climb.location,
-    createdAt = climb.metadata.createdAt?.monthYearFormat(),
-    updatedAt = climb.metadata.updatedAt?.monthYearFormat(),
-    onLocationClick = onLocationClick,
-    firstAscent = climb.fa,
-  )
-
-  ClimbInfoCard(
-    modifier = Modifier
-      .constrainAs(climbInfoCard) {
-        top.linkTo(
-          anchor = image.bottom,
-          margin = 16.dp,
-        )
-        end.linkTo(
-          anchor = parent.end,
-        )
-      }
-      .padding(end = 16.dp),
-    grade = climb.grade,
-    type = climb.types,
-    height = climb.length,
-    pitches = if (climb.pitches.isNotEmpty()) climb.pitches.size else 1,
-  )
-
   ButtonRow(
-    modifier = Modifier.constrainAs(buttonRow) {
-      top.linkTo(metadataCard.bottom)
-      start.linkTo(parent.start)
-    },
+    modifier = Modifier.wrapContentSize()
+      .padding(top = 8.dp),
     onBookmarkClick = { onBookmarkClick() },
     onShareClick = { onShareClick() },
   )
 
   Description(
     modifier = Modifier
-      .constrainAs(description) {
-        top.linkTo(
-          anchor = buttonRow.bottom,
-          margin = 8.dp,
-        )
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-
-        width = Dimension.fillToConstraints
-      }
-      .padding(horizontal = 16.dp),
+      .fillMaxWidth()
+      .padding(
+        top = 8.dp,
+        start = 16.dp,
+        end = 16.dp,
+      ),
     text = climb.description.general,
   )
 
-  Location(
-    modifier = Modifier
-      .constrainAs(location) {
-        top.linkTo(
-          anchor = description.bottom,
-          margin = 8.dp,
-        )
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
+  if (climb.description.location.isNotEmpty()) {
+    Location(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(
+          top = 8.dp,
+          start = 16.dp,
+          end = 16.dp,
+        ),
+      text = climb.description.location,
+    )
+  }
 
-        width = Dimension.fillToConstraints
-        visibility = if (climb.description.location.isNotBlank()) Visibility.Visible else Visibility.Gone
-      }
-      .padding(horizontal = 16.dp),
-    text = climb.description.location,
-  )
-
-  Protection(
-    modifier = Modifier
-      .constrainAs(protection) {
-        top.linkTo(
-          anchor = location.bottom,
-          margin = 8.dp,
-        )
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-
-        width = Dimension.fillToConstraints
-        visibility = if (climb.description.protection.isNotBlank()) Visibility.Visible else Visibility.Gone
-      }
-      .padding(horizontal = 16.dp),
-    text = climb.description.protection,
-  )
+  if (climb.description.protection.isNotEmpty()) {
+    Protection(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(
+          top = 8.dp,
+          start = 16.dp,
+          end = 16.dp,
+        ),
+      text = climb.description.protection,
+    )
+  }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -405,9 +360,7 @@ private fun ButtonRow(
   onBookmarkClick: () -> Unit,
   onShareClick: () -> Unit,
 ) = LazyRow(
-  modifier = modifier.padding(
-    top = 8.dp,
-  ),
+  modifier = modifier,
   contentPadding = PaddingValues(
     horizontal = 16.dp,
   ),
@@ -473,12 +426,7 @@ private fun Location(
   modifier = modifier,
 ) {
   LocationHeader()
-
-  if (text.isNotBlank()) {
-    MarkdownView(text)
-  } else {
-    DescriptionPlaceholder()
-  }
+  MarkdownView(text)
 }
 
 @Composable
@@ -489,12 +437,7 @@ private fun Protection(
   modifier = modifier,
 ) {
   ProtectionHeader()
-
-  if (text.isNotBlank()) {
-    MarkdownView(text)
-  } else {
-    DescriptionPlaceholder()
-  }
+  MarkdownView(text)
 }
 
 @Composable
@@ -536,3 +479,27 @@ private fun DescriptionPlaceholder() {
     style = MaterialTheme.typography.bodyLarge,
   )
 }
+
+@Composable
+private fun NetworkError(
+  modifier: Modifier = Modifier,
+  onRetryClick: () -> Unit,
+) = ErrorPlaceholder(
+  modifier = modifier.fillMaxSize(),
+  image = Icons.Rounded.WifiOff,
+  message = stringResource(Res.string.common_network_error_message),
+  showRetry = true,
+  onRetryClick = { onRetryClick() },
+)
+
+@Composable
+private fun UnknownError(
+  modifier: Modifier = Modifier,
+  onRetryClick: () -> Unit,
+) = ErrorPlaceholder(
+  modifier = modifier.fillMaxSize(),
+  image = Icons.Rounded.Warning,
+  message = stringResource(Res.string.common_generic_error_message),
+  showRetry = true,
+  onRetryClick = { onRetryClick() },
+)
