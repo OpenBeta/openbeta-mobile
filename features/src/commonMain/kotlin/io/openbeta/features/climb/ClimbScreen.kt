@@ -58,10 +58,12 @@ import openbeta.features.generated.resources.climb_screen_description_placeholde
 import openbeta.features.generated.resources.climb_screen_location_header
 import openbeta.features.generated.resources.climb_screen_protection_header
 import openbeta.features.generated.resources.climb_screen_show_all_images_button_label
+import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.common_bookmark_button_label
 import openbeta.features.generated.resources.common_share_button_label
 import openbeta.features.generated.resources.common_urls_open_beta
 import openbeta.features.generated.resources.common_urls_open_beta_no_scheme
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -179,14 +181,31 @@ internal fun Content(
   onImageClick: (Int) -> Unit,
 ) = Column(
   modifier = modifier.fillMaxWidth()
-    .wrapContentHeight()
-    .padding(vertical = 16.dp),
+    .wrapContentHeight(),
 ) {
+  val typeNames = stringArrayResource(Res.array.climb_types)
+  val types = climb.types.joinToString(", ") { typeNames[it.ordinal] }
+  val subtitle = listOf(climb.grade, types).joinToString(" • ")
+
+  if (subtitle.isNotEmpty()) {
+    Text(
+      modifier = Modifier.padding(
+        start = 16.dp,
+      ),
+      text = subtitle,
+      style = MaterialTheme.typography.titleLarge,
+    )
+  }
+
   Images(
     modifier = Modifier
       .fillMaxWidth()
       .height(250.dp)
-      .padding(horizontal = 16.dp),
+      .padding(
+        top = 16.dp,
+        start = 16.dp,
+        end = 16.dp,
+      ),
     urls = climb.media,
     onImageClick = { onImageClick(it) },
   )
