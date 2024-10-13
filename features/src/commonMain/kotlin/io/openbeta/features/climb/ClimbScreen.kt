@@ -184,7 +184,6 @@ internal fun Content(
     image,
     metadataCard,
     showAllImages,
-    climbInfoCard,
     buttonRow,
     description,
     location,
@@ -244,24 +243,6 @@ internal fun Content(
     updatedAt = climb.metadata.updatedAt?.monthYearFormat(),
     onLocationClick = onLocationClick,
     firstAscent = climb.fa,
-  )
-
-  ClimbInfoCard(
-    modifier = Modifier
-      .constrainAs(climbInfoCard) {
-        top.linkTo(
-          anchor = image.bottom,
-          margin = 16.dp,
-        )
-        end.linkTo(
-          anchor = parent.end,
-        )
-      }
-      .padding(end = 16.dp),
-    grade = climb.grade,
-    type = climb.types,
-    height = climb.length,
-    pitches = if (climb.pitches.isNotEmpty()) climb.pitches.size else 1,
   )
 
   ButtonRow(
