@@ -811,9 +811,10 @@ internal fun EmptyAreaPlaceholder(modifier: Modifier = Modifier) = Column(
     append(" ")
 
     val openBetaUrl = stringResource(Res.string.common_urls_open_beta)
+    val openBetaUrlNoScheme = stringResource(Res.string.common_urls_open_beta_no_scheme)
     underline {
       url(openBetaUrl) {
-        append(openBetaUrl)
+        append(openBetaUrlNoScheme)
       }
       append("!")
     }
