@@ -56,7 +56,8 @@ internal fun LocalAreaWithClimbsAndChildren.toDomainModel() = Area(
   children = children.toDomainModels(),
   climbCount = area.climbCount.toDomainModel(),
   climbs = climbs.toDomainModels(),
-  organizations = persistentListOf(), // Organizations aren't important to save for offline use.
+  // Organizations aren't important to save for offline use.
+  organizations = persistentListOf(),
   media = area.media.toImmutableList(),
 )
 

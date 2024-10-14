@@ -22,7 +22,7 @@ internal class AreaApolloDataSource(
     requireNotNull(response.area) {
       "No area found with id $id"
     }.let { Result.success(it) }
-  }  catch (e: ApolloNetworkException) {
+  } catch (e: ApolloNetworkException) {
     log.e(e) { "Error fetching area with id $id" }
 
     Result.failure(Error.Network)
