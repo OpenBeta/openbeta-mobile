@@ -45,7 +45,7 @@ internal fun GradeGraph(
     )
   }
   val xAxisStyle = rememberAxisStyle(
-    color = MaterialTheme.colorScheme.secondary,
+    color = MaterialTheme.colorScheme.onBackground,
     majorTickSize = 0.dp,
     minorTickSize = 0.dp,
     lineWidth = 1.dp,
