@@ -19,9 +19,9 @@ data class ClimbSearchResult(
 ) {
   val pathText = path.drop(1).joinToString(" / ")
 
-  val subtitle = listOf(type, grade)
+  val subtitle = listOf(grade, type)
     .filter { it.isNotEmpty() }
-    .joinToString(" - ")
+    .joinToString(" • ")
 }
 
 @Immutable

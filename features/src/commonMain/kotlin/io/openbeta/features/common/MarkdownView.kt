@@ -32,9 +32,9 @@ internal fun MarkdownView(text: String) = Column {
     when (element) {
       is MarkdownElement.Heading -> {
         val style = when (element.level) {
-          1 -> MaterialTheme.typography.titleLarge
-          2 -> MaterialTheme.typography.titleMedium
-          else -> MaterialTheme.typography.titleSmall
+          1 -> MaterialTheme.typography.headlineMedium
+          2 -> MaterialTheme.typography.titleLarge
+          else -> MaterialTheme.typography.titleMedium
         }
         Text(
           text = element.text,
@@ -45,14 +45,14 @@ internal fun MarkdownView(text: String) = Column {
       is MarkdownElement.ListItem -> {
         MarkdownText(
           text = "• ${element.text}",
-          style = MaterialTheme.typography.bodySmall,
+          style = MaterialTheme.typography.bodyMedium,
         )
       }
 
       is MarkdownElement.Body -> {
         MarkdownText(
           text = element.text,
-          style = MaterialTheme.typography.bodySmall,
+          style = MaterialTheme.typography.bodyMedium,
         )
       }
     }

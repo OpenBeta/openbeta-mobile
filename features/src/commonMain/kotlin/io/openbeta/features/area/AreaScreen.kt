@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -36,6 +35,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -48,13 +48,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.area.Area
+import io.openbeta.data.climb.Type
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.Images
 import io.openbeta.features.common.MarkdownView
@@ -253,9 +254,9 @@ internal fun Content(
   ) {
     MetadataCard(
       modifier = Modifier
-        .wrapContentSize()
-        .padding(top = 16.dp)
-        .wrapContentWidth(),
+        .fillMaxWidth(.75f)
+        .wrapContentHeight()
+        .padding(top = 16.dp),
       location = area.location,
       createdAt = area.metadata.createdAt.monthYearFormat(),
       updatedAt = area.metadata.updatedAt.monthYearFormat(),
@@ -582,6 +583,9 @@ private fun OrganizationCard(
   onClick = { onClick() },
 ) {
   ListItem(
+    colors = ListItemDefaults.colors(
+      containerColor = Color.Transparent,
+    ),
     headlineContent = {
       Text(
         text = organization.name,
@@ -768,7 +772,7 @@ private fun ClimbListItem(
     climb.grade?.let {
       Text(
         text = it,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelLarge,
       )
     }
   },
@@ -777,15 +781,16 @@ private fun ClimbListItem(
 @Composable
 private fun ClimbListItemSubtitle(climb: Area.Climb) {
   val typeNames = stringArrayResource(Res.array.climb_types)
-  val types = climb.types.joinToString(
-    separator = ", ",
-  ) { typeNames[it.ordinal] }
+  val types = climb.types.joinToString(", ") { typeNames[it.ordinal] }
   val pitches = pluralStringResource(
     resource = Res.plurals.area_screen_number_of_pitches,
     quantity = climb.numberOfPitches,
     formatArgs = arrayOf(climb.numberOfPitches),
   )
-  Text("$types • $pitches")
+  val isBoulder = climb.types.contains(Type.BOULDERING)
+  val subtitle = if (isBoulder) types else "$types • $pitches"
+
+  Text(subtitle)
 }
 
 @Composable
@@ -805,9 +810,10 @@ internal fun EmptyAreaPlaceholder(modifier: Modifier = Modifier) = Column(
     append(" ")
 
     val openBetaUrl = stringResource(Res.string.common_urls_open_beta)
+    val openBetaUrlNoScheme = stringResource(Res.string.common_urls_open_beta_no_scheme)
     underline {
       url(openBetaUrl) {
-        append(openBetaUrl)
+        append(openBetaUrlNoScheme)
       }
       append("!")
     }

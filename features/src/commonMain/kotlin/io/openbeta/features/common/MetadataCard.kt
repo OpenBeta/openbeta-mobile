@@ -1,10 +1,15 @@
 package io.openbeta.features.common
 
+import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EditCalendar
+import androidx.compose.material.icons.filled.Height
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
@@ -12,12 +17,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Visibility
 import io.openbeta.data.location.Location
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
@@ -25,159 +30,137 @@ import io.openbeta.ui.common.compose.underline
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.metadata_card_created_title
 import openbeta.features.generated.resources.metadata_card_fa_title
+import openbeta.features.generated.resources.metadata_card_height_meters_label
+import openbeta.features.generated.resources.metadata_card_height_title
+import openbeta.features.generated.resources.metadata_card_height_unknown
 import openbeta.features.generated.resources.metadata_card_location_title
+import openbeta.features.generated.resources.metadata_card_number_of_pitches
 import openbeta.features.generated.resources.metadata_card_updated_title
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MetadataCard(
-  modifier: Modifier = Modifier,
-  location: Location?,
-  createdAt: String?,
-  updatedAt: String?,
-  firstAscent: String?,
+  modifier: Modifier,
+  isBoulder: Boolean = false,
+  height: Int? = null,
+  pitches: Int? = null,
+  location: Location? = null,
+  createdAt: String? = null,
+  updatedAt: String? = null,
+  firstAscent: String? = null,
   onLocationClick: () -> Unit,
 ) = Card(
   modifier = modifier,
 ) {
-  ConstraintLayout(
-    modifier = Modifier
-      .padding(16.dp),
+  Column(
+    modifier = Modifier.padding(16.dp),
+    verticalArrangement = spacedBy(8.dp),
   ) {
-    val (
-      locationIcon,
-      locationText,
-      createdAtIcon,
-      createdAtText,
-      updatedAtIcon,
-      updatedAtText,
-      firstAscentIcon,
-      firstAscentText,
-    ) = createRefs()
+    if (height != null || pitches != null) {
+      Height(
+        modifier = Modifier.fillMaxWidth(),
+        isBoulder = isBoulder,
+        height = height,
+        pitches = pitches,
+      )
+    }
 
-    Icon(
-      modifier = Modifier
-        .constrainAs(locationIcon) {
-          start.linkTo(parent.start)
-          bottom.linkTo(locationText.bottom)
+    location?.let {
+      Location(
+        modifier = Modifier.fillMaxWidth(),
+        location = it,
+        onClick = { onLocationClick() },
+      )
+    }
 
-          visibility = if (location != null) Visibility.Visible else Visibility.Gone
-        }
-        .size(20.dp),
-      imageVector = Icons.Default.LocationOn,
-      contentDescription = null,
-    )
-
-    LocationText(
-      modifier = Modifier.constrainAs(locationText) {
-        top.linkTo(parent.top)
-        start.linkTo(
-          anchor = locationIcon.end,
-          margin = 4.dp,
+    Column(
+      verticalArrangement = spacedBy(2.dp),
+    ) {
+      createdAt?.let {
+        CreatedDate(
+          created = it,
         )
+      }
 
-        visibility = if (location != null) Visibility.Visible else Visibility.Gone
-      },
-      location = location,
-      onClick = onLocationClick,
-    )
+      updatedAt?.let {
+        UpdatedDate(
+          updated = it,
+        )
+      }
+    }
 
-    Icon(
-      modifier = Modifier
-        .constrainAs(createdAtIcon) {
-          start.linkTo(parent.start)
-          bottom.linkTo(createdAtText.bottom)
-
-          visibility = if (createdAt != null) Visibility.Visible else Visibility.Gone
-        }
-        .size(20.dp),
-      imageVector = Icons.Default.CalendarMonth,
-      contentDescription = null,
-    )
-
-    CreatedDateText(
-      modifier = Modifier
-        .constrainAs(createdAtText) {
-          top.linkTo(
-            anchor = locationText.bottom,
-            margin = 16.dp,
-          )
-          start.linkTo(
-            anchor = createdAtIcon.end,
-            margin = 4.dp,
-          )
-
-          visibility = if (createdAt != null) Visibility.Visible else Visibility.Gone
-        },
-      created = createdAt,
-    )
-
-    Icon(
-      modifier = Modifier
-        .constrainAs(updatedAtIcon) {
-          start.linkTo(parent.start)
-          bottom.linkTo(updatedAtText.bottom)
-
-          visibility = if (updatedAt != null) Visibility.Visible else Visibility.Gone
-        }
-        .size(20.dp),
-      imageVector = Icons.Default.EditCalendar,
-      contentDescription = null,
-    )
-
-    UpdatedDateText(
-      modifier = Modifier
-        .constrainAs(updatedAtText) {
-          start.linkTo(
-            anchor = updatedAtIcon.end,
-            margin = 4.dp,
-          )
-          top.linkTo(
-            anchor = createdAtText.bottom,
-            margin = 8.dp,
-          )
-
-          visibility = if (updatedAt != null) Visibility.Visible else Visibility.Gone
-        },
-      updated = updatedAt,
-    )
-
-    Icon(
-      modifier = Modifier
-        .constrainAs(firstAscentIcon) {
-          start.linkTo(parent.start)
-          bottom.linkTo(firstAscentText.bottom)
-        }
-        .size(20.dp),
-      imageVector = Icons.Default.Person,
-      contentDescription = null,
-    )
-
-    FirstAscentText(
-      modifier = Modifier
-        .constrainAs(firstAscentText) {
-          start.linkTo(
-            anchor = firstAscentIcon.end,
-            margin = 4.dp,
-          )
-          top.linkTo(
-            anchor = updatedAtText.bottom,
-            margin = 8.dp,
-            goneMargin = 8.dp,
-          )
-
-          visibility = if (firstAscent != null) Visibility.Visible else Visibility.Gone
-        },
-      firstAscent = firstAscent ?: "",
-    )
+    firstAscent?.let {
+      if (it.isEmpty()) return@let
+      FirstAscent(
+        modifier = Modifier.fillMaxWidth(),
+        firstAscent = it,
+      )
+    }
   }
 }
 
 @Composable
-private fun LocationText(
+private fun Height(
   modifier: Modifier = Modifier,
-  location: Location?,
+  isBoulder: Boolean,
+  height: Int?,
+  pitches: Int?,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.Top,
+) {
+  val heightString = buildAnnotatedString {
+    bold { append(stringResource(Res.string.metadata_card_height_title)) }
+
+    append(" ")
+
+    height?.let {
+      append(
+        stringResource(
+          resource = Res.string.metadata_card_height_meters_label,
+          formatArgs = arrayOf(it),
+        ),
+      )
+    } ?: append(stringResource(Res.string.metadata_card_height_unknown))
+
+    pitches?.let {
+      if (isBoulder) return@let
+      append(" • ")
+      append(
+        pluralStringResource(
+          resource = Res.plurals.metadata_card_number_of_pitches,
+          quantity = pitches,
+          formatArgs = arrayOf(it),
+        ),
+      )
+    }
+  }
+
+  Icon(
+    modifier = Modifier.size(20.dp),
+    imageVector = Icons.Default.Height,
+    contentDescription = null,
+  )
+
+  Text(
+    modifier = Modifier.padding(start = 4.dp),
+    text = heightString,
+    style = MaterialTheme.typography.titleSmall,
+    maxLines = 1,
+    textAlign = TextAlign.Start,
+    overflow = TextOverflow.Ellipsis,
+  )
+}
+
+@Composable
+private fun Location(
+  modifier: Modifier = Modifier,
+  location: Location,
   onClick: () -> Unit,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.Top,
 ) {
   val locationString = buildAnnotatedString {
     bold { append(stringResource(Res.string.metadata_card_location_title)) }
@@ -189,31 +172,48 @@ private fun LocationText(
         tag = "location",
         onClick = { onClick() },
       ) {
-        append(location?.displayString ?: "")
+        append(location.displayString)
       }
     }
   }
+
+  Icon(
+    modifier = Modifier.size(20.dp),
+    imageVector = Icons.Default.LocationOn,
+    contentDescription = null,
+  )
+
   Text(
-    modifier = modifier,
+    modifier = Modifier.padding(start = 4.dp),
     text = locationString,
     style = MaterialTheme.typography.titleSmall,
     maxLines = 1,
+    textAlign = TextAlign.Start,
     overflow = TextOverflow.Ellipsis,
   )
 }
 
 @Composable
-private fun CreatedDateText(
+private fun CreatedDate(
   modifier: Modifier = Modifier,
   created: String?,
+) = Row(
+  modifier = modifier,
 ) {
   val createdDateText = buildAnnotatedString {
     bold { append(stringResource(Res.string.metadata_card_created_title)) }
     append(" ")
     append(created ?: "")
   }
+
+  Icon(
+    modifier = Modifier.size(20.dp),
+    imageVector = Icons.Default.CalendarMonth,
+    contentDescription = null,
+  )
+
   Text(
-    modifier = modifier,
+    modifier = Modifier.padding(start = 4.dp),
     text = createdDateText,
     style = MaterialTheme.typography.titleSmall,
     maxLines = 1,
@@ -222,17 +222,26 @@ private fun CreatedDateText(
 }
 
 @Composable
-private fun UpdatedDateText(
+private fun UpdatedDate(
   modifier: Modifier = Modifier,
   updated: String?,
+) = Row(
+  modifier = modifier,
 ) {
   val updatedDateText = buildAnnotatedString {
     bold { append(stringResource(Res.string.metadata_card_updated_title)) }
     append(" ")
     append(updated ?: "")
   }
+
+  Icon(
+    modifier = Modifier.size(20.dp),
+    imageVector = Icons.Default.EditCalendar,
+    contentDescription = null,
+  )
+
   Text(
-    modifier = modifier,
+    modifier = Modifier.padding(start = 4.dp),
     text = updatedDateText,
     style = MaterialTheme.typography.titleSmall,
     maxLines = 1,
@@ -241,20 +250,28 @@ private fun UpdatedDateText(
 }
 
 @Composable
-private fun FirstAscentText(
+private fun FirstAscent(
   modifier: Modifier = Modifier,
   firstAscent: String,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.Top,
 ) {
   val firstAscentText = buildAnnotatedString {
     bold { append(stringResource(Res.string.metadata_card_fa_title)) }
     append(" ")
     append(firstAscent)
   }
+
+  Icon(
+    modifier = Modifier.size(20.dp),
+    imageVector = Icons.Default.Person,
+    contentDescription = null,
+  )
+
   Text(
-    modifier = modifier,
+    modifier = Modifier.padding(start = 4.dp),
     text = firstAscentText,
     style = MaterialTheme.typography.titleSmall,
-    maxLines = 1,
-    overflow = TextOverflow.Ellipsis,
   )
 }
