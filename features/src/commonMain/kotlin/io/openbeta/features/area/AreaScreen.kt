@@ -102,7 +102,7 @@ private const val MIN_GALLERY_IMAGE = 6
 data class AreaScreen(
   private val id: String,
   private val name: String,
-  private val path: ArrayList<String>,
+  private val path: List<String>,
 ) : Screen {
 
   @Composable

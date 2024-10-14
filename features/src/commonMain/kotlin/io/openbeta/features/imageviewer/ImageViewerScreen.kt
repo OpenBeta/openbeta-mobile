@@ -36,7 +36,7 @@ import org.koin.core.parameter.parametersOf
 
 @Serializable
 data class ImageViewerScreen(
-  private val urls: ArrayList<String>,
+  private val urls: List<String>,
   private val index: Int,
 ) : Screen {
 

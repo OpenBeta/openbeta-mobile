@@ -19,7 +19,7 @@ internal class GalleryViewModel(
 
   fun onImageClick(index: Int) = navigator.navigate(
     ImageViewerScreen(
-      urls = ArrayList(_viewState.value.urls),
+      urls = _viewState.value.urls,
       index = index,
     ),
   )
