@@ -7,12 +7,11 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 internal fun Project.configureKtlint() {
   pluginManager.apply("org.jlleitschuh.gradle.ktlint")
   ktlint {
-    debug.set(true)
-    android.set(true)
 
     filter {
       exclude { element ->
-        element.file.path.contains("generated")
+        val path = element.file.path
+        path.contains("/generated/") || path.contains("/build/")
       }
     }
   }

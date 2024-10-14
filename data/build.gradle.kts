@@ -33,3 +33,7 @@ kotlin {
     }
   }
 }
+
+tasks.named("runKtlintFormatOverCommonMainSourceSet") {
+  dependsOn("kspCommonMainKotlinMetadata")
+}
