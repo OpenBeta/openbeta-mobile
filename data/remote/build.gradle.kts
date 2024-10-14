@@ -74,3 +74,7 @@ apollo {
     packageName.set("io.openbeta.data.remote")
   }
 }
+
+tasks.named("runKtlintFormatOverCommonMainSourceSet") {
+  dependsOn("kspCommonMainKotlinMetadata")
+}

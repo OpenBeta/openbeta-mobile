@@ -4,7 +4,7 @@ import io.ktor.client.plugins.auth.AuthProvider
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.auth.HttpAuthHeader
 
-private const val TypeSenseAuthHeader = "x-typesense-api-key"
+private const val TYPE_SENSE_AUTH_HEADER = "x-typesense-api-key"
 
 internal class TypeSenseAuthProvider(
   private val apiKey: String,
@@ -17,7 +17,7 @@ internal class TypeSenseAuthProvider(
     request: HttpRequestBuilder,
     authHeader: HttpAuthHeader?,
   ) {
-    request.headers.append(TypeSenseAuthHeader, apiKey)
+    request.headers.append(TYPE_SENSE_AUTH_HEADER, apiKey)
   }
 
   override fun isApplicable(auth: HttpAuthHeader) = true
