@@ -43,6 +43,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.climb.Climb
+import io.openbeta.data.climb.Type
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.Images
 import io.openbeta.features.common.MarkdownView
@@ -230,15 +231,19 @@ internal fun Content(
       ),
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
+    val isBoulder = climb.types.contains(Type.BOULDERING)
     MetadataCard(
       modifier = Modifier
-        .wrapContentSize()
+        .fillMaxWidth(.75f)
+        .wrapContentHeight()
         .padding(top = 16.dp),
+      isBoulder = isBoulder,
+      height = climb.length,
       location = climb.location,
+      firstAscent = climb.fa,
       createdAt = climb.metadata.createdAt?.monthYearFormat(),
       updatedAt = climb.metadata.updatedAt?.monthYearFormat(),
       onLocationClick = onLocationClick,
-      firstAscent = climb.fa,
     )
 
     if (climb.media.size < MIN_GALLERY_IMAGE) return@Row

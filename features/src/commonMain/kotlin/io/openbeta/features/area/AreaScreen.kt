@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -255,9 +254,9 @@ internal fun Content(
   ) {
     MetadataCard(
       modifier = Modifier
-        .wrapContentSize()
-        .padding(top = 16.dp)
-        .wrapContentWidth(),
+        .fillMaxWidth(.75f)
+        .wrapContentHeight()
+        .padding(top = 16.dp),
       location = area.location,
       createdAt = area.metadata.createdAt.monthYearFormat(),
       updatedAt = area.metadata.updatedAt.monthYearFormat(),
