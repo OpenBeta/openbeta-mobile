@@ -80,7 +80,7 @@ private const val MIN_GALLERY_IMAGE = 6
 data class ClimbScreen(
   private val id: String,
   private val name: String,
-  private val path: ArrayList<String>,
+  private val path: List<String>,
 ) : Screen {
 
   @Composable

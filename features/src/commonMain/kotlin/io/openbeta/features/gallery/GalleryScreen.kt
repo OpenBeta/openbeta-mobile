@@ -41,7 +41,7 @@ private const val CROSS_FADE_DURATION_MS = 200
 
 @Serializable
 data class GalleryScreen(
-  private val urls: ArrayList<String>,
+  private val urls: List<String>,
 ) : Screen {
 
   @Composable

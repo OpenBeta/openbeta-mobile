@@ -183,7 +183,7 @@ internal class SearchViewModel(
       AreaScreen(
         id = id,
         name = result.name,
-        path = ArrayList(result.pathTokens),
+        path = result.pathTokens,
       ),
     )
   }
@@ -197,7 +197,7 @@ internal class SearchViewModel(
       ClimbScreen(
         id = id,
         name = result.name,
-        path = ArrayList(result.path),
+        path = result.path,
       ),
     )
   }

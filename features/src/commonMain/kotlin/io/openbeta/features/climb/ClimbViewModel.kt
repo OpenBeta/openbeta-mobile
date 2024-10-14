@@ -80,7 +80,7 @@ internal class ClimbViewModel(
       AreaScreen(
         id = ancestorId,
         name = pathSection,
-        path = ArrayList(ancestorPath),
+        path = ancestorPath,
       ),
     )
   }
@@ -96,14 +96,14 @@ internal class ClimbViewModel(
 
   fun onShowAllImagesClick() = (viewState.value as? ClimbViewState.Content)?.run {
     navigator.navigate(
-      GalleryScreen(urls = ArrayList(climb.media)),
+      GalleryScreen(urls = climb.media),
     )
   }
 
   fun onImageClick(index: Int) = (viewState.value as? ClimbViewState.Content)?.run {
     navigator.navigate(
       ImageViewerScreen(
-        urls = ArrayList(climb.media),
+        urls = climb.media,
         index = index,
       ),
     )

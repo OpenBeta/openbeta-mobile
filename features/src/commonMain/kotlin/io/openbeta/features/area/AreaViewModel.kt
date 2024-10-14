@@ -92,7 +92,7 @@ internal class AreaViewModel(
       AreaScreen(
         id = ancestorId,
         name = pathSection,
-        path = ArrayList(ancestorPath),
+        path = ancestorPath,
       ),
     )
   }
@@ -126,7 +126,7 @@ internal class AreaViewModel(
       ClimbScreen(
         id = id,
         name = climb.name,
-        path = ArrayList(area.path),
+        path = area.path,
       ),
     )
   }
@@ -138,21 +138,21 @@ internal class AreaViewModel(
       AreaScreen(
         id = id,
         name = child.name,
-        path = ArrayList(area.path + child.name),
+        path = area.path + child.name,
       ),
     )
   }
 
   fun onShowAllImagesClick() = (viewState.value as? AreaViewState.Content)?.run {
     navigator.navigate(
-      GalleryScreen(urls = ArrayList(area.media)),
+      GalleryScreen(urls = area.media),
     )
   }
 
   fun onImageClick(index: Int) = (viewState.value as? AreaViewState.Content)?.run {
     navigator.navigate(
       ImageViewerScreen(
-        urls = ArrayList(area.media),
+        urls = area.media,
         index = index,
       ),
     )
