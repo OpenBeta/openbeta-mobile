@@ -10,6 +10,7 @@ import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
+import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -18,11 +19,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.common_urls_open_beta_area
+import org.jetbrains.compose.resources.getString
 
 internal class AreaViewModel(
   private val args: AreaScreenArgs,
   private val areaRepository: AreaRepository,
   private val mapLauncher: MapLauncher,
+  private val shareLauncher: ShareLauncher,
   private val navigator: Navigator,
 ) : ViewModel() {
 
@@ -79,8 +84,12 @@ internal class AreaViewModel(
       }
   }
 
-  fun onShareClick() {
-    TODO("Not implemented")
+  fun onShareClick() = viewModelScope.launch {
+    val url = getString(
+      resource = Res.string.common_urls_open_beta_area,
+      formatArgs = arrayOf(args.id),
+    )
+    shareLauncher.launchShareMenu(url)
   }
 
   fun onPathSectionClick(pathSection: String) = (viewState.value as? AreaViewState.Content)?.run {

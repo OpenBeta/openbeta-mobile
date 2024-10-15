@@ -9,6 +9,7 @@ import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
+import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -17,12 +18,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.common_urls_open_beta_climb
+import org.jetbrains.compose.resources.getString
 
 internal class ClimbViewModel(
   val args: ClimbScreenArgs,
   private val climbRepository: ClimbRepository,
   private val navigator: Navigator,
   private val mapLauncher: MapLauncher,
+  private val shareLauncher: ShareLauncher,
 ) : ViewModel() {
 
   private val _viewState = MutableStateFlow<ClimbViewState>(
@@ -67,8 +72,12 @@ internal class ClimbViewModel(
     TODO("Not implemented")
   }
 
-  fun onShareClick() {
-    TODO("Not implemented")
+  fun onShareClick() = viewModelScope.launch {
+    val url = getString(
+      resource = Res.string.common_urls_open_beta_climb,
+      formatArgs = arrayOf(args.id),
+    )
+    shareLauncher.launchShareMenu(url)
   }
 
   fun onPathSectionClick(pathSection: String) = (viewState.value as? ClimbViewState.Content)?.run {
