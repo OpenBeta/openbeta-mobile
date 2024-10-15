@@ -40,6 +40,8 @@
   <string name="common_share_button_label">Share</string>
 
   <string name="common_urls_open_beta">https://openbeta.io</string>
+  <string name="common_urls_open_beta_area">https://openbeta.io/area/%1$s</string>
+  <string name="common_urls_open_beta_climb">https://openbeta.io/climbs/%1$s</string>
   <string name="common_urls_open_beta_no_scheme">openbeta.io</string>
 
   <string name="metadata_card_created_title">Created:</string>
