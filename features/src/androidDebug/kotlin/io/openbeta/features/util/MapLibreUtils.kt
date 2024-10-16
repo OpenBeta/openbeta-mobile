@@ -1,0 +1,62 @@
+package io.openbeta.features.util
+
+import android.os.Bundle
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.Lifecycle.Event.ON_CREATE
+import androidx.lifecycle.Lifecycle.Event.ON_DESTROY
+import androidx.lifecycle.Lifecycle.Event.ON_PAUSE
+import androidx.lifecycle.Lifecycle.Event.ON_RESUME
+import androidx.lifecycle.Lifecycle.Event.ON_START
+import androidx.lifecycle.Lifecycle.Event.ON_STOP
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
+
+/**
+ * Used for getting a [MapView] that responds to activity lifecycle methods.
+ */
+@Composable
+internal fun rememberMapViewWithLifecycle(): MapView {
+  val context = LocalContext.current
+  val mapView = remember { MapView(context) }
+  val lifecycle = LocalLifecycleOwner.current.lifecycle
+
+  DisposableEffect(lifecycle, mapView) {
+    val lifecycleObserver = getMapLifecycleObserver(mapView)
+    lifecycle.addObserver(lifecycleObserver)
+    onDispose {
+      lifecycle.removeObserver(lifecycleObserver)
+    }
+  }
+
+  return mapView
+}
+
+/**
+ * Makes MapLibre async code coroutines-compatible.
+ */
+internal suspend inline fun MapView.awaitMap(): MapLibreMap = suspendCoroutine { continuation ->
+  getMapAsync { continuation.resume(it) }
+}
+
+/**
+ * Delegates [Lifecycle] events to [MapView] and calls the appropriate lifecycle methods.
+ */
+private fun getMapLifecycleObserver(mapView: MapView) = LifecycleEventObserver { _, event ->
+  when (event) {
+    ON_CREATE -> mapView.onCreate(Bundle())
+    ON_START -> mapView.onStart()
+    ON_RESUME -> mapView.onResume()
+    ON_PAUSE -> mapView.onPause()
+    ON_STOP -> mapView.onStop()
+    ON_DESTROY -> mapView.onDestroy()
+    else -> throw IllegalStateException()
+  }
+}
