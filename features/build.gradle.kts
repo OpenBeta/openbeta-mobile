@@ -1,6 +1,19 @@
+import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
+import java.util.Properties
+
+buildscript {
+  repositories {
+    mavenCentral()
+  }
+  dependencies {
+    classpath(libs.buildKonfig.gradlePlugin)
+  }
+}
+
 plugins {
   id("io.openbeta.androidLibrary")
   id("io.openbeta.kotlinMultiplatform")
+  alias(libs.plugins.buildKonfig)
   alias(libs.plugins.compose)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
@@ -19,6 +32,7 @@ kotlin {
     androidMain.dependencies {
       implementation(compose.preview)
       implementation(compose.uiTooling)
+      implementation(libs.maplibre)
     }
     commonMain.dependencies {
       api(project(":data"))
@@ -50,5 +64,21 @@ kotlin {
       implementation(libs.vico.core)
       implementation(libs.vico.compose)
     }
+  }
+}
+
+buildkonfig {
+  packageName = "io.openbeta.features"
+
+  defaultConfigs {
+    val localPropertiesFile = project.rootProject.file("local.properties")
+    val properties = Properties()
+    properties.load(localPropertiesFile.inputStream())
+
+    buildConfigField(
+      type = STRING,
+      name = "MAP_TILER_KEY",
+      value = properties.getProperty("MAP_TILER_KEY"),
+    )
   }
 }

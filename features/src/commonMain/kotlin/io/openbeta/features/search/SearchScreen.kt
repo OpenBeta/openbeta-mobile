@@ -48,10 +48,10 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
+import io.openbeta.features.common.CragMap
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
@@ -107,21 +107,20 @@ internal fun SearchScreenContent(
   onClimbSearchResultClick: (String) -> Unit,
   onSearchHistoryEntryClick: (String) -> Unit,
   onRetryClick: () -> Unit,
-) = ConstraintLayout(
+) = Box(
+  contentAlignment = Alignment.TopCenter,
   modifier = Modifier
     .fillMaxSize()
     .background(MaterialTheme.colorScheme.surface),
 ) {
-  val (searchBar) = createRefs()
+  CragMap(
+    modifier = Modifier.fillMaxSize(),
+  )
 
   SearchBar(
     modifier = Modifier
       .wrapContentHeight()
-      .constrainAs(searchBar) {
-        top.linkTo(parent.top)
-        start.linkTo(parent.start)
-        end.linkTo(parent.end)
-      },
+      .wrapContentHeight(),
     viewState = viewState,
     onSearchQueryChange = { onSearchQueryChange(it) },
     onExpandedChange = { onSearchExpandedChange(it) },

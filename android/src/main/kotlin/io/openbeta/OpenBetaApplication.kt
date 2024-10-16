@@ -5,6 +5,7 @@ import io.openbeta.di.androidAppModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
+import org.maplibre.android.MapLibre
 
 class OpenBetaApplication : Application() {
 
@@ -12,6 +13,7 @@ class OpenBetaApplication : Application() {
     super.onCreate()
 
     setUpKoin()
+    setUpMapLibre()
   }
 
   private fun setUpKoin() = startKoin {
@@ -21,5 +23,9 @@ class OpenBetaApplication : Application() {
     }
 
     modules(androidAppModule)
+  }
+
+  private fun setUpMapLibre() {
+    MapLibre.getInstance(this)
   }
 }
