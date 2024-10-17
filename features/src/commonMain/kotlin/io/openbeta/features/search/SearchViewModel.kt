@@ -12,6 +12,7 @@ import io.openbeta.features.search.SearchViewState.ShowingHistory
 import io.openbeta.features.search.SearchViewState.ShowingResults
 import io.openbeta.features.search.SearchViewState.UnknownError
 import io.openbeta.navigation.Navigator
+import io.openbeta.ui.common.permissions.PermissionsService
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -32,6 +33,7 @@ internal class SearchViewModel(
   private val searchService: SearchService,
   private val searchHistoryRepository: SearchHistoryRepository,
   private val navigator: Navigator,
+  private val permissionsService: PermissionsService,
 ) : ViewModel() {
 
   private val currentSearchHistory: List<String>
@@ -45,10 +47,14 @@ internal class SearchViewModel(
   )
   val viewState = _viewState.asStateFlow()
 
+  private val _mapViewState = MutableStateFlow(MapViewState())
+  val mapViewState = _mapViewState.asStateFlow()
+
   private var searchQuery = MutableStateFlow("")
   private var searchJob: Job? = null
 
   init {
+    requestLocationPermission()
     viewModelScope.launch {
       searchQuery.debounce(SEARCH_DEBOUNCE_MS)
         .filter { it.isNotBlank() }
@@ -56,6 +62,17 @@ internal class SearchViewModel(
     }
 
     collectSearchHistory()
+  }
+
+  private fun requestLocationPermission() = viewModelScope.launch {
+    permissionsService.requestLocationPermission()
+      .onSuccess { onRequestLocationPermissionSuccess() }
+  }
+
+  private fun onRequestLocationPermissionSuccess() = _mapViewState.update {
+    it.copy(
+      displayCurrentLocation = true,
+    )
   }
 
   private fun collectSearchHistory() = viewModelScope.launch {

@@ -1,0 +1,159 @@
+package io.openbeta.features.common
+
+import android.annotation.SuppressLint
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import io.openbeta.features.util.awaitMap
+import io.openbeta.features.util.rememberMapViewWithLifecycle
+import io.openbeta.features.util.toLatLng
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.location.LocationComponentActivationOptions
+import org.maplibre.android.location.LocationComponentOptions
+import org.maplibre.android.location.engine.LocationEngineRequest
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.PropertyFactory.textColor
+import org.maplibre.android.style.layers.PropertyFactory.textField
+import org.maplibre.android.style.layers.PropertyFactory.textHaloBlur
+import org.maplibre.android.style.layers.PropertyFactory.textHaloColor
+import org.maplibre.android.style.layers.PropertyFactory.textHaloWidth
+import org.maplibre.android.style.layers.PropertyFactory.textSize
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.TileSet
+import org.maplibre.android.style.sources.VectorSource
+import kotlin.coroutines.resume
+
+@Composable
+internal actual fun MapView(
+  modifier: Modifier,
+  mapStyle: MapStyle,
+  displayCurrentLocation: Boolean,
+) {
+  val context = LocalContext.current
+  val coroutineScope = rememberCoroutineScope()
+  val mapView = rememberMapViewWithLifecycle()
+
+  var isMapViewInitialized by remember(mapStyle) { mutableStateOf(false) }
+
+  AndroidView(
+    modifier = modifier,
+    factory = { mapView },
+    update = {
+      coroutineScope.launch {
+        val map = it.awaitMap()
+        if (!isMapViewInitialized) {
+          map.initialize(mapStyle)
+          isMapViewInitialized = true
+        }
+
+        if (displayCurrentLocation) {
+          map.enableLocation(context)
+        }
+      }
+    },
+  )
+}
+
+private suspend fun MapLibreMap.initialize(mapStyle: MapStyle) = suspendCancellableCoroutine { continuation ->
+  val cragTileSet = VectorSource(
+    id = CRAGS_SOURCE_ID,
+    tileSet = TileSet(TILESET_SPEC, CRAG_TILESET_URL),
+  )
+  val symbolLayerProperties = arrayOf(
+    textField(Expression.get("name")),
+    textSize(mapStyle.textSize),
+    textColor(mapStyle.textColor),
+    textHaloColor(mapStyle.textHaloColor),
+    textHaloWidth(mapStyle.textHaloWidth),
+    textHaloBlur(mapStyle.textHaloBlur),
+  )
+
+  @Suppress("detekt:SpreadOperator")
+  val cragSymbolLayer = SymbolLayer(CRAG_LAYER_ID, CRAGS_SOURCE_ID)
+    .withSourceLayer(CRAG_LAYER_ID)
+    .withProperties(*symbolLayerProperties)
+
+  setMinZoomPreference(mapStyle.minZoom)
+
+  uiSettings.apply {
+    isCompassEnabled = false
+    setLogoMargins(
+      uiSettings.logoMarginLeft + mapStyle.attributionPaddingStart,
+      0,
+      0,
+      uiSettings.logoMarginBottom + mapStyle.attributionPaddingBottom,
+    )
+    setAttributionMargins(
+      uiSettings.attributionMarginLeft + mapStyle.attributionPaddingStart,
+      0,
+      0,
+      uiSettings.attributionMarginBottom + mapStyle.attributionPaddingBottom,
+    )
+  }
+
+  setDefaultCameraPosition()
+
+  setStyle(STYLE_URL) { style ->
+    style.addSource(cragTileSet)
+    style.addLayer(cragSymbolLayer)
+
+    continuation.resume(Unit)
+  }
+}
+
+@SuppressLint("MissingPermission")
+private fun MapLibreMap.enableLocation(context: Context) {
+  activateLocationComponent(context)
+  locationComponent.isLocationComponentEnabled = true
+  centerCameraOnLastKnownLocation()
+}
+
+private fun MapLibreMap.activateLocationComponent(context: Context) = getStyle { style ->
+  val locationComponentOptions = LocationComponentOptions.builder(context)
+    .pulseEnabled(false)
+    .build()
+
+  val locationEngineRequest = LocationEngineRequest.Builder(LOCATION_UPDATE_INTERVAL_MS)
+    .setPriority(LocationEngineRequest.PRIORITY_BALANCED_POWER_ACCURACY)
+    .build()
+
+  val locationComponentActivationOptions = LocationComponentActivationOptions
+    .builder(context, style)
+    .locationComponentOptions(locationComponentOptions)
+    .useDefaultLocationEngine(true)
+    .locationEngineRequest(locationEngineRequest)
+    .build()
+
+  locationComponent.activateLocationComponent(locationComponentActivationOptions)
+}
+
+private fun MapLibreMap.setDefaultCameraPosition() {
+  val defaultLatLng = LatLng(
+    latitude = DEFAULT_LAT,
+    longitude = DEFAULT_LNG,
+  )
+  val cameraUpdate = CameraUpdateFactory.newLatLngZoom(
+    latLng = defaultLatLng,
+    zoom = DEFAULT_ZOOM,
+  )
+  animateCamera(cameraUpdate)
+}
+
+private fun MapLibreMap.centerCameraOnLastKnownLocation() = locationComponent.lastKnownLocation?.let { location ->
+  val cameraUpdate = CameraUpdateFactory.newLatLngZoom(
+    latLng = location.toLatLng(),
+    zoom = DEFAULT_CURRENT_AFTER_LOCATION_LOCK,
+  )
+  animateCamera(cameraUpdate)
+}

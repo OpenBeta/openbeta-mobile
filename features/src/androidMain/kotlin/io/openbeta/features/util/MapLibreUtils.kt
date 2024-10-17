@@ -1,5 +1,6 @@
 package io.openbeta.features.util
 
+import android.location.Location
 import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -14,6 +15,7 @@ import androidx.lifecycle.Lifecycle.Event.ON_START
 import androidx.lifecycle.Lifecycle.Event.ON_STOP
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import kotlin.coroutines.resume
@@ -60,3 +62,11 @@ private fun getMapLifecycleObserver(mapView: MapView) = LifecycleEventObserver {
     else -> error("Unexpected lifecycle event $event")
   }
 }
+
+/**
+ * Converts Android [Location] to [LatLng] used by MapLibre
+ */
+internal fun Location.toLatLng() = LatLng(
+  latitude = latitude,
+  longitude = longitude,
+)
