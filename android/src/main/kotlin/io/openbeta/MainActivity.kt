@@ -9,16 +9,22 @@ import androidx.compose.ui.graphics.Color.Companion.Transparent
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowCompat
+import dev.icerock.moko.permissions.PermissionsController
 import io.openbeta.shared.App
 import io.openbeta.util.configuration
 import io.openbeta.util.isInDarkMode
+import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
+
+  private val permissionsController: PermissionsController by inject()
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     window.configureSystemBars()
     actionBar?.hide()
+
+    permissionsController.bind(this)
 
     setContent {
       App()
