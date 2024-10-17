@@ -61,8 +61,6 @@ kotlin {
       implementation(libs.coil.compose.core)
       implementation(libs.coil.network.ktor)
       implementation(libs.koalaplot.core)
-      implementation(libs.vico.core)
-      implementation(libs.vico.compose)
     }
   }
 }
