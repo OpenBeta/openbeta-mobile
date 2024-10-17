@@ -42,19 +42,15 @@ internal fun MarkdownView(text: String) = Column {
         )
       }
 
-      is MarkdownElement.ListItem -> {
-        MarkdownText(
-          text = "• ${element.text}",
-          style = MaterialTheme.typography.bodyMedium,
-        )
-      }
+      is MarkdownElement.ListItem -> MarkdownText(
+        text = "• ${element.text}",
+        style = MaterialTheme.typography.bodyMedium,
+      )
 
-      is MarkdownElement.Body -> {
-        MarkdownText(
-          text = element.text,
-          style = MaterialTheme.typography.bodyMedium,
-        )
-      }
+      is MarkdownElement.Body -> MarkdownText(
+        text = element.text,
+        style = MaterialTheme.typography.bodyMedium,
+      )
     }
   }
 }
