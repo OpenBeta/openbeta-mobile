@@ -35,4 +35,9 @@ sealed interface Error {
    * Represents request or response errors when making a network request.
    */
   data object HttpError : Error
+
+  /**
+   * Represents the user denying a system permission.
+   */
+  data object SystemPermissionDeniedError : Error
 }

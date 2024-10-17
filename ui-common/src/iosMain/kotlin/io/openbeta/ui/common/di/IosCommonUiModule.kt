@@ -1,7 +1,11 @@
 package io.openbeta.ui.common.di
 
+import dev.icerock.moko.permissions.ios.PermissionsController
+import dev.icerock.moko.permissions.ios.PermissionsControllerProtocol
 import io.openbeta.ui.common.map.IosMapLauncher
 import io.openbeta.ui.common.map.MapLauncher
+import io.openbeta.ui.common.permissions.MokoPermissionsService
+import io.openbeta.ui.common.permissions.PermissionsService
 import io.openbeta.ui.common.share.IosShareLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.web.IosWebLauncher
@@ -17,4 +21,10 @@ actual val commonUiModule = module {
   singleOf(::IosMapLauncher) bind MapLauncher::class
 
   singleOf(::IosShareLauncher) bind ShareLauncher::class
+
+  single<PermissionsControllerProtocol> {
+    PermissionsController()
+  }
+
+  singleOf(::MokoPermissionsService) bind PermissionsService::class
 }

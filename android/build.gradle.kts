@@ -31,4 +31,5 @@ dependencies {
   implementation(libs.koin.core)
   implementation(libs.kotlin.stdlib)
   implementation(libs.maplibre)
+  implementation(libs.moko.permissions)
 }

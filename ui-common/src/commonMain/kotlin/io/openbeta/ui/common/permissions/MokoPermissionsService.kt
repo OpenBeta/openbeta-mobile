@@ -1,0 +1,39 @@
+package io.openbeta.ui.common.permissions
+
+import dev.icerock.moko.permissions.DeniedAlwaysException
+import dev.icerock.moko.permissions.DeniedException
+import dev.icerock.moko.permissions.Permission
+import dev.icerock.moko.permissions.PermissionsController
+import dev.icerock.moko.permissions.RequestCanceledException
+import io.openbeta.util.common.error.Error.SystemPermissionDeniedError
+import io.openbeta.util.common.log.log
+import io.openbeta.util.common.result.Result
+
+/**
+ * Moko backed permissions service.
+ */
+internal class MokoPermissionsService(
+  private val permissionsController: PermissionsController,
+) : PermissionsService {
+
+  override suspend fun requestLocationPermission() = try {
+    log.i { "Requesting location permission" }
+
+    permissionsController.providePermission(Permission.LOCATION)
+
+    log.i { "Location permission granted" }
+    Result.success(Unit)
+  } catch (e: DeniedAlwaysException) {
+    log.w(e) { "Location Permission Denied" }
+
+    Result.failure(SystemPermissionDeniedError)
+  } catch (e: DeniedException) {
+    log.w(e) { "Location Permission Denied" }
+
+    Result.failure(SystemPermissionDeniedError)
+  } catch (e: RequestCanceledException) {
+    log.w(e) { "Location Permission Denied" }
+
+    Result.failure(SystemPermissionDeniedError)
+  }
+}

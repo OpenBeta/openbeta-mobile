@@ -15,21 +15,25 @@ android {
 
 kotlin {
   sourceSets {
-    commonMain {
-      dependencies {
-        api(project.dependencies.platform(libs.koin.bom))
+    androidMain.dependencies {
+      api(project.dependencies.platform(libs.koin.bom))
 
-        api(compose.runtime)
-        api(libs.kotlin.stdlib)
-        api(libs.koin.core)
+      api(libs.koin.android)
+    }
+    commonMain.dependencies {
+      api(project.dependencies.platform(libs.koin.bom))
 
-        implementation(project(":data"))
-        implementation(project(":util:common"))
-        implementation(compose.components.resources)
-        implementation(compose.foundation)
-        implementation(compose.material3)
-        implementation(compose.ui)
-      }
+      api(compose.runtime)
+      api(libs.kotlin.stdlib)
+      api(libs.koin.core)
+
+      implementation(project(":data"))
+      implementation(project(":util:common"))
+      implementation(compose.components.resources)
+      implementation(compose.foundation)
+      implementation(compose.material3)
+      implementation(compose.ui)
+      implementation(libs.moko.permissions)
     }
   }
 }
