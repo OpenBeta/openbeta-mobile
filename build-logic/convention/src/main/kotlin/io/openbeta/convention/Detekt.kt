@@ -1,9 +1,10 @@
 package io.openbeta.convention
 
 import io.gitlab.arturbosch.detekt.Detekt
+import io.gitlab.arturbosch.detekt.extensions.DetektExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.assign
+import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.withType
 
 internal fun Project.configureDetekt() {
@@ -18,11 +19,21 @@ internal fun Project.configureDetekt() {
       md.required.set(true)
     }
     jvmTarget = JavaVersion.VERSION_17.toString()
+
+    exclude { element ->
+      val path = element.file.path
+      path.contains("/generated/") || path.contains("/build/")
+    }
+  }
+
+  detektExtension {
+    config.setFrom(files(rootProject.file("detekt.yml")))
     buildUponDefaultConfig = true
-    allRules = false
+    allRules = true
     parallel = true
-    config = files("$rootDir/detekt.yml")
   }
 }
 
 private fun Project.detekt(action: Detekt.() -> Unit) = tasks.withType<Detekt>().configureEach(action)
+
+private fun Project.detektExtension(action: DetektExtension.() -> Unit) = extensions.configure<DetektExtension>(action)

@@ -18,5 +18,14 @@ jobs:
           type_sense_host: ${{ secrets.TYPE_SENSE_HOST }}
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
 
-      - name: Run Detekt
-        run: ./gradlew detekt
+      - name: Run Detekt CommonMain
+        run: ./gradlew detektMetadataCommonMain --continue
+
+      - name: Run Detekt IosMain
+        run: ./gradlew detektMetadataIosMain --continue
+
+      - name: Run Detekt AndroidRelease
+        run: ./gradlew detektAndroidRelease --continue
+
+      - name: Run Detekt AndroidDebug
+        run: ./gradlew detektAndroidDebug --continue

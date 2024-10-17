@@ -51,6 +51,8 @@ actual fun CragMap(modifier: Modifier) {
       textHaloBlur(AREA_LABEL_HALO_BLUR),
     )
   }
+
+  @Suppress("detekt:SpreadOperator")
   val cragSymbolLayer = remember {
     SymbolLayer(CRAG_LAYER_ID, CRAGS_SOURCE_ID)
       .withSourceLayer(CRAG_LAYER_ID)

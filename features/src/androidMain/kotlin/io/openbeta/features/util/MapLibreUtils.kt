@@ -57,6 +57,6 @@ private fun getMapLifecycleObserver(mapView: MapView) = LifecycleEventObserver {
     ON_PAUSE -> mapView.onPause()
     ON_STOP -> mapView.onStop()
     ON_DESTROY -> mapView.onDestroy()
-    else -> throw IllegalStateException()
+    else -> error("Unexpected lifecycle event $event")
   }
 }
