@@ -6,4 +6,7 @@ import androidx.compose.ui.Modifier
 
 // TODO: implement MapLibre for iOS
 @Composable
-actual fun CragMap(modifier: Modifier) = Box(Modifier)
+internal actual fun MapView(
+  modifier: Modifier,
+  mapStyle: MapStyle,
+) = Box(Modifier)
