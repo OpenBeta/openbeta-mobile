@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 internal expect fun MapView(
   modifier: Modifier,
   mapStyle: MapStyle,
+  displayCurrentLocation: Boolean,
 )
 
 @Stable

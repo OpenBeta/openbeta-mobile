@@ -74,9 +74,11 @@ class SearchScreen : Screen {
   override fun Content() {
     val viewModel = koinViewModel<SearchViewModel>()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+    val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
 
     SearchScreenContent(
       viewState = viewState,
+      mapViewState = mapViewState,
       onSearchQueryChange = viewModel::onSearchQueryChange,
       onSearchExpandedChange = viewModel::onSearchExpandedChange,
       onBackClick = viewModel::onBackClick,
@@ -96,6 +98,7 @@ class SearchScreen : Screen {
 @Composable
 internal fun SearchScreenContent(
   viewState: SearchViewState,
+  mapViewState: MapViewState,
   onSearchQueryChange: (String) -> Unit,
   onSearchExpandedChange: (Boolean) -> Unit,
   onBackClick: () -> Unit,
@@ -114,6 +117,7 @@ internal fun SearchScreenContent(
     .background(MaterialTheme.colorScheme.surface),
 ) {
   CragMap(
+    displayCurrentLocation = mapViewState.displayCurrentLocation,
     modifier = Modifier.fillMaxSize(),
   )
 

@@ -9,4 +9,5 @@ import androidx.compose.ui.Modifier
 internal actual fun MapView(
   modifier: Modifier,
   mapStyle: MapStyle,
+  displayCurrentLocation: Boolean,
 ) = Box(Modifier)
