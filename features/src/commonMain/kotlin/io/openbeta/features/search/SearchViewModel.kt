@@ -2,11 +2,14 @@ package io.openbeta.features.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.openbeta.data.map.CragMapAreaParser
 import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchResults
 import io.openbeta.data.search.SearchService
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.search.BottomSheetEvent.Hide
+import io.openbeta.features.search.BottomSheetEvent.Show
 import io.openbeta.features.search.SearchViewState.NetworkError
 import io.openbeta.features.search.SearchViewState.ShowingHistory
 import io.openbeta.features.search.SearchViewState.ShowingResults
@@ -19,7 +22,9 @@ import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
@@ -34,6 +39,7 @@ internal class SearchViewModel(
   private val searchHistoryRepository: SearchHistoryRepository,
   private val navigator: Navigator,
   private val permissionsService: PermissionsService,
+  private val cragMapAreaParser: CragMapAreaParser,
 ) : ViewModel() {
 
   private val currentSearchHistory: List<String>
@@ -49,6 +55,9 @@ internal class SearchViewModel(
 
   private val _mapViewState = MutableStateFlow(MapViewState())
   val mapViewState = _mapViewState.asStateFlow()
+
+  private val _bottomSheetEvents = MutableSharedFlow<BottomSheetEvent>()
+  val bottomSheetEvents = _bottomSheetEvents.asSharedFlow()
 
   private var searchQuery = MutableStateFlow("")
   private var searchJob: Job? = null
@@ -160,6 +169,9 @@ internal class SearchViewModel(
         newSearchExpanded = expanded,
       )
     }
+    if (expanded) {
+      hideBottomSheet()
+    }
     searchQuery.value = ""
   }
 
@@ -238,4 +250,38 @@ internal class SearchViewModel(
     }
     search(query = viewState.value.searchQuery)
   }
+
+  fun onCragMapAreaClicked(jsonString: String) {
+    val cragMapArea = cragMapAreaParser.parseCragMapArea(jsonString)
+    _mapViewState.update {
+      it.copy(
+        selectedArea = cragMapArea,
+      )
+    }
+    showBottomSheet()
+  }
+
+  fun onBottomSheetAreaClicked(id: String) {
+    val selectedArea = checkNotNull(mapViewState.value.selectedArea)
+    navigator.navigate(
+      AreaScreen(
+        id = id,
+        name = selectedArea.name,
+        path = selectedArea.path,
+      ),
+    )
+  }
+
+  private fun showBottomSheet() = viewModelScope.launch {
+    _bottomSheetEvents.emit(Show)
+  }
+
+  private fun hideBottomSheet() = viewModelScope.launch {
+    _bottomSheetEvents.emit(Hide)
+  }
+}
+
+internal enum class BottomSheetEvent {
+  Show,
+  Hide,
 }

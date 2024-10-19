@@ -3,6 +3,7 @@ plugins {
   id("io.openbeta.kotlinMultiplatform")
   alias(libs.plugins.compose)
   alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.ksp)
   alias(libs.plugins.ktorfit)
 }
@@ -24,6 +25,7 @@ kotlin {
       api(libs.kotlinx.collections.immutable)
       api(libs.kotlinx.coroutines.core)
       api(libs.kotlinx.datetime)
+      api(libs.kotlinx.serialization)
       api(compose.runtime)
 
       implementation(project(":data:local"))

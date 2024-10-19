@@ -44,6 +44,12 @@
   <string name="common_urls_open_beta_climb">https://openbeta.io/climbs/%1$s</string>
   <string name="common_urls_open_beta_no_scheme">openbeta.io</string>
 
+  <plurals name="crag_map_climbs_header">
+    <item quantity="one">%1$d Climb</item>
+    <item quantity="other">%1$d Climbs</item>
+  </plurals>
+  <string name="crag_map_description_placeholder">No description available.</string>
+
   <string name="metadata_card_created_title">Created:</string>
   <string name="metadata_card_fa_title">FA:</string>
   <string name="metadata_card_height_meters_label">%1$dm</string>

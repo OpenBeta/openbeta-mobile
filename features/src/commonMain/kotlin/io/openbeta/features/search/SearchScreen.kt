@@ -1,6 +1,5 @@
 package io.openbeta.features.search
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -24,6 +23,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
+import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.BottomSheetScaffoldState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -35,9 +36,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarDefaults.InputField
+import androidx.compose.material3.SheetValue.Hidden
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +58,8 @@ import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.CragMap
 import io.openbeta.features.common.ErrorPlaceholder
+import io.openbeta.features.search.BottomSheetEvent.Hide
+import io.openbeta.features.search.BottomSheetEvent.Show
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
@@ -70,13 +77,32 @@ import org.koin.compose.viewmodel.koinViewModel
 @Serializable
 class SearchScreen : Screen {
 
+  @OptIn(ExperimentalMaterial3Api::class)
   @Composable
   override fun Content() {
     val viewModel = koinViewModel<SearchViewModel>()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
 
+    val bottomSheetState = rememberStandardBottomSheetState(
+      initialValue = Hidden,
+      skipHiddenState = false,
+    )
+    val bottomSheetScaffoldState = rememberBottomSheetScaffoldState(
+      bottomSheetState = bottomSheetState,
+    )
+
+    LaunchedEffect("BottomSheetEvents") {
+      viewModel.bottomSheetEvents.collect { event ->
+        when (event) {
+          Show -> bottomSheetState.expand()
+          Hide -> bottomSheetState.hide()
+        }
+      }
+    }
+
     SearchScreenContent(
+      bottomSheetScaffoldState = bottomSheetScaffoldState,
       viewState = viewState,
       mapViewState = mapViewState,
       onSearchQueryChange = viewModel::onSearchQueryChange,
@@ -90,6 +116,8 @@ class SearchScreen : Screen {
       onClimbSearchResultClick = viewModel::onClimbSearchResultClick,
       onSearchHistoryEntryClick = viewModel::onSearchHistoryEntryClick,
       onRetryClick = viewModel::onRetryClick,
+      onCragMapAreaClicked = viewModel::onCragMapAreaClicked,
+      onBottomSheetAreaClicked = viewModel::onBottomSheetAreaClicked,
     )
   }
 }
@@ -97,6 +125,7 @@ class SearchScreen : Screen {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SearchScreenContent(
+  bottomSheetScaffoldState: BottomSheetScaffoldState,
   viewState: SearchViewState,
   mapViewState: MapViewState,
   onSearchQueryChange: (String) -> Unit,
@@ -110,61 +139,74 @@ internal fun SearchScreenContent(
   onClimbSearchResultClick: (String) -> Unit,
   onSearchHistoryEntryClick: (String) -> Unit,
   onRetryClick: () -> Unit,
-) = Box(
-  contentAlignment = Alignment.TopCenter,
-  modifier = Modifier
-    .fillMaxSize()
-    .background(MaterialTheme.colorScheme.surface),
+  onCragMapAreaClicked: (String) -> Unit,
+  onBottomSheetAreaClicked: (String) -> Unit,
+) = BottomSheetScaffold(
+  scaffoldState = bottomSheetScaffoldState,
+  sheetPeekHeight = 0.dp,
+  sheetContent = {
+    mapViewState.selectedArea?.let {
+      CragMapBottomSheet(
+        area = it,
+        onNameClicked = onBottomSheetAreaClicked,
+      )
+    }
+  },
 ) {
-  CragMap(
-    displayCurrentLocation = mapViewState.displayCurrentLocation,
+  Box(
     modifier = Modifier.fillMaxSize(),
-  )
-
-  SearchBar(
-    modifier = Modifier
-      .wrapContentHeight()
-      .wrapContentHeight(),
-    viewState = viewState,
-    onSearchQueryChange = { onSearchQueryChange(it) },
-    onExpandedChange = { onSearchExpandedChange(it) },
-    onBackClick = { onBackClick() },
-    onClearClick = { onClearClick() },
-    onSearch = { onSearch(it) },
+    contentAlignment = Alignment.TopCenter,
   ) {
-    // Necessary because SearchBar doesn't properly handle dark mode colors for items within it's content layout
-    Surface(
-      color = SearchBarDefaults.colors().containerColor,
+    CragMap(
+      displayCurrentLocation = mapViewState.displayCurrentLocation,
+      modifier = Modifier.fillMaxSize(),
+      onAreaClicked = { onCragMapAreaClicked(it) },
+    )
+
+    SearchBar(
+      modifier = Modifier
+        .wrapContentHeight(),
+      viewState = viewState,
+      onSearchQueryChange = { onSearchQueryChange(it) },
+      onExpandedChange = { onSearchExpandedChange(it) },
+      onBackClick = { onBackClick() },
+      onClearClick = { onClearClick() },
+      onSearch = { onSearch(it) },
     ) {
-      when (viewState) {
-        is SearchViewState.Loading -> Loading(
-          modifier = Modifier.fillMaxSize(),
-        )
+      // Necessary because SearchBar doesn't properly handle dark mode colors for items within it's content layout
+      Surface(
+        color = SearchBarDefaults.colors().containerColor,
+      ) {
+        when (viewState) {
+          is SearchViewState.Loading -> Loading(
+            modifier = Modifier.fillMaxSize(),
+          )
 
-        is SearchViewState.ShowingHistory -> SearchHistoryList(
-          modifier = Modifier.fillMaxSize(),
-          history = viewState.searchHistory,
-          onSearchHistoryEntryClick = { onSearchHistoryEntryClick(it) },
-        )
+          is SearchViewState.ShowingHistory -> SearchHistoryList(
+            modifier = Modifier.fillMaxSize(),
+            history = viewState.searchHistory,
+            onSearchHistoryEntryClick = { onSearchHistoryEntryClick(it) },
+          )
 
-        is SearchViewState.ShowingResults -> ShowingResults(
-          modifier = Modifier.fillMaxSize(),
-          viewState = viewState,
-          onAreaFilterClick = { onAreaFilterClick() },
-          onClimbFilterClick = { onClimbFilterClick() },
-          onAreaSearchResultClick = { onAreaSearchResultClick(it) },
-          onClimbSearchResultClick = { onClimbSearchResultClick(it) },
-        )
+          is SearchViewState.ShowingResults -> ShowingResults(
+            modifier = Modifier.fillMaxSize(),
+            viewState = viewState,
+            onAreaFilterClick = { onAreaFilterClick() },
+            onClimbFilterClick = { onClimbFilterClick() },
+            onAreaSearchResultClick = { onAreaSearchResultClick(it) },
+            onClimbSearchResultClick = { onClimbSearchResultClick(it) },
+          )
 
-        is SearchViewState.NetworkError -> NetworkError(
-          modifier = Modifier.fillMaxSize(),
-          onRetryClick = { onRetryClick() },
-        )
+          is SearchViewState.NetworkError -> NetworkError(
+            modifier = Modifier.fillMaxSize(),
+            onRetryClick = { onRetryClick() },
+          )
 
-        is SearchViewState.UnknownError -> UnknownError(
-          modifier = Modifier.fillMaxSize(),
-          onRetryClick = { onRetryClick() },
-        )
+          is SearchViewState.UnknownError -> UnknownError(
+            modifier = Modifier.fillMaxSize(),
+            onRetryClick = { onRetryClick() },
+          )
+        }
       }
     }
   }
