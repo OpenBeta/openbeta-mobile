@@ -4,7 +4,10 @@ import android.location.Location
 import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Lifecycle.Event.ON_CREATE
@@ -30,10 +33,16 @@ internal fun rememberMapViewWithLifecycle(): MapView {
   val mapView = remember { MapView(context) }
   val lifecycle = LocalLifecycleOwner.current.lifecycle
 
+  val savedState by rememberSaveable { mutableStateOf(Bundle()) }
+
   DisposableEffect(lifecycle, mapView) {
-    val lifecycleObserver = getMapLifecycleObserver(mapView)
+    val lifecycleObserver = getMapLifecycleObserver(
+      mapView = mapView,
+      savedState = savedState,
+    )
     lifecycle.addObserver(lifecycleObserver)
     onDispose {
+      mapView.onSaveInstanceState(savedState)
       lifecycle.removeObserver(lifecycleObserver)
     }
   }
@@ -51,9 +60,12 @@ internal suspend inline fun MapView.awaitMap(): MapLibreMap = suspendCoroutine {
 /**
  * Delegates [Lifecycle] events to [MapView] and calls the appropriate lifecycle methods.
  */
-private fun getMapLifecycleObserver(mapView: MapView) = LifecycleEventObserver { _, event ->
+private fun getMapLifecycleObserver(
+  mapView: MapView,
+  savedState: Bundle,
+) = LifecycleEventObserver { _, event ->
   when (event) {
-    ON_CREATE -> mapView.onCreate(Bundle())
+    ON_CREATE -> mapView.onCreate(savedState)
     ON_START -> mapView.onStart()
     ON_RESUME -> mapView.onResume()
     ON_PAUSE -> mapView.onPause()
