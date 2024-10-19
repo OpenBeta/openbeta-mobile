@@ -59,6 +59,7 @@ internal actual fun MapView(
 
         if (displayCurrentLocation) {
           map.enableLocation(context)
+          map.centerCameraOnLastKnownLocation()
         }
       }
     },
@@ -113,29 +114,28 @@ private suspend fun MapLibreMap.initialize(mapStyle: MapStyle) = suspendCancella
 }
 
 @SuppressLint("MissingPermission")
-private fun MapLibreMap.enableLocation(context: Context) {
-  activateLocationComponent(context)
-  locationComponent.isLocationComponentEnabled = true
-  centerCameraOnLastKnownLocation()
-}
+private suspend fun MapLibreMap.enableLocation(context: Context) = suspendCancellableCoroutine { continuation ->
+  getStyle { style ->
+    val locationComponentOptions = LocationComponentOptions.builder(context)
+      .pulseEnabled(false)
+      .build()
 
-private fun MapLibreMap.activateLocationComponent(context: Context) = getStyle { style ->
-  val locationComponentOptions = LocationComponentOptions.builder(context)
-    .pulseEnabled(false)
-    .build()
+    val locationEngineRequest = LocationEngineRequest.Builder(LOCATION_UPDATE_INTERVAL_MS)
+      .setPriority(LocationEngineRequest.PRIORITY_BALANCED_POWER_ACCURACY)
+      .build()
 
-  val locationEngineRequest = LocationEngineRequest.Builder(LOCATION_UPDATE_INTERVAL_MS)
-    .setPriority(LocationEngineRequest.PRIORITY_BALANCED_POWER_ACCURACY)
-    .build()
+    val locationComponentActivationOptions = LocationComponentActivationOptions
+      .builder(context, style)
+      .locationComponentOptions(locationComponentOptions)
+      .useDefaultLocationEngine(true)
+      .locationEngineRequest(locationEngineRequest)
+      .build()
 
-  val locationComponentActivationOptions = LocationComponentActivationOptions
-    .builder(context, style)
-    .locationComponentOptions(locationComponentOptions)
-    .useDefaultLocationEngine(true)
-    .locationEngineRequest(locationEngineRequest)
-    .build()
+    locationComponent.activateLocationComponent(locationComponentActivationOptions)
+    locationComponent.isLocationComponentEnabled = true
 
-  locationComponent.activateLocationComponent(locationComponentActivationOptions)
+    continuation.resume(Unit)
+  }
 }
 
 private fun MapLibreMap.setDefaultCameraPosition() {
