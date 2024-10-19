@@ -1,5 +1,9 @@
 package io.openbeta.features.search
 
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.openbeta.data.search.AreaSearchResult
@@ -7,10 +11,12 @@ import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.collections.immutable.persistentListOf
 
+@OptIn(ExperimentalMaterial3Api::class)
 @PreviewLightDark
 @Composable
 private fun InactivePreview() = OpenBetaTheme {
   SearchScreenContent(
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.ShowingHistory(),
     mapViewState = MapViewState(),
     onSearchQueryChange = { },
@@ -24,13 +30,17 @@ private fun InactivePreview() = OpenBetaTheme {
     onClimbSearchResultClick = { },
     onSearchHistoryEntryClick = { },
     onRetryClick = { },
+    onCragMapAreaClicked = { },
+    onBottomSheetAreaClicked = { },
   )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @PreviewLightDark
 @Composable
 private fun NoResultsPreview() = OpenBetaTheme {
   SearchScreenContent(
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.ShowingResults(
       searchExpanded = true,
       searchQuery = "Atlantis",
@@ -47,13 +57,17 @@ private fun NoResultsPreview() = OpenBetaTheme {
     onClimbSearchResultClick = { },
     onSearchHistoryEntryClick = { },
     onRetryClick = { },
+    onCragMapAreaClicked = { },
+    onBottomSheetAreaClicked = { },
   )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @PreviewLightDark
 @Composable
 private fun ShowingSearchResultsPreview() = OpenBetaTheme {
   SearchScreenContent(
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.ShowingResults(
       searchExpanded = true,
       searchQuery = "Atlantis",
@@ -99,13 +113,17 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
     onClimbSearchResultClick = { },
     onSearchHistoryEntryClick = { },
     onRetryClick = { },
+    onCragMapAreaClicked = { },
+    onBottomSheetAreaClicked = { },
   )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @PreviewLightDark
 @Composable
 private fun ShowingHistoryPreview() = OpenBetaTheme {
   SearchScreenContent(
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.ShowingHistory(
       searchExpanded = true,
       searchQuery = "",
@@ -127,13 +145,47 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
     onClimbSearchResultClick = { },
     onSearchHistoryEntryClick = { },
     onRetryClick = { },
+    onCragMapAreaClicked = { },
+    onBottomSheetAreaClicked = { },
   )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@PreviewLightDark
+@Composable
+private fun ShowingBottomSheetPreview() = OpenBetaTheme {
+  SearchScreenContent(
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(
+      bottomSheetState = rememberStandardBottomSheetState(
+        initialValue = SheetValue.Expanded,
+      ),
+    ),
+    viewState = SearchViewState.ShowingHistory(),
+    mapViewState = MapViewState(
+      selectedArea = fakeCragMapAreas.first(),
+    ),
+    onSearchQueryChange = { },
+    onSearchExpandedChange = { },
+    onBackClick = { },
+    onClearClick = { },
+    onSearch = { },
+    onAreaFilterClick = { },
+    onClimbFilterClick = { },
+    onAreaSearchResultClick = { },
+    onClimbSearchResultClick = { },
+    onSearchHistoryEntryClick = { },
+    onRetryClick = { },
+    onCragMapAreaClicked = { },
+    onBottomSheetAreaClicked = { },
+  )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @PreviewLightDark
 @Composable
 private fun NetworkErrorPreview() = OpenBetaTheme {
   SearchScreenContent(
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.NetworkError(
       searchExpanded = true,
       searchQuery = "",
@@ -150,13 +202,17 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
     onClimbSearchResultClick = { },
     onSearchHistoryEntryClick = { },
     onRetryClick = { },
+    onCragMapAreaClicked = { },
+    onBottomSheetAreaClicked = { },
   )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @PreviewLightDark
 @Composable
 private fun UnknownErrorPreview() = OpenBetaTheme {
   SearchScreenContent(
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.UnknownError(
       searchExpanded = true,
       searchQuery = "",
@@ -173,5 +229,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
     onClimbSearchResultClick = { },
     onSearchHistoryEntryClick = { },
     onRetryClick = { },
+    onCragMapAreaClicked = { },
+    onBottomSheetAreaClicked = { },
   )
 }

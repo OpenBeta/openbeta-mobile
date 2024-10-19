@@ -8,6 +8,7 @@ import io.openbeta.data.local.area.AreaLocalDataSource
 import io.openbeta.data.local.climb.ClimbLocalDataSource
 import io.openbeta.data.local.di.localDataModule
 import io.openbeta.data.local.search.SearchHistoryDataSource
+import io.openbeta.data.map.CragMapAreaParser
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.di.remoteDataModule
@@ -17,6 +18,7 @@ import io.openbeta.data.search.DefaultSearchService
 import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchService
 import io.openbeta.util.coroutines.di.IoContext
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import kotlin.coroutines.CoroutineContext
@@ -58,4 +60,6 @@ val dataModule = module {
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind ClimbRepository::class
+
+  singleOf(::CragMapAreaParser)
 }

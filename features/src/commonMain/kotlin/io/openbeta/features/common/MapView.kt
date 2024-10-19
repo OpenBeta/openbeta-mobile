@@ -9,6 +9,7 @@ internal expect fun MapView(
   modifier: Modifier,
   mapStyle: MapStyle,
   displayCurrentLocation: Boolean,
+  onAreaClicked: (String) -> Unit = { },
 )
 
 @Stable
