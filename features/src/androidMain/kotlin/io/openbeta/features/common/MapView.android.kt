@@ -2,6 +2,7 @@ package io.openbeta.features.common
 
 import android.annotation.SuppressLint
 import android.content.Context
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.viewinterop.AndroidView
 import io.openbeta.features.util.awaitMap
 import io.openbeta.features.util.rememberMapViewWithLifecycle
@@ -41,6 +43,12 @@ internal actual fun MapView(
   mapStyle: MapStyle,
   displayCurrentLocation: Boolean,
 ) {
+  // Maps are not supported in previews, so render nothing instead.
+  if (LocalInspectionMode.current) {
+    Box(modifier = modifier)
+    return
+  }
+
   val context = LocalContext.current
   val coroutineScope = rememberCoroutineScope()
   val mapView = rememberMapViewWithLifecycle()
