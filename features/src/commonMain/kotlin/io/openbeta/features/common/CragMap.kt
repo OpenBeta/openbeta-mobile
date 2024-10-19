@@ -26,6 +26,7 @@ internal const val LOCATION_UPDATE_INTERVAL_MS = 1000L
 internal fun CragMap(
   modifier: Modifier,
   displayCurrentLocation: Boolean,
+  onAreaClicked: (String) -> Unit,
 ) {
   val density = LocalDensity.current
   val attributionPaddingStart = with(density) { 8.dp.roundToPx() }
@@ -51,5 +52,6 @@ internal fun CragMap(
     modifier = modifier,
     mapStyle = mapStyle,
     displayCurrentLocation = displayCurrentLocation,
+    onAreaClicked = { onAreaClicked(it) },
   )
 }

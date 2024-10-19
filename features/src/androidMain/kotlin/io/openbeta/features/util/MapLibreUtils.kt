@@ -18,6 +18,7 @@ import androidx.lifecycle.Lifecycle.Event.ON_START
 import androidx.lifecycle.Lifecycle.Event.ON_STOP
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
@@ -82,3 +83,48 @@ internal fun Location.toLatLng() = LatLng(
   latitude = latitude,
   longitude = longitude,
 )
+
+/**
+ * Centers the camera on [latLng].
+ */
+internal fun MapLibreMap.centerCameraOnLatLng(latLng: LatLng) {
+  val cameraUpdate = CameraUpdateFactory.newLatLng(
+    latLng = latLng,
+  )
+  animateCamera(cameraUpdate)
+}
+
+/**
+ * Adds a listener for click events on features within a specified layer of the map.
+ *
+ * @return The [LatLng] of the clicked feature and a json string representation of the feature.
+ */
+internal fun MapLibreMap.addOnFeatureClickListener(
+  layerId: String,
+  onClick: (LatLng, String) -> Unit,
+) = addOnMapClickListener { latLng ->
+  getFeatureAtLatLng(
+    latLng = latLng,
+    layerId = layerId,
+  )?.let {
+    onClick(latLng, it)
+    return@addOnMapClickListener true
+  }
+
+  return@addOnMapClickListener false
+}
+
+/**
+ * Get the feature at [latLng] if it exists in the layer with id [layerId].
+ *
+ * @return The json string representation of the feature.
+ */
+private fun MapLibreMap.getFeatureAtLatLng(
+  latLng: LatLng,
+  layerId: String,
+) = queryRenderedFeatures(
+  projection.toScreenLocation(latLng),
+  layerId,
+).firstOrNull()
+  ?.properties()
+  ?.toString()

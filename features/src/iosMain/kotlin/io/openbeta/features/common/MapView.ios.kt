@@ -10,4 +10,5 @@ internal actual fun MapView(
   modifier: Modifier,
   mapStyle: MapStyle,
   displayCurrentLocation: Boolean,
+  onAreaClicked: (String) -> Unit,
 ) = Box(Modifier)
