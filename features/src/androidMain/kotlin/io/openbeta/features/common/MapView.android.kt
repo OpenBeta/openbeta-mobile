@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,6 +45,12 @@ internal actual fun MapView(
   val coroutineScope = rememberCoroutineScope()
   val mapView = rememberMapViewWithLifecycle()
 
+  // This determines if we should set the camera position. Without this the camera position would be reset every time
+  // we navigate away and back to the map.
+  var isInitialRender by rememberSaveable { mutableStateOf(true) }
+  // We only want to center on the users location once. If we navigate away and back, don't move the camera.
+  var shouldCenterOnLocation by rememberSaveable { mutableStateOf(true) }
+  // This prevents unnecessary resetting of style and layers every recomposition.
   var isMapViewInitialized by remember(mapStyle) { mutableStateOf(false) }
 
   AndroidView(
@@ -57,10 +64,19 @@ internal actual fun MapView(
           isMapViewInitialized = true
         }
 
+        if (isInitialRender) {
+          map.setDefaultCameraPosition()
+        }
+
         if (displayCurrentLocation) {
           map.enableLocation(context)
-          map.centerCameraOnLastKnownLocation()
+
+          if (shouldCenterOnLocation) {
+            map.centerCameraOnLastKnownLocation()
+            shouldCenterOnLocation = false
+          }
         }
+        isInitialRender = false
       }
     },
   )
@@ -102,8 +118,6 @@ private suspend fun MapLibreMap.initialize(mapStyle: MapStyle) = suspendCancella
       uiSettings.attributionMarginBottom + mapStyle.attributionPaddingBottom,
     )
   }
-
-  setDefaultCameraPosition()
 
   setStyle(STYLE_URL) { style ->
     style.addSource(cragTileSet)
