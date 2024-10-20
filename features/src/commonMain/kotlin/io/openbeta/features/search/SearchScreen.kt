@@ -19,13 +19,15 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetScaffoldState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -33,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarDefaults.InputField
@@ -40,6 +43,7 @@ import androidx.compose.material3.SheetValue.Hidden
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,8 +62,6 @@ import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.CragMap
 import io.openbeta.features.common.ErrorPlaceholder
-import io.openbeta.features.search.BottomSheetEvent.Hide
-import io.openbeta.features.search.BottomSheetEvent.Show
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
@@ -92,21 +94,36 @@ class SearchScreen : Screen {
       bottomSheetState = bottomSheetState,
     )
 
+    val navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    )
+
+    LaunchedEffect("NavDrawerEvents") {
+      viewModel.navDrawerEvents.collect { event ->
+        when (event) {
+          NavDrawerEvent.Open -> navDrawerState.open()
+          NavDrawerEvent.Close -> navDrawerState.close()
+        }
+      }
+    }
+
     LaunchedEffect("BottomSheetEvents") {
       viewModel.bottomSheetEvents.collect { event ->
         when (event) {
-          Show -> bottomSheetState.expand()
-          Hide -> bottomSheetState.hide()
+          BottomSheetEvent.Show -> bottomSheetState.expand()
+          BottomSheetEvent.Hide -> bottomSheetState.hide()
         }
       }
     }
 
     SearchScreenContent(
+      navDrawerState = navDrawerState,
       bottomSheetScaffoldState = bottomSheetScaffoldState,
       viewState = viewState,
       mapViewState = mapViewState,
       onSearchQueryChange = viewModel::onSearchQueryChange,
       onSearchExpandedChange = viewModel::onSearchExpandedChange,
+      onMenuClick = viewModel::onMenuClick,
       onBackClick = viewModel::onBackClick,
       onClearClick = viewModel::onClearClick,
       onSearch = viewModel::onSearch,
@@ -125,11 +142,13 @@ class SearchScreen : Screen {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SearchScreenContent(
+  navDrawerState: DrawerState,
   bottomSheetScaffoldState: BottomSheetScaffoldState,
   viewState: SearchViewState,
   mapViewState: MapViewState,
   onSearchQueryChange: (String) -> Unit,
   onSearchExpandedChange: (Boolean) -> Unit,
+  onMenuClick: () -> Unit,
   onBackClick: () -> Unit,
   onClearClick: () -> Unit,
   onSearch: (String) -> Unit,
@@ -141,71 +160,77 @@ internal fun SearchScreenContent(
   onRetryClick: () -> Unit,
   onCragMapAreaClicked: (String) -> Unit,
   onBottomSheetAreaClicked: (String) -> Unit,
-) = BottomSheetScaffold(
-  scaffoldState = bottomSheetScaffoldState,
-  sheetPeekHeight = 0.dp,
-  sheetContent = {
-    mapViewState.selectedArea?.let {
-      CragMapBottomSheet(
-        area = it,
-        onNameClicked = onBottomSheetAreaClicked,
-      )
-    }
-  },
+) = ModalNavigationDrawer(
+  drawerState = navDrawerState,
+  drawerContent = { SearchScreenNavDrawer() },
 ) {
-  Box(
-    modifier = Modifier.fillMaxSize(),
-    contentAlignment = Alignment.TopCenter,
+  BottomSheetScaffold(
+    scaffoldState = bottomSheetScaffoldState,
+    sheetPeekHeight = 0.dp,
+    sheetContent = {
+      mapViewState.selectedArea?.let {
+        CragMapBottomSheet(
+          area = it,
+          onNameClicked = onBottomSheetAreaClicked,
+        )
+      }
+    },
   ) {
-    CragMap(
-      displayCurrentLocation = mapViewState.displayCurrentLocation,
+    Box(
       modifier = Modifier.fillMaxSize(),
-      onAreaClicked = { onCragMapAreaClicked(it) },
-    )
-
-    SearchBar(
-      modifier = Modifier
-        .wrapContentHeight(),
-      viewState = viewState,
-      onSearchQueryChange = { onSearchQueryChange(it) },
-      onExpandedChange = { onSearchExpandedChange(it) },
-      onBackClick = { onBackClick() },
-      onClearClick = { onClearClick() },
-      onSearch = { onSearch(it) },
+      contentAlignment = Alignment.TopCenter,
     ) {
-      // Necessary because SearchBar doesn't properly handle dark mode colors for items within it's content layout
-      Surface(
-        color = SearchBarDefaults.colors().containerColor,
+      CragMap(
+        displayCurrentLocation = mapViewState.displayCurrentLocation,
+        modifier = Modifier.fillMaxSize(),
+        onAreaClicked = { onCragMapAreaClicked(it) },
+      )
+
+      SearchBar(
+        modifier = Modifier
+          .wrapContentHeight(),
+        viewState = viewState,
+        onSearchQueryChange = { onSearchQueryChange(it) },
+        onExpandedChange = { onSearchExpandedChange(it) },
+        onMenuClick = { onMenuClick() },
+        onBackClick = { onBackClick() },
+        onClearClick = { onClearClick() },
+        onSearch = { onSearch(it) },
       ) {
-        when (viewState) {
-          is SearchViewState.Loading -> Loading(
-            modifier = Modifier.fillMaxSize(),
-          )
+        // Necessary because SearchBar doesn't properly handle dark mode colors for items within it's content layout
+        Surface(
+          color = SearchBarDefaults.colors().containerColor,
+        ) {
+          when (viewState) {
+            is SearchViewState.Loading -> Loading(
+              modifier = Modifier.fillMaxSize(),
+            )
 
-          is SearchViewState.ShowingHistory -> SearchHistoryList(
-            modifier = Modifier.fillMaxSize(),
-            history = viewState.searchHistory,
-            onSearchHistoryEntryClick = { onSearchHistoryEntryClick(it) },
-          )
+            is SearchViewState.ShowingHistory -> SearchHistoryList(
+              modifier = Modifier.fillMaxSize(),
+              history = viewState.searchHistory,
+              onSearchHistoryEntryClick = { onSearchHistoryEntryClick(it) },
+            )
 
-          is SearchViewState.ShowingResults -> ShowingResults(
-            modifier = Modifier.fillMaxSize(),
-            viewState = viewState,
-            onAreaFilterClick = { onAreaFilterClick() },
-            onClimbFilterClick = { onClimbFilterClick() },
-            onAreaSearchResultClick = { onAreaSearchResultClick(it) },
-            onClimbSearchResultClick = { onClimbSearchResultClick(it) },
-          )
+            is SearchViewState.ShowingResults -> ShowingResults(
+              modifier = Modifier.fillMaxSize(),
+              viewState = viewState,
+              onAreaFilterClick = { onAreaFilterClick() },
+              onClimbFilterClick = { onClimbFilterClick() },
+              onAreaSearchResultClick = { onAreaSearchResultClick(it) },
+              onClimbSearchResultClick = { onClimbSearchResultClick(it) },
+            )
 
-          is SearchViewState.NetworkError -> NetworkError(
-            modifier = Modifier.fillMaxSize(),
-            onRetryClick = { onRetryClick() },
-          )
+            is SearchViewState.NetworkError -> NetworkError(
+              modifier = Modifier.fillMaxSize(),
+              onRetryClick = { onRetryClick() },
+            )
 
-          is SearchViewState.UnknownError -> UnknownError(
-            modifier = Modifier.fillMaxSize(),
-            onRetryClick = { onRetryClick() },
-          )
+            is SearchViewState.UnknownError -> UnknownError(
+              modifier = Modifier.fillMaxSize(),
+              onRetryClick = { onRetryClick() },
+            )
+          }
         }
       }
     }
@@ -219,6 +244,7 @@ private fun SearchBar(
   viewState: SearchViewState,
   onSearchQueryChange: (String) -> Unit,
   onExpandedChange: (Boolean) -> Unit,
+  onMenuClick: () -> Unit,
   onBackClick: () -> Unit,
   onClearClick: () -> Unit,
   onSearch: (String) -> Unit,
@@ -230,6 +256,7 @@ private fun SearchBar(
       onSearchQueryChange = { onSearchQueryChange(it) },
       onExpandedChange = { onExpandedChange(it) },
       onSearch = { onSearch(it) },
+      onMenuClick = { onMenuClick() },
       onBackClick = { onBackClick() },
       onClearClick = { onClearClick() },
     )
@@ -248,6 +275,7 @@ private fun SearchBarInputField(
   onSearchQueryChange: (String) -> Unit,
   onExpandedChange: (Boolean) -> Unit,
   onSearch: (String) -> Unit,
+  onMenuClick: () -> Unit,
   onBackClick: () -> Unit,
   onClearClick: () -> Unit,
 ) {
@@ -269,6 +297,7 @@ private fun SearchBarInputField(
       SearchBarLeadingIcon(
         searchActive = viewState.searchExpanded,
         onBackClick = { onBackClick() },
+        onMenuClick = { onMenuClick() },
       )
     },
     trailingIcon = {
@@ -288,17 +317,17 @@ private fun SearchPlaceholder() = Text(stringResource(Res.string.search_screen_s
 private fun SearchBarLeadingIcon(
   searchActive: Boolean,
   onBackClick: () -> Unit,
+  onMenuClick: () -> Unit,
 ) = if (searchActive) {
   Icon(
-    modifier = Modifier.clickable(
-      onClick = { onBackClick() },
-    ),
+    modifier = Modifier.clickable { onBackClick() },
     imageVector = Icons.AutoMirrored.Default.ArrowBack,
     contentDescription = null,
   )
 } else {
   Icon(
-    imageVector = Icons.Default.Search,
+    modifier = Modifier.clickable { onMenuClick() },
+    imageVector = Icons.Default.Menu,
     contentDescription = null,
   )
 }

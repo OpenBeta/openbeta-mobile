@@ -10,6 +10,8 @@ import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.search.BottomSheetEvent.Hide
 import io.openbeta.features.search.BottomSheetEvent.Show
+import io.openbeta.features.search.NavDrawerEvent.Close
+import io.openbeta.features.search.NavDrawerEvent.Open
 import io.openbeta.features.search.SearchViewState.NetworkError
 import io.openbeta.features.search.SearchViewState.ShowingHistory
 import io.openbeta.features.search.SearchViewState.ShowingResults
@@ -58,6 +60,9 @@ internal class SearchViewModel(
 
   private val _bottomSheetEvents = MutableSharedFlow<BottomSheetEvent>()
   val bottomSheetEvents = _bottomSheetEvents.asSharedFlow()
+
+  private val _navDrawerEvents = MutableSharedFlow<NavDrawerEvent>()
+  val navDrawerEvents = _navDrawerEvents.asSharedFlow()
 
   private var searchQuery = MutableStateFlow("")
   private var searchJob: Job? = null
@@ -175,6 +180,10 @@ internal class SearchViewModel(
     searchQuery.value = ""
   }
 
+  fun onMenuClick() {
+    openNavDrawer()
+  }
+
   fun onBackClick() {
     _viewState.update {
       ShowingHistory(
@@ -279,9 +288,23 @@ internal class SearchViewModel(
   private fun hideBottomSheet() = viewModelScope.launch {
     _bottomSheetEvents.emit(Hide)
   }
+
+  private fun openNavDrawer() = viewModelScope.launch {
+    _navDrawerEvents.emit(Open)
+  }
+
+  @Suppress("detekt:UnusedPrivateMember")
+  private fun closeNavDrawer() = viewModelScope.launch {
+    _navDrawerEvents.emit(Close)
+  }
 }
 
 internal enum class BottomSheetEvent {
   Show,
   Hide,
+}
+
+internal enum class NavDrawerEvent {
+  Open,
+  Close,
 }
