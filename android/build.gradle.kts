@@ -15,6 +15,22 @@ android {
   buildFeatures {
     compose = true
   }
+
+  buildTypes {
+    release {
+      isShrinkResources = true
+      isMinifyEnabled = true
+      isDebuggable = false
+      proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
+    }
+
+    debug {
+      isShrinkResources = false
+      isMinifyEnabled = false
+      isDebuggable = true
+      applicationIdSuffix = ".debug"
+    }
+  }
 }
 
 dependencies {
