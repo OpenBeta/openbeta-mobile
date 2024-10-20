@@ -1,5 +1,6 @@
 package io.openbeta.ui.common.compose
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -7,6 +8,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+
+inline fun <R : Any> AnnotatedString.Builder.color(
+  color: Color,
+  block: AnnotatedString.Builder.() -> R,
+): R = withStyle(
+  SpanStyle(color = color),
+) { block() }
 
 inline fun <R : Any> AnnotatedString.Builder.bold(block: AnnotatedString.Builder.() -> R): R = withStyle(
   SpanStyle(fontWeight = FontWeight.Bold),

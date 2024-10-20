@@ -1,8 +1,10 @@
 package io.openbeta.features.search
 
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -16,11 +18,15 @@ import kotlinx.collections.immutable.persistentListOf
 @Composable
 private fun InactivePreview() = OpenBetaTheme {
   SearchScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.ShowingHistory(),
     mapViewState = MapViewState(),
     onSearchQueryChange = { },
     onSearchExpandedChange = { },
+    onMenuClick = { },
     onBackClick = { },
     onClearClick = { },
     onSearch = { },
@@ -40,6 +46,9 @@ private fun InactivePreview() = OpenBetaTheme {
 @Composable
 private fun NoResultsPreview() = OpenBetaTheme {
   SearchScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.ShowingResults(
       searchExpanded = true,
@@ -48,6 +57,7 @@ private fun NoResultsPreview() = OpenBetaTheme {
     mapViewState = MapViewState(),
     onSearchQueryChange = { },
     onSearchExpandedChange = { },
+    onMenuClick = { },
     onBackClick = { },
     onClearClick = { },
     onSearch = { },
@@ -67,6 +77,9 @@ private fun NoResultsPreview() = OpenBetaTheme {
 @Composable
 private fun ShowingSearchResultsPreview() = OpenBetaTheme {
   SearchScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.ShowingResults(
       searchExpanded = true,
@@ -104,6 +117,7 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
     mapViewState = MapViewState(),
     onSearchQueryChange = { },
     onSearchExpandedChange = { },
+    onMenuClick = { },
     onBackClick = { },
     onClearClick = { },
     onSearch = { },
@@ -123,6 +137,9 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
 @Composable
 private fun ShowingHistoryPreview() = OpenBetaTheme {
   SearchScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.ShowingHistory(
       searchExpanded = true,
@@ -136,6 +153,7 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
     mapViewState = MapViewState(),
     onSearchQueryChange = { },
     onSearchExpandedChange = { },
+    onMenuClick = { },
     onBackClick = { },
     onClearClick = { },
     onSearch = { },
@@ -155,6 +173,9 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
 @Composable
 private fun ShowingBottomSheetPreview() = OpenBetaTheme {
   SearchScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(
       bottomSheetState = rememberStandardBottomSheetState(
         initialValue = SheetValue.Expanded,
@@ -166,6 +187,7 @@ private fun ShowingBottomSheetPreview() = OpenBetaTheme {
     ),
     onSearchQueryChange = { },
     onSearchExpandedChange = { },
+    onMenuClick = { },
     onBackClick = { },
     onClearClick = { },
     onSearch = { },
@@ -185,6 +207,9 @@ private fun ShowingBottomSheetPreview() = OpenBetaTheme {
 @Composable
 private fun NetworkErrorPreview() = OpenBetaTheme {
   SearchScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.NetworkError(
       searchExpanded = true,
@@ -193,6 +218,7 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
     mapViewState = MapViewState(),
     onSearchQueryChange = { },
     onSearchExpandedChange = { },
+    onMenuClick = { },
     onBackClick = { },
     onClearClick = { },
     onSearch = { },
@@ -212,6 +238,9 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
 @Composable
 private fun UnknownErrorPreview() = OpenBetaTheme {
   SearchScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.UnknownError(
       searchExpanded = true,
@@ -220,6 +249,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
     mapViewState = MapViewState(),
     onSearchQueryChange = { },
     onSearchExpandedChange = { },
+    onMenuClick = { },
     onBackClick = { },
     onClearClick = { },
     onSearch = { },
