@@ -35,6 +35,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +77,8 @@ import org.koin.core.parameter.parametersOf
 
 private const val MIN_GALLERY_IMAGE = 6
 
+private val LocalActionHandler = compositionLocalOf<ClimbScreenActionHandler> { object : ClimbScreenActionHandler {} }
+
 @Serializable
 data class ClimbScreen(
   private val id: String,
@@ -94,28 +97,12 @@ data class ClimbScreen(
       scrollable = viewState is ClimbViewState.Content,
       path = viewState.path,
       name = viewState.name,
-      onBackClick = viewModel::onBackClick,
-      onPathSectionClick = viewModel::onPathSectionClick,
     ) {
       when (val currentViewState = viewState) {
-        is ClimbViewState.Content -> Content(
-          climb = currentViewState.climb,
-          onLocationClick = viewModel::onLocationClick,
-          onShowAllImagesClick = viewModel::onShowAllImagesClick,
-          onBookmarkClick = viewModel::onBookmarkClick,
-          onShareClick = viewModel::onShareClick,
-          onImageClick = viewModel::onImageClick,
-        )
-
+        is ClimbViewState.Content -> Content(climb = currentViewState.climb)
         is ClimbViewState.Loading -> Loading()
-
-        is ClimbViewState.NetworkError -> NetworkError(
-          onRetryClick = viewModel::onRetryClick,
-        )
-
-        is ClimbViewState.UnknownError -> UnknownError(
-          onRetryClick = viewModel::onRetryClick,
-        )
+        is ClimbViewState.NetworkError -> NetworkError()
+        is ClimbViewState.UnknownError -> UnknownError()
       }
     }
   }
@@ -127,20 +114,13 @@ internal fun ClimbScreenScaffold(
   scrollable: Boolean,
   path: ImmutableList<String>,
   name: String,
-  onBackClick: () -> Unit,
-  onPathSectionClick: (String) -> Unit,
   content: @Composable () -> Unit,
 ) {
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 
   Scaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-    topBar = {
-      TopAppBar(
-        onBackClick = { onBackClick() },
-        scrollBehavior = scrollBehavior,
-      )
-    },
+    topBar = { TopAppBar(scrollBehavior = scrollBehavior) },
   ) { padding ->
     Column(
       modifier = if (scrollable) {
@@ -158,7 +138,6 @@ internal fun ClimbScreenScaffold(
             end = 16.dp,
           ),
         path = path,
-        onPathSectionClick = { onPathSectionClick(it) },
       )
 
       Text(
@@ -186,15 +165,12 @@ internal fun Loading(modifier: Modifier = Modifier) = Box(
 internal fun Content(
   modifier: Modifier = Modifier,
   climb: Climb,
-  onLocationClick: () -> Unit,
-  onShowAllImagesClick: () -> Unit,
-  onBookmarkClick: () -> Unit,
-  onShareClick: () -> Unit,
-  onImageClick: (Int) -> Unit,
 ) = Column(
   modifier = modifier.fillMaxWidth()
     .wrapContentHeight(),
 ) {
+  val actionHandler = LocalActionHandler.current
+
   val typeNames = stringArrayResource(Res.array.climb_types)
   val types = climb.types.joinToString(", ") { typeNames[it.ordinal] }
   val subtitle = listOf(climb.grade, types).joinToString(" • ")
@@ -219,7 +195,7 @@ internal fun Content(
         end = 16.dp,
       ),
     urls = climb.media,
-    onImageClick = { onImageClick(it) },
+    onImageClick = { actionHandler.onImageClick(it) },
   )
 
   Row(
@@ -243,13 +219,13 @@ internal fun Content(
       firstAscent = climb.fa,
       createdAt = climb.metadata.createdAt?.monthYearFormat(),
       updatedAt = climb.metadata.updatedAt?.monthYearFormat(),
-      onLocationClick = onLocationClick,
+      onLocationClick = { actionHandler.onLocationClick() },
     )
 
     if (climb.media.size < MIN_GALLERY_IMAGE) return@Row
 
     TextButton(
-      onClick = { onShowAllImagesClick() },
+      onClick = { actionHandler.onShowAllImagesClick() },
     ) {
       Text(
         text = stringResource(Res.string.climb_screen_show_all_images_button_label),
@@ -260,8 +236,6 @@ internal fun Content(
   ButtonRow(
     modifier = Modifier.wrapContentSize()
       .padding(top = 8.dp),
-    onBookmarkClick = { onBookmarkClick() },
-    onShareClick = { onShareClick() },
   )
 
   Description(
@@ -304,14 +278,12 @@ internal fun Content(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar(
-  onBackClick: () -> Unit,
-  scrollBehavior: TopAppBarScrollBehavior,
-) = TopAppBar(
+private fun TopAppBar(scrollBehavior: TopAppBarScrollBehavior) = TopAppBar(
   title = { },
   navigationIcon = {
+    val actionHandler = LocalActionHandler.current
     NavigationButton(
-      onClick = onBackClick,
+      onClick = { actionHandler.onBackClick() },
     )
   },
   scrollBehavior = scrollBehavior,
@@ -331,13 +303,13 @@ private fun NavigationButton(onClick: () -> Unit) = IconButton(
 private fun Path(
   modifier: Modifier = Modifier,
   path: List<String>,
-  onPathSectionClick: (String) -> Unit,
 ) {
+  val actionHandler = LocalActionHandler.current
   val pathString = buildAnnotatedString {
     path.dropLast(1).forEach {
       clickable(
         tag = it,
-        onClick = { onPathSectionClick(it) },
+        onClick = { actionHandler.onPathSectionClick(it) },
       ) {
         append(it)
       }
@@ -346,7 +318,7 @@ private fun Path(
     bold {
       clickable(
         tag = path.last(),
-        onClick = { onPathSectionClick(path.last()) },
+        onClick = { actionHandler.onPathSectionClick(path.last()) },
       ) {
         append(path.last())
       }
@@ -360,26 +332,25 @@ private fun Path(
 }
 
 @Composable
-private fun ButtonRow(
-  modifier: Modifier,
-  onBookmarkClick: () -> Unit,
-  onShareClick: () -> Unit,
-) = LazyRow(
-  modifier = modifier,
-  contentPadding = PaddingValues(
-    horizontal = 16.dp,
-  ),
-  horizontalArrangement = spacedBy(8.dp),
-) {
-  item {
-    BookmarkButton(
-      onClick = { onBookmarkClick() },
-    )
-  }
-  item {
-    ShareButton(
-      onClick = { onShareClick() },
-    )
+private fun ButtonRow(modifier: Modifier) {
+  val actionHandler = LocalActionHandler.current
+  LazyRow(
+    modifier = modifier,
+    contentPadding = PaddingValues(
+      horizontal = 16.dp,
+    ),
+    horizontalArrangement = spacedBy(8.dp),
+  ) {
+    item {
+      BookmarkButton(
+        onClick = { actionHandler.onBookmarkClick() },
+      )
+    }
+    item {
+      ShareButton(
+        onClick = { actionHandler.onShareClick() },
+      )
+    }
   }
 }
 
@@ -486,25 +457,25 @@ private fun DescriptionPlaceholder() {
 }
 
 @Composable
-private fun NetworkError(
-  modifier: Modifier = Modifier,
-  onRetryClick: () -> Unit,
-) = ErrorPlaceholder(
-  modifier = modifier.fillMaxSize(),
-  image = Icons.Rounded.WifiOff,
-  message = stringResource(Res.string.common_network_error_message),
-  showRetry = true,
-  onRetryClick = { onRetryClick() },
-)
+private fun NetworkError(modifier: Modifier = Modifier) {
+  val actionHandler = LocalActionHandler.current
+  ErrorPlaceholder(
+    modifier = modifier.fillMaxSize(),
+    image = Icons.Rounded.WifiOff,
+    message = stringResource(Res.string.common_network_error_message),
+    showRetry = true,
+    onRetryClick = { actionHandler.onRetryClick() },
+  )
+}
 
 @Composable
-private fun UnknownError(
-  modifier: Modifier = Modifier,
-  onRetryClick: () -> Unit,
-) = ErrorPlaceholder(
-  modifier = modifier.fillMaxSize(),
-  image = Icons.Rounded.Warning,
-  message = stringResource(Res.string.common_generic_error_message),
-  showRetry = true,
-  onRetryClick = { onRetryClick() },
-)
+private fun UnknownError(modifier: Modifier = Modifier) {
+  val actionHandler = LocalActionHandler.current
+  ErrorPlaceholder(
+    modifier = modifier.fillMaxSize(),
+    image = Icons.Rounded.Warning,
+    message = stringResource(Res.string.common_generic_error_message),
+    showRetry = true,
+    onRetryClick = { actionHandler.onRetryClick() },
+  )
+}

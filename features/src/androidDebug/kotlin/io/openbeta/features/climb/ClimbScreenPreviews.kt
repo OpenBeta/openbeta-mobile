@@ -15,8 +15,6 @@ private fun LoadingPreview() = OpenBetaTheme {
       scrollable = false,
       path = climb.pathTokens,
       name = climb.name,
-      onBackClick = { },
-      onPathSectionClick = { },
     ) {
       Loading()
     }
@@ -33,17 +31,8 @@ private fun ClimbScreenPreview() = OpenBetaTheme {
       scrollable = false,
       path = climb.pathTokens,
       name = climb.name,
-      onBackClick = { },
-      onPathSectionClick = { },
     ) {
-      Content(
-        climb = fakeClimbs[0],
-        onLocationClick = { },
-        onShowAllImagesClick = { },
-        onBookmarkClick = { },
-        onShareClick = { },
-        onImageClick = { },
-      )
+      Content(climb = fakeClimbs[0])
     }
   }
 }
