@@ -45,6 +45,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -98,6 +100,8 @@ import org.koin.core.parameter.parametersOf
 
 private const val MIN_GALLERY_IMAGE = 6
 
+private val LocalActionHandler = compositionLocalOf<AreaScreenActionHandler> { object : AreaScreenActionHandler { } }
+
 @Serializable
 data class AreaScreen(
   private val id: String,
@@ -110,40 +114,18 @@ data class AreaScreen(
     val viewModel = koinViewModel<AreaViewModel> { parametersOf(AreaScreenArgs(id, name, path)) }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    AreaScreenScaffold(
-      scrollable = viewState is AreaViewState.Content,
-      path = viewState.path,
-      name = viewState.name,
-      onBackClick = viewModel::onBackClick,
-      onHomeClick = viewModel::onHomeClick,
-      onPathSectionClick = viewModel::onPathSectionClick,
-    ) {
-      when (val currentViewState = viewState) {
-        is AreaViewState.Content -> Content(
-          area = currentViewState.area,
-          onLocationClick = viewModel::onLocationClick,
-          onBookmarkClick = viewModel::onBookmarkClick,
-          onDownloadClick = viewModel::onDownloadClick,
-          onShareClick = viewModel::onShareClick,
-          onOrganizationClick = viewModel::onOrganizationClick,
-          onClimbClick = viewModel::onClimbClick,
-          onFilterClimbsClick = viewModel::onFilterClimbsClick,
-          onAreaClick = viewModel::onAreaClick,
-          onShowAllImagesClick = viewModel::onShowAllImagesClick,
-          onImageClick = viewModel::onImageClick,
-        )
-
-        is AreaViewState.Loading -> Loading(
-          modifier = Modifier.fillMaxSize(),
-        )
-
-        is AreaViewState.NetworkError -> NetworkError(
-          onRetryClick = viewModel::onRetryClick,
-        )
-
-        is AreaViewState.UnknownError -> UnknownError(
-          onRetryClick = viewModel::onRetryClick,
-        )
+    CompositionLocalProvider(LocalActionHandler provides viewModel) {
+      AreaScreenScaffold(
+        scrollable = viewState is AreaViewState.Content,
+        path = viewState.path,
+        name = viewState.name,
+      ) {
+        when (val currentViewState = viewState) {
+          is AreaViewState.Content -> Content(area = currentViewState.area)
+          is AreaViewState.Loading -> Loading(modifier = Modifier.fillMaxSize())
+          is AreaViewState.NetworkError -> NetworkError()
+          is AreaViewState.UnknownError -> UnknownError()
+        }
       }
     }
   }
@@ -155,9 +137,6 @@ internal fun AreaScreenScaffold(
   scrollable: Boolean,
   path: ImmutableList<String>,
   name: String,
-  onBackClick: () -> Unit,
-  onHomeClick: () -> Unit,
-  onPathSectionClick: (String) -> Unit,
   content: @Composable () -> Unit,
 ) {
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
@@ -166,8 +145,6 @@ internal fun AreaScreenScaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       TopAppBar(
-        onBackClick = { onBackClick() },
-        onHomeClick = { onHomeClick() },
         scrollBehavior = scrollBehavior,
       )
     },
@@ -188,7 +165,6 @@ internal fun AreaScreenScaffold(
             end = 16.dp,
           ),
         path = path,
-        onPathSectionClick = { onPathSectionClick(it) },
       )
 
       Text(
@@ -216,21 +192,12 @@ internal fun Loading(modifier: Modifier = Modifier) = Box(
 internal fun Content(
   modifier: Modifier = Modifier,
   area: Area,
-  onLocationClick: () -> Unit,
-  onBookmarkClick: () -> Unit,
-  onDownloadClick: () -> Unit,
-  onShareClick: () -> Unit,
-  onOrganizationClick: (Area.Organization) -> Unit,
-  onFilterClimbsClick: () -> Unit,
-  onClimbClick: (String) -> Unit,
-  onAreaClick: (String) -> Unit,
-  onShowAllImagesClick: () -> Unit,
-  onImageClick: (Int) -> Unit,
 ) = Column(
   modifier = modifier
     .padding(vertical = 16.dp)
     .fillMaxWidth(),
 ) {
+  val actionHandler = LocalActionHandler.current
   Images(
     modifier = Modifier
       .padding(
@@ -240,7 +207,7 @@ internal fun Content(
       .fillMaxWidth()
       .height(250.dp),
     urls = area.media,
-    onImageClick = { onImageClick(it) },
+    onImageClick = { actionHandler.onImageClick(it) },
   )
 
   Row(
@@ -260,14 +227,14 @@ internal fun Content(
       location = area.location,
       createdAt = area.metadata.createdAt.monthYearFormat(),
       updatedAt = area.metadata.updatedAt.monthYearFormat(),
-      onLocationClick = { onLocationClick() },
+      onLocationClick = { actionHandler.onLocationClick() },
       firstAscent = null,
     )
 
     if (area.media.size < MIN_GALLERY_IMAGE) return@Row
 
     TextButton(
-      onClick = { onShowAllImagesClick() },
+      onClick = { actionHandler.onShowAllImagesClick() },
     ) {
       Text(
         text = stringResource(Res.string.area_screen_show_all_images_button_label),
@@ -277,9 +244,6 @@ internal fun Content(
 
   ButtonRow(
     modifier = Modifier.wrapContentSize(),
-    onBookmarkClick = { onBookmarkClick() },
-    onDownloadClick = { onDownloadClick() },
-    onShareClick = { onShareClick() },
   )
 
   if (area.climbCount.roped >= 10) {
@@ -345,7 +309,6 @@ internal fun Content(
         .fillMaxWidth()
         .padding(top = 8.dp),
       organizations = area.organizations,
-      onOrganizationClick = { onOrganizationClick(it) },
     )
   }
 
@@ -354,28 +317,23 @@ internal fun Content(
       .fillMaxWidth()
       .padding(top = 16.dp),
     area = area,
-    onFilterClimbsClick = { onFilterClimbsClick() },
-    onClimbClick = { onClimbClick(it) },
-    onAreaClick = { onAreaClick(it) },
   )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar(
-  onBackClick: () -> Unit,
-  onHomeClick: () -> Unit,
-  scrollBehavior: TopAppBarScrollBehavior,
-) = TopAppBar(
+private fun TopAppBar(scrollBehavior: TopAppBarScrollBehavior) = TopAppBar(
   title = { },
   navigationIcon = {
+    val actionHandler = LocalActionHandler.current
     NavigationButton(
-      onClick = { onBackClick() },
+      onClick = { actionHandler.onBackClick() },
     )
   },
   actions = {
+    val actionHandler = LocalActionHandler.current
     IconButton(
-      onClick = { onHomeClick() },
+      onClick = { actionHandler.onHomeClick() },
     ) {
       Icon(
         imageVector = Icons.Default.Home,
@@ -400,13 +358,13 @@ private fun NavigationButton(onClick: () -> Unit) = IconButton(
 private fun Path(
   modifier: Modifier = Modifier,
   path: ImmutableList<String>,
-  onPathSectionClick: (String) -> Unit,
 ) {
+  val actionHandler = LocalActionHandler.current
   val pathString = buildAnnotatedString {
     path.dropLast(1).forEach {
       clickable(
         tag = it,
-        onClick = { onPathSectionClick(it) },
+        onClick = { actionHandler.onPathSectionClick(it) },
       ) { append(it) }
       append(" / ")
     }
@@ -467,7 +425,6 @@ private fun DescriptionPlaceholder() {
 private fun Organizations(
   modifier: Modifier = Modifier,
   organizations: ImmutableList<Area.Organization>,
-  onOrganizationClick: (Area.Organization) -> Unit,
 ) = Column(modifier = modifier) {
   OrganizationsHeader(
     modifier = Modifier.padding(
@@ -488,43 +445,38 @@ private fun Organizations(
       items = organizations,
       key = { it.id },
     ) {
-      OrganizationCard(
-        organization = it,
-        onClick = { onOrganizationClick(it) },
-      )
+      OrganizationCard(organization = it)
     }
   }
 }
 
 @Composable
-private fun ButtonRow(
-  modifier: Modifier,
-  onBookmarkClick: () -> Unit,
-  onDownloadClick: () -> Unit,
-  onShareClick: () -> Unit,
-) = LazyRow(
-  modifier = modifier.padding(
-    top = 8.dp,
-  ),
-  contentPadding = PaddingValues(
-    horizontal = 16.dp,
-  ),
-  horizontalArrangement = spacedBy(8.dp),
-) {
-  item {
-    BookmarkButton(
-      onClick = { onBookmarkClick() },
-    )
-  }
-  item {
-    DownloadButton(
-      onClick = { onDownloadClick() },
-    )
-  }
-  item {
-    ShareButton(
-      onClick = { onShareClick() },
-    )
+private fun ButtonRow(modifier: Modifier) {
+  val actionHandler = LocalActionHandler.current
+  LazyRow(
+    modifier = modifier.padding(
+      top = 8.dp,
+    ),
+    contentPadding = PaddingValues(
+      horizontal = 16.dp,
+    ),
+    horizontalArrangement = spacedBy(8.dp),
+  ) {
+    item {
+      BookmarkButton(
+        onClick = { actionHandler.onBookmarkClick() },
+      )
+    }
+    item {
+      DownloadButton(
+        onClick = { actionHandler.onDownloadClick() },
+      )
+    }
+    item {
+      ShareButton(
+        onClick = { actionHandler.onShareClick() },
+      )
+    }
   }
 }
 
@@ -575,55 +527,51 @@ private fun OrganizationsHeader(modifier: Modifier = Modifier) = Text(
 private fun OrganizationCard(
   modifier: Modifier = Modifier,
   organization: Area.Organization,
-  onClick: () -> Unit,
-) = ElevatedCard(
-  modifier = modifier.widthIn(
-    max = 200.dp,
-  ),
-  onClick = { onClick() },
 ) {
-  ListItem(
-    colors = ListItemDefaults.colors(
-      containerColor = Color.Transparent,
+  val actionHandler = LocalActionHandler.current
+  ElevatedCard(
+    modifier = modifier.widthIn(
+      max = 200.dp,
     ),
-    headlineContent = {
-      Text(
-        text = organization.name,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
-    },
-    supportingContent = {
-      organization.website?.let {
+    onClick = { actionHandler.onOrganizationClick(organization) },
+  ) {
+    ListItem(
+      colors = ListItemDefaults.colors(
+        containerColor = Color.Transparent,
+      ),
+      headlineContent = {
         Text(
-          text = it,
+          text = organization.name,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
-      }
-    },
-  )
+      },
+      supportingContent = {
+        organization.website?.let {
+          Text(
+            text = it,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+      },
+    )
+  }
 }
 
 @Composable
 private fun ListContent(
   modifier: Modifier = Modifier,
   area: Area,
-  onFilterClimbsClick: () -> Unit,
-  onClimbClick: (String) -> Unit,
-  onAreaClick: (String) -> Unit,
 ) = if (area.children.isEmpty() && area.climbs.isNotEmpty()) {
   ClimbList(
     modifier = modifier,
     area = area,
-    onFilterClick = { onFilterClimbsClick() },
-    onClimbClick = { onClimbClick(it) },
   )
 } else if (area.climbs.isEmpty() && area.children.isNotEmpty()) {
   AreaList(
     modifier = modifier,
     area = area,
-    onAreaClick = { onAreaClick(it) },
   )
 } else {
   EmptyAreaPlaceholder(
@@ -635,7 +583,6 @@ private fun ListContent(
 private fun AreaList(
   modifier: Modifier = Modifier,
   area: Area,
-  onAreaClick: (String) -> Unit,
 ) = Column(
   modifier = modifier,
 ) {
@@ -653,10 +600,7 @@ private fun AreaList(
   )
   HorizontalDivider()
   area.children.forEachIndexed { index, child ->
-    AreaListItem(
-      areaChild = child,
-      onClick = { onAreaClick(it) },
-    )
+    AreaListItem(areaChild = child)
     if (index < area.children.size - 1) {
       HorizontalDivider(
         modifier = Modifier.padding(
@@ -668,14 +612,14 @@ private fun AreaList(
 }
 
 @Composable
-private fun AreaListItem(
-  areaChild: Area.Child,
-  onClick: (String) -> Unit,
-) = ListItem(
-  modifier = Modifier.clickable { onClick(areaChild.id) },
-  headlineContent = { Text(areaChild.name) },
-  supportingContent = { AreaListItemSubtitle(areaChild) },
-)
+private fun AreaListItem(areaChild: Area.Child) {
+  val actionHandler = LocalActionHandler.current
+  ListItem(
+    modifier = Modifier.clickable { actionHandler.onAreaClick(areaChild.id) },
+    headlineContent = { Text(areaChild.name) },
+    supportingContent = { AreaListItemSubtitle(areaChild) },
+  )
+}
 
 @Composable
 private fun AreaListItemSubtitle(area: Area.Child) {
@@ -704,21 +648,13 @@ private fun AreaListItemSubtitle(area: Area.Child) {
 private fun ClimbList(
   modifier: Modifier = Modifier,
   area: Area,
-  onFilterClick: () -> Unit,
-  onClimbClick: (String) -> Unit,
 ) = Column(
   modifier = modifier,
 ) {
-  ClimbListHeader(
-    area = area,
-    onFilterClick = { onFilterClick() },
-  )
+  ClimbListHeader(area = area)
   HorizontalDivider()
   area.climbs.forEachIndexed { index, climb ->
-    ClimbListItem(
-      climb = climb,
-      onClick = { onClimbClick(it) },
-    )
+    ClimbListItem(climb = climb)
     if (index < area.climbs.size - 1) {
       HorizontalDivider(
         modifier = Modifier.padding(
@@ -733,11 +669,11 @@ private fun ClimbList(
 private fun ClimbListHeader(
   modifier: Modifier = Modifier,
   area: Area,
-  onFilterClick: () -> Unit,
 ) = Row(
   modifier = modifier.fillMaxWidth(),
   horizontalArrangement = Arrangement.SpaceBetween,
 ) {
+  val actionHandler = LocalActionHandler.current
   Text(
     modifier = Modifier.padding(
       vertical = 8.dp,
@@ -751,7 +687,7 @@ private fun ClimbListHeader(
     style = MaterialTheme.typography.titleLarge,
   )
   IconButton(
-    onClick = { onFilterClick() },
+    onClick = { actionHandler.onFilterClimbsClick() },
   ) {
     Icon(
       imageVector = Icons.Default.Tune,
@@ -761,22 +697,22 @@ private fun ClimbListHeader(
 }
 
 @Composable
-private fun ClimbListItem(
-  climb: Area.Climb,
-  onClick: (String) -> Unit,
-) = ListItem(
-  modifier = Modifier.clickable { onClick(climb.id) },
-  headlineContent = { Text(climb.name) },
-  supportingContent = { ClimbListItemSubtitle(climb) },
-  trailingContent = {
-    climb.grade?.let {
-      Text(
-        text = it,
-        style = MaterialTheme.typography.labelLarge,
-      )
-    }
-  },
-)
+private fun ClimbListItem(climb: Area.Climb) {
+  val actionHandler = LocalActionHandler.current
+  ListItem(
+    modifier = Modifier.clickable { actionHandler.onClimbClick(climb.id) },
+    headlineContent = { Text(climb.name) },
+    supportingContent = { ClimbListItemSubtitle(climb) },
+    trailingContent = {
+      climb.grade?.let {
+        Text(
+          text = it,
+          style = MaterialTheme.typography.labelLarge,
+        )
+      }
+    },
+  )
+}
 
 @Composable
 private fun ClimbListItemSubtitle(climb: Area.Climb) {
@@ -828,25 +764,25 @@ internal fun EmptyAreaPlaceholder(modifier: Modifier = Modifier) = Column(
 }
 
 @Composable
-internal fun NetworkError(
-  modifier: Modifier = Modifier,
-  onRetryClick: () -> Unit,
-) = ErrorPlaceholder(
-  modifier = modifier.fillMaxSize(),
-  image = Icons.Rounded.WifiOff,
-  message = stringResource(Res.string.common_network_error_message),
-  showRetry = true,
-  onRetryClick = { onRetryClick() },
-)
+internal fun NetworkError(modifier: Modifier = Modifier) {
+  val actionHandler = LocalActionHandler.current
+  ErrorPlaceholder(
+    modifier = modifier.fillMaxSize(),
+    image = Icons.Rounded.WifiOff,
+    message = stringResource(Res.string.common_network_error_message),
+    showRetry = true,
+    onRetryClick = { actionHandler.onRetryClick() },
+  )
+}
 
 @Composable
-internal fun UnknownError(
-  modifier: Modifier = Modifier,
-  onRetryClick: () -> Unit,
-) = ErrorPlaceholder(
-  modifier = modifier.fillMaxSize(),
-  image = Icons.Rounded.Warning,
-  message = stringResource(Res.string.common_generic_error_message),
-  showRetry = true,
-  onRetryClick = { onRetryClick() },
-)
+internal fun UnknownError(modifier: Modifier = Modifier) {
+  val actionHandler = LocalActionHandler.current
+  ErrorPlaceholder(
+    modifier = modifier.fillMaxSize(),
+    image = Icons.Rounded.Warning,
+    message = stringResource(Res.string.common_generic_error_message),
+    showRetry = true,
+    onRetryClick = { actionHandler.onRetryClick() },
+  )
+}
