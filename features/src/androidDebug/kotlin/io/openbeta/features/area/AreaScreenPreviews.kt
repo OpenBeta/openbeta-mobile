@@ -15,9 +15,6 @@ private fun LoadingPreview() = OpenBetaTheme {
       scrollable = false,
       path = area.path,
       name = area.name,
-      onBackClick = { },
-      onHomeClick = { },
-      onPathSectionClick = { },
     ) {
       Loading()
     }
@@ -33,23 +30,8 @@ private fun AreaWithChildrenPreview() = OpenBetaTheme {
       scrollable = true,
       path = area.path,
       name = area.name,
-      onBackClick = { },
-      onHomeClick = { },
-      onPathSectionClick = { },
     ) {
-      Content(
-        area = area,
-        onLocationClick = { },
-        onBookmarkClick = { },
-        onDownloadClick = { },
-        onShareClick = { },
-        onOrganizationClick = { },
-        onFilterClimbsClick = { },
-        onClimbClick = { },
-        onAreaClick = { },
-        onShowAllImagesClick = { },
-        onImageClick = { },
-      )
+      Content(area = area)
     }
   }
 }
@@ -63,23 +45,8 @@ private fun AreaWithClimbsPreview() = OpenBetaTheme {
       scrollable = true,
       path = area.path,
       name = area.name,
-      onBackClick = { },
-      onHomeClick = { },
-      onPathSectionClick = { },
     ) {
-      Content(
-        area = area,
-        onLocationClick = { },
-        onBookmarkClick = { },
-        onDownloadClick = { },
-        onShareClick = { },
-        onOrganizationClick = { },
-        onFilterClimbsClick = { },
-        onClimbClick = { },
-        onAreaClick = { },
-        onShowAllImagesClick = { },
-        onImageClick = { },
-      )
+      Content(area = area)
     }
   }
 }
@@ -93,23 +60,8 @@ private fun EmptyAreaPreview() = OpenBetaTheme {
       scrollable = true,
       path = area.path,
       name = area.name,
-      onBackClick = { },
-      onHomeClick = { },
-      onPathSectionClick = { },
     ) {
-      Content(
-        area = area,
-        onLocationClick = { },
-        onBookmarkClick = { },
-        onDownloadClick = { },
-        onShareClick = { },
-        onOrganizationClick = { },
-        onFilterClimbsClick = { },
-        onClimbClick = { },
-        onAreaClick = { },
-        onShowAllImagesClick = { },
-        onImageClick = { },
-      )
+      Content(area = area)
     }
   }
 }
@@ -123,13 +75,8 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
       scrollable = false,
       path = area.path,
       name = area.name,
-      onBackClick = { },
-      onHomeClick = { },
-      onPathSectionClick = { },
     ) {
-      NetworkError(
-        onRetryClick = { },
-      )
+      NetworkError()
     }
   }
 }
@@ -143,13 +90,8 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
       scrollable = false,
       path = area.path,
       name = area.name,
-      onBackClick = { },
-      onHomeClick = { },
-      onPathSectionClick = { },
     ) {
-      UnknownError(
-        onRetryClick = { },
-      )
+      UnknownError()
     }
   }
 }

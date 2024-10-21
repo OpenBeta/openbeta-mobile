@@ -46,7 +46,9 @@ import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +77,9 @@ import openbeta.features.generated.resources.search_screen_no_results_message
 import openbeta.features.generated.resources.search_screen_search_placeholder
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+
+// This allows us to call functions on the viewmodel without adding lambda parameters to every Composable function
+private val LocalActionHandler = compositionLocalOf<SearchScreenActionHandler> { object : SearchScreenActionHandler {} }
 
 @Serializable
 class SearchScreen : Screen {
@@ -116,26 +121,14 @@ class SearchScreen : Screen {
       }
     }
 
-    SearchScreenContent(
-      navDrawerState = navDrawerState,
-      bottomSheetScaffoldState = bottomSheetScaffoldState,
-      viewState = viewState,
-      mapViewState = mapViewState,
-      onSearchQueryChange = viewModel::onSearchQueryChange,
-      onSearchExpandedChange = viewModel::onSearchExpandedChange,
-      onMenuClick = viewModel::onMenuClick,
-      onBackClick = viewModel::onBackClick,
-      onClearClick = viewModel::onClearClick,
-      onSearch = viewModel::onSearch,
-      onAreaFilterClick = viewModel::onAreaFilterClick,
-      onClimbFilterClick = viewModel::onClimbFilterClick,
-      onAreaSearchResultClick = viewModel::onAreaSearchResultClick,
-      onClimbSearchResultClick = viewModel::onClimbSearchResultClick,
-      onSearchHistoryEntryClick = viewModel::onSearchHistoryEntryClick,
-      onRetryClick = viewModel::onRetryClick,
-      onCragMapAreaClicked = viewModel::onCragMapAreaClicked,
-      onBottomSheetAreaClicked = viewModel::onBottomSheetAreaClicked,
-    )
+    CompositionLocalProvider(LocalActionHandler provides viewModel) {
+      SearchScreenContent(
+        navDrawerState = navDrawerState,
+        bottomSheetScaffoldState = bottomSheetScaffoldState,
+        viewState = viewState,
+        mapViewState = mapViewState,
+      )
+    }
   }
 }
 
@@ -146,32 +139,20 @@ internal fun SearchScreenContent(
   bottomSheetScaffoldState: BottomSheetScaffoldState,
   viewState: SearchViewState,
   mapViewState: MapViewState,
-  onSearchQueryChange: (String) -> Unit,
-  onSearchExpandedChange: (Boolean) -> Unit,
-  onMenuClick: () -> Unit,
-  onBackClick: () -> Unit,
-  onClearClick: () -> Unit,
-  onSearch: (String) -> Unit,
-  onAreaFilterClick: () -> Unit,
-  onClimbFilterClick: () -> Unit,
-  onAreaSearchResultClick: (String) -> Unit,
-  onClimbSearchResultClick: (String) -> Unit,
-  onSearchHistoryEntryClick: (String) -> Unit,
-  onRetryClick: () -> Unit,
-  onCragMapAreaClicked: (String) -> Unit,
-  onBottomSheetAreaClicked: (String) -> Unit,
 ) = ModalNavigationDrawer(
   drawerState = navDrawerState,
   drawerContent = { SearchScreenNavDrawer() },
 ) {
+  val actionHandler = LocalActionHandler.current
+
   BottomSheetScaffold(
     scaffoldState = bottomSheetScaffoldState,
     sheetPeekHeight = 0.dp,
     sheetContent = {
-      mapViewState.selectedArea?.let {
+      mapViewState.selectedArea?.let { area ->
         CragMapBottomSheet(
-          area = it,
-          onNameClicked = onBottomSheetAreaClicked,
+          area = area,
+          onNameClicked = { actionHandler.onBottomSheetAreaClicked(it) },
         )
       }
     },
@@ -183,19 +164,13 @@ internal fun SearchScreenContent(
       CragMap(
         displayCurrentLocation = mapViewState.displayCurrentLocation,
         modifier = Modifier.fillMaxSize(),
-        onAreaClicked = { onCragMapAreaClicked(it) },
+        onAreaClicked = { actionHandler.onCragMapAreaClicked(it) },
       )
 
       SearchBar(
         modifier = Modifier
           .wrapContentHeight(),
         viewState = viewState,
-        onSearchQueryChange = { onSearchQueryChange(it) },
-        onExpandedChange = { onSearchExpandedChange(it) },
-        onMenuClick = { onMenuClick() },
-        onBackClick = { onBackClick() },
-        onClearClick = { onClearClick() },
-        onSearch = { onSearch(it) },
       ) {
         // Necessary because SearchBar doesn't properly handle dark mode colors for items within it's content layout
         Surface(
@@ -209,26 +184,19 @@ internal fun SearchScreenContent(
             is SearchViewState.ShowingHistory -> SearchHistoryList(
               modifier = Modifier.fillMaxSize(),
               history = viewState.searchHistory,
-              onSearchHistoryEntryClick = { onSearchHistoryEntryClick(it) },
             )
 
             is SearchViewState.ShowingResults -> ShowingResults(
               modifier = Modifier.fillMaxSize(),
               viewState = viewState,
-              onAreaFilterClick = { onAreaFilterClick() },
-              onClimbFilterClick = { onClimbFilterClick() },
-              onAreaSearchResultClick = { onAreaSearchResultClick(it) },
-              onClimbSearchResultClick = { onClimbSearchResultClick(it) },
             )
 
             is SearchViewState.NetworkError -> NetworkError(
               modifier = Modifier.fillMaxSize(),
-              onRetryClick = { onRetryClick() },
             )
 
             is SearchViewState.UnknownError -> UnknownError(
               modifier = Modifier.fillMaxSize(),
-              onRetryClick = { onRetryClick() },
             )
           }
         }
@@ -242,69 +210,48 @@ internal fun SearchScreenContent(
 private fun SearchBar(
   modifier: Modifier = Modifier,
   viewState: SearchViewState,
-  onSearchQueryChange: (String) -> Unit,
-  onExpandedChange: (Boolean) -> Unit,
-  onMenuClick: () -> Unit,
-  onBackClick: () -> Unit,
-  onClearClick: () -> Unit,
-  onSearch: (String) -> Unit,
   content: @Composable ColumnScope.() -> Unit,
-) = SearchBar(
-  inputField = {
-    SearchBarInputField(
-      viewState = viewState,
-      onSearchQueryChange = { onSearchQueryChange(it) },
-      onExpandedChange = { onExpandedChange(it) },
-      onSearch = { onSearch(it) },
-      onMenuClick = { onMenuClick() },
-      onBackClick = { onBackClick() },
-      onClearClick = { onClearClick() },
-    )
-  },
-  expanded = viewState.searchExpanded,
-  onExpandedChange = { onExpandedChange(it) },
-  modifier = modifier,
-  content = content,
-)
+) {
+  val actionHandler = LocalActionHandler.current
+  SearchBar(
+    inputField = {
+      SearchBarInputField(
+        viewState = viewState,
+      )
+    },
+    expanded = viewState.searchExpanded,
+    onExpandedChange = { actionHandler.onSearchExpandedChange(it) },
+    modifier = modifier,
+    content = content,
+  )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchBarInputField(
   modifier: Modifier = Modifier,
   viewState: SearchViewState,
-  onSearchQueryChange: (String) -> Unit,
-  onExpandedChange: (Boolean) -> Unit,
-  onSearch: (String) -> Unit,
-  onMenuClick: () -> Unit,
-  onBackClick: () -> Unit,
-  onClearClick: () -> Unit,
 ) {
+  val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   InputField(
     modifier = modifier,
     query = viewState.searchQuery,
-    onQueryChange = { onSearchQueryChange(it) },
+    onQueryChange = { actionHandler.onSearchQueryChange(it) },
     onSearch = {
-      onSearch(it)
+      actionHandler.onSearch(it)
       keyboardController?.hide()
     },
     expanded = viewState.searchExpanded,
-    onExpandedChange = { onExpandedChange(it) },
+    onExpandedChange = { actionHandler.onSearchExpandedChange(it) },
     enabled = true,
     placeholder = { SearchPlaceholder() },
-    leadingIcon = {
-      SearchBarLeadingIcon(
-        searchActive = viewState.searchExpanded,
-        onBackClick = { onBackClick() },
-        onMenuClick = { onMenuClick() },
-      )
-    },
+    leadingIcon = { SearchBarLeadingIcon(searchActive = viewState.searchExpanded) },
     trailingIcon = {
       SearchBarTrailingIcon(
         searchActive = viewState.searchExpanded,
         searchQuery = viewState.searchQuery,
-        onClick = { onClearClick() },
       )
     },
   )
@@ -314,19 +261,17 @@ private fun SearchBarInputField(
 private fun SearchPlaceholder() = Text(stringResource(Res.string.search_screen_search_placeholder))
 
 @Composable
-private fun SearchBarLeadingIcon(
-  searchActive: Boolean,
-  onBackClick: () -> Unit,
-  onMenuClick: () -> Unit,
-) = if (searchActive) {
+private fun SearchBarLeadingIcon(searchActive: Boolean) = if (searchActive) {
+  val actionHandler = LocalActionHandler.current
   Icon(
-    modifier = Modifier.clickable { onBackClick() },
+    modifier = Modifier.clickable { actionHandler.onBackClick() },
     imageVector = Icons.AutoMirrored.Default.ArrowBack,
     contentDescription = null,
   )
 } else {
+  val actionHandler = LocalActionHandler.current
   Icon(
-    modifier = Modifier.clickable { onMenuClick() },
+    modifier = Modifier.clickable { actionHandler.onMenuClick() },
     imageVector = Icons.Default.Menu,
     contentDescription = null,
   )
@@ -336,12 +281,12 @@ private fun SearchBarLeadingIcon(
 private fun SearchBarTrailingIcon(
   searchActive: Boolean,
   searchQuery: String,
-  onClick: () -> Unit,
 ) {
+  val actionHandler = LocalActionHandler.current
   if (searchActive && searchQuery.isNotEmpty()) {
     Icon(
       modifier = Modifier.clickable(
-        onClick = { onClick() },
+        onClick = { actionHandler.onClearClick() },
       ),
       imageVector = Icons.Default.Clear,
       contentDescription = null,
@@ -361,10 +306,6 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 private fun ShowingResults(
   modifier: Modifier,
   viewState: SearchViewState.ShowingResults,
-  onAreaFilterClick: () -> Unit,
-  onClimbFilterClick: () -> Unit,
-  onAreaSearchResultClick: (String) -> Unit,
-  onClimbSearchResultClick: (String) -> Unit,
 ) = Box {
   if (viewState.hasNoResults || viewState.allResultsFiltered) {
     NoResultsError(
@@ -374,10 +315,6 @@ private fun ShowingResults(
   SearchResultsList(
     modifier = modifier,
     viewState = viewState,
-    onAreaFilterClick = { onAreaFilterClick() },
-    onClimbFilterClick = { onClimbFilterClick() },
-    onAreaSearchResultClick = { onAreaSearchResultClick(it) },
-    onClimbSearchResultClick = { onClimbSearchResultClick(it) },
   )
 }
 
@@ -385,10 +322,6 @@ private fun ShowingResults(
 private fun SearchResultsList(
   modifier: Modifier,
   viewState: SearchViewState.ShowingResults,
-  onAreaFilterClick: () -> Unit,
-  onClimbFilterClick: () -> Unit,
-  onAreaSearchResultClick: (String) -> Unit,
-  onClimbSearchResultClick: (String) -> Unit,
 ) = LazyColumn(
   modifier = modifier,
   contentPadding = PaddingValues(bottom = 16.dp),
@@ -397,8 +330,6 @@ private fun SearchResultsList(
     FilterRow(
       areaFilterSelected = viewState.areaFilterSelected,
       climbFilterSelected = viewState.climbFilterSelected,
-      onAreaFilterClick = { onAreaFilterClick() },
-      onClimbFilterClick = { onClimbFilterClick() },
     )
   }
   if (viewState.climbSearchResults.isNotEmpty() && viewState.allFiltersSelected) {
@@ -406,10 +337,8 @@ private fun SearchResultsList(
   }
   if (viewState.climbFilterSelected) {
     itemsIndexed(viewState.climbSearchResults) { index, searchResult ->
-      ClimbSearchResult(
-        result = searchResult,
-        onClick = { onClimbSearchResultClick(it) },
-      )
+      ClimbSearchResult(result = searchResult)
+
       if (index < viewState.climbSearchResults.size - 1) {
         HorizontalDivider(
           modifier = Modifier.padding(horizontal = 16.dp),
@@ -422,10 +351,7 @@ private fun SearchResultsList(
   }
   if (viewState.areaFilterSelected) {
     itemsIndexed(viewState.areaSearchResults) { index, areaSearchResult ->
-      AreaSearchResult(
-        result = areaSearchResult,
-        onClick = { onAreaSearchResultClick(it) },
-      )
+      AreaSearchResult(result = areaSearchResult)
       if (index < viewState.areaSearchResults.size - 1) {
         HorizontalDivider(
           modifier = Modifier.padding(horizontal = 16.dp),
@@ -439,15 +365,11 @@ private fun SearchResultsList(
 private fun SearchHistoryList(
   modifier: Modifier,
   history: List<String>,
-  onSearchHistoryEntryClick: (String) -> Unit,
 ) = LazyColumn(
   modifier = modifier,
 ) {
   items(history) {
-    SearchHistoryEntry(
-      text = it,
-      onClick = { onSearchHistoryEntryClick(it) },
-    )
+    SearchHistoryEntry(text = it)
   }
 }
 
@@ -455,15 +377,15 @@ private fun SearchHistoryList(
 private fun SearchHistoryEntry(
   modifier: Modifier = Modifier,
   text: String,
-  onClick: () -> Unit,
 ) {
+  val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   ListItem(
     modifier = modifier
       .clickable {
         keyboardController?.hide()
-        onClick()
+        actionHandler.onSearchHistoryEntryClick(text)
       },
     leadingContent = {
       Icon(
@@ -482,8 +404,6 @@ private fun SearchHistoryEntry(
 private fun FilterRow(
   areaFilterSelected: Boolean,
   climbFilterSelected: Boolean,
-  onAreaFilterClick: () -> Unit,
-  onClimbFilterClick: () -> Unit,
 ) = Row(
   modifier = Modifier
     .fillMaxWidth()
@@ -493,9 +413,11 @@ private fun FilterRow(
     )
     .wrapContentHeight(),
 ) {
+  val actionHandler = LocalActionHandler.current
+
   FilterChip(
     selected = areaFilterSelected,
-    onClick = { onAreaFilterClick() },
+    onClick = { actionHandler.onAreaFilterClick() },
     label = { Text(stringResource(Res.string.search_screen_area_filter_text)) },
     leadingIcon = {
       if (areaFilterSelected) {
@@ -506,10 +428,12 @@ private fun FilterRow(
       }
     },
   )
+
   Spacer(modifier = Modifier.width(8.dp))
+
   FilterChip(
     selected = climbFilterSelected,
-    onClick = { onClimbFilterClick() },
+    onClick = { actionHandler.onClimbFilterClick() },
     label = { Text(stringResource(Res.string.search_screen_climb_filter_text)) },
     leadingIcon = {
       if (climbFilterSelected) {
@@ -534,16 +458,14 @@ private fun AreaSearchResultsHeader() = Text(
 )
 
 @Composable
-private fun AreaSearchResult(
-  result: AreaSearchResult,
-  onClick: (String) -> Unit,
-) {
+private fun AreaSearchResult(result: AreaSearchResult) {
+  val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   ListItem(
     modifier = Modifier.clickable {
       keyboardController?.hide()
-      onClick(result.id)
+      actionHandler.onAreaSearchResultClick(result.id)
     },
     headlineContent = { AreaSearchResultTitle(result) },
     colors = ListItemDefaults.colors(
@@ -588,16 +510,14 @@ private fun ClimbSearchResultsHeader() = Text(
 )
 
 @Composable
-private fun ClimbSearchResult(
-  result: ClimbSearchResult,
-  onClick: (String) -> Unit,
-) {
+private fun ClimbSearchResult(result: ClimbSearchResult) {
+  val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   ListItem(
     modifier = Modifier.clickable {
       keyboardController?.hide()
-      onClick(result.id)
+      actionHandler.onClimbSearchResultClick(result.id)
     },
     overlineContent = {
       Text(
@@ -622,25 +542,25 @@ private fun NoResultsError(modifier: Modifier = Modifier) = ErrorPlaceholder(
 )
 
 @Composable
-private fun NetworkError(
-  modifier: Modifier = Modifier,
-  onRetryClick: () -> Unit,
-) = ErrorPlaceholder(
-  modifier = modifier,
-  image = Icons.Rounded.WifiOff,
-  message = stringResource(Res.string.common_network_error_message),
-  showRetry = true,
-  onRetryClick = { onRetryClick() },
-)
+private fun NetworkError(modifier: Modifier = Modifier) {
+  val actionHandler = LocalActionHandler.current
+  ErrorPlaceholder(
+    modifier = modifier,
+    image = Icons.Rounded.WifiOff,
+    message = stringResource(Res.string.common_network_error_message),
+    showRetry = true,
+    onRetryClick = { actionHandler.onRetryClick() },
+  )
+}
 
 @Composable
-private fun UnknownError(
-  modifier: Modifier = Modifier,
-  onRetryClick: () -> Unit,
-) = ErrorPlaceholder(
-  modifier = modifier,
-  image = Icons.Rounded.Warning,
-  message = stringResource(Res.string.common_generic_error_message),
-  showRetry = true,
-  onRetryClick = { onRetryClick() },
-)
+private fun UnknownError(modifier: Modifier = Modifier) {
+  val actionHandler = LocalActionHandler.current
+  ErrorPlaceholder(
+    modifier = modifier,
+    image = Icons.Rounded.Warning,
+    message = stringResource(Res.string.common_generic_error_message),
+    showRetry = true,
+    onRetryClick = { actionHandler.onRetryClick() },
+  )
+}

@@ -42,7 +42,7 @@ internal class SearchViewModel(
   private val navigator: Navigator,
   private val permissionsService: PermissionsService,
   private val cragMapAreaParser: CragMapAreaParser,
-) : ViewModel() {
+) : ViewModel(), SearchScreenActionHandler {
 
   private val currentSearchHistory: List<String>
     get() = searchHistoryRepository.searchHistory.value
@@ -100,7 +100,7 @@ internal class SearchViewModel(
     ) ?: it
   }
 
-  fun onSearchQueryChange(query: String) {
+  override fun onSearchQueryChange(query: String) {
     searchQuery.value = query
 
     if (query.isBlank()) {
@@ -116,7 +116,7 @@ internal class SearchViewModel(
     }
   }
 
-  fun onSearch(query: String) {
+  override fun onSearch(query: String) {
     search(query)
     saveSearchQuery(query)
   }
@@ -167,7 +167,7 @@ internal class SearchViewModel(
     }
   }
 
-  fun onSearchExpandedChange(expanded: Boolean) {
+  override fun onSearchExpandedChange(expanded: Boolean) {
     _viewState.update {
       it.copy(
         newSearchQuery = "",
@@ -180,11 +180,11 @@ internal class SearchViewModel(
     searchQuery.value = ""
   }
 
-  fun onMenuClick() {
+  override fun onMenuClick() {
     openNavDrawer()
   }
 
-  fun onBackClick() {
+  override fun onBackClick() {
     _viewState.update {
       ShowingHistory(
         searchExpanded = false,
@@ -195,24 +195,24 @@ internal class SearchViewModel(
     searchQuery.value = ""
   }
 
-  fun onClearClick() {
+  override fun onClearClick() {
     clearSearchResults()
     searchQuery.value = ""
   }
 
-  fun onAreaFilterClick() = _viewState.update {
+  override fun onAreaFilterClick() = _viewState.update {
     (it as ShowingResults).copy(
       areaFilterSelected = !it.areaFilterSelected,
     )
   }
 
-  fun onClimbFilterClick() = _viewState.update {
+  override fun onClimbFilterClick() = _viewState.update {
     (it as ShowingResults).copy(
       climbFilterSelected = !it.climbFilterSelected,
     )
   }
 
-  fun onAreaSearchResultClick(id: String) {
+  override fun onAreaSearchResultClick(id: String) {
     saveSearchQuery(viewState.value.searchQuery)
 
     val result = (viewState.value as ShowingResults).areaSearchResults
@@ -226,7 +226,7 @@ internal class SearchViewModel(
     )
   }
 
-  fun onClimbSearchResultClick(id: String) {
+  override fun onClimbSearchResultClick(id: String) {
     saveSearchQuery(viewState.value.searchQuery)
 
     val result = (viewState.value as ShowingResults).climbSearchResults
@@ -240,7 +240,7 @@ internal class SearchViewModel(
     )
   }
 
-  fun onSearchHistoryEntryClick(entry: String) {
+  override fun onSearchHistoryEntryClick(entry: String) {
     _viewState.update {
       SearchViewState.Loading(
         searchExpanded = it.searchExpanded,
@@ -250,7 +250,7 @@ internal class SearchViewModel(
     searchQuery.value = entry
   }
 
-  fun onRetryClick() {
+  override fun onRetryClick() {
     _viewState.update {
       SearchViewState.Loading(
         searchExpanded = it.searchExpanded,
@@ -260,7 +260,7 @@ internal class SearchViewModel(
     search(query = viewState.value.searchQuery)
   }
 
-  fun onCragMapAreaClicked(jsonString: String) {
+  override fun onCragMapAreaClicked(jsonString: String) {
     val cragMapArea = cragMapAreaParser.parseCragMapArea(jsonString)
     _mapViewState.update {
       it.copy(
@@ -270,7 +270,7 @@ internal class SearchViewModel(
     showBottomSheet()
   }
 
-  fun onBottomSheetAreaClicked(id: String) {
+  override fun onBottomSheetAreaClicked(id: String) {
     val selectedArea = checkNotNull(mapViewState.value.selectedArea)
     navigator.navigate(
       AreaScreen(

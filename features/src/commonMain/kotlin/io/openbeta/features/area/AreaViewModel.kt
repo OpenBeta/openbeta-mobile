@@ -29,7 +29,7 @@ internal class AreaViewModel(
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
   private val navigator: Navigator,
-) : ViewModel() {
+) : ViewModel(), AreaScreenActionHandler {
 
   private val _viewState = MutableStateFlow<AreaViewState>(
     AreaViewState.Loading(
@@ -67,32 +67,36 @@ internal class AreaViewModel(
     }
   }
 
-  fun onBackClick() = navigator.popBackStack()
+  override fun onBackClick() = navigator.popBackStack()
 
-  fun onHomeClick() {
+  override fun onHomeClick() {
     TODO("Not implemented")
   }
 
-  fun onBookmarkClick() {
+  override fun onBookmarkClick() {
     TODO("Not implemented")
   }
 
-  fun onDownloadClick() = viewModelScope.launch {
-    areaRepository.downloadArea(args.id)
-      .onFailure {
-        // TODO: Show snackbar
-      }
+  override fun onDownloadClick() {
+    viewModelScope.launch {
+      areaRepository.downloadArea(args.id)
+        .onFailure {
+          // TODO: Show snackbar
+        }
+    }
   }
 
-  fun onShareClick() = viewModelScope.launch {
-    val url = getString(
-      resource = Res.string.common_urls_open_beta_area,
-      formatArgs = arrayOf(args.id),
-    )
-    shareLauncher.launchShareMenu(url)
+  override fun onShareClick() {
+    viewModelScope.launch {
+      val url = getString(
+        resource = Res.string.common_urls_open_beta_area,
+        formatArgs = arrayOf(args.id),
+      )
+      shareLauncher.launchShareMenu(url)
+    }
   }
 
-  fun onPathSectionClick(pathSection: String) = (viewState.value as? AreaViewState.Content)?.run {
+  override fun onPathSectionClick(pathSection: String) = (viewState.value as? AreaViewState.Content)?.run {
     val pathIndex = area.path.indexOf(pathSection)
     val ancestorId = area.ancestorIds[pathIndex]
     val ancestorPath = area.path.subList(0, pathIndex + 1)
@@ -104,16 +108,16 @@ internal class AreaViewModel(
         path = ancestorPath,
       ),
     )
-  }
+  } ?: Unit
 
-  fun onLocationClick() = (viewState.value as? AreaViewState.Content)?.run {
+  override fun onLocationClick() = (viewState.value as? AreaViewState.Content)?.run {
     mapLauncher.openMap(
       location = area.location,
       name = area.name,
     )
-  }
+  } ?: Unit
 
-  fun onOrganizationClick(organization: Area.Organization) = navigator.navigate(
+  override fun onOrganizationClick(organization: Area.Organization) = navigator.navigate(
     OrganizationDialog(
       name = organization.name,
       websiteUrl = organization.website,
@@ -123,11 +127,11 @@ internal class AreaViewModel(
     ),
   )
 
-  fun onFilterClimbsClick() {
+  override fun onFilterClimbsClick() {
     TODO("Not implemented")
   }
 
-  fun onClimbClick(id: String) = (viewState.value as? AreaViewState.Content)?.run {
+  override fun onClimbClick(id: String) = (viewState.value as? AreaViewState.Content)?.run {
     val climb = area.climbs
       .first { it.id == id }
 
@@ -138,11 +142,12 @@ internal class AreaViewModel(
         path = area.path,
       ),
     )
-  }
+  } ?: Unit
 
-  fun onAreaClick(id: String) = (viewState.value as? AreaViewState.Content)?.run {
+  override fun onAreaClick(id: String) = (viewState.value as? AreaViewState.Content)?.run {
     val child = area.children
       .first { it.id == id }
+
     navigator.navigate(
       AreaScreen(
         id = id,
@@ -150,24 +155,24 @@ internal class AreaViewModel(
         path = area.path + child.name,
       ),
     )
-  }
+  } ?: Unit
 
-  fun onShowAllImagesClick() = (viewState.value as? AreaViewState.Content)?.run {
+  override fun onShowAllImagesClick() = (viewState.value as? AreaViewState.Content)?.run {
     navigator.navigate(
       GalleryScreen(urls = area.media),
     )
-  }
+  } ?: Unit
 
-  fun onImageClick(index: Int) = (viewState.value as? AreaViewState.Content)?.run {
+  override fun onImageClick(index: Int) = (viewState.value as? AreaViewState.Content)?.run {
     navigator.navigate(
       ImageViewerScreen(
         urls = area.media,
         index = index,
       ),
     )
-  }
+  } ?: Unit
 
-  fun onRetryClick() {
+  override fun onRetryClick() {
     _viewState.update {
       AreaViewState.Loading(
         name = it.name,

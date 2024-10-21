@@ -28,7 +28,7 @@ internal class ClimbViewModel(
   private val navigator: Navigator,
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
-) : ViewModel() {
+) : ViewModel(), ClimbScreenActionHandler {
 
   private val _viewState = MutableStateFlow<ClimbViewState>(
     ClimbViewState.Loading(
@@ -66,21 +66,23 @@ internal class ClimbViewModel(
     }
   }
 
-  fun onBackClick() = navigator.popBackStack()
+  override fun onBackClick() = navigator.popBackStack()
 
-  fun onBookmarkClick() {
+  override fun onBookmarkClick() {
     TODO("Not implemented")
   }
 
-  fun onShareClick() = viewModelScope.launch {
-    val url = getString(
-      resource = Res.string.common_urls_open_beta_climb,
-      formatArgs = arrayOf(args.id),
-    )
-    shareLauncher.launchShareMenu(url)
+  override fun onShareClick() {
+    viewModelScope.launch {
+      val url = getString(
+        resource = Res.string.common_urls_open_beta_climb,
+        formatArgs = arrayOf(args.id),
+      )
+      shareLauncher.launchShareMenu(url)
+    }
   }
 
-  fun onPathSectionClick(pathSection: String) = (viewState.value as? ClimbViewState.Content)?.run {
+  override fun onPathSectionClick(pathSection: String) = (viewState.value as? ClimbViewState.Content)?.run {
     val pathIndex = climb.pathTokens.indexOf(pathSection)
     val ancestorId = climb.ancestorIds[pathIndex]
     val ancestorPath = climb.pathTokens.subList(0, pathIndex + 1)
@@ -92,33 +94,33 @@ internal class ClimbViewModel(
         path = ancestorPath,
       ),
     )
-  }
+  } ?: Unit
 
-  fun onLocationClick() = (viewState.value as? ClimbViewState.Content)?.run {
+  override fun onLocationClick() = (viewState.value as? ClimbViewState.Content)?.run {
     val location = climb.location ?: return@run
 
     mapLauncher.openMap(
       location = location,
       name = climb.name,
     )
-  }
+  } ?: Unit
 
-  fun onShowAllImagesClick() = (viewState.value as? ClimbViewState.Content)?.run {
+  override fun onShowAllImagesClick() = (viewState.value as? ClimbViewState.Content)?.run {
     navigator.navigate(
       GalleryScreen(urls = climb.media),
     )
-  }
+  } ?: Unit
 
-  fun onImageClick(index: Int) = (viewState.value as? ClimbViewState.Content)?.run {
+  override fun onImageClick(index: Int) = (viewState.value as? ClimbViewState.Content)?.run {
     navigator.navigate(
       ImageViewerScreen(
         urls = climb.media,
         index = index,
       ),
     )
-  }
+  } ?: Unit
 
-  fun onRetryClick() {
+  override fun onRetryClick() {
     _viewState.update {
       ClimbViewState.Loading(
         name = it.name,
