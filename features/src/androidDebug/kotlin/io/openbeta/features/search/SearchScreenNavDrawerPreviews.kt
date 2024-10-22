@@ -7,5 +7,5 @@ import io.openbeta.ui.common.theme.OpenBetaTheme
 @PreviewLightDark
 @Composable
 private fun SearchScreenNavDrawerPreview() = OpenBetaTheme {
-  SearchScreenNavDrawer()
+  SearchScreenNavDrawer(actionHandler = object : SearchScreenActionHandler { })
 }

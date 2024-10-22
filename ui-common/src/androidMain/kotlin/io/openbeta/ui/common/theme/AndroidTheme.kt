@@ -1,19 +1,40 @@
 package io.openbeta.ui.common.theme
 
-import android.os.Build.VERSION
 import android.os.Build.VERSION_CODES
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-
-private val useDynamicColor = VERSION.SDK_INT >= VERSION_CODES.S
+import io.openbeta.data.settings.Theme
+import io.openbeta.util.common.platform.Platform
 
 @Composable
-actual fun openBetaColorScheme() = when {
-  useDynamicColor && isSystemInDarkTheme() -> dynamicDarkColorScheme(LocalContext.current)
-  useDynamicColor && !isSystemInDarkTheme() -> dynamicLightColorScheme(LocalContext.current)
-  isSystemInDarkTheme() -> darkColorScheme
-  else -> lightColorScheme
+actual fun openBetaColorScheme(
+  theme: Theme,
+  dynamicColorSchemeEnabled: Boolean,
+) = if (Platform.dynamicColorSchemeSupported && dynamicColorSchemeEnabled) {
+  dynamicColorScheme(theme)
+} else {
+  nonDynamicColorScheme(theme)
+}
+
+@RequiresApi(VERSION_CODES.S)
+@Composable
+private fun dynamicColorScheme(theme: Theme): ColorScheme {
+  val context = LocalContext.current
+  return when (theme) {
+    Theme.Light -> dynamicLightColorScheme(context)
+    Theme.Dark -> dynamicDarkColorScheme(context)
+    Theme.System -> if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+  }
+}
+
+@Composable
+private fun nonDynamicColorScheme(theme: Theme) = when (theme) {
+  Theme.Light -> lightColorScheme
+  Theme.Dark -> darkColorScheme
+  Theme.System -> if (isSystemInDarkTheme()) darkColorScheme else lightColorScheme
 }

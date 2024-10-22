@@ -1,0 +1,30 @@
+package io.openbeta.data.local.settings
+
+import io.openbeta.util.common.result.Result
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * Data source for locally stored user settings
+ */
+interface SettingsDataSource {
+
+  /**
+   * Flow of current theme
+   */
+  val theme: Flow<String>
+
+  /**
+   * Flow of enablement value for dynamic color scheme
+   */
+  val dynamicColorSchemeEnabled: Flow<Boolean>
+
+  /**
+   * Updates the theme
+   */
+  suspend fun setTheme(theme: String): Result<Unit>
+
+  /**
+   * Enables or disables dynamic color scheme
+   */
+  suspend fun setDynamicColorSchemeEnabled(enabled: Boolean): Result<Unit>
+}

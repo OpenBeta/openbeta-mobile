@@ -14,6 +14,7 @@ import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.features.search.SearchScreen
+import io.openbeta.features.settings.SettingsScreen
 import io.openbeta.navigation.NavEvent
 import io.openbeta.navigation.Navigator
 import io.openbeta.navigation.util.showDialog
@@ -53,6 +54,10 @@ internal fun MainNavGraph(
     dialog<OrganizationDialog> { backStackEntry ->
       val dialog = backStackEntry.toRoute<OrganizationDialog>()
       dialog.Content()
+    }
+    composable<SettingsScreen> { backStackEntry ->
+      val screen = backStackEntry.toRoute<SettingsScreen>()
+      screen.Content()
     }
   }
 

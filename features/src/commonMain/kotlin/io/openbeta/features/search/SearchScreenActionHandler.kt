@@ -1,6 +1,6 @@
 package io.openbeta.features.search
 
-internal interface SearchScreenActionHandler {
+internal interface SearchScreenActionHandler : SearchScreenNavDrawerActionHandler {
 
   fun onMenuClick() = Unit
 

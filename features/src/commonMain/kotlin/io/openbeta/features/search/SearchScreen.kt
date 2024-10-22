@@ -141,7 +141,7 @@ internal fun SearchScreenContent(
   mapViewState: MapViewState,
 ) = ModalNavigationDrawer(
   drawerState = navDrawerState,
-  drawerContent = { SearchScreenNavDrawer() },
+  drawerContent = { SearchScreenNavDrawer(actionHandler = LocalActionHandler.current) },
 ) {
   val actionHandler = LocalActionHandler.current
 

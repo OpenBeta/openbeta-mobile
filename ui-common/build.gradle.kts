@@ -26,6 +26,7 @@ kotlin {
       api(compose.runtime)
       api(libs.kotlin.stdlib)
       api(libs.koin.core)
+      api(libs.koin.compose)
 
       implementation(project(":data"))
       implementation(project(":util:common"))
