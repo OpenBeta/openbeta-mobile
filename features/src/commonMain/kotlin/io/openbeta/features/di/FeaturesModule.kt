@@ -6,6 +6,7 @@ import io.openbeta.features.gallery.galleryModule
 import io.openbeta.features.imageviewer.imageViewerModule
 import io.openbeta.features.organization.organizationModule
 import io.openbeta.features.search.searchModule
+import io.openbeta.features.settings.settingsModule
 import org.koin.dsl.module
 
 val featuresModule = module {
@@ -17,5 +18,6 @@ val featuresModule = module {
     imageViewerModule,
     organizationModule,
     searchModule,
+    settingsModule,
   )
 }

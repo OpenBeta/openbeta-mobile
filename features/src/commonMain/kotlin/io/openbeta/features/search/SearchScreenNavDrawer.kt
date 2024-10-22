@@ -21,6 +21,8 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
@@ -44,8 +46,19 @@ import openbeta.features.generated.resources.openbeta_logo
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
+private val LocalActionHandler = compositionLocalOf<SearchScreenNavDrawerActionHandler> {
+  object : SearchScreenNavDrawerActionHandler {}
+}
+
 @Composable
-internal fun SearchScreenNavDrawer() = ModalDrawerSheet {
+internal fun SearchScreenNavDrawer(actionHandler: SearchScreenNavDrawerActionHandler) =
+  CompositionLocalProvider(LocalActionHandler provides actionHandler) {
+    SearchScreenNavDrawerContent()
+  }
+
+@Composable
+private fun SearchScreenNavDrawerContent() = ModalDrawerSheet {
+  val actionHandler = LocalActionHandler.current
   Header(
     modifier = Modifier.padding(16.dp),
   )
@@ -68,7 +81,7 @@ internal fun SearchScreenNavDrawer() = ModalDrawerSheet {
   )
 
   SettingsDrawerItem(
-    onClick = { },
+    onClick = { actionHandler.onSettingsClicked() },
   )
 
   AboutDrawerItem(

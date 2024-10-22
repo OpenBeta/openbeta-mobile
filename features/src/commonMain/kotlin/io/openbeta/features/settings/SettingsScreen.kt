@@ -1,0 +1,208 @@
+package io.openbeta.features.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.openbeta.data.settings.Theme
+import io.openbeta.navigation.Screen
+import io.openbeta.util.common.platform.Platform
+import kotlinx.serialization.Serializable
+import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.settings_screen_appearance_header
+import openbeta.features.generated.resources.settings_screen_color_header
+import openbeta.features.generated.resources.settings_screen_dynamic_color_scheme_label
+import openbeta.features.generated.resources.settings_screen_theme_dark_label
+import openbeta.features.generated.resources.settings_screen_theme_light_label
+import openbeta.features.generated.resources.settings_screen_theme_system_label
+import openbeta.features.generated.resources.settings_screen_title
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+private val LocalActionHandler = compositionLocalOf<SettingsActionHandler> { object : SettingsActionHandler {} }
+
+@Serializable
+data object SettingsScreen : Screen {
+
+  @Composable
+  override fun Content() {
+    val viewModel = koinViewModel<SettingsViewModel>()
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+
+    CompositionLocalProvider(LocalActionHandler provides viewModel) {
+      SettingsScreenContent(
+        viewState = viewState,
+      )
+    }
+  }
+}
+
+@Composable
+internal fun SettingsScreenContent(viewState: SettingsViewState) = Scaffold(
+  topBar = { TopAppBar() },
+) { paddingValues ->
+  Column(
+    modifier = Modifier.padding(paddingValues)
+      .padding(16.dp),
+  ) {
+    AppearanceHeader()
+
+    ThemeOptions(viewState = viewState)
+
+    ColorHeader(modifier = Modifier.padding(top = 16.dp))
+
+    if (Platform.dynamicColorSchemeSupported) {
+      DynamicColorSchemeOption(
+        modifier = Modifier.fillMaxWidth(),
+        viewState = viewState,
+      )
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TopAppBar() = TopAppBar(
+  title = { Text(stringResource(Res.string.settings_screen_title)) },
+  navigationIcon = { BackButton() },
+)
+
+@Composable
+private fun BackButton() {
+  val actionHandler = LocalActionHandler.current
+  IconButton(
+    onClick = { actionHandler.onBackClicked() },
+  ) {
+    Icon(
+      imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+      contentDescription = null,
+    )
+  }
+}
+
+@Composable
+private fun AppearanceHeader(modifier: Modifier = Modifier) = Text(
+  modifier = modifier,
+  text = stringResource(Res.string.settings_screen_appearance_header),
+  style = MaterialTheme.typography.titleSmall,
+  color = MaterialTheme.colorScheme.primary,
+)
+
+@Composable
+private fun ThemeOptions(
+  modifier: Modifier = Modifier,
+  viewState: SettingsViewState,
+) = Column(modifier = modifier) {
+  LightThemeRadioButton(viewState = viewState)
+  DarkThemeRadioButton(viewState = viewState)
+  SystemThemeRadioButton(viewState = viewState)
+}
+
+@Composable
+private fun LightThemeRadioButton(
+  modifier: Modifier = Modifier,
+  viewState: SettingsViewState,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.CenterVertically,
+  horizontalArrangement = spacedBy(16.dp),
+) {
+  val actionHandler = LocalActionHandler.current
+  RadioButton(
+    selected = viewState.theme == Theme.Light,
+    onClick = { actionHandler.onThemeSelected(Theme.Light) },
+  )
+  Text(
+    text = stringResource(Res.string.settings_screen_theme_light_label),
+    style = MaterialTheme.typography.bodyLarge,
+  )
+}
+
+@Composable
+private fun DarkThemeRadioButton(
+  modifier: Modifier = Modifier,
+  viewState: SettingsViewState,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.CenterVertically,
+  horizontalArrangement = spacedBy(16.dp),
+) {
+  val actionHandler = LocalActionHandler.current
+  RadioButton(
+    selected = viewState.theme == Theme.Dark,
+    onClick = { actionHandler.onThemeSelected(Theme.Dark) },
+  )
+  Text(
+    text = stringResource(Res.string.settings_screen_theme_dark_label),
+    style = MaterialTheme.typography.bodyLarge,
+  )
+}
+
+@Composable
+private fun SystemThemeRadioButton(
+  modifier: Modifier = Modifier,
+  viewState: SettingsViewState,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.CenterVertically,
+  horizontalArrangement = spacedBy(16.dp),
+) {
+  val actionHandler = LocalActionHandler.current
+  RadioButton(
+    selected = viewState.theme == Theme.System,
+    onClick = { actionHandler.onThemeSelected(Theme.System) },
+  )
+  Text(
+    text = stringResource(Res.string.settings_screen_theme_system_label),
+    style = MaterialTheme.typography.bodyLarge,
+  )
+}
+
+@Composable
+private fun ColorHeader(modifier: Modifier = Modifier) = Text(
+  modifier = modifier,
+  text = stringResource(Res.string.settings_screen_color_header),
+  style = MaterialTheme.typography.titleSmall,
+  color = MaterialTheme.colorScheme.primary,
+)
+
+@Composable
+private fun DynamicColorSchemeOption(
+  modifier: Modifier = Modifier,
+  viewState: SettingsViewState,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.CenterVertically,
+  horizontalArrangement = Arrangement.SpaceBetween,
+) {
+  val actionHandler = LocalActionHandler.current
+  Text(
+    text = stringResource(Res.string.settings_screen_dynamic_color_scheme_label),
+    style = MaterialTheme.typography.bodyLarge,
+  )
+  Switch(
+    checked = viewState.dynamicColorSchemeEnabled,
+    onCheckedChange = { actionHandler.onDynamicColorSchemeCheckChange(it) },
+  )
+}
