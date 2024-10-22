@@ -25,6 +25,8 @@ naming:
   FunctionNaming:
     ignoreAnnotated:
       - 'Composable'
+  MatchingDeclarationName:
+    excludes: ["**/*.ios.kt", "**/*.android.kt"]
   TopLevelPropertyNaming:
     constantPattern: '[A-Z][_A-Za-z0-9]*'
 complexity:

@@ -15,6 +15,8 @@ import io.openbeta.data.local.climb.ClimbRoomDataSource
 import io.openbeta.data.local.db.OpenBetaDataBase
 import io.openbeta.data.local.search.SearchHistoryDataSource
 import io.openbeta.data.local.search.SearchHistoryDataStore
+import io.openbeta.data.local.settings.SettingsDataSource
+import io.openbeta.data.local.settings.SettingsDataStore
 import io.openbeta.util.coroutines.di.IoContext
 import okio.Path
 import org.koin.core.module.dsl.singleOf
@@ -58,4 +60,6 @@ val localDataModule = module {
   singleOf(::AreaRoomDataSource) bind AreaLocalDataSource::class
 
   singleOf(::ClimbRoomDataSource) bind ClimbLocalDataSource::class
+
+  singleOf(::SettingsDataStore) bind SettingsDataSource::class
 }
