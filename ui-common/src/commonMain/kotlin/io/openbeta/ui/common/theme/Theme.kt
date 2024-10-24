@@ -5,18 +5,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.settings.Theme
-import org.koin.compose.koinInject
 
 @Composable
-fun OpenBetaTheme(content: @Composable () -> Unit) {
-  val settingsRepository = koinInject<SettingsRepository>()
-  val theme by settingsRepository.theme.collectAsState()
-  val dynamicColorSchemeEnabled by settingsRepository.dynamicColorSchemeEnabled.collectAsState()
-
+fun OpenBetaTheme(
+  theme: Theme = Theme.System,
+  dynamicColorSchemeEnabled: Boolean = false,
+  content: @Composable () -> Unit,
+) {
   val colorScheme = openBetaColorScheme(
     theme = theme,
     dynamicColorSchemeEnabled = dynamicColorSchemeEnabled,
