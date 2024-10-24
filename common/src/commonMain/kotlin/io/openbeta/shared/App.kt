@@ -1,10 +1,20 @@
 package io.openbeta.shared
 
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import io.openbeta.data.settings.SettingsRepository
+import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.ui.common.theme.OpenBetaTheme
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.KoinContext
 import org.koin.compose.koinInject
 
@@ -18,6 +28,25 @@ fun App() = KoinContext {
     theme = theme,
     dynamicColorSchemeEnabled = dynamicColorSchemeEnabled,
   ) {
-    MainNavGraph()
+    val snackbarHostState = remember { SnackbarHostState() }
+    ObserveSnackbarEvents(snackbarHostState = snackbarHostState)
+
+    Scaffold(
+      snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+    ) {
+      MainNavGraph()
+    }
   }
+}
+
+@Composable
+private fun ObserveSnackbarEvents(
+  snackbarHostState: SnackbarHostState,
+  snackbarManager: SnackbarManager = koinInject<SnackbarManager>(),
+) = LaunchedEffect("snackbar") {
+  snackbarManager.snackbarEvents
+    .onEach { event ->
+      val message = getString(event.stringResource)
+      snackbarHostState.showSnackbar(message)
+    }.launchIn(this)
 }
