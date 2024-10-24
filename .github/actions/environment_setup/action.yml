@@ -7,6 +7,10 @@ inputs:
     required: false
   map_tiler_key:
     required: false
+  auth0_client_id:
+    required: false,
+  auth0_client_secret:
+    required: false
 
 runs:
   using: "composite"
@@ -23,6 +27,12 @@ runs:
         fi
         if [ -n "${{ inputs.map_tiler_key }}" ]; then
           echo MAP_TILER_KEY=${{ inputs.map_tiler_key }} >> ./local.properties
+        fi
+         if [ -n "${{ inputs.map_tiler_key }}" ]; then
+          echo AUTH0_CLIENT_ID=${{ inputs.auth0_client_id }} >> ./local.properties
+        fi
+         if [ -n "${{ inputs.map_tiler_key }}" ]; then
+          echo AUTH0_CLIENT_SECRET=${{ inputs.auth0_client_secret }} >> ./local.properties
         fi
 
     - name: Set JDK environment

@@ -2,6 +2,9 @@ package io.openbeta.data.di
 
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.area.DefaultAreaRepository
+import io.openbeta.data.auth.AuthenticationService
+import io.openbeta.data.auth.DefaultAuthenticationService
+import io.openbeta.data.auth.remote.TokenService
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.climb.DefaultClimbRepository
 import io.openbeta.data.local.area.AreaLocalDataSource
@@ -70,6 +73,13 @@ val dataModule = module {
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind SettingsRepository::class
+
+  single {
+    DefaultAuthenticationService(
+      tokenService = get<TokenService>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  } bind AuthenticationService::class
 
   singleOf(::CragMapAreaParser)
 }
