@@ -10,6 +10,8 @@ import io.openbeta.data.local.area.Child
 import io.openbeta.data.local.climb.Climb
 import io.openbeta.data.local.climb.ClimbDao
 import io.openbeta.data.local.climb.Pitch
+import io.openbeta.data.local.user.User
+import io.openbeta.data.local.user.UserDao
 
 @Database(
   entities = [
@@ -17,6 +19,7 @@ import io.openbeta.data.local.climb.Pitch
     Child::class,
     Climb::class,
     Pitch::class,
+    User::class,
   ],
   version = 1,
   exportSchema = false,
@@ -28,4 +31,6 @@ internal abstract class OpenBetaDataBase : RoomDatabase() {
   abstract val areaDao: AreaDao
 
   abstract val climbDao: ClimbDao
+
+  abstract val userDao: UserDao
 }

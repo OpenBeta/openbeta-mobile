@@ -8,6 +8,7 @@ import io.openbeta.data.remote.climb.ClimbApolloDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.search.DefaultSearchDataSource
 import io.openbeta.data.remote.search.SearchDataSource
+import io.openbeta.data.remote.user.IdTokenParser
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -40,4 +41,6 @@ val remoteDataModule = module {
   singleOf(::AreaApolloDataSource) bind AreaRemoteDataSource::class
 
   singleOf(::ClimbApolloDataSource) bind ClimbRemoteDataSource::class
+
+  singleOf(::IdTokenParser)
 }
