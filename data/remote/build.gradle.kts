@@ -32,6 +32,7 @@ kotlin {
       api(project(":util:common"))
       api(libs.koin.core)
 
+      implementation(project(":data:auth"))
       implementation(libs.apollo.api)
       implementation(libs.apollo.runtime)
       implementation(libs.kermit)
