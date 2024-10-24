@@ -8,6 +8,7 @@ import io.openbeta.ui.common.permissions.MokoPermissionsService
 import io.openbeta.ui.common.permissions.PermissionsService
 import io.openbeta.ui.common.share.AndroidShareLauncher
 import io.openbeta.ui.common.share.ShareLauncher
+import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.ui.common.web.AndroidWebLauncher
 import io.openbeta.ui.common.web.WebLauncher
 import org.koin.android.ext.koin.androidContext
@@ -30,4 +31,6 @@ actual val commonUiModule = module {
   }
 
   singleOf(::MokoPermissionsService) bind PermissionsService::class
+
+  singleOf(::SnackbarManager)
 }

@@ -37,6 +37,7 @@ kotlin {
       api(libs.koin.core)
       api(libs.kotlin.stdlib)
 
+      implementation(compose.components.resources)
       implementation(compose.material3)
       implementation(compose.ui)
     }
