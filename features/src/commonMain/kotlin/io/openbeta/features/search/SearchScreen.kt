@@ -142,6 +142,7 @@ internal fun SearchScreenContent(
 ) = ModalNavigationDrawer(
   drawerState = navDrawerState,
   drawerContent = { SearchScreenNavDrawer(actionHandler = LocalActionHandler.current) },
+  gesturesEnabled = navDrawerState.isOpen,
 ) {
   val actionHandler = LocalActionHandler.current
 
