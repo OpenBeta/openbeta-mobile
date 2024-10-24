@@ -1,11 +1,11 @@
 package io.openbeta.data.remote.search
 
-import io.ktor.client.plugins.ClientRequestException
-import io.ktor.client.plugins.ServerResponseException
+import io.ktor.client.plugins.ResponseException
 import io.ktor.utils.io.errors.IOException
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
+import io.openbeta.util.network.toHttpError
 
 internal class DefaultSearchDataSource(
   private val searchApi: SearchApi,
@@ -20,15 +20,10 @@ internal class DefaultSearchDataSource(
     log.e(e) { "Network error while searching for areas" }
 
     Result.failure(Error.Network)
-  } catch (e: ClientRequestException) {
-    log.e(e) { "Client request error while searching for areas" }
+  } catch (e: ResponseException) {
+    log.e(e) { "Error while searching for areas" }
 
-    Result.failure(Error.HttpError)
-  } catch (e: ServerResponseException) {
-    e.response.status
-    log.e(e) { "Server response error while searching for areas" }
-
-    Result.failure(Error.HttpError)
+    Result.failure(e.toHttpError())
   }
 
   override suspend fun searchForClimbs(query: String) = try {
@@ -40,14 +35,9 @@ internal class DefaultSearchDataSource(
     log.e(e) { "Network error while searching for climbs" }
 
     Result.failure(Error.Network)
-  } catch (e: ClientRequestException) {
-    log.e(e) { "Client request error while searching for climbs" }
+  } catch (e: ResponseException) {
+    log.e(e) { "Error while searching for areas" }
 
-    Result.failure(Error.HttpError)
-  } catch (e: ServerResponseException) {
-    e.response.status
-    log.e(e) { "Server response error while searching for climbs" }
-
-    Result.failure(Error.HttpError)
+    Result.failure(e.toHttpError())
   }
 }

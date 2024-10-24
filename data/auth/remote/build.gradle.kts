@@ -22,6 +22,7 @@ kotlin {
       api(project(":data:auth:local"))
       api(project(":util:common"))
       api(project(":util:coroutines"))
+      api(project(":util:network"))
       api(libs.koin.core)
 
       implementation(libs.kotlinx.serialization)

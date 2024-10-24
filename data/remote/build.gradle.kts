@@ -30,6 +30,7 @@ kotlin {
       api(project.dependencies.platform(libs.koin.bom))
 
       api(project(":util:common"))
+      api(project(":util:network"))
       api(libs.koin.core)
 
       implementation(project(":data:auth"))

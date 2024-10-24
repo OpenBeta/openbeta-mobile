@@ -40,4 +40,5 @@ include(
   ":util:common",
   ":util:coroutines",
   ":util:markdown",
+  ":util:network",
 )
