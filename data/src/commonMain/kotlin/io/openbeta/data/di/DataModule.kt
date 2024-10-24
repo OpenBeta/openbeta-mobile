@@ -4,6 +4,7 @@ import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.area.DefaultAreaRepository
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.auth.DefaultAuthenticationService
+import io.openbeta.data.auth.local.TokensDataSource
 import io.openbeta.data.auth.remote.TokenService
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.climb.DefaultClimbRepository
@@ -17,12 +18,14 @@ import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.di.remoteDataModule
 import io.openbeta.data.remote.search.SearchDataSource
+import io.openbeta.data.remote.user.IdTokenParser
 import io.openbeta.data.search.DefaultSearchHistoryRepository
 import io.openbeta.data.search.DefaultSearchService
 import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchService
 import io.openbeta.data.settings.DefaultSettingsRepository
 import io.openbeta.data.settings.SettingsRepository
+import io.openbeta.data.user.UserRepository
 import io.openbeta.util.coroutines.di.IoContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -77,6 +80,9 @@ val dataModule = module {
   single {
     DefaultAuthenticationService(
       tokenService = get<TokenService>(),
+      idTokenParser = get<IdTokenParser>(),
+      tokensDataSource = get<TokensDataSource>(),
+      userRepository = get<UserRepository>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind AuthenticationService::class

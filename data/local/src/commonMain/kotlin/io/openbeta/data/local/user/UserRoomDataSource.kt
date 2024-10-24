@@ -1,0 +1,39 @@
+package io.openbeta.data.local.user
+
+import androidx.sqlite.SQLiteException
+import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.log.log
+import io.openbeta.util.common.result.Result
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+
+internal class UserRoomDataSource(
+  private val userDao: UserDao,
+) : UserLocalDataSource {
+
+  override val user = userDao.getUser()
+    .map { (Result.success(it) as Result<User?>) }
+    .catch { e ->
+      log.e(e) { "Error reading user" }
+
+      emit(Result.failure(Error.DbError.ReadError))
+    }
+
+  override suspend fun setUser(user: User) = try {
+    userDao.putUser(user)
+    Result.success(Unit)
+  } catch (e: SQLiteException) {
+    log.e(e) { "Error writing user" }
+
+    Result.failure(Error.DbError.WriteError)
+  }
+
+  override suspend fun deleteUser() = try {
+    userDao.deleteUser()
+    Result.success(Unit)
+  } catch (e: SQLiteException) {
+    log.e(e) { "Error deleting user" }
+
+    Result.failure(Error.DbError.WriteError)
+  }
+}
