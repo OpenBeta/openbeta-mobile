@@ -90,6 +90,7 @@ class SearchScreen : Screen {
     val viewModel = koinViewModel<SearchViewModel>()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
+    val navDrawerViewState by viewModel.navDrawerViewState.collectAsStateWithLifecycle()
 
     val bottomSheetState = rememberStandardBottomSheetState(
       initialValue = Hidden,
@@ -127,6 +128,7 @@ class SearchScreen : Screen {
         bottomSheetScaffoldState = bottomSheetScaffoldState,
         viewState = viewState,
         mapViewState = mapViewState,
+        navDrawerViewState = navDrawerViewState,
       )
     }
   }
@@ -139,9 +141,15 @@ internal fun SearchScreenContent(
   bottomSheetScaffoldState: BottomSheetScaffoldState,
   viewState: SearchViewState,
   mapViewState: MapViewState,
+  navDrawerViewState: NavDrawerViewState,
 ) = ModalNavigationDrawer(
   drawerState = navDrawerState,
-  drawerContent = { SearchScreenNavDrawer(actionHandler = LocalActionHandler.current) },
+  drawerContent = {
+    SearchScreenNavDrawer(
+      actionHandler = LocalActionHandler.current,
+      viewState = navDrawerViewState,
+    )
+  },
   gesturesEnabled = navDrawerState.isOpen,
 ) {
   val actionHandler = LocalActionHandler.current

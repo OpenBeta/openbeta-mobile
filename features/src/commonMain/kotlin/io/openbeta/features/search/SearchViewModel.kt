@@ -6,6 +6,8 @@ import io.openbeta.data.map.CragMapAreaParser
 import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchResults
 import io.openbeta.data.search.SearchService
+import io.openbeta.data.user.User
+import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.search.BottomSheetEvent.Hide
@@ -32,6 +34,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -44,6 +48,7 @@ internal class SearchViewModel(
   private val navigator: Navigator,
   private val permissionsService: PermissionsService,
   private val cragMapAreaParser: CragMapAreaParser,
+  private val userRepository: UserRepository,
 ) : ViewModel(), SearchScreenActionHandler {
 
   private val currentSearchHistory: List<String>
@@ -59,6 +64,11 @@ internal class SearchViewModel(
 
   private val _mapViewState = MutableStateFlow(MapViewState())
   val mapViewState = _mapViewState.asStateFlow()
+
+  private val _navDrawerViewState = MutableStateFlow(
+    NavDrawerViewState(user = userRepository.user.value),
+  )
+  val navDrawerViewState = _navDrawerViewState.asStateFlow()
 
   private val _bottomSheetEvents = MutableSharedFlow<BottomSheetEvent>()
   val bottomSheetEvents = _bottomSheetEvents.asSharedFlow()
@@ -77,6 +87,7 @@ internal class SearchViewModel(
         .collect { search(it) }
     }
 
+    observeCurrentUser()
     collectSearchHistory()
   }
 
@@ -100,6 +111,14 @@ internal class SearchViewModel(
     (it as? ShowingHistory)?.copy(
       searchHistory = searchHistory.toImmutableList(),
     ) ?: it
+  }
+
+  private fun observeCurrentUser() = userRepository.user
+    .onEach { onUserChange(it) }
+    .launchIn(viewModelScope)
+
+  private fun onUserChange(user: User?) = _navDrawerViewState.update {
+    it.copy(user = user)
   }
 
   override fun onSearchQueryChange(query: String) {
