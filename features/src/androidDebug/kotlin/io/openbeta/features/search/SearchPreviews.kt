@@ -24,6 +24,7 @@ private fun InactivePreview() = OpenBetaTheme {
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     viewState = SearchViewState.ShowingHistory(),
     mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
   )
 }
 
@@ -41,6 +42,7 @@ private fun NoResultsPreview() = OpenBetaTheme {
       searchQuery = "Atlantis",
     ),
     mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
   )
 }
 
@@ -87,6 +89,7 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
       ),
     ),
     mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
   )
 }
 
@@ -109,6 +112,7 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
       ),
     ),
     mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
   )
 }
 
@@ -129,6 +133,7 @@ private fun ShowingBottomSheetPreview() = OpenBetaTheme {
     mapViewState = MapViewState(
       selectedArea = fakeCragMapAreas.first(),
     ),
+    navDrawerViewState = NavDrawerViewState(),
   )
 }
 
@@ -146,6 +151,7 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
       searchQuery = "",
     ),
     mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
   )
 }
 
@@ -163,5 +169,6 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
       searchQuery = "",
     ),
     mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
   )
 }

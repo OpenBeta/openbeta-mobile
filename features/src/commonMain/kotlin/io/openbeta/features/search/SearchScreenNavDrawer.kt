@@ -2,13 +2,17 @@ package io.openbeta.features.search
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Info
@@ -26,7 +30,16 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import io.openbeta.data.user.User
 import io.openbeta.features.common.TosAndPrivacyPolicyText
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_app_title
@@ -45,17 +58,27 @@ private val LocalActionHandler = compositionLocalOf<SearchScreenNavDrawerActionH
 }
 
 @Composable
-internal fun SearchScreenNavDrawer(actionHandler: SearchScreenNavDrawerActionHandler) =
-  CompositionLocalProvider(LocalActionHandler provides actionHandler) {
-    SearchScreenNavDrawerContent()
-  }
+internal fun SearchScreenNavDrawer(
+  actionHandler: SearchScreenNavDrawerActionHandler,
+  viewState: NavDrawerViewState,
+) = CompositionLocalProvider(LocalActionHandler provides actionHandler) {
+  SearchScreenNavDrawerContent(viewState = viewState)
+}
 
 @Composable
-private fun SearchScreenNavDrawerContent() = ModalDrawerSheet {
+private fun SearchScreenNavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
   val actionHandler = LocalActionHandler.current
-  Header(
-    modifier = Modifier.padding(16.dp),
-  )
+
+  if (viewState.user == null) {
+    Header(
+      modifier = Modifier.padding(16.dp),
+    )
+  } else {
+    UserHeader(
+      modifier = Modifier.padding(16.dp),
+      user = viewState.user,
+    )
+  }
 
   HorizontalDivider(
     modifier = Modifier
@@ -82,12 +105,14 @@ private fun SearchScreenNavDrawerContent() = ModalDrawerSheet {
     onClick = { },
   )
 
-  SignInButton(
-    modifier = Modifier.padding(horizontal = 16.dp)
-      .padding(top = 16.dp)
-      .fillMaxWidth(),
-    onClick = { actionHandler.onSignInClicked() },
-  )
+  if (viewState.user == null) {
+    SignInButton(
+      modifier = Modifier.padding(horizontal = 16.dp)
+        .padding(top = 16.dp)
+        .fillMaxWidth(),
+      onClick = { actionHandler.onSignInClicked() },
+    )
+  }
 
   Spacer(modifier = Modifier.weight(1f))
 
@@ -110,6 +135,51 @@ private fun Header(modifier: Modifier = Modifier) = Row(
     text = stringResource(Res.string.common_app_title),
     style = MaterialTheme.typography.headlineMedium,
   )
+}
+
+@Composable
+private fun UserHeader(
+  modifier: Modifier = Modifier,
+  user: User,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = CenterVertically,
+  horizontalArrangement = spacedBy(16.dp),
+) {
+  val defaultProfileImagePainter = rememberVectorPainter(Icons.Default.AccountCircle)
+  val profileImageRequest = ImageRequest.Builder(LocalPlatformContext.current)
+    .data(user.profileImage)
+    .crossfade(true)
+    .build()
+  AsyncImage(
+    modifier = Modifier.size(64.dp)
+      .clip(CircleShape),
+    model = profileImageRequest,
+    contentScale = ContentScale.Fit,
+    contentDescription = null,
+    placeholder = defaultProfileImagePainter,
+    fallback = defaultProfileImagePainter,
+    error = defaultProfileImagePainter,
+  )
+  Column {
+    val hasSetName = user.name != user.email
+    val title = if (hasSetName) user.name else user.username
+    val subtitle = if (hasSetName) user.username else user.email
+    Text(
+      text = title,
+      style = MaterialTheme.typography.titleLarge,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+    Text(
+      color = MaterialTheme.colorScheme.onSurface
+        .copy(alpha = .5f),
+      text = subtitle,
+      style = MaterialTheme.typography.titleMedium,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+  }
 }
 
 @Composable
