@@ -86,7 +86,7 @@ private fun SearchScreenNavDrawerContent() = ModalDrawerSheet {
     modifier = Modifier.padding(horizontal = 16.dp)
       .padding(top = 16.dp)
       .fillMaxWidth(),
-    onClick = { },
+    onClick = { actionHandler.onSignInClicked() },
   )
 
   Spacer(modifier = Modifier.weight(1f))

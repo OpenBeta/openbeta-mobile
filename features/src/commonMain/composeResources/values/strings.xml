@@ -92,6 +92,13 @@
   <string name="settings_screen_theme_system_label">System</string>
   <string name="settings_screen_title">Settings</string>
 
+  <string name="sign_in_screen_email_label">Email</string>
+  <string name="sign_in_screen_header">Welcome</string>
+  <string name="sign_in_screen_forbidden_error_message">Incorrect email or password</string>
+  <string name="sign_in_screen_password_label">Password</string>
+  <string name="sign_in_screen_sign_in_button_label">Sign in</string>
+  <string name="sign_in_screen_subtitle">Sign in to edit or tick climbs.</string>
+
   <string-array name="climb_types">
     <item>Aid</item>
     <item>Boulder</item>

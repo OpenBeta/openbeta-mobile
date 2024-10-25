@@ -1,0 +1,108 @@
+package io.openbeta.features.signin
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.openbeta.data.auth.AuthenticationService
+import io.openbeta.navigation.Navigator
+import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.onFailure
+import io.openbeta.util.common.result.onSuccess
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.common_generic_error_message
+import openbeta.features.generated.resources.common_network_error_message
+import openbeta.features.generated.resources.sign_in_screen_forbidden_error_message
+import org.jetbrains.compose.resources.getString
+
+internal class SignInViewModel(
+  private val authenticationService: AuthenticationService,
+  private val navigator: Navigator,
+  private val snackbarManager: SnackbarManager,
+) : ViewModel(), SignInActionHandler {
+
+  private val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+
+  private val _viewState = MutableStateFlow(SignInViewState())
+  val viewState = _viewState.asStateFlow()
+
+  override fun onBackClick() = navigator.popBackStack()
+
+  override fun onEmailChange(email: String) = _viewState.update {
+    val signInButtonEnabled = isSignInAllowed(
+      email = email,
+      password = it.password,
+    )
+    it.copy(
+      email = email,
+      signInButtonEnabled = signInButtonEnabled,
+      error = "",
+    )
+  }
+
+  override fun onPasswordChange(password: String) = _viewState.update {
+    val signInButtonEnabled = isSignInAllowed(
+      email = it.email,
+      password = password,
+    )
+    it.copy(
+      password = password,
+      signInButtonEnabled = signInButtonEnabled,
+      error = "",
+    )
+  }
+
+  override fun onPasswordVisibilityClick() = _viewState.update {
+    it.copy(
+      showPassword = !it.showPassword,
+    )
+  }
+
+  override fun onSignInClick() {
+    _viewState.update {
+      it.copy(
+        loading = true,
+      )
+    }
+    signIn()
+  }
+
+  private fun signIn() = viewModelScope.launch {
+    authenticationService.signIn(
+      email = viewState.value.email,
+      password = viewState.value.password,
+    ).onSuccess { onSignInSuccess() }
+      .onFailure(::onSignInFailure)
+
+    _viewState.update {
+      it.copy(loading = false)
+    }
+  }
+
+  private fun onSignInSuccess() = navigator.popBackStack()
+
+  private fun onSignInFailure(error: Error) = viewModelScope.launch {
+    when (error) {
+      is Error.HttpError.ForbiddenError -> showForbiddenError()
+      is Error.Network -> showNetworkErrorSnackbar()
+      else -> showGenericErrorSnackbar()
+    }
+  }
+
+  private suspend fun showForbiddenError() = _viewState.update {
+    it.copy(error = getString(Res.string.sign_in_screen_forbidden_error_message))
+  }
+
+  private suspend fun showGenericErrorSnackbar() = snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+
+  private suspend fun showNetworkErrorSnackbar() = snackbarManager.showSnackbar(Res.string.common_network_error_message)
+
+  // The sign in button should only be enabled for a valid email and a non-empty password
+  private fun isSignInAllowed(
+    email: String,
+    password: String,
+  ) = email.isNotEmpty() && password.isNotEmpty() && emailRegex.matches(email)
+}
