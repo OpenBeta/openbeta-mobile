@@ -16,8 +16,9 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -70,9 +71,7 @@ private fun SearchScreenNavDrawerContent(viewState: NavDrawerViewState) = ModalD
   val actionHandler = LocalActionHandler.current
 
   if (viewState.user == null) {
-    Header(
-      modifier = Modifier.padding(16.dp),
-    )
+    Header(modifier = Modifier.padding(16.dp))
   } else {
     UserHeader(
       modifier = Modifier.padding(16.dp),
@@ -107,9 +106,11 @@ private fun SearchScreenNavDrawerContent(viewState: NavDrawerViewState) = ModalD
 
   if (viewState.user == null) {
     SignInButton(
-      modifier = Modifier.padding(horizontal = 16.dp)
-        .padding(top = 16.dp)
-        .fillMaxWidth(),
+      modifier = Modifier.padding(
+        top = 16.dp,
+        start = 16.dp,
+        end = 16.dp,
+      ).fillMaxWidth(),
       onClick = { actionHandler.onSignInClicked() },
     )
   }
@@ -117,7 +118,8 @@ private fun SearchScreenNavDrawerContent(viewState: NavDrawerViewState) = ModalD
   Spacer(modifier = Modifier.weight(1f))
 
   TosAndPrivacyPolicyText(
-    modifier = Modifier.align(CenterHorizontally),
+    modifier = Modifier.align(CenterHorizontally)
+      .padding(bottom = 16.dp),
   )
 }
 
@@ -128,7 +130,8 @@ private fun Header(modifier: Modifier = Modifier) = Row(
   horizontalArrangement = spacedBy(16.dp),
 ) {
   Image(
-    vectorResource(Res.drawable.openbeta_logo),
+    modifier = Modifier.size(64.dp),
+    imageVector = vectorResource(Res.drawable.openbeta_logo),
     contentDescription = null,
   )
   Text(
@@ -190,7 +193,7 @@ private fun ProfileDrawerItem(
   modifier = modifier,
   icon = {
     Icon(
-      imageVector = Icons.Outlined.Info,
+      imageVector = Icons.Outlined.Person,
       contentDescription = null,
     )
   },
@@ -281,7 +284,7 @@ private fun AboutDrawerItem(
 private fun SignInButton(
   modifier: Modifier = Modifier,
   onClick: () -> Unit,
-) = FilledTonalButton(
+) = Button(
   modifier = modifier,
   onClick = { onClick() },
 ) {
