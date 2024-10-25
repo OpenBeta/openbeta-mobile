@@ -26,16 +26,10 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
-import io.openbeta.ui.common.compose.color
-import io.openbeta.ui.common.compose.url
+import io.openbeta.features.common.TosAndPrivacyPolicyText
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_app_title
-import openbeta.features.generated.resources.common_privacy_policy_label
-import openbeta.features.generated.resources.common_terms_of_use_label
-import openbeta.features.generated.resources.common_urls_privacy_policy
-import openbeta.features.generated.resources.common_urls_terms_of_use
 import openbeta.features.generated.resources.nav_drawer_about_button_label
 import openbeta.features.generated.resources.nav_drawer_bookmarks_button_label
 import openbeta.features.generated.resources.nav_drawer_log_book_button_label
@@ -92,12 +86,12 @@ private fun SearchScreenNavDrawerContent() = ModalDrawerSheet {
     modifier = Modifier.padding(horizontal = 16.dp)
       .padding(top = 16.dp)
       .fillMaxWidth(),
-    onClick = { },
+    onClick = { actionHandler.onSignInClicked() },
   )
 
   Spacer(modifier = Modifier.weight(1f))
 
-  PrivacyPolicyAndTermsOfServiceText(
+  TosAndPrivacyPolicyText(
     modifier = Modifier.align(CenterHorizontally),
   )
 }
@@ -229,27 +223,5 @@ private fun SignInButton(
   Text(
     modifier = Modifier.align(CenterVertically),
     text = stringResource(Res.string.nav_drawer_sign_in_button_label),
-  )
-}
-
-@Composable
-private fun PrivacyPolicyAndTermsOfServiceText(modifier: Modifier = Modifier) {
-  val termsOfServiceAndPrivacyPolicyText = buildAnnotatedString {
-    color(MaterialTheme.colorScheme.primary) {
-      url(stringResource(Res.string.common_urls_terms_of_use)) {
-        append(stringResource(Res.string.common_terms_of_use_label))
-      }
-
-      append(" • ")
-
-      url(stringResource(Res.string.common_urls_privacy_policy)) {
-        append(stringResource(Res.string.common_privacy_policy_label))
-      }
-    }
-  }
-  Text(
-    modifier = modifier,
-    text = termsOfServiceAndPrivacyPolicyText,
-    style = MaterialTheme.typography.titleSmall,
   )
 }

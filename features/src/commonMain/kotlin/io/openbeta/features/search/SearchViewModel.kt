@@ -17,6 +17,7 @@ import io.openbeta.features.search.SearchViewState.ShowingHistory
 import io.openbeta.features.search.SearchViewState.ShowingResults
 import io.openbeta.features.search.SearchViewState.UnknownError
 import io.openbeta.features.settings.SettingsScreen
+import io.openbeta.features.signin.SignInScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.permissions.PermissionsService
 import io.openbeta.util.common.error.Error
@@ -283,6 +284,8 @@ internal class SearchViewModel(
   }
 
   override fun onSettingsClicked() = navigator.navigate(SettingsScreen)
+
+  override fun onSignInClicked() = navigator.navigate(SignInScreen)
 
   private fun showBottomSheet() = viewModelScope.launch {
     _bottomSheetEvents.emit(Show)

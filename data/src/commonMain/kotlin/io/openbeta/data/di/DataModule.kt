@@ -13,6 +13,7 @@ import io.openbeta.data.local.climb.ClimbLocalDataSource
 import io.openbeta.data.local.di.localDataModule
 import io.openbeta.data.local.search.SearchHistoryDataSource
 import io.openbeta.data.local.settings.SettingsDataSource
+import io.openbeta.data.local.user.UserLocalDataSource
 import io.openbeta.data.map.CragMapAreaParser
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
@@ -25,6 +26,7 @@ import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchService
 import io.openbeta.data.settings.DefaultSettingsRepository
 import io.openbeta.data.settings.SettingsRepository
+import io.openbeta.data.user.DefaultUserRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.util.coroutines.di.IoContext
 import org.koin.core.module.dsl.singleOf
@@ -76,6 +78,13 @@ val dataModule = module {
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind SettingsRepository::class
+
+  single {
+    DefaultUserRepository(
+      dataSource = get<UserLocalDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  } bind UserRepository::class
 
   single {
     DefaultAuthenticationService(
