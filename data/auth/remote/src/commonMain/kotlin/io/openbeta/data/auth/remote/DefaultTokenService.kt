@@ -1,12 +1,12 @@
 package io.openbeta.data.auth.remote
 
-import io.ktor.client.plugins.ClientRequestException
-import io.ktor.client.plugins.ServerResponseException
+import io.ktor.client.plugins.ResponseException
 import io.ktor.utils.io.errors.IOException
 import io.openbeta.data.auth.local.TokensDataSource
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
+import io.openbeta.util.network.toHttpError
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
@@ -33,14 +33,10 @@ internal class DefaultTokenService(
       log.e(e) { "Error authenticating" }
 
       Result.failure(Error.Network)
-    } catch (e: ClientRequestException) {
+    } catch (e: ResponseException) {
       log.e(e) { "Error authenticating" }
 
-      Result.failure(Error.HttpError)
-    } catch (e: ServerResponseException) {
-      log.e(e) { "Error authenticating" }
-
-      Result.failure(Error.HttpError)
+      Result.failure(e.toHttpError())
     }
   }
 
@@ -60,14 +56,10 @@ internal class DefaultTokenService(
       log.e(e) { "Error refreshing token" }
 
       Result.failure(Error.Network)
-    } catch (e: ClientRequestException) {
+    } catch (e: ResponseException) {
       log.e(e) { "Error refreshing token" }
 
-      Result.failure(Error.HttpError)
-    } catch (e: ServerResponseException) {
-      log.e(e) { "Error refreshing token" }
-
-      Result.failure(Error.HttpError)
+      Result.failure(e.toHttpError())
     }
   }
 

@@ -29,10 +29,10 @@ internal class AreaApolloDataSource(
   } catch (e: ApolloException) {
     log.e(e) { "Error fetching area with id $id" }
 
-    Result.failure(Error.HttpError)
+    Result.failure(Error.HttpError.UnknownError)
   } catch (e: IllegalArgumentException) {
     log.e(e) { "Error fetching area with id $id" }
 
-    Result.failure(Error.HttpError)
+    Result.failure(Error.HttpError.NotFoundError)
   }
 }

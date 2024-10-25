@@ -27,10 +27,10 @@ internal class ClimbApolloDataSource(
   } catch (e: ApolloException) {
     log.e(e) { "Error fetching climb with id $id" }
 
-    Result.failure(Error.HttpError)
+    Result.failure(Error.HttpError.UnknownError)
   } catch (e: IllegalArgumentException) {
     log.e(e) { "Error fetching climb with id $id" }
 
-    Result.failure(Error.HttpError)
+    Result.failure(Error.HttpError.NotFoundError)
   }
 }
