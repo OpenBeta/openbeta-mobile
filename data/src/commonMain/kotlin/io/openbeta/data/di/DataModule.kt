@@ -6,9 +6,13 @@ import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.auth.DefaultAuthenticationService
 import io.openbeta.data.auth.local.TokensDataSource
 import io.openbeta.data.auth.remote.TokenService
+import io.openbeta.data.bookmark.BookmarkRepository
+import io.openbeta.data.bookmark.DefaultBookmarkRepository
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.climb.DefaultClimbRepository
 import io.openbeta.data.local.area.AreaLocalDataSource
+import io.openbeta.data.local.bookmark.AreaBookmarkLocalDataSource
+import io.openbeta.data.local.bookmark.ClimbBookmarkLocalDataSource
 import io.openbeta.data.local.climb.ClimbLocalDataSource
 import io.openbeta.data.local.di.localDataModule
 import io.openbeta.data.local.search.SearchHistoryDataSource
@@ -95,6 +99,14 @@ val dataModule = module {
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind AuthenticationService::class
+
+  single {
+    DefaultBookmarkRepository(
+      areaBookmarkLocalDataSource = get<AreaBookmarkLocalDataSource>(),
+      climbBookmarkLocalDataSource = get<ClimbBookmarkLocalDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  } bind BookmarkRepository::class
 
   singleOf(::CragMapAreaParser)
 }

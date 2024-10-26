@@ -7,6 +7,10 @@ import androidx.room.TypeConverters
 import io.openbeta.data.local.area.Area
 import io.openbeta.data.local.area.AreaDao
 import io.openbeta.data.local.area.Child
+import io.openbeta.data.local.bookmark.AreaBookmark
+import io.openbeta.data.local.bookmark.AreaBookmarkDao
+import io.openbeta.data.local.bookmark.ClimbBookmark
+import io.openbeta.data.local.bookmark.ClimbBookmarkDao
 import io.openbeta.data.local.climb.Climb
 import io.openbeta.data.local.climb.ClimbDao
 import io.openbeta.data.local.climb.Pitch
@@ -16,8 +20,10 @@ import io.openbeta.data.local.user.UserDao
 @Database(
   entities = [
     Area::class,
+    AreaBookmark::class,
     Child::class,
     Climb::class,
+    ClimbBookmark::class,
     Pitch::class,
     User::class,
   ],
@@ -30,7 +36,11 @@ internal abstract class OpenBetaDataBase : RoomDatabase() {
 
   abstract val areaDao: AreaDao
 
+  abstract val areaBookmarkDao: AreaBookmarkDao
+
   abstract val climbDao: ClimbDao
+
+  abstract val climbBookmarkDao: ClimbBookmarkDao
 
   abstract val userDao: UserDao
 }
