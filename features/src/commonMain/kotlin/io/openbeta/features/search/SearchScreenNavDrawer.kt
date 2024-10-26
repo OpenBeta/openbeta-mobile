@@ -93,7 +93,7 @@ private fun SearchScreenNavDrawerContent(viewState: NavDrawerViewState) = ModalD
   )
 
   BookmarksDrawerItem(
-    onClick = { },
+    onClick = { actionHandler.onBookmarksClick() },
   )
 
   SettingsDrawerItem(

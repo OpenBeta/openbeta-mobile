@@ -23,6 +23,10 @@
   <string name="area_screen_v_scale_header">%1$d Boulders</string>
   <string name="area_screen_yds_header">%1$d Routes</string>
 
+  <string name="bookmarks_screen_areas_header">Areas</string>
+  <string name="bookmarks_screen_climbs_header">Climbs</string>
+  <string name="bookmarks_screen_title">Bookmarks</string>
+
   <string name="climb_screen_created_title">Created:</string>
   <string name="climb_screen_bookmark_error_message">Failed to bookmark climb</string>
   <string name="climb_screen_description_header">Description</string>

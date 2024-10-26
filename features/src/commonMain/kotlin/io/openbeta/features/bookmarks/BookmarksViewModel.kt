@@ -1,0 +1,72 @@
+package io.openbeta.features.bookmarks
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.openbeta.data.bookmark.Bookmark
+import io.openbeta.data.bookmark.Bookmark.AreaBookmark
+import io.openbeta.data.bookmark.Bookmark.ClimbBookmark
+import io.openbeta.data.bookmark.BookmarkRepository
+import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.bookmarks.BookmarksViewState.Content
+import io.openbeta.features.bookmarks.BookmarksViewState.Error
+import io.openbeta.features.bookmarks.BookmarksViewState.Loading
+import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.navigation.Navigator
+import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.onFailure
+import io.openbeta.util.common.result.onSuccess
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
+
+internal class BookmarksViewModel(
+  private val bookmarksRepository: BookmarkRepository,
+  private val navigator: Navigator,
+) : ViewModel(), BookmarksActionHandler {
+
+  private val _viewState = MutableStateFlow<BookmarksViewState>(Loading)
+  val viewState = _viewState.asStateFlow()
+
+  init {
+    observeBookmarks()
+  }
+
+  private fun observeBookmarks() = bookmarksRepository.bookmarks
+    .onEach(::onBookmarkResults)
+    .launchIn(viewModelScope)
+
+  private fun onBookmarkResults(result: Result<List<Bookmark>>) = result.onSuccess(::onFetchBookmarksSuccess)
+    .onFailure { onFetchBookmarksFailure() }
+
+  private fun onFetchBookmarksSuccess(bookmarks: List<Bookmark>) = _viewState.update {
+    Content(
+      areaBookmarks = bookmarks.filterIsInstance<AreaBookmark>().toImmutableList(),
+      climbBookmarks = bookmarks.filterIsInstance<ClimbBookmark>().toImmutableList(),
+    )
+  }
+
+  private fun onFetchBookmarksFailure() = _viewState.update { Error }
+
+  override fun onBackClick() = navigator.popBackStack()
+
+  override fun onAreaBookmarkClick(bookmark: AreaBookmark) {
+    val screen = AreaScreen(
+      id = bookmark.id,
+      name = bookmark.name,
+      path = bookmark.path,
+    )
+    navigator.navigate(screen)
+  }
+
+  override fun onClimbBookmarkClick(bookmark: ClimbBookmark) {
+    val screen = ClimbScreen(
+      id = bookmark.id,
+      name = bookmark.name,
+      path = bookmark.path,
+    )
+    navigator.navigate(screen)
+  }
+}
