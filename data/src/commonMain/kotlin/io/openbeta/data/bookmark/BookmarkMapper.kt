@@ -4,6 +4,7 @@ import io.openbeta.data.area.Area
 import io.openbeta.data.bookmark.Bookmark.AreaBookmark
 import io.openbeta.data.bookmark.Bookmark.ClimbBookmark
 import io.openbeta.data.climb.Climb
+import io.openbeta.data.climb.Type
 import kotlinx.collections.immutable.toImmutableList
 import io.openbeta.data.local.bookmark.AreaBookmark as LocalAreaBookmark
 import io.openbeta.data.local.bookmark.ClimbBookmark as LocalClimbBookmark
@@ -34,5 +35,5 @@ internal fun LocalClimbBookmark.toDomainModel() = ClimbBookmark(
   name = name,
   path = path.toImmutableList(),
   grade = grade,
-  types = types.toImmutableList(),
+  types = types.map { Type.valueOf(it) }.toImmutableList(),
 )

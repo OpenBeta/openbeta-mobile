@@ -9,6 +9,7 @@ import io.openbeta.data.search.SearchService
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.search.BottomSheetEvent.Hide
 import io.openbeta.features.search.BottomSheetEvent.Show
@@ -301,6 +302,8 @@ internal class SearchViewModel(
       ),
     )
   }
+
+  override fun onBookmarksClick() = navigator.navigate(BookmarksScreen())
 
   override fun onSettingsClicked() = navigator.navigate(SettingsScreen)
 

@@ -9,6 +9,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
@@ -62,6 +63,10 @@ internal fun MainNavGraph(
     }
     composable<SignInScreen> { backStackEntry ->
       val screen = backStackEntry.toRoute<SignInScreen>()
+      screen.Content()
+    }
+    composable<BookmarksScreen> { backstackEntry ->
+      val screen = backstackEntry.toRoute<BookmarksScreen>()
       screen.Content()
     }
   }
