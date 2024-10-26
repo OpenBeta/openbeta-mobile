@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 internal interface AreaBookmarkDao {
@@ -18,5 +19,5 @@ internal interface AreaBookmarkDao {
   suspend fun deleteAreaBookmark(id: String)
 
   @Query("SELECT * FROM bookmarked_areas")
-  suspend fun getAllAreaBookmarks(): List<AreaBookmark>
+  fun getAllAreaBookmarks(): Flow<List<AreaBookmark>>
 }

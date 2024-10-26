@@ -5,7 +5,8 @@ import io.openbeta.data.climb.Climb
 import io.openbeta.data.local.bookmark.AreaBookmarkLocalDataSource
 import io.openbeta.data.local.bookmark.ClimbBookmarkLocalDataSource
 import io.openbeta.util.common.result.combine
-import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
@@ -14,6 +15,15 @@ internal class DefaultBookmarkRepository(
   private val climbBookmarkLocalDataSource: ClimbBookmarkLocalDataSource,
   private val coroutineContext: CoroutineContext,
 ) : BookmarkRepository {
+
+  override val bookmarks = combine(
+    areaBookmarkLocalDataSource.bookmarks,
+    climbBookmarkLocalDataSource.bookmarks,
+  ) { areaBookmarksResult, climbBookmarksResult ->
+    areaBookmarksResult.combine(climbBookmarksResult) { areaBookmarks, climbBookmarks ->
+      areaBookmarks.map { it.toDomainModel() } + climbBookmarks.map { it.toDomainModel() }
+    }
+  }.flowOn(coroutineContext)
 
   override suspend fun isAreaBookmarked(id: String) = withContext(coroutineContext) {
     areaBookmarkLocalDataSource.isAreaBookmarked(id)
@@ -37,14 +47,5 @@ internal class DefaultBookmarkRepository(
 
   override suspend fun removeClimbBookmark(id: String) = withContext(coroutineContext) {
     climbBookmarkLocalDataSource.deleteClimbBookmark(id)
-  }
-
-  override suspend fun getAllBookmarks() = withContext(coroutineContext) {
-    val areaBookmarksResult = async { areaBookmarkLocalDataSource.getAllAreaBookmarks() }.await()
-    val climbBookmarksResult = async { climbBookmarkLocalDataSource.getAllClimbBookmarks() }.await()
-
-    areaBookmarksResult.combine(climbBookmarksResult) { areaBookmarks, climbBookmarks ->
-      areaBookmarks.map { it.toDomainModel() } + climbBookmarks.map { it.toDomainModel() }
-    }
   }
 }

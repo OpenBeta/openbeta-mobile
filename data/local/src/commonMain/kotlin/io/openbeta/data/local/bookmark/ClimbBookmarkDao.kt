@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 internal interface ClimbBookmarkDao {
@@ -18,5 +19,5 @@ internal interface ClimbBookmarkDao {
   suspend fun deleteClimbBookmark(id: String)
 
   @Query("SELECT * FROM bookmarked_climbs")
-  suspend fun getAllClimbBookmarks(): List<ClimbBookmark>
+  fun getAllClimbBookmarks(): Flow<List<ClimbBookmark>>
 }
