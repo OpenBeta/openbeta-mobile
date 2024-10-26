@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.area.Area
 import io.openbeta.data.area.AreaRepository
+import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
@@ -11,7 +12,9 @@ import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
+import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
@@ -20,15 +23,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.area_screen_bookmark_error_message
+import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_area
 import org.jetbrains.compose.resources.getString
 
+@Suppress("detekt:LongParameterList")
 internal class AreaViewModel(
   private val args: AreaScreenArgs,
   private val areaRepository: AreaRepository,
+  private val bookmarkRepository: BookmarkRepository,
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
   private val navigator: Navigator,
+  private val snackbarManager: SnackbarManager,
 ) : ViewModel(), AreaScreenActionHandler {
 
   private val _viewState = MutableStateFlow<AreaViewState>(
@@ -44,13 +52,26 @@ internal class AreaViewModel(
   }
 
   private fun fetchArea(areaId: String) = viewModelScope.launch {
+    val isBookmarked = bookmarkRepository.isAreaBookmarked(areaId)
+      .getOrDefault(false)
     areaRepository.getArea(areaId)
-      .onSuccess(::onFetchAreaSuccess)
+      .onSuccess { area ->
+        onFetchAreaSuccess(
+          area = area,
+          isBookmarked = isBookmarked,
+        )
+      }
       .onFailure(::onFetchAreaFailure)
   }
 
-  private fun onFetchAreaSuccess(area: Area) = _viewState.update {
-    AreaViewState.Content(area)
+  private fun onFetchAreaSuccess(
+    area: Area,
+    isBookmarked: Boolean,
+  ) = _viewState.update {
+    AreaViewState.Content(
+      area = area,
+      isBookmarked = isBookmarked,
+    )
   }
 
   private fun onFetchAreaFailure(error: Error) = _viewState.update {
@@ -74,7 +95,38 @@ internal class AreaViewModel(
   }
 
   override fun onBookmarkClick() {
-    TODO("Not implemented")
+    val isBookmarked = (viewState.value as AreaViewState.Content).isBookmarked
+    _viewState.update {
+      (it as AreaViewState.Content).copy(
+        isBookmarked = !isBookmarked,
+      )
+    }
+    if (isBookmarked) removeBookmark() else bookmarkArea()
+  }
+
+  private fun bookmarkArea() = viewModelScope.launch {
+    val area = (viewState.value as AreaViewState.Content).area
+    bookmarkRepository.bookmarkArea(area)
+      .onFailure { onBookmarkFailure() }
+  }
+
+  private suspend fun onBookmarkFailure() {
+    _viewState.update {
+      (it as AreaViewState.Content).copy(isBookmarked = false)
+    }
+    snackbarManager.showSnackbar(Res.string.area_screen_bookmark_error_message)
+  }
+
+  private fun removeBookmark() = viewModelScope.launch {
+    bookmarkRepository.removeAreaBookmark(args.id)
+      .onFailure { onRemoveBookmarkFailure() }
+  }
+
+  private suspend fun onRemoveBookmarkFailure() {
+    _viewState.update {
+      (it as AreaViewState.Content).copy(isBookmarked = true)
+    }
+    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
   }
 
   override fun onDownloadClick() {

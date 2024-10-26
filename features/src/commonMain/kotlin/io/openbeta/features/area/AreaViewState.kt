@@ -18,6 +18,7 @@ internal sealed interface AreaViewState {
   @Immutable
   data class Content(
     val area: Area,
+    val isBookmarked: Boolean,
     override val name: String = area.name,
     override val path: ImmutableList<String> = area.path,
   ) : AreaViewState

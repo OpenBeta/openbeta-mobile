@@ -1,4 +1,5 @@
 <resources>
+  <string name="area_screen_bookmark_error_message">Failed to bookmark area</string>
   <string name="area_screen_description_header">Description</string>
   <string name="area_screen_description_placeholder">No description available. Consider contributing to this area at</string>
   <string name="area_screen_empty_area_placeholder">Looks like this area is empty. Consider contributing to this area at</string>
@@ -23,6 +24,7 @@
   <string name="area_screen_yds_header">%1$d Routes</string>
 
   <string name="climb_screen_created_title">Created:</string>
+  <string name="climb_screen_bookmark_error_message">Failed to bookmark climb</string>
   <string name="climb_screen_description_header">Description</string>
   <string name="climb_screen_description_placeholder">No description available. Consider contributing to this climb at</string>
   <string name="climb_screen_expand_description_button_label">See More</string>
@@ -34,6 +36,7 @@
 
   <string name="common_app_title">OpenBeta</string>
   <string name="common_bookmark_button_label">Bookmark</string>
+  <string name="common_bookmarked_button_label">Bookmarked</string>
   <string name="common_download_button_label">Download</string>
   <string name="common_generic_error_message">Something went wrong</string>
   <string name="common_network_error_message">No internet connection</string>

@@ -2,6 +2,7 @@ package io.openbeta.features.climb
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.features.area.AreaScreen
@@ -10,7 +11,9 @@ import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
+import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
@@ -19,15 +22,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.climb_screen_bookmark_error_message
+import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_climb
 import org.jetbrains.compose.resources.getString
 
+@Suppress("detekt:LongParameterList")
 internal class ClimbViewModel(
   val args: ClimbScreenArgs,
   private val climbRepository: ClimbRepository,
+  private val bookmarkRepository: BookmarkRepository,
   private val navigator: Navigator,
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
+  private val snackbarManager: SnackbarManager,
 ) : ViewModel(), ClimbScreenActionHandler {
 
   private val _viewState = MutableStateFlow<ClimbViewState>(
@@ -43,13 +51,26 @@ internal class ClimbViewModel(
   }
 
   private fun fetchClimb(climbId: String) = viewModelScope.launch {
+    val isBookmarked = bookmarkRepository.isClimbBookmarked(climbId)
+      .getOrDefault(false)
     climbRepository.getClimb(climbId)
-      .onSuccess(::onFetchClimbSuccess)
+      .onSuccess { climb ->
+        onFetchClimbSuccess(
+          climb = climb,
+          isBookmarked = isBookmarked,
+        )
+      }
       .onFailure(::onFetchClimbFailure)
   }
 
-  private fun onFetchClimbSuccess(climb: Climb) = _viewState.update {
-    ClimbViewState.Content(climb)
+  private fun onFetchClimbSuccess(
+    climb: Climb,
+    isBookmarked: Boolean,
+  ) = _viewState.update {
+    ClimbViewState.Content(
+      climb,
+      isBookmarked = isBookmarked,
+    )
   }
 
   private fun onFetchClimbFailure(error: Error) = _viewState.update {
@@ -69,7 +90,38 @@ internal class ClimbViewModel(
   override fun onBackClick() = navigator.popBackStack()
 
   override fun onBookmarkClick() {
-    TODO("Not implemented")
+    val isBookmarked = (viewState.value as ClimbViewState.Content).isBookmarked
+    _viewState.update {
+      (it as ClimbViewState.Content).copy(
+        isBookmarked = !isBookmarked,
+      )
+    }
+    if (isBookmarked) removeBookmark() else bookmarkClimb()
+  }
+
+  private fun bookmarkClimb() = viewModelScope.launch {
+    val climb = (viewState.value as ClimbViewState.Content).climb
+    bookmarkRepository.bookmarkClimb(climb)
+      .onFailure { onBookmarkFailure() }
+  }
+
+  private suspend fun onBookmarkFailure() {
+    _viewState.update {
+      (it as ClimbViewState.Content).copy(isBookmarked = false)
+    }
+    snackbarManager.showSnackbar(Res.string.climb_screen_bookmark_error_message)
+  }
+
+  private fun removeBookmark() = viewModelScope.launch {
+    bookmarkRepository.removeClimbBookmark(args.id)
+      .onFailure { onRemoveBookmarkFailure() }
+  }
+
+  private suspend fun onRemoveBookmarkFailure() {
+    _viewState.update {
+      (it as ClimbViewState.Content).copy(isBookmarked = true)
+    }
+    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
   }
 
   override fun onShareClick() {
