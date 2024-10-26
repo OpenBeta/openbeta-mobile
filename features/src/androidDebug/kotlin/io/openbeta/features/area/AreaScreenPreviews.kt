@@ -31,7 +31,12 @@ private fun AreaWithChildrenPreview() = OpenBetaTheme {
       path = area.path,
       name = area.name,
     ) {
-      Content(area = area)
+      Content(
+        viewState = AreaViewState.Content(
+          area = area,
+          isBookmarked = false,
+        ),
+      )
     }
   }
 }
@@ -46,7 +51,12 @@ private fun AreaWithClimbsPreview() = OpenBetaTheme {
       path = area.path,
       name = area.name,
     ) {
-      Content(area = area)
+      Content(
+        viewState = AreaViewState.Content(
+          area = area,
+          isBookmarked = false,
+        ),
+      )
     }
   }
 }
@@ -61,7 +71,12 @@ private fun EmptyAreaPreview() = OpenBetaTheme {
       path = area.path,
       name = area.name,
     ) {
-      Content(area = area)
+      Content(
+        viewState = AreaViewState.Content(
+          area = area,
+          isBookmarked = false,
+        ),
+      )
     }
   }
 }

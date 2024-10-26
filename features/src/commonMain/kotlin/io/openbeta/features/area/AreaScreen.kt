@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Home
@@ -86,6 +87,7 @@ import openbeta.features.generated.resources.area_screen_v_scale_header
 import openbeta.features.generated.resources.area_screen_yds_header
 import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.common_bookmark_button_label
+import openbeta.features.generated.resources.common_bookmarked_button_label
 import openbeta.features.generated.resources.common_download_button_label
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
@@ -100,7 +102,7 @@ import org.koin.core.parameter.parametersOf
 
 private const val MIN_GALLERY_IMAGE = 6
 
-private val LocalActionHandler = compositionLocalOf<AreaScreenActionHandler> { object : AreaScreenActionHandler { } }
+private val LocalActionHandler = compositionLocalOf<AreaScreenActionHandler> { object : AreaScreenActionHandler {} }
 
 @Serializable
 data class AreaScreen(
@@ -121,7 +123,7 @@ data class AreaScreen(
         name = viewState.name,
       ) {
         when (val currentViewState = viewState) {
-          is AreaViewState.Content -> Content(area = currentViewState.area)
+          is AreaViewState.Content -> Content(viewState = currentViewState)
           is AreaViewState.Loading -> Loading(modifier = Modifier.fillMaxSize())
           is AreaViewState.NetworkError -> NetworkError()
           is AreaViewState.UnknownError -> UnknownError()
@@ -191,13 +193,14 @@ internal fun Loading(modifier: Modifier = Modifier) = Box(
 @Composable
 internal fun Content(
   modifier: Modifier = Modifier,
-  area: Area,
+  viewState: AreaViewState.Content,
 ) = Column(
   modifier = modifier
     .padding(vertical = 16.dp)
     .fillMaxWidth(),
 ) {
   val actionHandler = LocalActionHandler.current
+  val area = viewState.area
   Images(
     modifier = Modifier
       .padding(
@@ -244,6 +247,7 @@ internal fun Content(
 
   ButtonRow(
     modifier = Modifier.wrapContentSize(),
+    isBookmarked = viewState.isBookmarked,
   )
 
   if (area.climbCount.roped >= 10) {
@@ -451,7 +455,10 @@ private fun Organizations(
 }
 
 @Composable
-private fun ButtonRow(modifier: Modifier) {
+private fun ButtonRow(
+  modifier: Modifier = Modifier,
+  isBookmarked: Boolean,
+) {
   val actionHandler = LocalActionHandler.current
   LazyRow(
     modifier = modifier.padding(
@@ -464,6 +471,7 @@ private fun ButtonRow(modifier: Modifier) {
   ) {
     item {
       BookmarkButton(
+        isBookmarked = isBookmarked,
         onClick = { actionHandler.onBookmarkClick() },
       )
     }
@@ -481,15 +489,28 @@ private fun ButtonRow(modifier: Modifier) {
 }
 
 @Composable
-private fun BookmarkButton(onClick: () -> Unit) = AssistChip(
+private fun BookmarkButton(
+  isBookmarked: Boolean,
+  onClick: () -> Unit,
+) = AssistChip(
   onClick = { onClick() },
   leadingIcon = {
-    Icon(
-      imageVector = Icons.Default.BookmarkBorder,
-      contentDescription = null,
-    )
+    if (isBookmarked) {
+      Icon(
+        imageVector = Icons.Default.Bookmark,
+        contentDescription = null,
+      )
+    } else {
+      Icon(
+        imageVector = Icons.Default.BookmarkBorder,
+        contentDescription = null,
+      )
+    }
   },
-  label = { Text(stringResource(Res.string.common_bookmark_button_label)) },
+  label = {
+    val label = if (isBookmarked) Res.string.common_bookmarked_button_label else Res.string.common_bookmark_button_label
+    Text(stringResource(label))
+  },
 )
 
 @Composable

@@ -18,6 +18,7 @@ internal sealed interface ClimbViewState {
   @Immutable
   data class Content(
     val climb: Climb,
+    val isBookmarked: Boolean,
     override val name: String = climb.name,
     override val path: ImmutableList<String> = climb.pathTokens,
   ) : ClimbViewState

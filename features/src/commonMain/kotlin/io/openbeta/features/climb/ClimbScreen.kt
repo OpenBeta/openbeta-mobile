@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.rounded.Warning
@@ -35,6 +36,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -43,7 +45,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Type
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.Images
@@ -65,6 +66,7 @@ import openbeta.features.generated.resources.climb_screen_protection_header
 import openbeta.features.generated.resources.climb_screen_show_all_images_button_label
 import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.common_bookmark_button_label
+import openbeta.features.generated.resources.common_bookmarked_button_label
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.common_share_button_label
@@ -93,16 +95,18 @@ data class ClimbScreen(
     }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    ClimbScreenScaffold(
-      scrollable = viewState is ClimbViewState.Content,
-      path = viewState.path,
-      name = viewState.name,
-    ) {
-      when (val currentViewState = viewState) {
-        is ClimbViewState.Content -> Content(climb = currentViewState.climb)
-        is ClimbViewState.Loading -> Loading()
-        is ClimbViewState.NetworkError -> NetworkError()
-        is ClimbViewState.UnknownError -> UnknownError()
+    CompositionLocalProvider(LocalActionHandler provides viewModel) {
+      ClimbScreenScaffold(
+        scrollable = viewState is ClimbViewState.Content,
+        path = viewState.path,
+        name = viewState.name,
+      ) {
+        when (val currentViewState = viewState) {
+          is ClimbViewState.Content -> Content(viewState = currentViewState)
+          is ClimbViewState.Loading -> Loading()
+          is ClimbViewState.NetworkError -> NetworkError()
+          is ClimbViewState.UnknownError -> UnknownError()
+        }
       }
     }
   }
@@ -164,13 +168,14 @@ internal fun Loading(modifier: Modifier = Modifier) = Box(
 @Composable
 internal fun Content(
   modifier: Modifier = Modifier,
-  climb: Climb,
+  viewState: ClimbViewState.Content,
 ) = Column(
   modifier = modifier.fillMaxWidth()
     .wrapContentHeight(),
 ) {
   val actionHandler = LocalActionHandler.current
 
+  val climb = viewState.climb
   val typeNames = stringArrayResource(Res.array.climb_types)
   val types = climb.types.joinToString(", ") { typeNames[it.ordinal] }
   val subtitle = listOf(climb.grade, types).joinToString(" • ")
@@ -236,6 +241,7 @@ internal fun Content(
   ButtonRow(
     modifier = Modifier.wrapContentSize()
       .padding(top = 8.dp),
+    isBookmarked = viewState.isBookmarked,
   )
 
   Description(
@@ -332,7 +338,10 @@ private fun Path(
 }
 
 @Composable
-private fun ButtonRow(modifier: Modifier) {
+private fun ButtonRow(
+  modifier: Modifier,
+  isBookmarked: Boolean,
+) {
   val actionHandler = LocalActionHandler.current
   LazyRow(
     modifier = modifier,
@@ -343,6 +352,7 @@ private fun ButtonRow(modifier: Modifier) {
   ) {
     item {
       BookmarkButton(
+        isBookmarked = isBookmarked,
         onClick = { actionHandler.onBookmarkClick() },
       )
     }
@@ -355,15 +365,28 @@ private fun ButtonRow(modifier: Modifier) {
 }
 
 @Composable
-private fun BookmarkButton(onClick: () -> Unit) = AssistChip(
+private fun BookmarkButton(
+  isBookmarked: Boolean,
+  onClick: () -> Unit,
+) = AssistChip(
   onClick = { onClick() },
   leadingIcon = {
-    Icon(
-      imageVector = Icons.Default.BookmarkBorder,
-      contentDescription = null,
-    )
+    if (isBookmarked) {
+      Icon(
+        imageVector = Icons.Default.Bookmark,
+        contentDescription = null,
+      )
+    } else {
+      Icon(
+        imageVector = Icons.Default.BookmarkBorder,
+        contentDescription = null,
+      )
+    }
   },
-  label = { Text(stringResource(Res.string.common_bookmark_button_label)) },
+  label = {
+    val label = if (isBookmarked) Res.string.common_bookmarked_button_label else Res.string.common_bookmark_button_label
+    Text(stringResource(label))
+  },
 )
 
 @Composable

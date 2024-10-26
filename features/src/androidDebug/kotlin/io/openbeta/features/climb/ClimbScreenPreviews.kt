@@ -32,7 +32,12 @@ private fun ClimbScreenPreview() = OpenBetaTheme {
       path = climb.pathTokens,
       name = climb.name,
     ) {
-      Content(climb = fakeClimbs[0])
+      Content(
+        viewState = ClimbViewState.Content(
+          climb = fakeClimbs[0],
+          isBookmarked = false,
+        ),
+      )
     }
   }
 }
