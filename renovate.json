@@ -1,13 +1,11 @@
 {
-  "extends": ["config:base"],
+  "extends": ["config:recommended"],
   "automerge": false,
-  "baseBranch": "main",
-  "ignorePaths": [
-    "**/build/**",
-    "**/out/**"
-  ],
+  "baseBranches": ["develop"],
+  "ignorePaths": ["**/build/**", "**/out/**"],
   "gradle": {
     "enabled": true,
-    "fileMatch": ["gradle.build", "gradle.properties"]
-  }
+    "fileMatch": ["gradle/libs.versions.toml", "build.gradle.kts", "gradle.properties"]
+  },
+  "repositories": ["OpenBeta/openbeta-mobile"]
 }
