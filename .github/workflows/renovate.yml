@@ -10,9 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v2\4
+        uses: actions/checkout@v4
 
       - name: Run Renovate
-        uses: renovatebot/github-action@v31.0.0
+        uses: renovatebot/github-action@v40.3.4
         with:
           token: ${{ secrets.RENOVATE_TOKEN }}
