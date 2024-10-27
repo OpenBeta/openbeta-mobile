@@ -1,0 +1,13 @@
+{
+  "extends": ["config:base"],
+  "automerge": false,
+  "baseBranch": "main",
+  "ignorePaths": [
+    "**/build/**",
+    "**/out/**"
+  ],
+  "gradle": {
+    "enabled": true,
+    "fileMatch": ["gradle.build", "gradle.properties"]
+  }
+}
