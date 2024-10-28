@@ -45,7 +45,7 @@ internal fun GradeGraph(
     )
   }
   val xAxisStyle = rememberAxisStyle(
-    color = MaterialTheme.colorScheme.onBackground,
+    color = MaterialTheme.colorScheme.onSurface,
     majorTickSize = 0.dp,
     minorTickSize = 0.dp,
     lineWidth = 1.dp,
@@ -83,7 +83,7 @@ internal fun GradeGraph(
 @Composable
 private fun BarScope.VerticalBar() = DefaultVerticalBar(
   modifier = Modifier.fillMaxWidth(),
-  brush = SolidColor(MaterialTheme.colorScheme.secondary),
+  brush = SolidColor(MaterialTheme.colorScheme.inversePrimary),
   shape = RoundedCornerShape(
     topStart = 4.dp,
     topEnd = 4.dp,
