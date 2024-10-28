@@ -29,7 +29,7 @@ ksp = "2.0.20-1.0.24"
 ktlint = "12.1.1"
 ktor = "2.3.12"
 ktorfit = "2.1.0"
-moko-permissions = "0.18.0"
+moko-permissions = "0.18.1"
 
 [libraries]
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
