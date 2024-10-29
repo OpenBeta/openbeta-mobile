@@ -26,6 +26,9 @@ android {
 
 kotlin {
   sourceSets {
+    androidMain.dependencies {
+      implementation(libs.ktor.client.cio)
+    }
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
 
