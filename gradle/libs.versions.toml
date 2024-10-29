@@ -4,7 +4,6 @@ kvault = "1.12.0"
 maplibre = "11.5.2"
 androidx-activity = "1.9.3"
 androidx-compose-bom = "2024.10.00"
-androidx-compose-constraintLayout = "0.5.0-alpha03"
 androidx-datastore = "1.1.1"
 androidx-lifecycle = "2.8.3"
 androidx-navigation = "2.8.0-alpha10"
@@ -36,11 +35,9 @@ android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", ver
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "androidx-activity" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidx-activity" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "androidx-compose-bom" }
-androidx-compose-constraintLayout = { group = "tech.annexflow.compose", name = "constraintlayout-compose-multiplatform", version.ref = "androidx-compose-constraintLayout" }
 androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
 androidx-compose-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview-android" }
 androidx-compose-viewmodel = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "androidx-viewmodel" }
-# Temporary workaround until constraint layout is officially supported in KMP
 androidx-datastore = { group = "androidx.datastore", name = "datastore", version.ref = "androidx-datastore" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "androidx-datastore" }
 androidx-lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }

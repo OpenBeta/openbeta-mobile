@@ -1,5 +1,7 @@
 package io.openbeta.features.organization
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -13,15 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
-import androidx.constraintlayout.compose.Visibility.Companion.Gone
-import androidx.constraintlayout.compose.Visibility.Companion.Visible
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.navigation.Dialog
 import io.openbeta.ui.common.compose.underline
@@ -82,92 +81,57 @@ internal fun OrganizationDialogContent(
       .wrapContentHeight()
       .fillMaxWidth(),
   ) {
-    ConstraintLayout(
+    Column(
       modifier = Modifier.padding(top = 16.dp),
     ) {
-      val (title, websiteUrl, description, divider, facebookButton, instagramButton) = createRefs()
-
       Text(
         modifier = Modifier
-          .constrainAs(title) {
-            top.linkTo(parent.top)
-            start.linkTo(parent.start)
-          }
           .padding(horizontal = 16.dp),
         text = viewState.name,
         style = MaterialTheme.typography.titleMedium,
       )
 
-      WebsiteText(
-        modifier = Modifier
-          .constrainAs(websiteUrl) {
-            top.linkTo(title.bottom)
-            start.linkTo(parent.start)
+      if (!viewState.websiteUrl.isNullOrBlank()) {
+        WebsiteText(
+          modifier = Modifier
+            .padding(horizontal = 16.dp),
+          text = viewState.websiteUrl ?: "",
+        )
+      }
 
-            visibility = if (viewState.websiteUrl.isNullOrBlank()) Gone else Visible
-          }
-          .padding(horizontal = 16.dp),
-        text = viewState.websiteUrl ?: "",
-      )
+      if (!viewState.description.isNullOrBlank()) {
+        Text(
+          modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 16.dp)
+            .heightIn(max = 200.dp)
+            .verticalScroll(rememberScrollState()),
+          text = viewState.description ?: "",
+          style = MaterialTheme.typography.bodyMedium,
+        )
+      }
 
-      Text(
-        modifier = Modifier
-          .constrainAs(description) {
-            top.linkTo(
-              anchor = websiteUrl.bottom,
-              margin = 8.dp,
-            )
-            start.linkTo(parent.start)
+      if (!viewState.facebookUrl.isNullOrBlank() || !viewState.instagramUrl.isNullOrBlank()) {
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
+      }
 
-            visibility = if (viewState.description.isNullOrBlank()) Gone else Visible
-          }
-          .padding(horizontal = 16.dp)
-          .padding(bottom = 16.dp)
-          .heightIn(max = 200.dp)
-          .verticalScroll(rememberScrollState()),
-        text = viewState.description ?: "",
-        style = MaterialTheme.typography.bodyMedium,
-      )
+      Row(
+        verticalAlignment = Alignment.Bottom,
+      ) {
+        if (!viewState.facebookUrl.isNullOrBlank()) {
+          TextButton(
+            content = { Text(stringResource(Res.string.organization_dialog_facebook_button_title)) },
+            onClick = onFacebookClick,
+          )
+        }
 
-      HorizontalDivider(
-        modifier = Modifier.constrainAs(divider) {
-          top.linkTo(description.bottom)
-          start.linkTo(parent.start)
-          end.linkTo(parent.end)
-
-          width = Dimension.fillToConstraints
-          visibility = if (
-            viewState.facebookUrl.isNullOrBlank() &&
-            viewState.instagramUrl.isNullOrBlank()
-          ) {
-            Gone
-          } else {
-            Visible
-          }
-        },
-      )
-
-      TextButton(
-        modifier = Modifier.constrainAs(facebookButton) {
-          top.linkTo(divider.bottom)
-          start.linkTo(parent.start)
-
-          visibility = if (viewState.facebookUrl.isNullOrBlank()) Gone else Visible
-        },
-        content = { Text(stringResource(Res.string.organization_dialog_facebook_button_title)) },
-        onClick = onFacebookClick,
-      )
-
-      TextButton(
-        modifier = Modifier.constrainAs(instagramButton) {
-          top.linkTo(divider.bottom)
-          start.linkTo(facebookButton.end)
-
-          visibility = if (viewState.instagramUrl.isNullOrBlank()) Gone else Visible
-        },
-        content = { Text(stringResource(Res.string.organization_dialog_instagram_button_title)) },
-        onClick = onInstagramClick,
-      )
+        if (!viewState.instagramUrl.isNullOrBlank()) {
+          TextButton(
+            content = { Text(stringResource(Res.string.organization_dialog_instagram_button_title)) },
+            onClick = onInstagramClick,
+          )
+        }
+      }
     }
   }
 }
