@@ -239,13 +239,12 @@ internal class SearchViewModel(
 
     val result = (viewState.value as ShowingResults).areaSearchResults
       .first { it.id == id }
-    navigator.navigate(
-      AreaScreen(
-        id = id,
-        name = result.name,
-        path = result.pathTokens,
-      ),
+    val areaScreen = AreaScreen(
+      id = id,
+      name = result.name,
+      path = result.pathTokens,
     )
+    viewModelScope.launch { navigator.navigate(areaScreen) }
   }
 
   override fun onClimbSearchResultClick(id: String) {
@@ -253,13 +252,12 @@ internal class SearchViewModel(
 
     val result = (viewState.value as ShowingResults).climbSearchResults
       .first { it.id == id }
-    navigator.navigate(
-      ClimbScreen(
-        id = id,
-        name = result.name,
-        path = result.path,
-      ),
+    val climbScreen = ClimbScreen(
+      id = id,
+      name = result.name,
+      path = result.path,
     )
+    viewModelScope.launch { navigator.navigate(climbScreen) }
   }
 
   override fun onSearchHistoryEntryClick(entry: String) {
@@ -294,20 +292,25 @@ internal class SearchViewModel(
 
   override fun onBottomSheetAreaClicked(id: String) {
     val selectedArea = checkNotNull(mapViewState.value.selectedArea)
-    navigator.navigate(
-      AreaScreen(
-        id = id,
-        name = selectedArea.name,
-        path = selectedArea.path,
-      ),
+    val areaScreen = AreaScreen(
+      id = id,
+      name = selectedArea.name,
+      path = selectedArea.path,
     )
+    viewModelScope.launch { navigator.navigate(areaScreen) }
   }
 
-  override fun onBookmarksClick() = navigator.navigate(BookmarksScreen())
+  override fun onBookmarksClick() {
+    viewModelScope.launch { navigator.navigate(BookmarksScreen()) }
+  }
 
-  override fun onSettingsClicked() = navigator.navigate(SettingsScreen)
+  override fun onSettingsClicked() {
+    viewModelScope.launch { navigator.navigate(SettingsScreen()) }
+  }
 
-  override fun onSignInClicked() = navigator.navigate(SignInScreen)
+  override fun onSignInClicked() {
+    viewModelScope.launch { navigator.navigate(SignInScreen()) }
+  }
 
   private fun showBottomSheet() = viewModelScope.launch {
     _bottomSheetEvents.emit(Show)

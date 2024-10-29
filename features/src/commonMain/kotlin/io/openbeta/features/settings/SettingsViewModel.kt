@@ -24,7 +24,9 @@ internal class SettingsViewModel(
   )
   val viewState = _viewState.asStateFlow()
 
-  override fun onBackClicked() = navigator.popBackStack()
+  override fun onBackClicked() {
+    viewModelScope.launch { navigator.popBackStack() }
+  }
 
   override fun onThemeSelected(theme: Theme) {
     _viewState.update {

@@ -1,10 +1,12 @@
 package io.openbeta.features.imageviewer
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import io.openbeta.navigation.Navigator
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 internal class ImageViewerViewModel(
   args: ImageViewerScreenArgs,
@@ -19,5 +21,7 @@ internal class ImageViewerViewModel(
   )
   val viewState = _viewState.asStateFlow()
 
-  fun onBackClick() = navigator.popBackStack()
+  fun onBackClick() {
+    viewModelScope.launch { navigator.popBackStack() }
+  }
 }

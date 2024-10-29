@@ -1,10 +1,12 @@
 package io.openbeta.features.organization
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.web.WebLauncher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 internal class OrganizationViewModel(
   args: OrganizationScreenArgs,
@@ -33,5 +35,7 @@ internal class OrganizationViewModel(
     webLauncher.openUrl(url)
   }
 
-  fun onDismissRequest() = navigator.popBackStack()
+  fun onDismissRequest() {
+    viewModelScope.launch { navigator.popBackStack() }
+  }
 }

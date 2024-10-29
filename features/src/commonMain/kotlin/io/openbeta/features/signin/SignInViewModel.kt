@@ -29,7 +29,9 @@ internal class SignInViewModel(
   private val _viewState = MutableStateFlow(SignInViewState())
   val viewState = _viewState.asStateFlow()
 
-  override fun onBackClick() = navigator.popBackStack()
+  override fun onBackClick() {
+    viewModelScope.launch { navigator.popBackStack() }
+  }
 
   override fun onEmailChange(email: String) = _viewState.update {
     val signInButtonEnabled = isSignInAllowed(
@@ -82,7 +84,9 @@ internal class SignInViewModel(
     }
   }
 
-  private fun onSignInSuccess() = navigator.popBackStack()
+  private fun onSignInSuccess() {
+    viewModelScope.launch { navigator.popBackStack() }
+  }
 
   private fun onSignInFailure(error: Error) = viewModelScope.launch {
     when (error) {

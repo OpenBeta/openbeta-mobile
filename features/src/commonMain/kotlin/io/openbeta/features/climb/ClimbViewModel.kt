@@ -87,7 +87,9 @@ internal class ClimbViewModel(
     }
   }
 
-  override fun onBackClick() = navigator.popBackStack()
+  override fun onBackClick() {
+    viewModelScope.launch { navigator.popBackStack() }
+  }
 
   override fun onBookmarkClick() {
     val isBookmarked = (viewState.value as ClimbViewState.Content).isBookmarked
@@ -134,19 +136,19 @@ internal class ClimbViewModel(
     }
   }
 
-  override fun onPathSectionClick(pathSection: String) = (viewState.value as? ClimbViewState.Content)?.run {
+  override fun onPathSectionClick(pathSection: String) {
+    val climb = (viewState.value as? ClimbViewState.Content)?.climb ?: return
     val pathIndex = climb.pathTokens.indexOf(pathSection)
     val ancestorId = climb.ancestorIds[pathIndex]
     val ancestorPath = climb.pathTokens.subList(0, pathIndex + 1)
 
-    navigator.navigate(
-      AreaScreen(
-        id = ancestorId,
-        name = pathSection,
-        path = ancestorPath,
-      ),
+    val areaScreen = AreaScreen(
+      id = ancestorId,
+      name = pathSection,
+      path = ancestorPath,
     )
-  } ?: Unit
+    viewModelScope.launch { navigator.navigate(areaScreen) }
+  }
 
   override fun onLocationClick() = (viewState.value as? ClimbViewState.Content)?.run {
     val location = climb.location ?: return@run
@@ -157,20 +159,20 @@ internal class ClimbViewModel(
     )
   } ?: Unit
 
-  override fun onShowAllImagesClick() = (viewState.value as? ClimbViewState.Content)?.run {
-    navigator.navigate(
-      GalleryScreen(urls = climb.media),
-    )
-  } ?: Unit
+  override fun onShowAllImagesClick() {
+    val imageUrls = (viewState.value as? ClimbViewState.Content)?.climb?.media ?: return
+    val galleryScreen = GalleryScreen(urls = imageUrls)
+    viewModelScope.launch { navigator.navigate(galleryScreen) }
+  }
 
-  override fun onImageClick(index: Int) = (viewState.value as? ClimbViewState.Content)?.run {
-    navigator.navigate(
-      ImageViewerScreen(
-        urls = climb.media,
-        index = index,
-      ),
+  override fun onImageClick(index: Int) {
+    val imageUrls = (viewState.value as? ClimbViewState.Content)?.climb?.media ?: return
+    val imageViewerScreen = ImageViewerScreen(
+      urls = imageUrls,
+      index = index,
     )
-  } ?: Unit
+    viewModelScope.launch { navigator.navigate(imageViewerScreen) }
+  }
 
   override fun onRetryClick() {
     _viewState.update {

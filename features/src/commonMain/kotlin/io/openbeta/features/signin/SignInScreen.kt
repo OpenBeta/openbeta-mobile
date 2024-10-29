@@ -53,7 +53,7 @@ import org.koin.compose.viewmodel.koinViewModel
 private val LocalActionHandler = compositionLocalOf<SignInActionHandler> { object : SignInActionHandler {} }
 
 @Serializable
-data object SignInScreen : Screen {
+class SignInScreen : Screen {
 
   @Composable
   override fun Content() {

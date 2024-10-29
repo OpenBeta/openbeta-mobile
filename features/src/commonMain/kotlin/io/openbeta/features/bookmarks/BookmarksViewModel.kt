@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 internal class BookmarksViewModel(
   private val bookmarksRepository: BookmarkRepository,
@@ -50,7 +51,9 @@ internal class BookmarksViewModel(
 
   private fun onFetchBookmarksFailure() = _viewState.update { Error }
 
-  override fun onBackClick() = navigator.popBackStack()
+  override fun onBackClick() {
+    viewModelScope.launch { navigator.popBackStack() }
+  }
 
   override fun onAreaBookmarkClick(bookmark: AreaBookmark) {
     val screen = AreaScreen(
@@ -58,7 +61,7 @@ internal class BookmarksViewModel(
       name = bookmark.name,
       path = bookmark.path,
     )
-    navigator.navigate(screen)
+    viewModelScope.launch { navigator.navigate(screen) }
   }
 
   override fun onClimbBookmarkClick(bookmark: ClimbBookmark) {
@@ -67,6 +70,6 @@ internal class BookmarksViewModel(
       name = bookmark.name,
       path = bookmark.path,
     )
-    navigator.navigate(screen)
+    viewModelScope.launch { navigator.navigate(screen) }
   }
 }

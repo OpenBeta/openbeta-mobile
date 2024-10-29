@@ -14,9 +14,9 @@ fun NavController.navigate(
 )
 
 fun NavController.showDialog(
-  screen: Dialog,
+  dialog: Dialog,
   navOptions: NavOptions? = null,
 ) = navigate(
-  route = screen,
+  route = dialog,
   navOptions = navOptions,
 )
