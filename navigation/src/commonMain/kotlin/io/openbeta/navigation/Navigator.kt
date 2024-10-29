@@ -15,7 +15,8 @@ import kotlinx.coroutines.flow.asSharedFlow
  * ViewModels and navigate without needing a reference to the the Compose NavController.
  */
 class Navigator {
-  private val _navEvents = MutableSharedFlow<NavEvent>(extraBufferCapacity = 1)
+
+  private val _navEvents = MutableSharedFlow<NavEvent>()
   val navEvents = _navEvents.asSharedFlow()
 
   /**
@@ -24,7 +25,7 @@ class Navigator {
    * @param screen The [Screen] to navigate to.
    * @param builder [NavOptionsBuilder] dsl to include [NavOptions] when navigating to [screen].
    */
-  fun navigate(
+  suspend fun navigate(
     screen: Screen,
     builder: NavOptionsBuilder.() -> Unit = { },
   ) {
@@ -33,7 +34,7 @@ class Navigator {
       screen = screen,
       navOptions = navOptions(builder),
     )
-    _navEvents.tryEmit(navEvent)
+    _navEvents.emit(navEvent)
   }
 
   /**
@@ -61,7 +62,7 @@ class Navigator {
    * @param popUpTo If this is not null, this will pop all [Screen]s off the backstack until it reaches [popUpTo].
    * @param inclusive Whether [popUpTo] should also be popped from the backstack.
    */
-  fun popBackStack(
+  suspend fun popBackStack(
     popUpTo: Screen? = null,
     inclusive: Boolean = false,
   ) {
@@ -70,6 +71,6 @@ class Navigator {
       popUpTo = popUpTo,
       inclusive = inclusive,
     )
-    _navEvents.tryEmit(navEvent)
+    _navEvents.emit(navEvent)
   }
 }

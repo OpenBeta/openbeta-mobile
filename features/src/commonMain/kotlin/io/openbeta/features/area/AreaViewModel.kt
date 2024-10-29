@@ -88,7 +88,9 @@ internal class AreaViewModel(
     }
   }
 
-  override fun onBackClick() = navigator.popBackStack()
+  override fun onBackClick() {
+    viewModelScope.launch { navigator.popBackStack() }
+  }
 
   override fun onHomeClick() {
     TODO("Not implemented")
@@ -148,19 +150,19 @@ internal class AreaViewModel(
     }
   }
 
-  override fun onPathSectionClick(pathSection: String) = (viewState.value as? AreaViewState.Content)?.run {
+  override fun onPathSectionClick(pathSection: String) {
+    val area = (viewState.value as? AreaViewState.Content)?.area ?: return
     val pathIndex = area.path.indexOf(pathSection)
     val ancestorId = area.ancestorIds[pathIndex]
     val ancestorPath = area.path.subList(0, pathIndex + 1)
 
-    navigator.navigate(
-      AreaScreen(
-        id = ancestorId,
-        name = pathSection,
-        path = ancestorPath,
-      ),
+    val areaScreen = AreaScreen(
+      id = ancestorId,
+      name = pathSection,
+      path = ancestorPath,
     )
-  } ?: Unit
+    viewModelScope.launch { navigator.navigate(areaScreen) }
+  }
 
   override fun onLocationClick() = (viewState.value as? AreaViewState.Content)?.run {
     mapLauncher.openMap(
@@ -169,60 +171,61 @@ internal class AreaViewModel(
     )
   } ?: Unit
 
-  override fun onOrganizationClick(organization: Area.Organization) = navigator.navigate(
-    OrganizationDialog(
+  override fun onOrganizationClick(organization: Area.Organization) {
+    val organizationDialog = OrganizationDialog(
       name = organization.name,
       websiteUrl = organization.website,
       description = organization.description,
       facebookUrl = organization.facebookUrl,
       instagramUrl = organization.instagramUrl,
-    ),
-  )
+    )
+    viewModelScope.launch { navigator.showDialog(organizationDialog) }
+  }
 
   override fun onFilterClimbsClick() {
     TODO("Not implemented")
   }
 
-  override fun onClimbClick(id: String) = (viewState.value as? AreaViewState.Content)?.run {
+  override fun onClimbClick(id: String) {
+    val area = (viewState.value as? AreaViewState.Content)?.area ?: return
     val climb = area.climbs
       .first { it.id == id }
 
-    navigator.navigate(
-      ClimbScreen(
-        id = id,
-        name = climb.name,
-        path = area.path,
-      ),
+    val climbScreen = ClimbScreen(
+      id = id,
+      name = climb.name,
+      path = area.path,
     )
-  } ?: Unit
+    viewModelScope.launch { navigator.navigate(climbScreen) }
+  }
 
-  override fun onAreaClick(id: String) = (viewState.value as? AreaViewState.Content)?.run {
+  override fun onAreaClick(id: String) {
+    val area = (viewState.value as? AreaViewState.Content)?.area ?: return
     val child = area.children
       .first { it.id == id }
 
-    navigator.navigate(
-      AreaScreen(
-        id = id,
-        name = child.name,
-        path = area.path + child.name,
-      ),
+    val areaScreen = AreaScreen(
+      id = id,
+      name = child.name,
+      path = area.path + child.name,
     )
-  } ?: Unit
+    viewModelScope.launch { navigator.navigate(areaScreen) }
+  }
 
-  override fun onShowAllImagesClick() = (viewState.value as? AreaViewState.Content)?.run {
-    navigator.navigate(
-      GalleryScreen(urls = area.media),
-    )
-  } ?: Unit
+  override fun onShowAllImagesClick() {
+    val imageUrls = (viewState.value as? AreaViewState.Content)?.area?.media ?: return
+    val galleryScreen = GalleryScreen(urls = imageUrls)
+    viewModelScope.launch { navigator.navigate(galleryScreen) }
+  }
 
-  override fun onImageClick(index: Int) = (viewState.value as? AreaViewState.Content)?.run {
-    navigator.navigate(
-      ImageViewerScreen(
-        urls = area.media,
-        index = index,
-      ),
+  override fun onImageClick(index: Int) {
+    val imageUrls = (viewState.value as? AreaViewState.Content)?.area?.media ?: return
+    val imageViewerScreen = ImageViewerScreen(
+      urls = imageUrls,
+      index = index,
     )
-  } ?: Unit
+    viewModelScope.launch { navigator.navigate(imageViewerScreen) }
+  }
 
   override fun onRetryClick() {
     _viewState.update {
