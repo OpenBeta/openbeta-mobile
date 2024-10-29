@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navOptions
 import androidx.navigation.toRoute
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
@@ -19,6 +20,7 @@ import io.openbeta.features.settings.SettingsScreen
 import io.openbeta.features.signin.SignInScreen
 import io.openbeta.navigation.NavEvent
 import io.openbeta.navigation.Navigator
+import io.openbeta.navigation.util.navigate
 import io.openbeta.navigation.util.showDialog
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -72,11 +74,24 @@ internal fun MainNavGraph(
   }
 
   LaunchedEffect("navigation") {
-    navigator.navEvents.onEach {
-      when (it) {
-        is NavEvent.Navigate -> navController.navigate(it.screen)
-        is NavEvent.ShowDialog -> navController.showDialog(it.dialog)
-        is NavEvent.PopBackstack -> navController.popBackStack()
+    navigator.navEvents.onEach { event ->
+      when (event) {
+        is NavEvent.Navigate -> navController.navigate(
+          screen = event.screen,
+          navOptions = event.navOptions,
+        )
+
+        is NavEvent.ShowDialog -> navController.showDialog(
+          dialog = event.dialog,
+          navOptions = event.navOptions,
+        )
+
+        is NavEvent.PopBackstack -> event.popUpTo?.let {
+          navController.popBackStack(
+            route = it,
+            inclusive = event.inclusive,
+          )
+        } ?: navController.popBackStack()
       }
     }.launchIn(this)
   }
