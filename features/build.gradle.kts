@@ -55,7 +55,6 @@ kotlin {
       implementation(compose.material3)
       implementation(compose.materialIconsExtended)
       implementation(compose.ui)
-      implementation(libs.androidx.compose.constraintLayout)
       implementation(libs.androidx.lifecycle.runtime.compose)
       implementation(libs.coil.compose)
       implementation(libs.coil.compose.core)
