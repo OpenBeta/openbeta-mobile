@@ -1,12 +1,9 @@
 package io.openbeta.data.auth.remote
 
-import io.ktor.client.plugins.ResponseException
-import io.ktor.utils.io.errors.IOException
 import io.openbeta.data.auth.local.TokensDataSource
-import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
-import io.openbeta.util.network.toHttpError
+import io.openbeta.util.network.safeApiCall
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
@@ -16,27 +13,21 @@ internal class DefaultTokenService(
   private val coroutineContext: CoroutineContext,
 ) : TokenService {
 
+  private val logger = log
+
   override suspend fun getToken(
     username: String,
     password: String,
   ) = withContext(coroutineContext) {
-    try {
-      val token = tokenApi.getToken(
+    safeApiCall(
+      logger = logger,
+      name = "Get Token",
+    ) {
+      tokenApi.getToken(
         username = username,
         password = password,
       ).toToken()
-
-      saveToken(token)
-
-      Result.success(token)
-    } catch (e: IOException) {
-      log.e(e) { "Error authenticating" }
-
-      Result.failure(Error.Network)
-    } catch (e: ResponseException) {
-      log.e(e) { "Error authenticating" }
-
-      Result.failure(e.toHttpError())
+        .also { saveToken(it) }
     }
   }
 
@@ -44,22 +35,13 @@ internal class DefaultTokenService(
     val refreshToken = tokensDataSource.getRefreshToken()
     if (refreshToken.isNullOrEmpty()) return@withContext Result.success(null)
 
-    try {
-      val token = tokenApi.refreshToken(
-        refreshToken = refreshToken,
-      ).toToken()
-
-      saveToken(token)
-
-      Result.success(token)
-    } catch (e: IOException) {
-      log.e(e) { "Error refreshing token" }
-
-      Result.failure(Error.Network)
-    } catch (e: ResponseException) {
-      log.e(e) { "Error refreshing token" }
-
-      Result.failure(e.toHttpError())
+    safeApiCall(
+      logger = logger,
+      name = "Refresh Token",
+    ) {
+      tokenApi.refreshToken(refreshToken = refreshToken)
+        .toToken()
+        .also { saveToken(it) }
     }
   }
 
