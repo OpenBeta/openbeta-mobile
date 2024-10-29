@@ -1,5 +1,5 @@
 [versions]
-agp = "8.5.2"
+agp = "8.7.1"
 kvault = "1.12.0"
 maplibre = "11.5.1"
 androidx-activity = "1.9.3"
