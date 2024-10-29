@@ -305,11 +305,11 @@ internal class SearchViewModel(
   }
 
   override fun onSettingsClicked() {
-    viewModelScope.launch { navigator.navigate(SettingsScreen) }
+    viewModelScope.launch { navigator.navigate(SettingsScreen()) }
   }
 
   override fun onSignInClicked() {
-    viewModelScope.launch { navigator.navigate(SignInScreen) }
+    viewModelScope.launch { navigator.navigate(SignInScreen()) }
   }
 
   private fun showBottomSheet() = viewModelScope.launch {
