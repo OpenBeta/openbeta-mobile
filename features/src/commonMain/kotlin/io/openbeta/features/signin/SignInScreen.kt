@@ -153,7 +153,7 @@ private fun EmailField(
 ) {
   val actionHandler = LocalActionHandler.current
   OutlinedTextField(
-    modifier = modifier,
+    modifier = modifier.width(280.dp),
     value = viewState.email,
     onValueChange = { actionHandler.onEmailChange(it) },
     enabled = !viewState.loading,
@@ -176,7 +176,7 @@ private fun PasswordField(
   val actionHandler = LocalActionHandler.current
   val visualTransformation = if (viewState.showPassword) VisualTransformation.None else PasswordVisualTransformation()
   OutlinedTextField(
-    modifier = modifier,
+    modifier = modifier.width(280.dp),
     value = viewState.password,
     onValueChange = { actionHandler.onPasswordChange(it) },
     enabled = !viewState.loading,
