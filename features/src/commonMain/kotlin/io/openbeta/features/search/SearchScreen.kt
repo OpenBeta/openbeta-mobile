@@ -1,5 +1,7 @@
 package io.openbeta.features.search
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -335,35 +337,49 @@ private fun SearchResultsList(
   modifier = modifier,
   contentPadding = PaddingValues(bottom = 16.dp),
 ) {
-  item {
+  item(key = "filters") {
     FilterRow(
       areaFilterSelected = viewState.areaFilterSelected,
       climbFilterSelected = viewState.climbFilterSelected,
     )
   }
   if (viewState.climbSearchResults.isNotEmpty() && viewState.allFiltersSelected) {
-    item { ClimbSearchResultsHeader() }
+    item(key = "search-header") { ClimbSearchResultsHeader(modifier = Modifier.animateItem()) }
   }
   if (viewState.climbFilterSelected) {
-    itemsIndexed(viewState.climbSearchResults) { index, searchResult ->
-      ClimbSearchResult(result = searchResult)
+    itemsIndexed(
+      viewState.climbSearchResults,
+      key = { _, item -> item.id },
+    ) { index, searchResult ->
+      ClimbSearchResult(
+        modifier = Modifier.animateItem(),
+        result = searchResult,
+      )
 
       if (index < viewState.climbSearchResults.size - 1) {
         HorizontalDivider(
-          modifier = Modifier.padding(horizontal = 16.dp),
+          modifier = Modifier.padding(horizontal = 16.dp)
+            .animateItem(),
         )
       }
     }
   }
   if (viewState.areaSearchResults.isNotEmpty() && viewState.allFiltersSelected) {
-    item { AreaSearchResultsHeader() }
+    item(key = "area-header") { AreaSearchResultsHeader(modifier = Modifier.animateItem()) }
   }
   if (viewState.areaFilterSelected) {
-    itemsIndexed(viewState.areaSearchResults) { index, areaSearchResult ->
-      AreaSearchResult(result = areaSearchResult)
+    itemsIndexed(
+      viewState.areaSearchResults,
+      key = { _, item -> item.id },
+    ) { index, areaSearchResult ->
+      AreaSearchResult(
+        modifier = Modifier.animateItem(),
+        result = areaSearchResult,
+      )
       if (index < viewState.areaSearchResults.size - 1) {
         HorizontalDivider(
-          modifier = Modifier.padding(horizontal = 16.dp),
+          modifier = Modifier.padding(horizontal = 16.dp)
+            .animateItem(),
         )
       }
     }
@@ -425,14 +441,18 @@ private fun FilterRow(
   val actionHandler = LocalActionHandler.current
 
   FilterChip(
+    modifier = Modifier.animateContentSize(),
     selected = areaFilterSelected,
     onClick = { actionHandler.onAreaFilterClick() },
     label = { Text(stringResource(Res.string.search_screen_area_filter_text)) },
     leadingIcon = {
-      if (areaFilterSelected) {
+      AnimatedVisibility(
+        visible = areaFilterSelected,
+      ) {
         Icon(
           imageVector = Icons.Default.Check,
           contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSecondaryContainer,
         )
       }
     },
@@ -441,14 +461,18 @@ private fun FilterRow(
   Spacer(modifier = Modifier.width(8.dp))
 
   FilterChip(
+    modifier = Modifier.animateContentSize(),
     selected = climbFilterSelected,
     onClick = { actionHandler.onClimbFilterClick() },
     label = { Text(stringResource(Res.string.search_screen_climb_filter_text)) },
     leadingIcon = {
-      if (climbFilterSelected) {
+      AnimatedVisibility(
+        visible = climbFilterSelected,
+      ) {
         Icon(
           imageVector = Icons.Default.Check,
           contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSecondaryContainer,
         )
       }
     },
@@ -456,8 +480,8 @@ private fun FilterRow(
 }
 
 @Composable
-private fun AreaSearchResultsHeader() = Text(
-  modifier = Modifier.padding(
+private fun AreaSearchResultsHeader(modifier: Modifier = Modifier) = Text(
+  modifier = modifier.padding(
     top = 8.dp,
     start = 16.dp,
     end = 16.dp,
@@ -467,12 +491,15 @@ private fun AreaSearchResultsHeader() = Text(
 )
 
 @Composable
-private fun AreaSearchResult(result: AreaSearchResult) {
+private fun AreaSearchResult(
+  modifier: Modifier,
+  result: AreaSearchResult,
+) {
   val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   ListItem(
-    modifier = Modifier.clickable {
+    modifier = modifier.clickable {
       keyboardController?.hide()
       actionHandler.onAreaSearchResultClick(result.id)
     },
@@ -508,8 +535,8 @@ private fun AreaSearchResultTitle(result: AreaSearchResult) {
 }
 
 @Composable
-private fun ClimbSearchResultsHeader() = Text(
-  modifier = Modifier.padding(
+private fun ClimbSearchResultsHeader(modifier: Modifier = Modifier) = Text(
+  modifier = modifier.padding(
     top = 8.dp,
     start = 16.dp,
     end = 16.dp,
@@ -519,12 +546,15 @@ private fun ClimbSearchResultsHeader() = Text(
 )
 
 @Composable
-private fun ClimbSearchResult(result: ClimbSearchResult) {
+private fun ClimbSearchResult(
+  modifier: Modifier,
+  result: ClimbSearchResult,
+) {
   val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   ListItem(
-    modifier = Modifier.clickable {
+    modifier = modifier.clickable {
       keyboardController?.hide()
       actionHandler.onClimbSearchResultClick(result.id)
     },

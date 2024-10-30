@@ -17,8 +17,12 @@ internal class DefaultSearchService(
 
     return@withContext areas.combine(climbs) { areasSearchResults, climbSearchResults ->
       SearchResults(
-        areaSearchResults = areasSearchResults.mapToDomainModels(),
-        climbSearchResults = climbSearchResults.mapToDomainModels(),
+        areaSearchResults = areasSearchResults
+          .distinctBy { it.id }
+          .mapToDomainModels(),
+        climbSearchResults = climbSearchResults
+          .distinctBy { it.id }
+          .mapToDomainModels(),
       )
     }
   }

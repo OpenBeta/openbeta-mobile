@@ -2,12 +2,12 @@ package io.openbeta.shared
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navOptions
 import androidx.navigation.toRoute
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
@@ -22,10 +22,18 @@ import io.openbeta.navigation.NavEvent
 import io.openbeta.navigation.Navigator
 import io.openbeta.navigation.util.navigate
 import io.openbeta.navigation.util.showDialog
+import io.openbeta.ui.common.animation.fadeIn
+import io.openbeta.ui.common.animation.fadeOut
+import io.openbeta.ui.common.animation.scaleAndFadeIn
+import io.openbeta.ui.common.animation.slideInLeft
+import io.openbeta.ui.common.animation.slideInRight
+import io.openbeta.ui.common.animation.slideOutLeft
+import io.openbeta.ui.common.animation.slideOutRight
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.koin.compose.koinInject
 
+@Suppress("detekt:CyclomaticComplexMethod")
 @Composable
 internal fun MainNavGraph(
   navigator: Navigator = koinInject(),
@@ -35,23 +43,66 @@ internal fun MainNavGraph(
     navController = navController,
     startDestination = SearchScreen(),
   ) {
-    composable<SearchScreen> { backStackEntry ->
+    composable<SearchScreen>(
+      exitTransition = {
+        when {
+          targetState.destination.hasRoute(BookmarksScreen::class) -> slideOutRight()
+          targetState.destination.hasRoute(SettingsScreen::class) -> slideOutRight()
+          else -> null
+        }
+      },
+      popEnterTransition = {
+        when {
+          initialState.destination.hasRoute(BookmarksScreen::class) -> slideInLeft()
+          initialState.destination.hasRoute(SettingsScreen::class) -> slideInLeft()
+          initialState.destination.hasRoute(ClimbScreen::class) -> fadeIn()
+          initialState.destination.hasRoute(AreaScreen::class) -> fadeIn()
+          else -> null
+        }
+      },
+    ) { backStackEntry ->
       val screen = backStackEntry.toRoute<SearchScreen>()
       screen.Content()
     }
-    composable<AreaScreen> { backStackEntry ->
+    composable<AreaScreen>(
+      enterTransition = { scaleAndFadeIn() },
+      exitTransition = {
+        if (targetState.destination.hasRoute(GalleryScreen::class)) slideOutLeft() else null
+      },
+      popEnterTransition = {
+        if (initialState.destination.hasRoute(GalleryScreen::class)) slideInRight() else null
+      },
+      popExitTransition = { fadeOut() },
+    ) { backStackEntry ->
       val screen = backStackEntry.toRoute<AreaScreen>()
       screen.Content()
     }
-    composable<ClimbScreen> { backStackEntry ->
+    composable<ClimbScreen>(
+      enterTransition = { scaleAndFadeIn() },
+      exitTransition = {
+        if (targetState.destination.hasRoute(GalleryScreen::class)) slideOutLeft() else null
+      },
+      popEnterTransition = {
+        if (initialState.destination.hasRoute(GalleryScreen::class)) slideInRight() else null
+      },
+      popExitTransition = { fadeOut() },
+    ) { backStackEntry ->
       val screen = backStackEntry.toRoute<ClimbScreen>()
       screen.Content()
     }
-    composable<ImageViewerScreen> { backStackEntry ->
+    composable<ImageViewerScreen>(
+      enterTransition = { scaleAndFadeIn() },
+      popExitTransition = { fadeOut() },
+    ) { backStackEntry ->
       val screen = backStackEntry.toRoute<ImageViewerScreen>()
       screen.Content()
     }
-    composable<GalleryScreen> { backStackEntry ->
+    composable<GalleryScreen>(
+      enterTransition = { slideInLeft() },
+      exitTransition = { null },
+      popEnterTransition = { null },
+      popExitTransition = { slideOutRight() },
+    ) { backStackEntry ->
       val screen = backStackEntry.toRoute<GalleryScreen>()
       screen.Content()
     }
@@ -59,15 +110,24 @@ internal fun MainNavGraph(
       val dialog = backStackEntry.toRoute<OrganizationDialog>()
       dialog.Content()
     }
-    composable<SettingsScreen> { backStackEntry ->
+    composable<SettingsScreen>(
+      enterTransition = { slideInRight() },
+      popExitTransition = { slideOutLeft() },
+    ) { backStackEntry ->
       val screen = backStackEntry.toRoute<SettingsScreen>()
       screen.Content()
     }
-    composable<SignInScreen> { backStackEntry ->
+    composable<SignInScreen>(
+      enterTransition = { scaleAndFadeIn() },
+      popExitTransition = { fadeOut() },
+    ) { backStackEntry ->
       val screen = backStackEntry.toRoute<SignInScreen>()
       screen.Content()
     }
-    composable<BookmarksScreen> { backstackEntry ->
+    composable<BookmarksScreen>(
+      enterTransition = { slideInRight() },
+      popExitTransition = { slideOutLeft() },
+    ) { backstackEntry ->
       val screen = backstackEntry.toRoute<BookmarksScreen>()
       screen.Content()
     }
