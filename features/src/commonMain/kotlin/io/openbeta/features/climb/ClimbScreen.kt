@@ -1,5 +1,9 @@
 package io.openbeta.features.climb
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Box
@@ -369,14 +373,24 @@ private fun BookmarkButton(
   isBookmarked: Boolean,
   onClick: () -> Unit,
 ) = AssistChip(
+  modifier = Modifier.animateContentSize(),
   onClick = { onClick() },
   leadingIcon = {
-    if (isBookmarked) {
+    AnimatedVisibility(
+      visible = isBookmarked,
+      enter = fadeIn(),
+      exit = fadeOut(),
+    ) {
       Icon(
         imageVector = Icons.Default.Bookmark,
         contentDescription = null,
       )
-    } else {
+    }
+    AnimatedVisibility(
+      visible = !isBookmarked,
+      exit = fadeOut(),
+      enter = fadeIn(),
+    ) {
       Icon(
         imageVector = Icons.Default.BookmarkBorder,
         contentDescription = null,
