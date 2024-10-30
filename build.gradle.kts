@@ -4,7 +4,9 @@ plugins {
   alias(libs.plugins.apollo) apply false
   alias(libs.plugins.compose) apply false
   alias(libs.plugins.compose.compiler) apply false
+  alias(libs.plugins.crashlytics) apply false
   alias(libs.plugins.detekt) apply false
+  alias(libs.plugins.googleServices) apply false
   alias(libs.plugins.kotlinMultiplatform) apply false
   alias(libs.plugins.ktlint) apply false
 

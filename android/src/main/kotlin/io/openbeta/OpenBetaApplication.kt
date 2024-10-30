@@ -1,8 +1,11 @@
 package io.openbeta
 
 import android.app.Application
+import co.touchlab.kermit.ExperimentalKermitApi
 import co.touchlab.kermit.LogcatWriter
 import co.touchlab.kermit.Logger
+import co.touchlab.kermit.Severity
+import co.touchlab.kermit.crashlytics.CrashlyticsLogWriter
 import io.openbeta.di.androidAppModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -19,7 +22,15 @@ class OpenBetaApplication : Application() {
     setUpMapLibre()
   }
 
-  private fun configureLogging() = Logger.addLogWriter(LogcatWriter())
+  @OptIn(ExperimentalKermitApi::class)
+  private fun configureLogging() {
+    Logger.addLogWriter(LogcatWriter())
+    Logger.addLogWriter(
+      CrashlyticsLogWriter(
+        minCrashSeverity = Severity.Error,
+      ),
+    )
+  }
 
   private fun setUpKoin() = startKoin {
     androidContext(this@OpenBetaApplication)
