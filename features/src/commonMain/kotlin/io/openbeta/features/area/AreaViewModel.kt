@@ -9,6 +9,7 @@ import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.organization.OrganizationDialog
+import io.openbeta.features.search.SearchScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -93,7 +94,9 @@ internal class AreaViewModel(
   }
 
   override fun onHomeClick() {
-    TODO("Not implemented")
+    viewModelScope.launch {
+      navigator.popBackStack(popUpTo = SearchScreen())
+    }
   }
 
   override fun onBookmarkClick() {
