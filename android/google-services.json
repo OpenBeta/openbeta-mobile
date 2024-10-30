@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "133866334666",
+    "project_id": "openbeta-mobile",
+    "storage_bucket": "openbeta-mobile.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:133866334666:android:9336c76c35dee8a3fc8733",
+        "android_client_info": {
+          "package_name": "io.openbeta"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdULyUknWrVbJI1yCs_QMhWB0ocPxV0SQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:133866334666:android:525bfff19b376b6cfc8733",
+        "android_client_info": {
+          "package_name": "io.openbeta.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdULyUknWrVbJI1yCs_QMhWB0ocPxV0SQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

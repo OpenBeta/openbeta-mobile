@@ -2,6 +2,8 @@ plugins {
   id("io.openbeta.androidApplication")
   alias(libs.plugins.compose)
   alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.crashlytics)
+  alias(libs.plugins.googleServices)
 }
 
 android {
@@ -35,6 +37,7 @@ android {
 
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
+  implementation(platform(libs.firebase.bom))
   implementation(platform(libs.koin.bom))
 
   implementation(project(":common"))
@@ -43,6 +46,9 @@ dependencies {
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.compose.runtime)
   implementation(libs.androidx.compose.preview)
+  implementation(libs.firebase.crashlytics)
+  implementation(libs.firebase.analytics)
+  implementation(libs.kermit.crashlytics)
   implementation(libs.koin.android)
   implementation(libs.koin.core)
   implementation(libs.kotlin.stdlib)

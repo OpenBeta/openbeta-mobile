@@ -1,5 +1,7 @@
 [versions]
 agp = "8.5.2"
+firebaseBom = "33.5.1"
+kermitCrashlytics = "1.0.3"
 kvault = "1.12.0"
 maplibre = "11.5.2"
 androidx-activity = "1.9.3"
@@ -14,8 +16,10 @@ apollo = "4.0.1"
 buildKonfig = "0.15.2"
 coil = "3.0.0-rc02"
 compose-plugin = "1.7.0-rc01"
+crashlytics = "3.0.2"
 dependency-analysis = "2.3.0"
 detekt = "1.23.7"
+google-services = "4.4.2"
 kermit = "2.0.4"
 koalaplot = "0.6.3"
 koin = "4.0.0"
@@ -55,7 +59,11 @@ coil-network-ktor = { group = "io.coil-kt.coil3", name = "coil-network-ktor2", v
 compose-gradlePlugin = { group = "org.jetbrains.compose", name = "org.jetbrains.compose.gradle.plugin", version.ref = "compose-plugin" }
 dependencyAnalysis-gradlePlugin = { group = "com.autonomousapps.dependency-analysis", name = "com.autonomousapps.dependency-analysis.gradle.plugin", version.ref = "dependency-analysis" }
 detekt-gradlePlugin = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
+kermit-crashlytics = { module = "co.touchlab:kermit-crashlytics", version.ref = "kermitCrashlytics" }
 koalaplot-core = { group = "io.github.koalaplot", name = "koalaplot-core", version.ref = "koalaplot" }
 koin-android = { group = "io.insert-koin", name = "koin-android" }
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koin" }
@@ -89,6 +97,8 @@ compose = { id = "org.jetbrains.compose", version.ref = "compose-plugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 dependencyAnalysis = { id = "com.autonomousapps.dependency-analysis", version.ref = "dependency-analysis" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlytics" }
+googleServices = { id = "com.google.gms.google-services", version.ref = "google-services" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
