@@ -14,6 +14,9 @@ import io.openbeta.data.local.bookmark.ClimbBookmarkDao
 import io.openbeta.data.local.climb.Climb
 import io.openbeta.data.local.climb.ClimbDao
 import io.openbeta.data.local.climb.Pitch
+import io.openbeta.data.local.media.Image
+import io.openbeta.data.local.media.ImageAreaCrossRef
+import io.openbeta.data.local.media.ImageClimbCrossRef
 import io.openbeta.data.local.user.User
 import io.openbeta.data.local.user.UserDao
 
@@ -24,6 +27,10 @@ import io.openbeta.data.local.user.UserDao
     Child::class,
     Climb::class,
     ClimbBookmark::class,
+    Image::class,
+    Image.Tag::class,
+    ImageClimbCrossRef::class,
+    ImageAreaCrossRef::class,
     Pitch::class,
     User::class,
   ],

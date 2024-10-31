@@ -2,6 +2,11 @@ fragment mediaFragment on MediaWithTags {
   mediaUrl
   username
   entityTags {
+    id
+    targetId
     type
+    areaName
+    climbName
+    ancestors
   }
 }

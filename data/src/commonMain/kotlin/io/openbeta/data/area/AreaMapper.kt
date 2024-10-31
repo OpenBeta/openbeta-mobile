@@ -4,14 +4,15 @@ import io.openbeta.data.climb.toTypes
 import io.openbeta.data.location.getLocationDomainModel
 import io.openbeta.data.location.getLocationLocalModel
 import io.openbeta.data.location.toDomainModel
-import io.openbeta.data.media.getMediaUrl
+import io.openbeta.data.media.toDomainModel
+import io.openbeta.data.media.toDomainModels
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlin.jvm.JvmName
 import io.openbeta.data.local.area.Area as LocalArea
 import io.openbeta.data.local.area.Area.Climb as LocalClimb
-import io.openbeta.data.local.area.AreaWithClimbsAndChildren as LocalAreaWithClimbsAndChildren
+import io.openbeta.data.local.area.AreaWithClimbsChildrenAndImages as LocalAreaWithClimbsChildrenAndImages
 import io.openbeta.data.local.area.Child as LocalChild
 import io.openbeta.data.remote.AreaQuery.Area as RemoteArea
 import io.openbeta.data.remote.AreaQuery.Child as RemoteAreaChild
@@ -29,7 +30,7 @@ internal fun RemoteArea.toDomainModel() = Area(
   climbCount = getClimbCountDomainModel(),
   climbs = climbs?.toDomainModels() ?: persistentListOf(),
   organizations = organizations?.toDomainModels() ?: persistentListOf(),
-  media = media?.mapNotNull { it?.mediaFragment?.getMediaUrl() }?.toImmutableList() ?: persistentListOf(),
+  images = media?.mapNotNull { it?.mediaFragment?.toDomainModel() }?.toImmutableList() ?: persistentListOf(),
 )
 
 @JvmName("remoteChildrenToDomainModels")
@@ -44,7 +45,7 @@ private fun RemoteAreaChild.toDomainModel() = Area.Child(
   numberOfChildren = children?.filterNotNull()?.count() ?: 0,
 )
 
-internal fun LocalAreaWithClimbsAndChildren.toDomainModel() = Area(
+internal fun LocalAreaWithClimbsChildrenAndImages.toDomainModel() = Area(
   id = area.id,
   metadata = area.metadata.toDomainModel(),
   name = area.name,
@@ -58,7 +59,7 @@ internal fun LocalAreaWithClimbsAndChildren.toDomainModel() = Area(
   climbs = climbs.toDomainModels(),
   // Organizations aren't important to save for offline use.
   organizations = persistentListOf(),
-  media = area.media.toImmutableList(),
+  images = images.toDomainModels(),
 )
 
 @JvmName("localChildrenToDomainModels")
@@ -96,7 +97,4 @@ internal fun RemoteArea.toLocalModel() = LocalArea(
   gradeMap = getGradeMap(),
   location = metadata.getLocationLocalModel(),
   climbCount = getClimbCountLocalModel(),
-  media = media?.mapNotNull { it?.mediaFragment?.getMediaUrl() }
-    ?.toImmutableList()
-    ?: persistentListOf(),
 )

@@ -216,13 +216,18 @@ internal class AreaViewModel(
   }
 
   override fun onShowAllImagesClick() {
-    val imageUrls = (viewState.value as? AreaViewState.Content)?.area?.media ?: return
+    val imageUrls = (viewState.value as? AreaViewState.Content)?.area
+      ?.images
+      ?.map { it.url } ?: return
+
     val galleryScreen = GalleryScreen(urls = imageUrls)
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }
 
   override fun onImageClick(index: Int) {
-    val imageUrls = (viewState.value as? AreaViewState.Content)?.area?.media ?: return
+    val imageUrls = (viewState.value as? AreaViewState.Content)?.area
+      ?.images
+      ?.map { it.url } ?: return
     val imageViewerScreen = ImageViewerScreen(
       urls = imageUrls,
       index = index,

@@ -2,10 +2,14 @@ package io.openbeta.data.local.area
 
 import androidx.room.Embedded
 import androidx.room.Entity
+import androidx.room.Junction
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import io.openbeta.data.local.climb.Climb
 import io.openbeta.data.local.climb.Location
+import io.openbeta.data.local.media.Image
+import io.openbeta.data.local.media.ImageAreaCrossRef
+import io.openbeta.data.local.media.ImageWithTags
 
 @Entity(tableName = "areas")
 data class Area(
@@ -22,7 +26,6 @@ data class Area(
   val location: Location,
   @Embedded
   val climbCount: ClimbCount,
-  val media: List<String>,
 ) {
 
   data class ClimbCount(
@@ -58,7 +61,7 @@ data class Child(
   val numberOfChildren: Int,
 )
 
-data class AreaWithClimbsAndChildren(
+data class AreaWithClimbsChildrenAndImages(
   @Embedded
   val area: Area,
   @Relation(
@@ -72,4 +75,11 @@ data class AreaWithClimbsAndChildren(
     entityColumn = "areaId",
   )
   val climbs: List<Area.Climb>,
+  @Relation(
+    parentColumn = "id",
+    entityColumn = "url",
+    entity = Image::class,
+    associateBy = Junction(ImageAreaCrossRef::class),
+  )
+  val images: List<ImageWithTags>,
 )

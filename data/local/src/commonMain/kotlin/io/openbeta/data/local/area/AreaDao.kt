@@ -11,11 +11,11 @@ internal interface AreaDao {
 
   @Transaction
   @Query("SELECT * FROM areas")
-  suspend fun getAllAreas(): List<AreaWithClimbsAndChildren>
+  suspend fun getAllAreas(): List<AreaWithClimbsChildrenAndImages>
 
   @Transaction
   @Query("SELECT * FROM areas WHERE id = :areaId")
-  suspend fun getAreaById(areaId: String): AreaWithClimbsAndChildren?
+  suspend fun getAreaById(areaId: String): AreaWithClimbsChildrenAndImages?
 
   @Insert(onConflict = REPLACE)
   suspend fun putAreas(area: List<Area>)
