@@ -61,6 +61,7 @@ import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
@@ -203,7 +204,7 @@ internal fun Content(
         start = 16.dp,
         end = 16.dp,
       ),
-    urls = climb.media,
+    urls = climb.images.map { it.url }.toImmutableList(),
     onImageClick = { actionHandler.onImageClick(it) },
   )
 
@@ -231,7 +232,7 @@ internal fun Content(
       onLocationClick = { actionHandler.onLocationClick() },
     )
 
-    if (climb.media.size < MIN_GALLERY_IMAGE) return@Row
+    if (climb.images.size < MIN_GALLERY_IMAGE) return@Row
 
     TextButton(
       onClick = { actionHandler.onShowAllImagesClick() },

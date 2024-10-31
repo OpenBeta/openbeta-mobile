@@ -3,11 +3,12 @@ package io.openbeta.data.climb
 import io.openbeta.data.location.getLocationDomainModel
 import io.openbeta.data.location.getLocationLocalModel
 import io.openbeta.data.location.toDomainModel
-import io.openbeta.data.media.getMediaUrl
+import io.openbeta.data.media.toDomainModel
+import io.openbeta.data.media.toDomainModels
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import io.openbeta.data.local.climb.Climb as LocalClimb
-import io.openbeta.data.local.climb.ClimbWithPitches as LocalClimbWithPitches
+import io.openbeta.data.local.climb.ClimbWithPitchesAndImages as LocalClimbWithPitches
 import io.openbeta.data.remote.ClimbQuery.Climb as RemoteClimb
 
 internal fun RemoteClimb.toDomainModel() = Climb(
@@ -24,7 +25,7 @@ internal fun RemoteClimb.toDomainModel() = Climb(
   types = type.typeFragment.toDomainModels(),
   grade = grades?.gradesFragment?.toGradeString(type.typeFragment.bouldering == true),
   pitches = pitches.toDomainModels(),
-  media = media?.mapNotNull { it?.mediaFragment?.getMediaUrl() }?.toImmutableList() ?: persistentListOf(),
+  images = media?.mapNotNull { it?.mediaFragment?.toDomainModel() }?.toImmutableList() ?: persistentListOf(),
 )
 
 internal fun LocalClimbWithPitches.toDomainModel() = Climb(
@@ -41,7 +42,7 @@ internal fun LocalClimbWithPitches.toDomainModel() = Climb(
   types = climb.types.toTypes(),
   grade = climb.grade,
   pitches = pitches.toDomainModels(),
-  media = climb.media.toImmutableList(),
+  images = images.toDomainModels(),
 )
 
 internal fun List<RemoteClimb>.toLocalModels() = map { it.toLocalModel() }
@@ -60,6 +61,5 @@ internal fun RemoteClimb.toLocalModel() = LocalClimb(
   fa = fa ?: "",
   types = type.typeFragment.toLocalModels(),
   grade = grades?.gradesFragment?.toGradeString(type.typeFragment.bouldering == true),
-  media = media?.mapNotNull { it?.mediaFragment?.getMediaUrl() } ?: emptyList(),
   numberOfPitches = pitches?.size ?: 1,
 )

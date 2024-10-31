@@ -2,8 +2,12 @@ package io.openbeta.data.local.climb
 
 import androidx.room.Embedded
 import androidx.room.Entity
+import androidx.room.Junction
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import io.openbeta.data.local.media.Image
+import io.openbeta.data.local.media.ImageClimbCrossRef
+import io.openbeta.data.local.media.ImageWithTags
 
 @Entity(tableName = "climbs")
 data class Climb(
@@ -25,7 +29,6 @@ data class Climb(
   val types: List<String>,
   val grade: String?,
   val numberOfPitches: Int,
-  val media: List<String>,
 ) {
 
   data class MetaData(
@@ -46,7 +49,7 @@ data class Location(
   val longitude: Double,
 )
 
-data class ClimbWithPitches(
+data class ClimbWithPitchesAndImages(
   @Embedded
   val climb: Climb,
   @Relation(
@@ -55,4 +58,11 @@ data class ClimbWithPitches(
     entityColumn = "climbId",
   )
   val pitches: List<Pitch>,
+  @Relation(
+    parentColumn = "id",
+    entityColumn = "url",
+    entity = Image::class,
+    associateBy = Junction(ImageClimbCrossRef::class),
+  )
+  val images: List<ImageWithTags>,
 )

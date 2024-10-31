@@ -160,13 +160,17 @@ internal class ClimbViewModel(
   } ?: Unit
 
   override fun onShowAllImagesClick() {
-    val imageUrls = (viewState.value as? ClimbViewState.Content)?.climb?.media ?: return
+    val imageUrls = (viewState.value as? ClimbViewState.Content)?.climb
+      ?.images
+      ?.map { it.url } ?: return
     val galleryScreen = GalleryScreen(urls = imageUrls)
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }
 
   override fun onImageClick(index: Int) {
-    val imageUrls = (viewState.value as? ClimbViewState.Content)?.climb?.media ?: return
+    val imageUrls = (viewState.value as? ClimbViewState.Content)?.climb
+      ?.images
+      ?.map { it.url } ?: return
     val imageViewerScreen = ImageViewerScreen(
       urls = imageUrls,
       index = index,

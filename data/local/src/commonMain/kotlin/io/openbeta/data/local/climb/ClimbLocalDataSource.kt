@@ -4,7 +4,7 @@ import io.openbeta.util.common.result.Result
 
 interface ClimbLocalDataSource {
 
-  suspend fun getClimb(id: String): Result<ClimbWithPitches>
+  suspend fun getClimb(id: String): Result<ClimbWithPitchesAndImages>
 
   suspend fun putClimb(climb: Climb): Result<Unit>
 

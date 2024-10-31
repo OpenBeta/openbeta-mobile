@@ -11,11 +11,11 @@ internal interface ClimbDao {
 
   @Transaction
   @Query("SELECT * FROM climbs")
-  suspend fun getAll(): List<ClimbWithPitches>
+  suspend fun getAll(): List<ClimbWithPitchesAndImages>
 
   @Transaction
   @Query("SELECT * FROM climbs WHERE id = :id")
-  suspend fun getClimbById(id: String): ClimbWithPitches?
+  suspend fun getClimbById(id: String): ClimbWithPitchesAndImages?
 
   @Insert(onConflict = REPLACE)
   suspend fun putClimbs(climb: List<Climb>)
