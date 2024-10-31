@@ -4,7 +4,6 @@ import io.openbeta.data.auth.local.TokensDataSource
 import io.openbeta.data.auth.remote.TokenService
 import io.openbeta.data.remote.user.IdTokenParser
 import io.openbeta.data.user.UserRepository
-import io.openbeta.data.user.toDomainModel
 import io.openbeta.util.common.result.flatMap
 import io.openbeta.util.common.result.map
 import io.openbeta.util.common.result.onSuccess
@@ -28,9 +27,9 @@ internal class DefaultAuthenticationService(
       password = password,
     ).map { token ->
       val idToken = token.idToken
-      idTokenParser.parseIdToken(idToken).toDomainModel()
-    }.flatMap { user ->
-      userRepository.setUser(user)
+      idTokenParser.parseUserIdFromIdToken(idToken)
+    }.flatMap { userId ->
+      userRepository.setCurrentUser(userId)
     }
   }
 

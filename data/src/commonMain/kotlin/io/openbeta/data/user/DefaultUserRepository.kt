@@ -1,7 +1,10 @@
 package io.openbeta.data.user
 
 import io.openbeta.data.local.user.UserLocalDataSource
+import io.openbeta.data.remote.user.UserRemoteDataSource
+import io.openbeta.util.common.result.flatMap
 import io.openbeta.util.common.result.getOrNull
+import io.openbeta.util.common.result.map
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flowOn
@@ -11,28 +14,37 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
 internal class DefaultUserRepository(
-  private val dataSource: UserLocalDataSource,
+  private val localDataSource: UserLocalDataSource,
+  private val remoteDataSource: UserRemoteDataSource,
   private val coroutineContext: CoroutineContext,
 ) : UserRepository {
 
   private val coroutineScope = CoroutineScope(coroutineContext)
 
-  override val user = dataSource.user
+  override val currentlyLoggedInUser = localDataSource.user
     .flowOn(coroutineContext)
-    .map {
-      it.getOrNull()?.toDomainModel()
-    }
+    .map { it.getOrNull()?.toDomainModel() }
     .stateIn(
       initialValue = null,
       scope = coroutineScope,
       started = SharingStarted.Eagerly,
     )
 
-  override suspend fun deleteUser() = withContext(coroutineContext) {
-    dataSource.deleteUser()
+  override suspend fun setCurrentUser(id: String) = withContext(coroutineContext) {
+    getUserWithId(id)
+      .flatMap { setCurrentUser(it) }
   }
 
-  override suspend fun setUser(user: User) = withContext(coroutineContext) {
-    dataSource.setUser(user.toLocalModel())
+  override suspend fun getUserWithId(id: String) = withContext(coroutineContext) {
+    remoteDataSource.getUser(id)
+      .map { it.toDomainModel() }
+  }
+
+  override suspend fun deleteUser() = withContext(coroutineContext) {
+    localDataSource.deleteUser()
+  }
+
+  override suspend fun setCurrentUser(user: User) = withContext(coroutineContext) {
+    localDataSource.setUser(user.toLocalModel())
   }
 }

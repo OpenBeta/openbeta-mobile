@@ -165,11 +165,8 @@ private fun UserHeader(
     error = defaultProfileImagePainter,
   )
   Column {
-    val hasSetName = user.name != user.email
-    val title = if (hasSetName) user.name else user.username
-    val subtitle = if (hasSetName) user.username else user.email
     Text(
-      text = title,
+      text = user.name,
       style = MaterialTheme.typography.titleLarge,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
@@ -177,7 +174,7 @@ private fun UserHeader(
     Text(
       color = MaterialTheme.colorScheme.onSurface
         .copy(alpha = .5f),
-      text = subtitle,
+      text = user.username,
       style = MaterialTheme.typography.titleMedium,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,

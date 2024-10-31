@@ -1,0 +1,10 @@
+query UserQuery($userUuid: ID!) {
+  getUserPublicProfileByUuid(input: { userUuid: $userUuid }) {
+      avatar
+      bio
+      displayName
+      userUuid
+      username
+      website
+  }
+}

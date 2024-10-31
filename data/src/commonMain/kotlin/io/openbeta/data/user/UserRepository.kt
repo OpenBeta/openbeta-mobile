@@ -3,11 +3,35 @@ package io.openbeta.data.user
 import io.openbeta.util.common.result.Result
 import kotlinx.coroutines.flow.StateFlow
 
+/**
+ * Repository for fetching [User]s and setting the signed in [User].
+ */
 interface UserRepository {
 
-  val user: StateFlow<User?>
+  /**
+   * [StateFlow] of the currently signed in user. The value will be null if no user is signed in.
+   */
+  val currentlyLoggedInUser: StateFlow<User?>
 
-  suspend fun setUser(user: User): Result<Unit>
+  /**
+   * Gets the [User] for the given [id].
+   */
+  suspend fun getUserWithId(id: String): Result<User>
 
+  /**
+   * Fetches the [User] with the given [id] and saves it as the currently logged in user.
+   */
+  suspend fun setCurrentUser(id: String): Result<Unit>
+
+  /**
+   * Sets the currently signed in [User].
+   *
+   * @param user Currently signed in user
+   */
+  suspend fun setCurrentUser(user: User): Result<Unit>
+
+  /**
+   * Deletes the currently signed in user from local storage.
+   */
   suspend fun deleteUser(): Result<Unit>
 }

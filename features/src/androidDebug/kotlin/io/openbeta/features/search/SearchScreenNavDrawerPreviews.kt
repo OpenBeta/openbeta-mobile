@@ -26,7 +26,6 @@ private fun SearchScreenAuthenticatedNavDrawerPreview() = OpenBetaTheme {
         username = "madam.honda@gmail.com",
         bio = "",
         profileImage = "",
-        email = "madam.honda@gmail.com",
       ),
     ),
   )

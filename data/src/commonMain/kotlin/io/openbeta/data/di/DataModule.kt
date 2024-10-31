@@ -24,6 +24,7 @@ import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.di.remoteDataModule
 import io.openbeta.data.remote.search.SearchDataSource
 import io.openbeta.data.remote.user.IdTokenParser
+import io.openbeta.data.remote.user.UserRemoteDataSource
 import io.openbeta.data.search.DefaultSearchHistoryRepository
 import io.openbeta.data.search.DefaultSearchService
 import io.openbeta.data.search.SearchHistoryRepository
@@ -32,6 +33,7 @@ import io.openbeta.data.settings.DefaultSettingsRepository
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.user.DefaultUserRepository
 import io.openbeta.data.user.UserRepository
+import io.openbeta.data.user.UserUpdater
 import io.openbeta.util.coroutines.di.IoContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -85,7 +87,8 @@ val dataModule = module {
 
   single {
     DefaultUserRepository(
-      dataSource = get<UserLocalDataSource>(),
+      localDataSource = get<UserLocalDataSource>(),
+      remoteDataSource = get<UserRemoteDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind UserRepository::class
@@ -107,6 +110,16 @@ val dataModule = module {
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind BookmarkRepository::class
+
+  single<UserUpdater>(
+    createdAtStart = true,
+  ) {
+    UserUpdater(
+      userRepository = get<UserRepository>(),
+      userLocalDataSource = get<UserLocalDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  }
 
   singleOf(::CragMapAreaParser)
 }
