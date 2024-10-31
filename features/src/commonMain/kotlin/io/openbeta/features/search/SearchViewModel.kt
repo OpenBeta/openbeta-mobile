@@ -67,7 +67,7 @@ internal class SearchViewModel(
   val mapViewState = _mapViewState.asStateFlow()
 
   private val _navDrawerViewState = MutableStateFlow(
-    NavDrawerViewState(user = userRepository.user.value),
+    NavDrawerViewState(user = userRepository.currentlyLoggedInUser.value),
   )
   val navDrawerViewState = _navDrawerViewState.asStateFlow()
 
@@ -114,7 +114,7 @@ internal class SearchViewModel(
     ) ?: it
   }
 
-  private fun observeCurrentUser() = userRepository.user
+  private fun observeCurrentUser() = userRepository.currentlyLoggedInUser
     .onEach { onUserChange(it) }
     .launchIn(viewModelScope)
 

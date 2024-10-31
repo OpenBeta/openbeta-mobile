@@ -8,23 +8,14 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 class User(
-  @SerialName("name")
+  @SerialName("userUuid")
+  val id: String,
+  @SerialName("displayName")
   val name: String,
-  @SerialName("nickname")
+  @SerialName("username")
   val username: String,
-  @SerialName("email")
-  val email: String,
-  @SerialName("https://tacos.openbeta.io/user_metadata")
-  val metadata: Metadata,
-  @SerialName("picture")
+  @SerialName("bio")
+  val bio: String,
+  @SerialName("avatar")
   val profileImage: String,
-) {
-
-  @Serializable
-  data class Metadata(
-    @SerialName("uuid")
-    val id: String,
-    @SerialName("bio")
-    val bio: String,
-  )
-}
+)
