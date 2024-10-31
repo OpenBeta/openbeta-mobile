@@ -11,6 +11,7 @@ import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.features.search.BottomSheetEvent.Hide
 import io.openbeta.features.search.BottomSheetEvent.Show
 import io.openbeta.features.search.NavDrawerEvent.Close
@@ -51,6 +52,9 @@ internal class SearchViewModel(
   private val cragMapAreaParser: CragMapAreaParser,
   private val userRepository: UserRepository,
 ) : ViewModel(), SearchScreenActionHandler {
+
+  private val currentUser: User?
+    get() = userRepository.currentlyLoggedInUser.value
 
   private val currentSearchHistory: List<String>
     get() = searchHistoryRepository.searchHistory.value
@@ -310,6 +314,13 @@ internal class SearchViewModel(
 
   override fun onSignInClicked() {
     viewModelScope.launch { navigator.navigate(SignInScreen()) }
+  }
+
+  override fun onProfileClick() {
+    viewModelScope.launch {
+      val profileScreen = ProfileScreen(userId = checkNotNull(currentUser).id)
+      navigator.navigate(profileScreen)
+    }
   }
 
   private fun showBottomSheet() = viewModelScope.launch {

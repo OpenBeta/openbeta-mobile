@@ -84,9 +84,11 @@ private fun SearchScreenNavDrawerContent(viewState: NavDrawerViewState) = ModalD
       .padding(vertical = 16.dp),
   )
 
-  ProfileDrawerItem(
-    onClick = { },
-  )
+  if (viewState.user != null) {
+    ProfileDrawerItem(
+      onClick = { actionHandler.onProfileClick() },
+    )
+  }
 
   LogBookDrawerItem(
     onClick = { },

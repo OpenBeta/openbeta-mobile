@@ -33,7 +33,6 @@ internal class DefaultAuthenticationService(
     }
   }
 
-  // TODO: make logout call
   override suspend fun signOut() = userRepository.deleteUser()
     .onSuccess { tokensDataSource.clearTokens() }
 }

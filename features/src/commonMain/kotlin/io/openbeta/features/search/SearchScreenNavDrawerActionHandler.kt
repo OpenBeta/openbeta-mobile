@@ -7,4 +7,6 @@ internal interface SearchScreenNavDrawerActionHandler {
   fun onSettingsClicked() = Unit
 
   fun onSignInClicked() = Unit
+
+  fun onProfileClick() = Unit
 }
