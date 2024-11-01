@@ -76,7 +76,6 @@ import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_description_header
@@ -214,8 +213,10 @@ internal fun Content(
       )
       .fillMaxWidth()
       .height(250.dp),
-    urls = area.images.map { it.url }.toImmutableList(),
+    images = area.images,
+    shouldDisplayTags = true,
     onImageClick = { actionHandler.onImageClick(it) },
+    onTagClick = { actionHandler.onImageTagClick(it) },
   )
 
   Row(
@@ -368,6 +369,9 @@ private fun Path(
   modifier: Modifier = Modifier,
   path: ImmutableList<String>,
 ) {
+  // The path should never be empty except when clicking an image tag. Tags don't yet have a path.
+  if (path.isEmpty()) return
+
   val actionHandler = LocalActionHandler.current
   val pathString = buildAnnotatedString {
     path.dropLast(1).forEach {

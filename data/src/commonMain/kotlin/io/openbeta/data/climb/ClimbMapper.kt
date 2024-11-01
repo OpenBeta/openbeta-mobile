@@ -25,7 +25,7 @@ internal fun RemoteClimb.toDomainModel() = Climb(
   types = type.typeFragment.toDomainModels(),
   grade = grades?.gradesFragment?.toGradeString(type.typeFragment.bouldering == true),
   pitches = pitches.toDomainModels(),
-  images = media?.mapNotNull { it?.mediaFragment?.toDomainModel() }?.toImmutableList() ?: persistentListOf(),
+  images = media?.mapNotNull { it?.mediaFragment?.toDomainModel(uuid) }?.toImmutableList() ?: persistentListOf(),
 )
 
 internal fun LocalClimbWithPitches.toDomainModel() = Climb(
@@ -42,7 +42,7 @@ internal fun LocalClimbWithPitches.toDomainModel() = Climb(
   types = climb.types.toTypes(),
   grade = climb.grade,
   pitches = pitches.toDomainModels(),
-  images = images.toDomainModels(),
+  images = images.toDomainModels(climb.id),
 )
 
 internal fun List<RemoteClimb>.toLocalModels() = map { it.toLocalModel() }

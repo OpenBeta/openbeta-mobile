@@ -1,6 +1,7 @@
 package io.openbeta.features.area
 
 import io.openbeta.data.area.Area
+import io.openbeta.data.media.Image
 
 internal interface AreaScreenActionHandler {
 
@@ -29,6 +30,8 @@ internal interface AreaScreenActionHandler {
   fun onShowAllImagesClick() = Unit
 
   fun onImageClick(index: Int) = Unit
+
+  fun onImageTagClick(tag: Image.Tag) = Unit
 
   fun onRetryClick() = Unit
 }

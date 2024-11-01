@@ -10,16 +10,17 @@ import io.openbeta.data.remote.fragment.MediaFragment as RemoteImage
 
 private const val BASE_URL = "https://media.openbeta.io"
 
-internal fun RemoteImage.toDomainModel() = Image(
+internal fun RemoteImage.toDomainModel(targetId: String) = Image(
   url = "$BASE_URL$mediaUrl",
   username = username ?: "",
-  tags = entityTags?.toDomainModels() ?: persistentListOf(),
+  tags = entityTags?.toDomainModels()
+    ?.filter { it.targetId != targetId }
+    ?.toImmutableList() ?: persistentListOf(),
 )
 
 @JvmName("remoteTagsToDomainModels")
 internal fun List<EntityTag?>.toDomainModels() = filterNotNull()
   .map { it.toDomainModel() }
-  .toImmutableList()
 
 internal fun EntityTag.toDomainModel(): Image.Tag {
   val type = Image.Tag.Type.fromTypeInt(this.type)
@@ -33,19 +34,21 @@ internal fun EntityTag.toDomainModel(): Image.Tag {
 }
 
 @JvmName("localImagesToDomainModels")
-internal fun List<LocalImage>.toDomainModels() = map {
-  it.toDomainModel()
+internal fun List<LocalImage>.toDomainModels(targetId: String) = map {
+  it.toDomainModel(targetId)
 }.toImmutableList()
 
-internal fun LocalImage.toDomainModel() = Image(
+internal fun LocalImage.toDomainModel(targetId: String) = Image(
   url = image.url,
   username = image.username,
-  tags = tags.toDomainModels(),
+  tags = tags.toDomainModels()
+    // We don't need to display the id if it is for the current area
+    .filter { it.targetId != targetId }
+    .toImmutableList(),
 )
 
 @JvmName("localTagsToDomainModels")
 internal fun List<LocalImageTag>.toDomainModels() = map { it.toDomainModel() }
-  .toImmutableList()
 
 internal fun LocalImageTag.toDomainModel() = Image.Tag(
   targetId = targetId,

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.openbeta.data.area.Area
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
+import io.openbeta.data.media.Image
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
@@ -233,6 +234,25 @@ internal class AreaViewModel(
       index = index,
     )
     viewModelScope.launch { navigator.navigate(imageViewerScreen) }
+  }
+
+  override fun onImageTagClick(tag: Image.Tag) {
+    val screen = if (tag.type == Image.Tag.Type.Area) {
+      AreaScreen(
+        id = tag.targetId,
+        name = tag.name,
+        // Tags do not have path data right now
+        path = emptyList(),
+      )
+    } else {
+      ClimbScreen(
+        id = tag.targetId,
+        name = tag.name,
+        // Tags do not have path data right now
+        path = emptyList(),
+      )
+    }
+    viewModelScope.launch { navigator.navigate(screen) }
   }
 
   override fun onRetryClick() {
