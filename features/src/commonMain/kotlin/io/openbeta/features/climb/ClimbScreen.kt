@@ -204,7 +204,8 @@ internal fun Content(
         start = 16.dp,
         end = 16.dp,
       ),
-    urls = climb.images.map { it.url }.toImmutableList(),
+    images = climb.images.toImmutableList(),
+    shouldDisplayTags = false,
     onImageClick = { actionHandler.onImageClick(it) },
   )
 
@@ -315,6 +316,9 @@ private fun Path(
   modifier: Modifier = Modifier,
   path: List<String>,
 ) {
+  // The path should never be empty except when clicking an image tag. Tags don't yet have a path.
+  if (path.isEmpty()) return
+
   val actionHandler = LocalActionHandler.current
   val pathString = buildAnnotatedString {
     path.dropLast(1).forEach {

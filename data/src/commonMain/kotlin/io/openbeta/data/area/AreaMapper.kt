@@ -30,7 +30,7 @@ internal fun RemoteArea.toDomainModel() = Area(
   climbCount = getClimbCountDomainModel(),
   climbs = climbs?.toDomainModels() ?: persistentListOf(),
   organizations = organizations?.toDomainModels() ?: persistentListOf(),
-  images = media?.mapNotNull { it?.mediaFragment?.toDomainModel() }?.toImmutableList() ?: persistentListOf(),
+  images = media?.mapNotNull { it?.mediaFragment?.toDomainModel(uuid) }?.toImmutableList() ?: persistentListOf(),
 )
 
 @JvmName("remoteChildrenToDomainModels")
@@ -59,7 +59,7 @@ internal fun LocalAreaWithClimbsChildrenAndImages.toDomainModel() = Area(
   climbs = climbs.toDomainModels(),
   // Organizations aren't important to save for offline use.
   organizations = persistentListOf(),
-  images = images.toDomainModels(),
+  images = images.toDomainModels(area.id),
 )
 
 @JvmName("localChildrenToDomainModels")
