@@ -28,11 +28,20 @@ import org.maplibre.android.location.LocationComponentOptions
 import org.maplibre.android.location.engine.LocationEngineRequest
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
+import org.maplibre.android.style.layers.PropertyFactory.iconAnchor
+import org.maplibre.android.style.layers.PropertyFactory.iconColor
+import org.maplibre.android.style.layers.PropertyFactory.iconHaloBlur
+import org.maplibre.android.style.layers.PropertyFactory.iconHaloColor
+import org.maplibre.android.style.layers.PropertyFactory.iconHaloWidth
+import org.maplibre.android.style.layers.PropertyFactory.iconImage
+import org.maplibre.android.style.layers.PropertyFactory.textAnchor
 import org.maplibre.android.style.layers.PropertyFactory.textColor
 import org.maplibre.android.style.layers.PropertyFactory.textField
 import org.maplibre.android.style.layers.PropertyFactory.textHaloBlur
 import org.maplibre.android.style.layers.PropertyFactory.textHaloColor
 import org.maplibre.android.style.layers.PropertyFactory.textHaloWidth
+import org.maplibre.android.style.layers.PropertyFactory.textOffset
 import org.maplibre.android.style.layers.PropertyFactory.textSize
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.TileSet
@@ -105,13 +114,23 @@ private suspend fun MapLibreMap.initialize(mapStyle: MapStyle) = suspendCancella
     id = CRAGS_SOURCE_ID,
     tileSet = TileSet(TILESET_SPEC, CRAG_TILESET_URL),
   )
+
   val symbolLayerProperties = arrayOf(
     textField(Expression.get("name")),
-    textSize(mapStyle.textSize),
-    textColor(mapStyle.textColor),
-    textHaloColor(mapStyle.textHaloColor),
-    textHaloWidth(mapStyle.textHaloWidth),
-    textHaloBlur(mapStyle.textHaloBlur),
+    textSize(mapStyle.labelTextSize),
+    textColor(mapStyle.labelColor),
+    textHaloColor(mapStyle.labelHaloColor),
+    textHaloWidth(mapStyle.labelHaloWidth),
+    textHaloBlur(mapStyle.labelHaloBlur),
+    iconAllowOverlap(true),
+    iconImage("circle-dot"),
+    iconHaloColor(mapStyle.labelHaloColor),
+    iconHaloBlur(mapStyle.labelHaloBlur),
+    iconHaloWidth(mapStyle.labelHaloWidth),
+    iconAnchor("center"),
+    textOffset(arrayOf(0f, .5f)),
+    textAnchor("top"),
+    iconColor(mapStyle.labelColor),
   )
 
   @Suppress("detekt:SpreadOperator")
@@ -123,18 +142,7 @@ private suspend fun MapLibreMap.initialize(mapStyle: MapStyle) = suspendCancella
 
   uiSettings.apply {
     isCompassEnabled = false
-    setLogoMargins(
-      uiSettings.logoMarginLeft + mapStyle.attributionPaddingStart,
-      0,
-      0,
-      uiSettings.logoMarginBottom + mapStyle.attributionPaddingBottom,
-    )
-    setAttributionMargins(
-      uiSettings.attributionMarginLeft + mapStyle.attributionPaddingStart,
-      0,
-      0,
-      uiSettings.attributionMarginBottom + mapStyle.attributionPaddingBottom,
-    )
+    isAttributionEnabled = false
   }
 
   setStyle(STYLE_URL) { style ->

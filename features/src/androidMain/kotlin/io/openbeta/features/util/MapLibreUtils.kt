@@ -22,6 +22,8 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.Point
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
@@ -106,8 +108,10 @@ internal fun MapLibreMap.addOnFeatureClickListener(
   getFeatureAtLatLng(
     latLng = latLng,
     layerId = layerId,
-  )?.let {
-    onClick(latLng, it)
+  )?.let { feature ->
+    val json = feature.properties()?.toString() ?: ""
+    onClick(feature.latLng, json)
+
     return@addOnMapClickListener true
   }
 
@@ -126,5 +130,10 @@ private fun MapLibreMap.getFeatureAtLatLng(
   projection.toScreenLocation(latLng),
   layerId,
 ).firstOrNull()
-  ?.properties()
-  ?.toString()
+
+private val Feature.latLng
+  get() = run {
+    val coordinates = (this.geometry() as Point).coordinates()
+
+    LatLng(coordinates.last(), coordinates.first())
+  }
