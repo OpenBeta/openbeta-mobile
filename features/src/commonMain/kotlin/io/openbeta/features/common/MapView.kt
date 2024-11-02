@@ -14,12 +14,10 @@ internal expect fun MapView(
 
 @Stable
 internal data class MapStyle(
-  val textColor: Int,
-  val textSize: Float,
-  val textHaloColor: Int,
-  val textHaloWidth: Float,
-  val textHaloBlur: Float,
-  val attributionPaddingStart: Int,
-  val attributionPaddingBottom: Int,
+  val labelColor: Int,
+  val labelTextSize: Float,
+  val labelHaloColor: Int,
+  val labelHaloWidth: Float,
+  val labelHaloBlur: Float,
   val minZoom: Double,
 )
