@@ -1,3 +1,5 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
+
 plugins {
   id("io.openbeta.androidApplication")
   alias(libs.plugins.compose)
@@ -24,6 +26,10 @@ android {
       isMinifyEnabled = true
       isDebuggable = false
       proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
+
+      configure<CrashlyticsExtension> {
+        nativeSymbolUploadEnabled = true
+      }
     }
 
     debug {
@@ -47,6 +53,7 @@ dependencies {
   implementation(libs.androidx.compose.runtime)
   implementation(libs.androidx.compose.preview)
   implementation(libs.firebase.crashlytics)
+  implementation(libs.firebase.crashlytics.ndk)
   implementation(libs.firebase.analytics)
   implementation(libs.kermit.crashlytics)
   implementation(libs.koin.android)
@@ -56,4 +63,8 @@ dependencies {
   implementation(libs.moko.permissions)
 
   debugImplementation(libs.leakcanary)
+}
+
+tasks.named("assembleRelease") {
+  finalizedBy("uploadCrashlyticsSymbolFileRelease")
 }
