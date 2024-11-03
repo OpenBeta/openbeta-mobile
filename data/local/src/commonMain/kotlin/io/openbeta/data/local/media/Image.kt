@@ -10,6 +10,8 @@ class Image(
   @PrimaryKey
   val url: String,
   val username: String,
+  // Storing the index is necessary to preserve image order.
+  val index: Int,
 ) {
 
   @Entity(tableName = "image_tags")

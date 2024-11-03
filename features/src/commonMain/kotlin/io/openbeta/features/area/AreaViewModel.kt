@@ -6,6 +6,7 @@ import io.openbeta.data.area.Area
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.media.Image
+import io.openbeta.data.media.ImageRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
@@ -35,6 +36,7 @@ internal class AreaViewModel(
   private val args: AreaScreenArgs,
   private val areaRepository: AreaRepository,
   private val bookmarkRepository: BookmarkRepository,
+  private val imageRepository: ImageRepository,
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
   private val navigator: Navigator,
@@ -226,6 +228,18 @@ internal class AreaViewModel(
   }
 
   override fun onImageClick(index: Int) {
+    val area = (viewState.value as? AreaViewState.Content)?.area ?: return
+
+    // We can't pass a list of objects to the image screen, so we need to write the images to the database that the
+    // image viewer screen can then retrieve using the image url.
+    viewModelScope.launch {
+      imageRepository.putImages(area.images)
+        .onSuccess { onSaveImagesSuccess(index) }
+        .onFailure { onSaveImagesFailure() }
+    }
+  }
+
+  private fun onSaveImagesSuccess(index: Int) {
     val imageUrls = (viewState.value as? AreaViewState.Content)?.area
       ?.images
       ?.map { it.url } ?: return
@@ -234,6 +248,10 @@ internal class AreaViewModel(
       index = index,
     )
     viewModelScope.launch { navigator.navigate(imageViewerScreen) }
+  }
+
+  private fun onSaveImagesFailure() = viewModelScope.launch {
+    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
   }
 
   override fun onImageTagClick(tag: Image.Tag) {

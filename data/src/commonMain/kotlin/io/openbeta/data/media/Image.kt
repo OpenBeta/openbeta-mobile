@@ -12,6 +12,7 @@ class Image(
 
   @Immutable
   data class Tag(
+    val id: String,
     val targetId: String,
     val type: Type,
     val name: String,

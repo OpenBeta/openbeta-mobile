@@ -29,7 +29,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Size.Companion.ORIGINAL
 import io.openbeta.navigation.Screen
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -52,9 +51,8 @@ data class ImageViewerScreen(
     }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    ImageViewerScreenContent(
-      urls = viewState.urls,
-      index = viewState.index,
+    ImageViewerScreenScaffold(
+      viewState = viewState,
       onBackClick = viewModel::onBackClick,
     )
   }
@@ -62,9 +60,8 @@ data class ImageViewerScreen(
 
 @Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-private fun ImageViewerScreenContent(
-  urls: ImmutableList<String>,
-  index: Int,
+private fun ImageViewerScreenScaffold(
+  viewState: ImageViewerViewState,
   onBackClick: () -> Unit,
 ) = Scaffold(
   modifier = Modifier.background(Color.Black),
@@ -74,41 +71,9 @@ private fun ImageViewerScreenContent(
     )
   },
 ) {
-  val pagerState = rememberPagerState(
-    initialPage = index,
-    pageCount = { urls.size },
-  )
-
-  HorizontalPager(
-    state = pagerState,
-    modifier = Modifier
-      .fillMaxSize()
-      .background(color = Color.Black),
-  ) { page ->
-    val painter = rememberAsyncImagePainter(
-      model = ImageRequest.Builder(LocalPlatformContext.current)
-        .data(urls[page])
-        .size(ORIGINAL)
-        .crossfade(true)
-        .build(),
-    )
-
-    if (painter.state.value is AsyncImagePainter.State.Loading) {
-      Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-      ) {
-        CircularProgressIndicator()
-      }
-    } else {
-      Image(
-        painter = painter,
-        contentDescription = null,
-        contentScale = ContentScale.Fit,
-        modifier = Modifier
-          .fillMaxSize(),
-      )
-    }
+  when (viewState) {
+    ImageViewerViewState.Loading -> Loading()
+    is ImageViewerViewState.Content -> ImageViewerScreenContent(viewState = viewState)
   }
 }
 
@@ -135,4 +100,47 @@ private fun NavigationButton(onClick: () -> Unit) = IconButton(
     imageVector = Icons.AutoMirrored.Default.ArrowBack,
     contentDescription = null,
   )
+}
+
+@Composable
+private fun Loading() = Box(
+  modifier = Modifier.fillMaxSize(),
+  contentAlignment = Alignment.Center,
+) {
+  CircularProgressIndicator()
+}
+
+@Composable
+private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
+  val pagerState = rememberPagerState(
+    initialPage = viewState.index,
+    pageCount = { viewState.images.size },
+  )
+
+  HorizontalPager(
+    state = pagerState,
+    modifier = Modifier
+      .fillMaxSize()
+      .background(color = Color.Black),
+  ) { page ->
+    val painter = rememberAsyncImagePainter(
+      model = ImageRequest.Builder(LocalPlatformContext.current)
+        .data(viewState.images[page].url)
+        .size(ORIGINAL)
+        .crossfade(true)
+        .build(),
+    )
+
+    if (painter.state.value is AsyncImagePainter.State.Loading) {
+      Loading()
+    } else {
+      Image(
+        painter = painter,
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = Modifier
+          .fillMaxSize(),
+      )
+    }
+  }
 }

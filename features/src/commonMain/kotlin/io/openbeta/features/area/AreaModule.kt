@@ -2,6 +2,7 @@ package io.openbeta.features.area
 
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
+import io.openbeta.data.media.ImageRepository
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -16,6 +17,7 @@ internal val areaModule = module {
       args = parameters.get<AreaScreenArgs>(),
       areaRepository = get<AreaRepository>(),
       bookmarkRepository = get<BookmarkRepository>(),
+      imageRepository = get<ImageRepository>(),
       mapLauncher = get<MapLauncher>(),
       shareLauncher = get<ShareLauncher>(),
       navigator = get<Navigator>(),

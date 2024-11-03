@@ -42,7 +42,7 @@ internal fun LocalClimbWithPitches.toDomainModel() = Climb(
   types = climb.types.toTypes(),
   grade = climb.grade,
   pitches = pitches.toDomainModels(),
-  images = images.toDomainModels(climb.id),
+  images = images.toDomainModels(climb.id).toImmutableList(),
 )
 
 internal fun List<RemoteClimb>.toLocalModels() = map { it.toLocalModel() }

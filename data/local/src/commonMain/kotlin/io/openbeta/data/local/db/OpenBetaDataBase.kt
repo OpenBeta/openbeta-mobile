@@ -17,6 +17,7 @@ import io.openbeta.data.local.climb.Pitch
 import io.openbeta.data.local.media.Image
 import io.openbeta.data.local.media.ImageAreaCrossRef
 import io.openbeta.data.local.media.ImageClimbCrossRef
+import io.openbeta.data.local.media.ImageDao
 import io.openbeta.data.local.user.User
 import io.openbeta.data.local.user.UserDao
 
@@ -48,6 +49,8 @@ internal abstract class OpenBetaDataBase : RoomDatabase() {
   abstract val climbDao: ClimbDao
 
   abstract val climbBookmarkDao: ClimbBookmarkDao
+
+  abstract val imageDao: ImageDao
 
   abstract val userDao: UserDao
 }
