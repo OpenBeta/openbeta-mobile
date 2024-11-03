@@ -7,7 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import io.openbeta.features.BuildKonfig
 
-internal val STYLE_URL = "https://api.maptiler.com/maps/ef81a56f-d3df-4d66-b14c-d8fd94e821d9/style.json?key=${BuildKonfig.MAP_TILER_KEY}"
+internal val STYLE_URL = "https://api.maptiler.com/maps/ef81a56f-d3df-4d66-b14c-d8fd94e821d9/style.json" +
+  "?key=${BuildKonfig.MAP_TILER_KEY}"
 internal const val TILESET_SPEC = "2.1.0"
 internal const val CRAG_TILESET_URL = "https://maptiles.openbeta.io/crags/{z}/{x}/{y}.pbf"
 internal const val CRAG_LAYER_ID = "crags"

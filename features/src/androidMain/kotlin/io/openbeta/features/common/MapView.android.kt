@@ -128,6 +128,7 @@ private suspend fun MapLibreMap.initialize(mapStyle: MapStyle) = suspendCancella
     iconHaloBlur(mapStyle.labelHaloBlur),
     iconHaloWidth(mapStyle.labelHaloWidth),
     iconAnchor("center"),
+    @Suppress("detekt:ArrayPrimitive", "detekt:MagicNumber")
     textOffset(arrayOf(0f, .5f)),
     textAnchor("top"),
     iconColor(mapStyle.labelColor),
