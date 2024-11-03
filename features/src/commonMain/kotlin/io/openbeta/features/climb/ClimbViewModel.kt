@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.data.media.ImageRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
@@ -13,6 +14,7 @@ import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.flatMap
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -32,6 +34,7 @@ internal class ClimbViewModel(
   val args: ClimbScreenArgs,
   private val climbRepository: ClimbRepository,
   private val bookmarkRepository: BookmarkRepository,
+  private val imageRepository: ImageRepository,
   private val navigator: Navigator,
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
@@ -168,6 +171,20 @@ internal class ClimbViewModel(
   }
 
   override fun onImageClick(index: Int) {
+    val climb = (viewState.value as? ClimbViewState.Content)?.climb ?: return
+
+    // We can't pass a list of objects to the image screen, so we need to write the images to the database and then the
+    // image viewer screen can use the urls to retrieve those image objects with their tags.
+    viewModelScope.launch {
+      // Clear any existing images out to avoid the cache growing too large as you visit different areas.
+      imageRepository.deleteAllImages()
+        .flatMap { imageRepository.putImages(climb.images) }
+        .onSuccess { onSaveImagesSuccess(index) }
+        .onFailure { onSaveImagesFailure() }
+    }
+  }
+
+  private fun onSaveImagesSuccess(index: Int) {
     val imageUrls = (viewState.value as? ClimbViewState.Content)?.climb
       ?.images
       ?.map { it.url } ?: return
@@ -176,6 +193,10 @@ internal class ClimbViewModel(
       index = index,
     )
     viewModelScope.launch { navigator.navigate(imageViewerScreen) }
+  }
+
+  private fun onSaveImagesFailure() = viewModelScope.launch {
+    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
   }
 
   override fun onRetryClick() {

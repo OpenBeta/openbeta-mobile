@@ -15,10 +15,13 @@ import io.openbeta.data.local.bookmark.AreaBookmarkLocalDataSource
 import io.openbeta.data.local.bookmark.ClimbBookmarkLocalDataSource
 import io.openbeta.data.local.climb.ClimbLocalDataSource
 import io.openbeta.data.local.di.localDataModule
+import io.openbeta.data.local.media.ImageLocalDataSource
 import io.openbeta.data.local.search.SearchHistoryDataSource
 import io.openbeta.data.local.settings.SettingsDataSource
 import io.openbeta.data.local.user.UserLocalDataSource
 import io.openbeta.data.map.CragMapAreaParser
+import io.openbeta.data.media.DefaultImageRepository
+import io.openbeta.data.media.ImageRepository
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.di.remoteDataModule
@@ -110,6 +113,13 @@ val dataModule = module {
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind BookmarkRepository::class
+
+  single {
+    DefaultImageRepository(
+      imageLocalDataSource = get<ImageLocalDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  } bind ImageRepository::class
 
   single<UserUpdater>(
     createdAtStart = true,

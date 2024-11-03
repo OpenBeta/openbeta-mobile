@@ -1,13 +1,22 @@
 package io.openbeta.features.imageviewer
 
-import androidx.compose.foundation.Image
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.BrokenImage
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -16,23 +25,32 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImagePainter
+import co.touchlab.kermit.Logger
 import coil3.compose.LocalPlatformContext
-import coil3.compose.rememberAsyncImagePainter
+import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Size.Companion.ORIGINAL
+import io.openbeta.data.media.Image
+import io.openbeta.features.common.ImagePlaceholder
+import io.openbeta.features.common.ImageTag
 import io.openbeta.navigation.Screen
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+
+private val LocalActionHandler = compositionLocalOf<ImageViewerActionHandler> { object : ImageViewerActionHandler {} }
+
+private val log = Logger.withTag("ImageViewerScreen")
 
 @Serializable
 data class ImageViewerScreen(
@@ -52,32 +70,71 @@ data class ImageViewerScreen(
     }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    ImageViewerScreenContent(
-      urls = viewState.urls,
-      index = viewState.index,
-      onBackClick = viewModel::onBackClick,
-    )
+    CompositionLocalProvider(LocalActionHandler provides viewModel) {
+      ImageViewerScreenScaffold(viewState = viewState)
+    }
   }
 }
 
 @Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-private fun ImageViewerScreenContent(
-  urls: ImmutableList<String>,
-  index: Int,
-  onBackClick: () -> Unit,
-) = Scaffold(
+private fun ImageViewerScreenScaffold(viewState: ImageViewerViewState) = Scaffold(
   modifier = Modifier.background(Color.Black),
-  topBar = {
-    TopAppBar(
-      onBackClick = { onBackClick() },
-    )
-  },
+  topBar = { TopAppBar(viewState = viewState) },
 ) {
+  when (viewState) {
+    is ImageViewerViewState.Loading -> Loading()
+    is ImageViewerViewState.Content -> ImageViewerScreenContent(viewState = viewState)
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TopAppBar(viewState: ImageViewerViewState) = TopAppBar(
+  colors = TopAppBarDefaults.topAppBarColors(
+    containerColor = Color.Transparent,
+    navigationIconContentColor = Color.White,
+  ),
+  title = { },
+  navigationIcon = {
+    AnimatedVisibility(
+      visible = viewState.uiVisible,
+      enter = fadeIn(),
+      exit = fadeOut(),
+    ) {
+      BackButton()
+    }
+  },
+)
+
+@Composable
+private fun BackButton() {
+  val actionHandler = LocalActionHandler.current
+  IconButton(
+    onClick = { actionHandler.onBackClick() },
+  ) {
+    Icon(
+      imageVector = Icons.AutoMirrored.Default.ArrowBack,
+      contentDescription = null,
+    )
+  }
+}
+
+@Composable
+private fun Loading() = Box(
+  modifier = Modifier.fillMaxSize(),
+  contentAlignment = Alignment.Center,
+) {
+  CircularProgressIndicator()
+}
+
+@Composable
+private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
   val pagerState = rememberPagerState(
-    initialPage = index,
-    pageCount = { urls.size },
+    initialPage = viewState.index,
+    pageCount = { viewState.images.size },
   )
+  val actionHandler = LocalActionHandler.current
 
   HorizontalPager(
     state = pagerState,
@@ -85,54 +142,80 @@ private fun ImageViewerScreenContent(
       .fillMaxSize()
       .background(color = Color.Black),
   ) { page ->
-    val painter = rememberAsyncImagePainter(
-      model = ImageRequest.Builder(LocalPlatformContext.current)
-        .data(urls[page])
-        .size(ORIGINAL)
-        .crossfade(true)
-        .build(),
-    )
+    val image = viewState.images[page]
 
-    if (painter.state.value is AsyncImagePainter.State.Loading) {
-      Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-      ) {
-        CircularProgressIndicator()
-      }
-    } else {
-      Image(
-        painter = painter,
+    Box(
+      modifier = Modifier.fillMaxSize()
+        .clickable(
+          interactionSource = null,
+          indication = null,
+        ) { actionHandler.onScreenClick() },
+      contentAlignment = Alignment.Center,
+    ) {
+      SubcomposeAsyncImage(
+        modifier = Modifier.fillMaxWidth(),
+        loading = { Loading() },
+        error = { ImagePlaceholder(icon = Icons.Default.BrokenImage) },
+        model = ImageRequest.Builder(LocalPlatformContext.current)
+          .data(image.url)
+          .size(ORIGINAL)
+          .crossfade(true)
+          .build(),
+        onLoading = { onImageLoading(image.url) },
+        onSuccess = { onImageLoadingSuccess(image.url) },
+        onError = {
+          onImageLoadingError(
+            url = image.url,
+            error = it.result.throwable,
+          )
+        },
         contentDescription = null,
         contentScale = ContentScale.Fit,
-        modifier = Modifier
-          .fillMaxSize(),
       )
+      AnimatedVisibility(
+        modifier = Modifier.align(Alignment.BottomStart),
+        visible = viewState.uiVisible,
+        enter = fadeIn(),
+        exit = fadeOut(),
+      ) {
+        Tags(
+          username = image.username,
+          tags = image.tags,
+        )
+      }
     }
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar(onBackClick: () -> Unit) = TopAppBar(
-  colors = TopAppBarDefaults.topAppBarColors(
-    containerColor = Color.Transparent,
-    navigationIconContentColor = Color.White,
-  ),
-  title = { },
-  navigationIcon = {
-    NavigationButton(
-      onClick = { onBackClick() },
-    )
-  },
-)
-
-@Composable
-private fun NavigationButton(onClick: () -> Unit) = IconButton(
-  onClick = { onClick() },
+private fun Tags(
+  modifier: Modifier = Modifier,
+  username: String,
+  tags: List<Image.Tag>,
+) = Column(
+  modifier = modifier
+    .systemBarsPadding()
+    .padding(16.dp),
 ) {
-  Icon(
-    imageVector = Icons.AutoMirrored.Default.ArrowBack,
-    contentDescription = null,
+  val actionHandler = LocalActionHandler.current
+  ImageTag(
+    name = username,
+    icon = Icons.Outlined.Person,
+    onClick = { actionHandler.onUsernameClick(username) },
   )
+  for (tag in tags) {
+    ImageTag(
+      name = tag.name,
+      onClick = { actionHandler.onTagClick(tag) },
+    )
+  }
 }
+
+private fun onImageLoading(url: String) = log.d { "Loading image $url" }
+
+private fun onImageLoadingSuccess(url: String) = log.d { "Done loading image $url" }
+
+private fun onImageLoadingError(
+  url: String,
+  error: Throwable,
+) = log.e(error) { "Error loading image $url" }

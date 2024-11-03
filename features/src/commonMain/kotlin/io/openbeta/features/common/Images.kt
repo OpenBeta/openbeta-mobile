@@ -8,13 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrokenImage
-import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
@@ -22,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import co.touchlab.kermit.Logger
 import coil3.compose.LocalPlatformContext
@@ -119,10 +112,10 @@ private fun Image(
   if (!tagVisible) return@Box
 
   getTagToDisplay(image.tags)?.let { tag ->
-    Tag(
+    ImageTag(
       modifier = Modifier.align(Alignment.BottomStart)
         .padding(horizontal = 12.dp),
-      tag = tag,
+      name = tag.name,
       onClick = { onTagClick(tag) },
     )
   }
@@ -138,39 +131,6 @@ private fun getTagToDisplay(tags: List<Image.Tag>): Image.Tag? {
   val areaTags = tags.filter { it.type == Image.Tag.Type.Area }
   return if (climbTags.size == 1) climbTags.first() else areaTags.lastOrNull()
 }
-
-@Composable
-private fun Tag(
-  modifier: Modifier = Modifier,
-  tag: Image.Tag,
-  onClick: () -> Unit,
-) = FilterChip(
-  modifier = modifier,
-  selected = true,
-  label = {
-    Text(
-      text = tag.name,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-      color = MaterialTheme.colorScheme.onSecondaryContainer
-        .copy(alpha = 0.75f),
-    )
-  },
-  onClick = { onClick() },
-  leadingIcon = {
-    Icon(
-      imageVector = Icons.Outlined.Sell,
-      contentDescription = null,
-      tint = MaterialTheme.colorScheme.onSecondaryContainer
-        .copy(alpha = 0.75f),
-    )
-  },
-  colors = FilterChipDefaults.filterChipColors()
-    .copy(
-      selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer
-        .copy(alpha = 0.65f),
-    ),
-)
 
 private fun onImageLoading(url: String) = log.d { "Loading image $url" }
 

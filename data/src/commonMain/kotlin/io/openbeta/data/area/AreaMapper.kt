@@ -59,7 +59,7 @@ internal fun LocalAreaWithClimbsChildrenAndImages.toDomainModel() = Area(
   climbs = climbs.toDomainModels(),
   // Organizations aren't important to save for offline use.
   organizations = persistentListOf(),
-  images = images.toDomainModels(area.id),
+  images = images.toDomainModels(area.id).toImmutableList(),
 )
 
 @JvmName("localChildrenToDomainModels")
