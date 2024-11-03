@@ -18,7 +18,8 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 
 internal class ProfileViewModel(
-  private val userId: String,
+  private val userId: String?,
+  private val username: String?,
   private val userRepository: UserRepository,
   private val authenticationService: AuthenticationService,
   private val navigator: Navigator,
@@ -35,8 +36,16 @@ internal class ProfileViewModel(
     fetchUser()
   }
 
-  private fun fetchUser() = viewModelScope.launch {
-    userRepository.getUserWithId(userId)
+  private fun fetchUser() = if (userId != null) fetchUserById() else fetchUserByUsername()
+
+  private fun fetchUserById() = viewModelScope.launch {
+    userRepository.getUserWithId(checkNotNull(userId))
+      .onSuccess(::onFetchUserSuccess)
+      .onFailure(::onFetchUserFailure)
+  }
+
+  private fun fetchUserByUsername() = viewModelScope.launch {
+    userRepository.getUserWithUsername(checkNotNull(username))
       .onSuccess(::onFetchUserSuccess)
       .onFailure(::onFetchUserFailure)
   }

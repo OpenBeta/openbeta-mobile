@@ -11,6 +11,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -168,6 +169,7 @@ private fun Tags(
   val actionHandler = LocalActionHandler.current
   ImageTag(
     name = username,
+    icon = Icons.Outlined.Person,
     onClick = { actionHandler.onUsernameClick(username) },
   )
   for (tag in tags) {

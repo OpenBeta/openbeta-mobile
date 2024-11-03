@@ -19,6 +19,11 @@ interface UserRepository {
   suspend fun getUserWithId(id: String): Result<User>
 
   /**
+   * Get the [User] for the given [username].
+   */
+  suspend fun getUserWithUsername(username: String): Result<User>
+
+  /**
    * Fetches the [User] with the given [id] and saves it as the currently logged in user.
    */
   suspend fun setCurrentUser(id: String): Result<Unit>

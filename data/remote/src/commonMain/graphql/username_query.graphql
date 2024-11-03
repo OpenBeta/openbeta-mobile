@@ -1,0 +1,12 @@
+query UserByUsernameQuery($username: String!) {
+  getUserPublicPage(input: { username: $username }) {
+    profile {
+      avatar
+      bio
+      displayName
+      userUuid
+      username
+      website
+    }
+  }
+}

@@ -1,7 +1,16 @@
 package io.openbeta.data.user
 
 import io.openbeta.data.local.user.User as LocalUser
+import io.openbeta.data.remote.UserByUsernameQuery.Profile as RemoteProfile
 import io.openbeta.data.remote.UserQuery.GetUserPublicProfileByUuid as RemoteUser
+
+internal fun RemoteProfile.toDomainModel() = User(
+  id = userUuid,
+  name = displayName ?: "",
+  username = username,
+  bio = bio ?: "",
+  profileImage = avatar ?: "",
+)
 
 internal fun RemoteUser.toDomainModel() = User(
   id = userUuid,

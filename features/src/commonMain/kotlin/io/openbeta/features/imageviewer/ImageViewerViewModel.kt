@@ -8,6 +8,7 @@ import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.imageviewer.ImageViewerViewState.Content
 import io.openbeta.features.imageviewer.ImageViewerViewState.Loading
+import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.result.onFailure
@@ -76,5 +77,7 @@ internal class ImageViewerViewModel(
   }
 
   override fun onUsernameClick(username: String) {
+    val screen = ProfileScreen(username = username)
+    viewModelScope.launch { navigator.navigate(screen) }
   }
 }
