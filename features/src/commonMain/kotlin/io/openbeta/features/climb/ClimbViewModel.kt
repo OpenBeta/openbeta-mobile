@@ -14,6 +14,7 @@ import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.flatMap
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -175,7 +176,9 @@ internal class ClimbViewModel(
     // We can't pass a list of objects to the image screen, so we need to write the images to the database and then the
     // image viewer screen can use the urls to retrieve those image objects with their tags.
     viewModelScope.launch {
-      imageRepository.putImages(climb.images)
+      // Clear any existing images out to avoid the cache growing too large as you visit different areas.
+      imageRepository.deleteAllImages()
+        .flatMap { imageRepository.putImages(climb.images) }
         .onSuccess { onSaveImagesSuccess(index) }
         .onFailure { onSaveImagesFailure() }
     }

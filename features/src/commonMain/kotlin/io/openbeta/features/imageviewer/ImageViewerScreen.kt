@@ -3,7 +3,10 @@ package io.openbeta.features.imageviewer
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -16,11 +19,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
@@ -28,10 +34,14 @@ import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Size.Companion.ORIGINAL
+import io.openbeta.data.media.Image
+import io.openbeta.features.common.ImageTag
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+
+private val LocalActionHandler = compositionLocalOf<ImageViewerActionHandler> { object : ImageViewerActionHandler {} }
 
 @Serializable
 data class ImageViewerScreen(
@@ -51,24 +61,18 @@ data class ImageViewerScreen(
     }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    ImageViewerScreenScaffold(
-      viewState = viewState,
-      onBackClick = viewModel::onBackClick,
-    )
+    CompositionLocalProvider(LocalActionHandler provides viewModel) {
+      ImageViewerScreenScaffold(viewState = viewState)
+    }
   }
 }
 
 @Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-private fun ImageViewerScreenScaffold(
-  viewState: ImageViewerViewState,
-  onBackClick: () -> Unit,
-) = Scaffold(
+private fun ImageViewerScreenScaffold(viewState: ImageViewerViewState) = Scaffold(
   modifier = Modifier.background(Color.Black),
   topBar = {
-    TopAppBar(
-      onBackClick = { onBackClick() },
-    )
+    TopAppBar()
   },
 ) {
   when (viewState) {
@@ -79,27 +83,26 @@ private fun ImageViewerScreenScaffold(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar(onBackClick: () -> Unit) = TopAppBar(
+private fun TopAppBar() = TopAppBar(
   colors = TopAppBarDefaults.topAppBarColors(
     containerColor = Color.Transparent,
     navigationIconContentColor = Color.White,
   ),
   title = { },
-  navigationIcon = {
-    NavigationButton(
-      onClick = { onBackClick() },
-    )
-  },
+  navigationIcon = { BackButton() },
 )
 
 @Composable
-private fun NavigationButton(onClick: () -> Unit) = IconButton(
-  onClick = { onClick() },
-) {
-  Icon(
-    imageVector = Icons.AutoMirrored.Default.ArrowBack,
-    contentDescription = null,
-  )
+private fun BackButton() {
+  val actionHandler = LocalActionHandler.current
+  IconButton(
+    onClick = { actionHandler.onBackClick() },
+  ) {
+    Icon(
+      imageVector = Icons.AutoMirrored.Default.ArrowBack,
+      contentDescription = null,
+    )
+  }
 }
 
 @Composable
@@ -123,24 +126,54 @@ private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
       .fillMaxSize()
       .background(color = Color.Black),
   ) { page ->
+    val image = viewState.images[page]
     val painter = rememberAsyncImagePainter(
       model = ImageRequest.Builder(LocalPlatformContext.current)
-        .data(viewState.images[page].url)
+        .data(image.url)
         .size(ORIGINAL)
         .crossfade(true)
         .build(),
     )
 
-    if (painter.state.value is AsyncImagePainter.State.Loading) {
-      Loading()
-    } else {
-      Image(
-        painter = painter,
-        contentDescription = null,
-        contentScale = ContentScale.Fit,
-        modifier = Modifier
-          .fillMaxSize(),
-      )
+    Box(modifier = Modifier.fillMaxSize()) {
+      if (painter.state.value is AsyncImagePainter.State.Loading) {
+        Loading()
+      } else {
+        Image(
+          modifier = Modifier.fillMaxSize(),
+          painter = painter,
+          contentDescription = null,
+          contentScale = ContentScale.Fit,
+        )
+        Tags(
+          modifier = Modifier.align(Alignment.BottomStart),
+          username = image.username,
+          tags = image.tags,
+        )
+      }
     }
+  }
+}
+
+@Composable
+private fun Tags(
+  modifier: Modifier = Modifier,
+  username: String,
+  tags: List<Image.Tag>,
+) = Column(
+  modifier = modifier
+    .systemBarsPadding()
+    .padding(16.dp),
+) {
+  val actionHandler = LocalActionHandler.current
+  ImageTag(
+    name = username,
+    onClick = { actionHandler.onUsernameClick(username) },
+  )
+  for (tag in tags) {
+    ImageTag(
+      name = tag.name,
+      onClick = { actionHandler.onTagClick(tag) },
+    )
   }
 }

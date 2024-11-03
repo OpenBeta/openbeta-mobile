@@ -17,6 +17,7 @@ import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.flatMap
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -233,7 +234,9 @@ internal class AreaViewModel(
     // We can't pass a list of objects to the image screen, so we need to write the images to the database that the
     // image viewer screen can then retrieve using the image url.
     viewModelScope.launch {
-      imageRepository.putImages(area.images)
+      // Clear any existing images out to avoid the cache growing too large as you visit different areas.
+      imageRepository.deleteAllImages()
+        .flatMap { imageRepository.putImages(area.images) }
         .onSuccess { onSaveImagesSuccess(index) }
         .onFailure { onSaveImagesFailure() }
     }

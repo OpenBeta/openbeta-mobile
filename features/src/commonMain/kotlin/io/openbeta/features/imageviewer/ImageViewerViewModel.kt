@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageRepository
+import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.imageviewer.ImageViewerViewState.Content
 import io.openbeta.features.imageviewer.ImageViewerViewState.Loading
 import io.openbeta.navigation.Navigator
@@ -23,7 +25,7 @@ internal class ImageViewerViewModel(
   private val imageRepository: ImageRepository,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
-) : ViewModel() {
+) : ViewModel(), ImageViewerActionHandler {
 
   private val _viewState = MutableStateFlow<ImageViewerViewState>(Loading)
   val viewState = _viewState.asStateFlow()
@@ -50,14 +52,29 @@ internal class ImageViewerViewModel(
     navigator.popBackStack()
   }
 
-  fun onBackClick() {
+  override fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  override fun onCleared() {
-    super.onCleared()
+  override fun onTagClick(tag: Image.Tag) {
+    val screen = if (tag.type == Image.Tag.Type.Area) {
+      AreaScreen(
+        id = tag.targetId,
+        name = tag.name,
+        // Tags do not have path data right now
+        path = emptyList(),
+      )
+    } else {
+      ClimbScreen(
+        id = tag.targetId,
+        name = tag.name,
+        // Tags do not have path data right now
+        path = emptyList(),
+      )
+    }
+    viewModelScope.launch { navigator.navigate(screen) }
+  }
 
-    // Delete all the images to prevent the db from growing larger and larger as you visit more areas.
-    viewModelScope.launch { imageRepository.deleteAllImages() }
+  override fun onUsernameClick(username: String) {
   }
 }
