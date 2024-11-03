@@ -1,0 +1,47 @@
+package io.openbeta.features.common
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+
+@Composable
+internal fun ImageTag(
+  modifier: Modifier = Modifier,
+  name: String,
+  icon: ImageVector? = null,
+  onClick: () -> Unit,
+) = FilterChip(
+  modifier = modifier,
+  selected = true,
+  label = {
+    Text(
+      text = name,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      color = MaterialTheme.colorScheme.onSecondaryContainer
+        .copy(alpha = 0.75f),
+    )
+  },
+  onClick = { onClick() },
+  leadingIcon = {
+    Icon(
+      imageVector = icon ?: Icons.Outlined.Sell,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.onSecondaryContainer
+        .copy(alpha = 0.75f),
+    )
+  },
+  colors = FilterChipDefaults.filterChipColors()
+    .copy(
+      selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer
+        .copy(alpha = 0.65f),
+    ),
+)
