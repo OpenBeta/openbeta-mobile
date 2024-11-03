@@ -28,7 +28,7 @@ internal class ImageViewerViewModel(
   private val snackbarManager: SnackbarManager,
 ) : ViewModel(), ImageViewerActionHandler {
 
-  private val _viewState = MutableStateFlow<ImageViewerViewState>(Loading)
+  private val _viewState = MutableStateFlow<ImageViewerViewState>(Loading())
   val viewState = _viewState.asStateFlow()
 
   init {
@@ -79,5 +79,11 @@ internal class ImageViewerViewModel(
   override fun onUsernameClick(username: String) {
     val screen = ProfileScreen(username = username)
     viewModelScope.launch { navigator.navigate(screen) }
+  }
+
+  override fun onScreenClick() = _viewState.update {
+    (it as Content).copy(
+      uiVisible = !it.uiVisible,
+    )
   }
 }

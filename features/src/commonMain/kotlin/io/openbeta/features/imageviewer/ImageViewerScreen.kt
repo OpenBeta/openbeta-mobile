@@ -1,6 +1,10 @@
 package io.openbeta.features.imageviewer
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,25 +80,31 @@ data class ImageViewerScreen(
 @Composable
 private fun ImageViewerScreenScaffold(viewState: ImageViewerViewState) = Scaffold(
   modifier = Modifier.background(Color.Black),
-  topBar = {
-    TopAppBar()
-  },
+  topBar = { TopAppBar(viewState = viewState) },
 ) {
   when (viewState) {
-    ImageViewerViewState.Loading -> Loading()
+    is ImageViewerViewState.Loading -> Loading()
     is ImageViewerViewState.Content -> ImageViewerScreenContent(viewState = viewState)
   }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar() = TopAppBar(
+private fun TopAppBar(viewState: ImageViewerViewState) = TopAppBar(
   colors = TopAppBarDefaults.topAppBarColors(
     containerColor = Color.Transparent,
     navigationIconContentColor = Color.White,
   ),
   title = { },
-  navigationIcon = { BackButton() },
+  navigationIcon = {
+    AnimatedVisibility(
+      visible = viewState.uiVisible,
+      enter = fadeIn(),
+      exit = fadeOut(),
+    ) {
+      BackButton()
+    }
+  },
 )
 
 @Composable
@@ -124,6 +134,7 @@ private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
     initialPage = viewState.index,
     pageCount = { viewState.images.size },
   )
+  val actionHandler = LocalActionHandler.current
 
   HorizontalPager(
     state = pagerState,
@@ -134,7 +145,11 @@ private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
     val image = viewState.images[page]
 
     Box(
-      modifier = Modifier.fillMaxSize(),
+      modifier = Modifier.fillMaxSize()
+        .clickable(
+          interactionSource = null,
+          indication = null,
+        ) { actionHandler.onScreenClick() },
       contentAlignment = Alignment.Center,
     ) {
       SubcomposeAsyncImage(
@@ -157,11 +172,17 @@ private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
         contentDescription = null,
         contentScale = ContentScale.Fit,
       )
-      Tags(
+      AnimatedVisibility(
         modifier = Modifier.align(Alignment.BottomStart),
-        username = image.username,
-        tags = image.tags,
-      )
+        visible = viewState.uiVisible,
+        enter = fadeIn(),
+        exit = fadeOut(),
+      ) {
+        Tags(
+          username = image.username,
+          tags = image.tags,
+        )
+      }
     }
   }
 }
