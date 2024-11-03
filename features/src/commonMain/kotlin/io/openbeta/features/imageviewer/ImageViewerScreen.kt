@@ -1,16 +1,17 @@
 package io.openbeta.features.imageviewer
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,13 +30,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImagePainter
+import co.touchlab.kermit.Logger
 import coil3.compose.LocalPlatformContext
-import coil3.compose.rememberAsyncImagePainter
+import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Size.Companion.ORIGINAL
 import io.openbeta.data.media.Image
+import io.openbeta.features.common.ImagePlaceholder
 import io.openbeta.features.common.ImageTag
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
@@ -43,6 +45,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 private val LocalActionHandler = compositionLocalOf<ImageViewerActionHandler> { object : ImageViewerActionHandler {} }
+
+private val log = Logger.withTag("ImageViewerScreen")
 
 @Serializable
 data class ImageViewerScreen(
@@ -128,30 +132,36 @@ private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
       .background(color = Color.Black),
   ) { page ->
     val image = viewState.images[page]
-    val painter = rememberAsyncImagePainter(
-      model = ImageRequest.Builder(LocalPlatformContext.current)
-        .data(image.url)
-        .size(ORIGINAL)
-        .crossfade(true)
-        .build(),
-    )
 
-    Box(modifier = Modifier.fillMaxSize()) {
-      if (painter.state.value is AsyncImagePainter.State.Loading) {
-        Loading()
-      } else {
-        Image(
-          modifier = Modifier.fillMaxSize(),
-          painter = painter,
-          contentDescription = null,
-          contentScale = ContentScale.Fit,
-        )
-        Tags(
-          modifier = Modifier.align(Alignment.BottomStart),
-          username = image.username,
-          tags = image.tags,
-        )
-      }
+    Box(
+      modifier = Modifier.fillMaxSize(),
+      contentAlignment = Alignment.Center,
+    ) {
+      SubcomposeAsyncImage(
+        modifier = Modifier.fillMaxWidth(),
+        loading = { Loading() },
+        error = { ImagePlaceholder(icon = Icons.Default.BrokenImage) },
+        model = ImageRequest.Builder(LocalPlatformContext.current)
+          .data(image.url)
+          .size(ORIGINAL)
+          .crossfade(true)
+          .build(),
+        onLoading = { onImageLoading(image.url) },
+        onSuccess = { onImageLoadingSuccess(image.url) },
+        onError = {
+          onImageLoadingError(
+            url = image.url,
+            error = it.result.throwable,
+          )
+        },
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+      )
+      Tags(
+        modifier = Modifier.align(Alignment.BottomStart),
+        username = image.username,
+        tags = image.tags,
+      )
     }
   }
 }
@@ -179,3 +189,12 @@ private fun Tags(
     )
   }
 }
+
+private fun onImageLoading(url: String) = log.d { "Loading image $url" }
+
+private fun onImageLoadingSuccess(url: String) = log.d { "Done loading image $url" }
+
+private fun onImageLoadingError(
+  url: String,
+  error: Throwable,
+) = log.e(error) { "Error loading image $url" }
