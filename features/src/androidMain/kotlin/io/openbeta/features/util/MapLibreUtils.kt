@@ -109,7 +109,7 @@ internal fun MapLibreMap.addOnFeatureClickListener(
     latLng = latLng,
     layerId = layerId,
   )?.let { feature ->
-    val json = feature.properties()?.toString() ?: ""
+    val json = feature.properties()?.toString().orEmpty()
     onClick(feature.latLng, json)
 
     return@addOnMapClickListener true
