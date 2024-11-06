@@ -65,6 +65,8 @@ dependencies {
   debugImplementation(libs.leakcanary)
 }
 
-tasks.named("assembleRelease") {
-  finalizedBy("uploadCrashlyticsSymbolFileRelease")
+afterEvaluate {
+  tasks.named("assembleRelease").configure {
+    finalizedBy("uploadCrashlyticsSymbolFileRelease")
+  }
 }
