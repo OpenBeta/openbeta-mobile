@@ -1,7 +1,7 @@
 package io.openbeta.features.common
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 
 @Composable
@@ -12,8 +12,9 @@ internal expect fun MapView(
   onAreaClicked: (String) -> Unit = { },
 )
 
-@Stable
+@Immutable
 internal data class MapStyle(
+  val styleUrl: String,
   val labelColor: Int,
   val labelTextSize: Float,
   val labelHaloColor: Int,

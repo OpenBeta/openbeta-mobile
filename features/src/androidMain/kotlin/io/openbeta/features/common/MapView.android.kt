@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -70,8 +69,6 @@ internal actual fun MapView(
   var isInitialRender by rememberSaveable { mutableStateOf(true) }
   // We only want to center on the users location once. If we navigate away and back, don't move the camera.
   var shouldCenterOnLocation by rememberSaveable { mutableStateOf(true) }
-  // This prevents unnecessary resetting of style and layers every recomposition.
-  var isMapViewInitialized by remember(mapStyle) { mutableStateOf(false) }
 
   AndroidView(
     modifier = modifier,
@@ -79,10 +76,7 @@ internal actual fun MapView(
     update = {
       coroutineScope.launch {
         val map = it.awaitMap()
-        if (!isMapViewInitialized) {
-          map.initialize(mapStyle)
-          isMapViewInitialized = true
-        }
+        map.initialize(mapStyle)
 
         if (isInitialRender) {
           map.setDefaultCameraPosition()
@@ -146,7 +140,7 @@ private suspend fun MapLibreMap.initialize(mapStyle: MapStyle) = suspendCancella
     isAttributionEnabled = false
   }
 
-  setStyle(STYLE_URL) { style ->
+  setStyle(mapStyle.styleUrl) { style ->
     style.addSource(cragTileSet)
     style.addLayer(cragSymbolLayer)
 
