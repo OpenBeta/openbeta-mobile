@@ -53,8 +53,8 @@
   <string name="common_urls_open_beta_area">https://openbeta.io/area/%1$s</string>
   <string name="common_urls_open_beta_climb">https://openbeta.io/climbs/%1$s</string>
   <string name="common_urls_open_beta_no_scheme">openbeta.io</string>
-  <string name="common_urls_privacy_policy"></string>
-  <string name="common_urls_terms_of_use"></string>
+  <string name="common_urls_privacy_policy">https://openbeta.io/privacy.html</string>
+  <string name="common_urls_terms_of_use">https://openbeta.io/tos</string>
 
   <plurals name="crag_map_climbs_header">
     <item quantity="one">%1$d Climb</item>
