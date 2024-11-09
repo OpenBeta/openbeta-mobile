@@ -30,6 +30,15 @@ sealed class NavEvent {
   ) : NavEvent()
 
   /**
+   * Navigation event for showing a modal [BottomSheet] on top of existing content.
+   *
+   * @param bottomSheet The [BottomSheet] to be shown.
+   */
+  data class ShowBottomSheet(
+    val bottomSheet: BottomSheet,
+  ) : NavEvent()
+
+  /**
    * Navigation event for popping [Screen]s off the back stack. By default this will only pop the last [Screen] off the
    * backstack unless [popUpTo] is specified.
    *

@@ -56,6 +56,18 @@ class Navigator {
   }
 
   /**
+   * Shows a modal [BottomSheet] on top of existing content.
+   *
+   * @param bottomSheet The [BottomSheet] to show.
+   */
+  suspend fun showBottomSheet(bottomSheet: BottomSheet) {
+    log.d("Showing $bottomSheet")
+
+    val navEvent = NavEvent.ShowBottomSheet(bottomSheet)
+    _navEvents.emit(navEvent)
+  }
+
+  /**
    * Pops [Screen]s off the backstack. By default this will only pop the last [Screen] off the backstack unless
    * [popUpTo] is specified.
    *

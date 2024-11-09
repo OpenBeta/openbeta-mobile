@@ -34,6 +34,7 @@ kotlin {
 
       api(compose.runtime)
       api(libs.androidx.navigation.compose)
+      api(libs.androidx.material.navigation)
       api(libs.koin.compose)
       api(libs.kermit.crashlytics)
       api(libs.koin.core)
