@@ -38,20 +38,13 @@ class Navigator {
   }
 
   /**
-   * Shows a modal [Dialog] on top of existing content with the given [navOptions].
+   * Shows a modal [Dialog] on top of existing content.
    *
    * @param dialog The [Dialog] to show.
-   * @param builder [NavOptionsBuilder] dsl to include [NavOptions] when showing [dialog].
    */
-  suspend fun showDialog(
-    dialog: Dialog,
-    builder: NavOptionsBuilder.() -> Unit = { },
-  ) {
+  suspend fun showDialog(dialog: Dialog) {
     log.d("Navigating to $dialog")
-    val navEvent = ShowDialog(
-      dialog = dialog,
-      navOptions(builder),
-    )
+    val navEvent = ShowDialog(dialog)
     _navEvents.emit(navEvent)
   }
 

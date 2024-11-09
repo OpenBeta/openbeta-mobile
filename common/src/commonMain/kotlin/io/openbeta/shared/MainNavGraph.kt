@@ -154,14 +154,8 @@ internal fun MainNavGraph(
           screen = event.screen,
           navOptions = event.navOptions,
         )
-
-        is NavEvent.ShowDialog -> navController.showDialog(
-          dialog = event.dialog,
-          navOptions = event.navOptions,
-        )
-
+        is NavEvent.ShowDialog -> navController.showDialog(dialog = event.dialog)
         is NavEvent.ShowBottomSheet -> navController.showBottomSheet(event.bottomSheet)
-
         is NavEvent.PopBackstack -> event.popUpTo?.let {
           navController.popBackStack(
             route = it,

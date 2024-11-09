@@ -19,15 +19,11 @@ sealed interface NavEvent {
   ) : NavEvent
 
   /**
-   * Navigation event for showing a modal [Dialog] on top of existing content with the given [navOptions].
+   * Navigation event for showing a modal [Dialog] on top of existing content.
    *
    * @param dialog The [Dialog] to be shown.
-   * @param navOptions Options to include when showing [dialog].
    */
-  data class ShowDialog(
-    val dialog: Dialog,
-    val navOptions: NavOptions? = null,
-  ) : NavEvent
+  data class ShowDialog(val dialog: Dialog) : NavEvent
 
   /**
    * Navigation event for showing a modal [BottomSheet] on top of existing content.

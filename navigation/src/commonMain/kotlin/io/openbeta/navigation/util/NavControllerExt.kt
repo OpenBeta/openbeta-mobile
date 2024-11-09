@@ -14,12 +14,6 @@ fun NavController.navigate(
   navOptions = navOptions,
 )
 
-fun NavController.showDialog(
-  dialog: Dialog,
-  navOptions: NavOptions? = null,
-) = navigate(
-  route = dialog,
-  navOptions = navOptions,
-)
+fun NavController.showDialog(dialog: Dialog) = navigate(route = dialog)
 
 fun NavController.showBottomSheet(bottomSheet: BottomSheet) = navigate(route = bottomSheet)
