@@ -1,5 +1,6 @@
 package io.openbeta.shared
 
+import androidx.compose.material.navigation.rememberBottomSheetNavigator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -8,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.navigation.compose.rememberNavController
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.ui.common.theme.OpenBetaTheme
@@ -34,7 +36,9 @@ fun App() = KoinContext {
     Scaffold(
       snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) {
-      MainNavGraph()
+      val bottomSheetNavigator = rememberBottomSheetNavigator()
+      val navController = rememberNavController(bottomSheetNavigator)
+      MainNavGraph(navController = navController)
     }
   }
 }

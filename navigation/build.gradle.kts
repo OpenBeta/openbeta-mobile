@@ -25,6 +25,7 @@ kotlin {
         api(compose.runtimeSaveable)
 
         api(libs.androidx.compose.viewmodel)
+        api(libs.androidx.material.navigation)
         api(libs.androidx.navigation.compose)
         api(libs.kotlin.stdlib)
         api(libs.kotlinx.coroutines.core)

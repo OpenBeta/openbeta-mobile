@@ -29,7 +29,8 @@ class Navigator {
     screen: Screen,
     builder: NavOptionsBuilder.() -> Unit = { },
   ) {
-    log.d("Navigating to $screen")
+    log.i { "Navigating to $screen" }
+
     val navEvent = Navigate(
       screen = screen,
       navOptions = navOptions(builder),
@@ -38,20 +39,26 @@ class Navigator {
   }
 
   /**
-   * Shows a modal [Dialog] on top of existing content with the given [navOptions].
+   * Shows a modal [Dialog] on top of existing content.
    *
    * @param dialog The [Dialog] to show.
-   * @param builder [NavOptionsBuilder] dsl to include [NavOptions] when showing [dialog].
    */
-  suspend fun showDialog(
-    dialog: Dialog,
-    builder: NavOptionsBuilder.() -> Unit = { },
-  ) {
-    log.d("Navigating to $dialog")
-    val navEvent = ShowDialog(
-      dialog = dialog,
-      navOptions(builder),
-    )
+  suspend fun showDialog(dialog: Dialog) {
+    log.i { "Showing $dialog" }
+
+    val navEvent = ShowDialog(dialog)
+    _navEvents.emit(navEvent)
+  }
+
+  /**
+   * Shows a modal [BottomSheet] on top of existing content.
+   *
+   * @param bottomSheet The [BottomSheet] to show.
+   */
+  suspend fun showBottomSheet(bottomSheet: BottomSheet) {
+    log.i { "Showing $bottomSheet" }
+
+    val navEvent = NavEvent.ShowBottomSheet(bottomSheet)
     _navEvents.emit(navEvent)
   }
 
@@ -66,7 +73,8 @@ class Navigator {
     popUpTo: Screen? = null,
     inclusive: Boolean = false,
   ) {
-    log.d("Popping back stack")
+    log.i { "Popping back stack" }
+
     val navEvent = PopBackstack(
       popUpTo = popUpTo,
       inclusive = inclusive,

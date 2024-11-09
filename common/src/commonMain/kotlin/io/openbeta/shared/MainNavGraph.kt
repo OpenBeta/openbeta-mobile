@@ -7,7 +7,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
-import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
@@ -22,6 +21,7 @@ import io.openbeta.features.signin.SignInScreen
 import io.openbeta.navigation.NavEvent
 import io.openbeta.navigation.Navigator
 import io.openbeta.navigation.util.navigate
+import io.openbeta.navigation.util.showBottomSheet
 import io.openbeta.navigation.util.showDialog
 import io.openbeta.ui.common.animation.fadeIn
 import io.openbeta.ui.common.animation.fadeOut
@@ -38,7 +38,7 @@ import org.koin.compose.koinInject
 @Composable
 internal fun MainNavGraph(
   navigator: Navigator = koinInject(),
-  navController: NavHostController = rememberNavController(),
+  navController: NavHostController,
 ) {
   NavHost(
     navController = navController,
@@ -154,12 +154,8 @@ internal fun MainNavGraph(
           screen = event.screen,
           navOptions = event.navOptions,
         )
-
-        is NavEvent.ShowDialog -> navController.showDialog(
-          dialog = event.dialog,
-          navOptions = event.navOptions,
-        )
-
+        is NavEvent.ShowDialog -> navController.showDialog(dialog = event.dialog)
+        is NavEvent.ShowBottomSheet -> navController.showBottomSheet(event.bottomSheet)
         is NavEvent.PopBackstack -> event.popUpTo?.let {
           navController.popBackStack(
             route = it,

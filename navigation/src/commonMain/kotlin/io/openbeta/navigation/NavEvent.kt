@@ -5,7 +5,7 @@ import androidx.navigation.NavOptions
 /**
  * Represents navigation events that can be emitted from [Navigator].
  */
-sealed class NavEvent {
+sealed interface NavEvent {
 
   /**
    * Navigation event for navigating to a [Screen] with the given [navOptions].
@@ -16,18 +16,23 @@ sealed class NavEvent {
   data class Navigate(
     val screen: Screen,
     val navOptions: NavOptions? = null,
-  ) : NavEvent()
+  ) : NavEvent
 
   /**
-   * Navigation event for showing a modal [Dialog] on top of existing content with the given [navOptions].
+   * Navigation event for showing a modal [Dialog] on top of existing content.
    *
    * @param dialog The [Dialog] to be shown.
-   * @param navOptions Options to include when showing [dialog].
    */
-  data class ShowDialog(
-    val dialog: Dialog,
-    val navOptions: NavOptions? = null,
-  ) : NavEvent()
+  data class ShowDialog(val dialog: Dialog) : NavEvent
+
+  /**
+   * Navigation event for showing a modal [BottomSheet] on top of existing content.
+   *
+   * @param bottomSheet The [BottomSheet] to be shown.
+   */
+  data class ShowBottomSheet(
+    val bottomSheet: BottomSheet,
+  ) : NavEvent
 
   /**
    * Navigation event for popping [Screen]s off the back stack. By default this will only pop the last [Screen] off the
@@ -39,5 +44,5 @@ sealed class NavEvent {
   data class PopBackstack(
     val popUpTo: Screen? = null,
     val inclusive: Boolean = false,
-  ) : NavEvent()
+  ) : NavEvent
 }
