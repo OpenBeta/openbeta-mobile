@@ -111,8 +111,8 @@ private val LocalActionHandler = compositionLocalOf<AreaScreenActionHandler> { o
 @Serializable
 data class AreaScreen(
   private val id: String,
-  private val name: String,
-  private val path: List<String>,
+  private val name: String = "",
+  private val path: List<String> = emptyList(),
 ) : Screen {
 
   @Composable

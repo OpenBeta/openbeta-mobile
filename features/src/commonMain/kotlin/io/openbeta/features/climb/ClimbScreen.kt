@@ -89,8 +89,8 @@ private val LocalActionHandler = compositionLocalOf<ClimbScreenActionHandler> { 
 @Serializable
 data class ClimbScreen(
   private val id: String,
-  private val name: String,
-  private val path: List<String>,
+  private val name: String = "",
+  private val path: List<String> = emptyList(),
 ) : Screen {
 
   @Composable
