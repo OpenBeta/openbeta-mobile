@@ -24,6 +24,7 @@ kotlin {
   sourceSets {
     commonMain.dependencies {
       api(project(":data"))
+      api(project(":deeplink"))
       api(project(":features"))
       api(project(":navigation"))
       api(project(":ui-common"))

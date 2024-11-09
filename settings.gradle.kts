@@ -33,6 +33,7 @@ include(
   ":data:auth:remote",
   ":data:local",
   ":data:remote",
+  ":deeplink",
   ":features",
   ":navigation",
   ":ui-common",
