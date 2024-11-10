@@ -14,6 +14,8 @@ internal class ClimbApolloDataSource(
 ) : ClimbRemoteDataSource {
 
   override suspend fun getClimb(id: String) = try {
+    log.i { "Fetching climb with id: $id" }
+
     val query = ClimbQuery(Optional.present(id))
     val response = apolloClient.query(query).execute().dataAssertNoErrors
 

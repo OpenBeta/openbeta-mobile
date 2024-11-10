@@ -14,6 +14,8 @@ internal class AreaApolloDataSource(
 ) : AreaRemoteDataSource {
 
   override suspend fun getArea(id: String) = try {
+    log.i { "Fetching area with id: $id" }
+
     val query = AreaQuery(Optional.present(id))
     val response = apolloClient.query(query)
       .execute()
