@@ -6,9 +6,11 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.media.ImageRepository
+import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.tick.TickDialog
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -35,6 +37,7 @@ internal class ClimbViewModel(
   private val climbRepository: ClimbRepository,
   private val bookmarkRepository: BookmarkRepository,
   private val imageRepository: ImageRepository,
+  private val userRepository: UserRepository,
   private val navigator: Navigator,
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
@@ -73,6 +76,7 @@ internal class ClimbViewModel(
     ClimbViewState.Content(
       climb,
       isBookmarked = isBookmarked,
+      userLoggedIn = userRepository.currentlyLoggedInUser.value != null,
     )
   }
 
@@ -92,6 +96,15 @@ internal class ClimbViewModel(
 
   override fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
+  }
+
+  override fun onTickClick() {
+    val climb = (viewState.value as? ClimbViewState.Content)?.climb ?: return
+    val dialog = TickDialog(
+      climbId = climb.id,
+      climbType = climb.types.first(),
+    )
+    viewModelScope.launch { navigator.showDialog(dialog) }
   }
 
   override fun onBookmarkClick() {

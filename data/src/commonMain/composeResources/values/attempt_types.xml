@@ -1,0 +1,7 @@
+<resources>
+    <string name="attempt_type_onsight">Onsight</string>
+    <string name="attempt_type_flash">Flash</string>
+    <string name="attempt_type_redpoint">Redpoint</string>
+    <string name="attempt_type_pinkpoint">Pinkpoint</string>
+    <string name="attempt_type_fell_hung">Fell/Hung</string>
+</resources>
