@@ -59,6 +59,7 @@ val localDataModule = module {
 
   single<OpenBetaDataBase> {
     get<RoomDatabase.Builder<OpenBetaDataBase>>()
+      .fallbackToDestructiveMigration(true)
       .fallbackToDestructiveMigrationOnDowngrade(true)
       .setDriver(get<SQLiteDriver>())
       .setQueryCoroutineContext(get<CoroutineContext>(IoContext))
