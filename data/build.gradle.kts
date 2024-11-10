@@ -34,6 +34,7 @@ kotlin {
       implementation(project(":data:auth:remote"))
       implementation(project(":util:coroutines"))
       implementation(libs.apollo.api)
+      implementation(compose.components.resources)
     }
   }
 }

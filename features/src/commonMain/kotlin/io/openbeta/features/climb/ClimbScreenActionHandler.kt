@@ -10,6 +10,8 @@ internal interface ClimbScreenActionHandler {
 
   fun onShowAllImagesClick() = Unit
 
+  fun onTickClick() = Unit
+
   fun onBookmarkClick() = Unit
 
   fun onShareClick() = Unit

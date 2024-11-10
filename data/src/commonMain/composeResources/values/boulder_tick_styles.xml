@@ -1,0 +1,5 @@
+<resources>
+  <string name="boulder_tick_style_flash">Flash</string>
+  <string name="boulder_tick_style_send">Send</string>
+  <string name="boulder_tick_style_attempt">Attempt</string>
+</resources>

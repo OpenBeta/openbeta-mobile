@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Share
@@ -248,6 +249,7 @@ internal fun Content(
     modifier = Modifier.wrapContentSize()
       .padding(top = 8.dp),
     isBookmarked = viewState.isBookmarked,
+    userLoggedIn = viewState.userLoggedIn,
   )
 
   Description(
@@ -350,6 +352,7 @@ private fun Path(
 private fun ButtonRow(
   modifier: Modifier,
   isBookmarked: Boolean,
+  userLoggedIn: Boolean,
 ) {
   val actionHandler = LocalActionHandler.current
   LazyRow(
@@ -359,6 +362,13 @@ private fun ButtonRow(
     ),
     horizontalArrangement = spacedBy(8.dp),
   ) {
+    if (userLoggedIn) {
+      item {
+        TickButton(
+          onClick = { actionHandler.onTickClick() },
+        )
+      }
+    }
     item {
       BookmarkButton(
         isBookmarked = isBookmarked,
@@ -372,6 +382,18 @@ private fun ButtonRow(
     }
   }
 }
+
+@Composable
+private fun TickButton(onClick: () -> Unit) = AssistChip(
+  onClick = { onClick() },
+  leadingIcon = {
+    Icon(
+      imageVector = Icons.AutoMirrored.Default.PlaylistAddCheck,
+      contentDescription = null,
+    )
+  },
+  label = { Text("Tick") },
+)
 
 @Composable
 private fun BookmarkButton(

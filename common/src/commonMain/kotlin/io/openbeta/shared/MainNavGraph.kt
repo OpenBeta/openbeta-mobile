@@ -18,6 +18,7 @@ import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.features.search.SearchScreen
 import io.openbeta.features.settings.SettingsScreen
 import io.openbeta.features.signin.SignInScreen
+import io.openbeta.features.tick.TickDialog
 import io.openbeta.navigation.NavEvent
 import io.openbeta.navigation.Navigator
 import io.openbeta.navigation.util.navigate
@@ -92,6 +93,10 @@ internal fun MainNavGraph(
     ) { backStackEntry ->
       val screen = backStackEntry.toRoute<ClimbScreen>()
       screen.Content()
+    }
+    dialog<TickDialog> { backStackEntry ->
+      val dialog = backStackEntry.toRoute<TickDialog>()
+      dialog.Content()
     }
     composable<ImageViewerScreen>(
       enterTransition = { scaleAndFadeIn() },
