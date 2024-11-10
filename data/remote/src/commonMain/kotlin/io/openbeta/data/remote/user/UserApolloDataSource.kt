@@ -14,6 +14,8 @@ internal class UserApolloDataSource(
 ) : UserRemoteDataSource {
 
   override suspend fun getUserById(id: String) = try {
+    log.i { "Fetching user with id: $id" }
+
     val query = UserQuery(id)
     val response = apolloClient.query(query).execute().dataAssertNoErrors
 
@@ -35,6 +37,8 @@ internal class UserApolloDataSource(
   }
 
   override suspend fun getUserByUsername(username: String) = try {
+    log.i { "Fetching user with username: $username" }
+
     val query = UserByUsernameQuery(username)
     val response = apolloClient.query(query).execute().dataAssertNoErrors
 
