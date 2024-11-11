@@ -36,6 +36,7 @@ private fun ClimbScreenPreview() = OpenBetaTheme {
         viewState = ClimbViewState.Content(
           climb = fakeClimbs[0],
           isBookmarked = false,
+          userLoggedIn = true,
         ),
       )
     }
