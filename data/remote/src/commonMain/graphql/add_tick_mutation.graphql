@@ -1,0 +1,7 @@
+mutation AddTickMutation($climbId: String!, $userId: String!, $name: String!, $grade: String!, $dateClimbed: Date!, $style: String!, $notes: String!, $attemptType: String!) {
+  addTick(
+    input: {name: $name, climbId: $climbId, userId: $userId, dateClimbed: $dateClimbed, grade: $grade, source: OB, style: $style, notes: $notes, attemptType: $attemptType}
+  ) {
+    _id
+  }
+}

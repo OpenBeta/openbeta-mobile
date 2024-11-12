@@ -9,6 +9,8 @@ import io.openbeta.data.remote.climb.ClimbApolloDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.search.DefaultSearchDataSource
 import io.openbeta.data.remote.search.SearchDataSource
+import io.openbeta.data.remote.tick.TickApolloDataSource
+import io.openbeta.data.remote.tick.TickRemoteDataSource
 import io.openbeta.data.remote.user.IdTokenParser
 import io.openbeta.data.remote.user.UserApolloDataSource
 import io.openbeta.data.remote.user.UserRemoteDataSource
@@ -44,6 +46,8 @@ val remoteDataModule = module {
   singleOf(::ClimbApolloDataSource) bind ClimbRemoteDataSource::class
 
   singleOf(::UserApolloDataSource) bind UserRemoteDataSource::class
+
+  singleOf(::TickApolloDataSource) bind TickRemoteDataSource::class
 
   singleOf(::IdTokenParser)
 }

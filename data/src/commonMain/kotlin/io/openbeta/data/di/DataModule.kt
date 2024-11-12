@@ -26,6 +26,7 @@ import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.di.remoteDataModule
 import io.openbeta.data.remote.search.SearchDataSource
+import io.openbeta.data.remote.tick.TickRemoteDataSource
 import io.openbeta.data.remote.user.IdTokenParser
 import io.openbeta.data.remote.user.UserRemoteDataSource
 import io.openbeta.data.search.DefaultSearchHistoryRepository
@@ -34,6 +35,8 @@ import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchService
 import io.openbeta.data.settings.DefaultSettingsRepository
 import io.openbeta.data.settings.SettingsRepository
+import io.openbeta.data.tick.DefaultTickRepository
+import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.user.DefaultUserRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.data.user.UserUpdater
@@ -120,6 +123,14 @@ val dataModule = module {
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind ImageRepository::class
+
+  single {
+    DefaultTickRepository(
+      userRepository = get<UserRepository>(),
+      remoteDataSource = get<TickRemoteDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  } bind TickRepository::class
 
   single<UserUpdater>(
     createdAtStart = true,

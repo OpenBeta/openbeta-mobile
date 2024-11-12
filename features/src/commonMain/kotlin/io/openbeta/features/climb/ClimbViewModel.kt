@@ -102,6 +102,8 @@ internal class ClimbViewModel(
     val climb = (viewState.value as? ClimbViewState.Content)?.climb ?: return
     val dialog = TickDialog(
       climbId = climb.id,
+      climbName = climb.name,
+      climbGrade = climb.grade,
       climbType = climb.types.first(),
     )
     viewModelScope.launch { navigator.showDialog(dialog) }
