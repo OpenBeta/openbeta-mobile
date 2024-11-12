@@ -24,7 +24,7 @@ import kotlin.coroutines.CoroutineContext
 
 val remoteAuthModule = module {
 
-  single<String>(Auth0Host) { BuildKonfig.AUTH0_HOST }
+  single<String>(Auth0Host) { BuildKonfig.AUTH_HOST }
 
   single<HttpClient>(Auth0) {
     HttpClient {
