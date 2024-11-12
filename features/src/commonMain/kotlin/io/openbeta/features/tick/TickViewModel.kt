@@ -6,19 +6,31 @@ import io.openbeta.data.climb.Type
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.BoulderingStyles
 import io.openbeta.data.tick.RopedStyles
+import io.openbeta.data.tick.Tick
+import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.navigation.Navigator
+import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.date.toLong
 import io.openbeta.util.common.date.today
+import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.onFailure
+import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.common_generic_error_message
+import openbeta.features.generated.resources.common_network_error_message
+import openbeta.features.generated.resources.tick_dialog_recorded_success_message
 
 internal class TickViewModel(
-  args: TickArgs,
+  private val args: TickArgs,
   private val navigator: Navigator,
+  private val tickRepository: TickRepository,
+  private val snackbarManager: SnackbarManager,
 ) : ViewModel(), TickActionHandler {
 
   private val _viewState = MutableStateFlow(
@@ -69,7 +81,45 @@ internal class TickViewModel(
   }
 
   override fun onSaveClick() {
-    viewModelScope.launch { navigator.popBackStack() }
+    _viewState.update {
+      it.copy(loading = true)
+    }
+    recordTick()
+  }
+
+  private fun recordTick() = viewModelScope.launch {
+    val tick = Tick(
+      climbId = args.climbId,
+      name = args.climbName,
+      dateClimbed = viewState.value.date,
+      grade = args.climbGrade,
+      style = viewState.value.selectedStyle,
+      attemptType = viewState.value.attemptType,
+      notes = viewState.value.notes,
+    )
+    tickRepository.addTick(tick)
+      .onSuccess { onRecordTickSuccess() }
+      .onFailure(::onRecordTickFailure)
+  }
+
+  private fun onRecordTickSuccess() = viewModelScope.launch {
+    snackbarManager.showSnackbar(Res.string.tick_dialog_recorded_success_message)
+    navigator.popBackStack()
+  }
+
+  private fun onRecordTickFailure(error: Error) {
+    _viewState.update {
+      it.copy(loading = false)
+    }
+    showSnackbarError(error)
+  }
+
+  private fun showSnackbarError(error: Error) = viewModelScope.launch {
+    if (error is Error.Network) {
+      snackbarManager.showSnackbar(Res.string.common_network_error_message)
+    } else {
+      snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+    }
   }
 
   override fun onDismiss() {

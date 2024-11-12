@@ -44,3 +44,22 @@ private fun TickDialogPreview() = OpenBetaTheme {
     )
   }
 }
+
+@PreviewLightDark
+@Composable
+private fun TickDialogLoadingPreview() = OpenBetaTheme {
+  Surface(modifier = Modifier.fillMaxSize()) {
+    TickDialogContent(
+      modifier = Modifier.padding(16.dp),
+      viewState = TickViewState(
+        date = 0L,
+        styles = RopedStyles.toImmutableList(),
+        selectedStyle = TickStyle.Lead,
+        attemptTypeVisible = true,
+        attemptType = AttemptType.FellHung,
+        notes = "Redpoint attempt, fell at the third bolt.",
+        loading = true,
+      ),
+    )
+  }
+}

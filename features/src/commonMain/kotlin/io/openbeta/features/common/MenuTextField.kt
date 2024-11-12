@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 internal fun MenuTextField(
   modifier: Modifier = Modifier,
   label: @Composable (() -> Unit),
+  enabled: Boolean = true,
   options: List<String>,
   selectedIndex: Int?,
   onSelectedIndexChange: (Int) -> Unit,
@@ -37,6 +38,7 @@ internal fun MenuTextField(
       value = selectedIndex?.let { options[it] } ?: "",
       onValueChange = { },
       readOnly = true,
+      enabled = enabled,
       label = label,
       trailingIcon = {
         ExposedDropdownMenuDefaults.TrailingIcon(

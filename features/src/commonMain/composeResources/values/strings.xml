@@ -110,12 +110,13 @@
   <string name="sign_in_screen_sign_in_button_label">Sign in</string>
   <string name="sign_in_screen_subtitle">Sign in to edit or tick climbs.</string>
 
-  <string name="tick_dialog_header">Add tick</string>
+  <string name="tick_dialog_header">Record tick</string>
   <string name="tick_dialog_date_label">Date</string>
   <string name="tick_dialog_style_label">Style</string>
   <string name="tick_dialog_attempt_type_label">Attempt Type</string>
   <string name="tick_dialog_notes_label">Notes</string>
   <string name="tick_dialog_submit_button_label">Submit tick</string>
+  <string name="tick_dialog_recorded_success_message">Tick recorded!</string>
 
   <string-array name="climb_types">
     <item>Aid</item>

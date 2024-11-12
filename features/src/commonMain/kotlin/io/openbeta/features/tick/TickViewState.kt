@@ -14,4 +14,5 @@ internal data class TickViewState(
   val attemptTypeVisible: Boolean = false,
   val notes: String = "",
   val showingDatePicker: Boolean = false,
+  val loading: Boolean = false,
 )

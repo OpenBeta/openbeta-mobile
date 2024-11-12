@@ -1,0 +1,22 @@
+package io.openbeta.data.tick
+
+import io.openbeta.data.remote.tick.TickRemoteDataSource
+import io.openbeta.data.user.User
+import io.openbeta.data.user.UserRepository
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
+
+internal class DefaultTickRepository(
+  private val userRepository: UserRepository,
+  private val remoteDataSource: TickRemoteDataSource,
+  private val coroutineContext: CoroutineContext,
+) : TickRepository {
+
+  private val currentlyLoggedInUser: User
+    get() = checkNotNull(userRepository.currentlyLoggedInUser.value)
+
+  override suspend fun addTick(tick: Tick) = withContext(coroutineContext) {
+    val remoteTick = tick.toRemoteModel(userId = currentlyLoggedInUser.id)
+    remoteDataSource.addTick(remoteTick)
+  }
+}
