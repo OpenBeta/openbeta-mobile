@@ -3,6 +3,7 @@ package io.openbeta.features.climb
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.media.ImageRepository
+import io.openbeta.data.user.UserRepository
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -18,6 +19,7 @@ internal val climbModule = module {
       climbRepository = get<ClimbRepository>(),
       bookmarkRepository = get<BookmarkRepository>(),
       imageRepository = get<ImageRepository>(),
+      userRepository = get<UserRepository>(),
       mapLauncher = get<MapLauncher>(),
       shareLauncher = get<ShareLauncher>(),
       navigator = get<Navigator>(),
