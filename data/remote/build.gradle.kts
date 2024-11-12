@@ -72,6 +72,20 @@ buildkonfig {
       value = properties.getProperty("TYPE_SENSE_HOST"),
     )
   }
+  defaultConfigs("stage") {
+    buildConfigField(
+      type = STRING,
+      name = "API_HOST",
+      value = "https://stg-api.openbeta.io/",
+    )
+  }
+  defaultConfigs("prod") {
+    buildConfigField(
+      type = STRING,
+      name = "API_HOST",
+      value = "https://api.openbeta.io/",
+    )
+  }
 }
 
 apollo {

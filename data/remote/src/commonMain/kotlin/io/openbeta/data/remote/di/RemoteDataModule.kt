@@ -2,6 +2,7 @@ package io.openbeta.data.remote.di
 
 import com.apollographql.apollo.ApolloClient
 import io.openbeta.data.auth.authModule
+import io.openbeta.data.remote.BuildKonfig
 import io.openbeta.data.remote.area.AreaApolloDataSource
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbApolloDataSource
@@ -23,8 +24,6 @@ val remoteDataModule = module {
     authModule,
   )
 
-  single<String>(OpenBetaHost) { "https://api.openbeta.io/" }
-
   single<Json> {
     Json {
       isLenient = true
@@ -34,7 +33,7 @@ val remoteDataModule = module {
 
   single<ApolloClient> {
     ApolloClient.Builder()
-      .serverUrl(get<String>(OpenBetaHost))
+      .serverUrl(BuildKonfig.API_HOST)
       .build()
   }
 

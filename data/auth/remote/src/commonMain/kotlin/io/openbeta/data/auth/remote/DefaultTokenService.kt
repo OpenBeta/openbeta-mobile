@@ -23,10 +23,12 @@ internal class DefaultTokenService(
       logger = logger,
       name = "Get Token",
     ) {
-      tokenApi.getToken(
+      val request = TokenRequest(
         username = username,
         password = password,
-      ).toToken()
+      )
+      tokenApi.getToken(body = request)
+        .toToken()
         .also { saveToken(it) }
     }
   }
@@ -39,7 +41,8 @@ internal class DefaultTokenService(
       logger = logger,
       name = "Refresh Token",
     ) {
-      tokenApi.refreshToken(refreshToken = refreshToken)
+      val request = RefreshRequest(refreshToken = refreshToken)
+      tokenApi.refreshToken(body = request)
         .toToken()
         .also { saveToken(it) }
     }

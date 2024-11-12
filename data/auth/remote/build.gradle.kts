@@ -39,30 +39,33 @@ kotlin {
 
 buildkonfig {
   packageName = "io.openbeta.data.auth.remote"
+  defaultConfigs { }
 
-  defaultConfigs {
-    val localPropertiesFile = project.rootProject.file("local.properties")
-    val properties = Properties()
-    properties.load(localPropertiesFile.inputStream())
+  val localPropertiesFile = project.rootProject.file("local.properties")
+  val properties = Properties()
+  properties.load(localPropertiesFile.inputStream())
+  defaultConfigs("stage") {
     buildConfigField(
       type = STRING,
-      name = "AUTH0_HOST",
-      value = "https://dev-fmjy7n5n.us.auth0.com/",
+      name = "AUTH_HOST",
+      value = "https://stg.openbeta.io/",
     )
     buildConfigField(
       type = STRING,
-      name = "AUTH0_CLIENT_ID",
-      value = properties.getProperty("AUTH0_CLIENT_ID"),
+      name = "AUTH_SECRET",
+      value = properties.getProperty("AUTH_STAGE_SECRET"),
+    )
+  }
+  defaultConfigs("prod") {
+    buildConfigField(
+      type = STRING,
+      name = "AUTH_HOST",
+      value = "https://openbeta.io/",
     )
     buildConfigField(
       type = STRING,
-      name = "AUTH0_CLIENT_SECRET",
-      value = properties.getProperty("AUTH0_CLIENT_SECRET"),
-    )
-    buildConfigField(
-      type = STRING,
-      name = "AUTH0_AUDIENCE",
-      value = "https://api.openbeta.io",
+      name = "AUTH_SECRET",
+      value = properties.getProperty("AUTH_PROD_SECRET"),
     )
   }
 }
