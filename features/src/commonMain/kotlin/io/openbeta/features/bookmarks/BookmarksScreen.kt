@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Bookmarks
@@ -80,7 +82,16 @@ class BookmarksScreen : Screen {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BookmarksScaffold(viewState: BookmarksViewState) {
-  val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+  val lazyListState = rememberLazyListState()
+  val topAppBarState = rememberTopAppBarState()
+  val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
+    state = topAppBarState,
+    canScroll = {
+      topAppBarState.collapsedFraction > 0 ||
+        lazyListState.canScrollBackward ||
+        lazyListState.canScrollForward
+    },
+  )
 
   Scaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -95,6 +106,7 @@ internal fun BookmarksScaffold(viewState: BookmarksViewState) {
       is BookmarksViewState.Content -> BookmarksScreenContent(
         modifier = Modifier.fillMaxSize()
           .padding(paddingValues),
+        lazyListState = lazyListState,
         viewState = viewState,
       )
 
@@ -127,10 +139,12 @@ private fun BackButton() {
 @Composable
 private fun BookmarksScreenContent(
   modifier: Modifier = Modifier,
+  lazyListState: LazyListState,
   viewState: BookmarksViewState.Content,
 ) = LazyColumn(
   modifier = modifier
     .fillMaxSize(),
+  state = lazyListState,
   contentPadding = PaddingValues(bottom = 16.dp),
 ) {
   if (viewState.areaBookmarks.isEmpty() && viewState.climbBookmarks.isEmpty()) {
