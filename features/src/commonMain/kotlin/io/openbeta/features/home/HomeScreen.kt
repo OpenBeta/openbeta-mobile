@@ -66,6 +66,8 @@ import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.CragMap
 import io.openbeta.features.common.ErrorPlaceholder
+import io.openbeta.features.navdrawer.NavDrawer
+import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res

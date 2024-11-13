@@ -1,4 +1,4 @@
-package io.openbeta.features.home
+package io.openbeta.features.navdrawer
 
 internal interface NavDrawerActionHandler {
 

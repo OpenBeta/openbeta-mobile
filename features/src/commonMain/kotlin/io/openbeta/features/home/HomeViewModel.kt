@@ -19,6 +19,7 @@ import io.openbeta.features.home.HomeViewState.NetworkError
 import io.openbeta.features.home.HomeViewState.ShowingHistory
 import io.openbeta.features.home.HomeViewState.ShowingResults
 import io.openbeta.features.home.HomeViewState.UnknownError
+import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.features.settings.SettingsScreen
 import io.openbeta.features.signin.SignInScreen

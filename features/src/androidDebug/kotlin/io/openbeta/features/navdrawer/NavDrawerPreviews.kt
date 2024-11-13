@@ -1,8 +1,9 @@
-package io.openbeta.features.home
+package io.openbeta.features.navdrawer
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.openbeta.data.user.User
+import io.openbeta.features.home.HomeActionHandler
 import io.openbeta.ui.common.theme.OpenBetaTheme
 
 @PreviewLightDark

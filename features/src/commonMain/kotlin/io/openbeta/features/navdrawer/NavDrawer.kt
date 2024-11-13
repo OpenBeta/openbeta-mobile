@@ -1,4 +1,4 @@
-package io.openbeta.features.home
+package io.openbeta.features.navdrawer
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy

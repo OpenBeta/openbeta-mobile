@@ -1,5 +1,7 @@
 package io.openbeta.features.home
 
+import io.openbeta.features.navdrawer.NavDrawerActionHandler
+
 internal interface HomeActionHandler : NavDrawerActionHandler {
 
   fun onMenuClick() = Unit

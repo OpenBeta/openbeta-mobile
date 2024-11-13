@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
+import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.collections.immutable.persistentListOf
 
