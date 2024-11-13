@@ -1,6 +1,6 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
-internal interface SearchScreenActionHandler : SearchScreenNavDrawerActionHandler {
+internal interface HomeActionHandler : NavDrawerActionHandler {
 
   fun onMenuClick() = Unit
 

@@ -1,6 +1,6 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
-internal interface SearchScreenNavDrawerActionHandler {
+internal interface NavDrawerActionHandler {
 
   fun onBookmarksClick() = Unit
 

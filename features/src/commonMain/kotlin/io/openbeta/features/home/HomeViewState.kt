@@ -1,4 +1,4 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
 import androidx.compose.runtime.Immutable
 import io.openbeta.data.search.AreaSearchResult
@@ -7,7 +7,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
-internal sealed class SearchViewState {
+internal sealed class HomeViewState {
 
   abstract val searchExpanded: Boolean
   abstract val searchQuery: String
@@ -15,13 +15,13 @@ internal sealed class SearchViewState {
   abstract fun copy(
     newSearchQuery: String = this.searchQuery,
     newSearchExpanded: Boolean = this.searchExpanded,
-  ): SearchViewState
+  ): HomeViewState
 
   @Immutable
   data class Loading(
     override val searchExpanded: Boolean = false,
     override val searchQuery: String = "",
-  ) : SearchViewState() {
+  ) : HomeViewState() {
     override fun copy(
       newSearchQuery: String,
       newSearchExpanded: Boolean,
@@ -36,7 +36,7 @@ internal sealed class SearchViewState {
     override val searchExpanded: Boolean = false,
     override val searchQuery: String = "",
     val searchHistory: ImmutableList<String> = persistentListOf(),
-  ) : SearchViewState() {
+  ) : HomeViewState() {
     override fun copy(
       newSearchQuery: String,
       newSearchExpanded: Boolean,
@@ -54,7 +54,7 @@ internal sealed class SearchViewState {
     val climbSearchResults: ImmutableList<ClimbSearchResult> = persistentListOf(),
     val areaFilterSelected: Boolean = true,
     val climbFilterSelected: Boolean = true,
-  ) : SearchViewState() {
+  ) : HomeViewState() {
     val allFiltersSelected = areaFilterSelected && climbFilterSelected
 
     val noFiltersSelected = !areaFilterSelected && !climbFilterSelected
@@ -78,7 +78,7 @@ internal sealed class SearchViewState {
   data class NetworkError(
     override val searchExpanded: Boolean = false,
     override val searchQuery: String = "",
-  ) : SearchViewState() {
+  ) : HomeViewState() {
     override fun copy(
       newSearchQuery: String,
       newSearchExpanded: Boolean,
@@ -92,7 +92,7 @@ internal sealed class SearchViewState {
   data class UnknownError(
     override val searchExpanded: Boolean = false,
     override val searchQuery: String = "",
-  ) : SearchViewState() {
+  ) : HomeViewState() {
     override fun copy(
       newSearchQuery: String,
       newSearchExpanded: Boolean,

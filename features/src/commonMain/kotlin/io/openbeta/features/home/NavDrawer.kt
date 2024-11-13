@@ -1,4 +1,4 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
@@ -54,20 +54,20 @@ import openbeta.features.generated.resources.openbeta_logo
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-private val LocalActionHandler = compositionLocalOf<SearchScreenNavDrawerActionHandler> {
-  object : SearchScreenNavDrawerActionHandler {}
+private val LocalActionHandler = compositionLocalOf<NavDrawerActionHandler> {
+  object : NavDrawerActionHandler {}
 }
 
 @Composable
-internal fun SearchScreenNavDrawer(
-  actionHandler: SearchScreenNavDrawerActionHandler,
+internal fun NavDrawer(
+  actionHandler: NavDrawerActionHandler,
   viewState: NavDrawerViewState,
 ) = CompositionLocalProvider(LocalActionHandler provides actionHandler) {
-  SearchScreenNavDrawerContent(viewState = viewState)
+  NavDrawerContent(viewState = viewState)
 }
 
 @Composable
-private fun SearchScreenNavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
+private fun NavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
   val actionHandler = LocalActionHandler.current
 
   if (viewState.user == null) {

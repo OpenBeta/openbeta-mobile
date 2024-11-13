@@ -1,4 +1,4 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,15 +11,15 @@ import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.home.BottomSheetEvent.Hide
+import io.openbeta.features.home.BottomSheetEvent.Show
+import io.openbeta.features.home.NavDrawerEvent.Close
+import io.openbeta.features.home.NavDrawerEvent.Open
+import io.openbeta.features.home.HomeViewState.NetworkError
+import io.openbeta.features.home.HomeViewState.ShowingHistory
+import io.openbeta.features.home.HomeViewState.ShowingResults
+import io.openbeta.features.home.HomeViewState.UnknownError
 import io.openbeta.features.profile.ProfileScreen
-import io.openbeta.features.search.BottomSheetEvent.Hide
-import io.openbeta.features.search.BottomSheetEvent.Show
-import io.openbeta.features.search.NavDrawerEvent.Close
-import io.openbeta.features.search.NavDrawerEvent.Open
-import io.openbeta.features.search.SearchViewState.NetworkError
-import io.openbeta.features.search.SearchViewState.ShowingHistory
-import io.openbeta.features.search.SearchViewState.ShowingResults
-import io.openbeta.features.search.SearchViewState.UnknownError
 import io.openbeta.features.settings.SettingsScreen
 import io.openbeta.features.signin.SignInScreen
 import io.openbeta.navigation.Navigator
@@ -44,14 +44,14 @@ import kotlinx.coroutines.launch
 private const val SEARCH_DEBOUNCE_MS = 200L
 
 @OptIn(FlowPreview::class)
-internal class SearchViewModel(
+internal class HomeViewModel(
   private val searchService: SearchService,
   private val searchHistoryRepository: SearchHistoryRepository,
   private val navigator: Navigator,
   private val permissionsService: PermissionsService,
   private val cragMapAreaParser: CragMapAreaParser,
   private val userRepository: UserRepository,
-) : ViewModel(), SearchScreenActionHandler {
+) : ViewModel(), HomeActionHandler {
 
   private val currentUser: User?
     get() = userRepository.currentlyLoggedInUser.value
@@ -60,7 +60,7 @@ internal class SearchViewModel(
     get() = searchHistoryRepository.searchHistory.value
       .filter { it.isNotBlank() }
 
-  private val _viewState = MutableStateFlow<SearchViewState>(
+  private val _viewState = MutableStateFlow<HomeViewState>(
     ShowingHistory(
       searchHistory = currentSearchHistory.toImmutableList(),
     ),
@@ -266,7 +266,7 @@ internal class SearchViewModel(
 
   override fun onSearchHistoryEntryClick(entry: String) {
     _viewState.update {
-      SearchViewState.Loading(
+      HomeViewState.Loading(
         searchExpanded = it.searchExpanded,
         searchQuery = entry,
       )
@@ -276,7 +276,7 @@ internal class SearchViewModel(
 
   override fun onRetryClick() {
     _viewState.update {
-      SearchViewState.Loading(
+      HomeViewState.Loading(
         searchExpanded = it.searchExpanded,
         searchQuery = it.searchQuery,
       )

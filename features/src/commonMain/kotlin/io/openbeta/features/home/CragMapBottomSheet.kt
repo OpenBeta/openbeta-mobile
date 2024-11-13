@@ -1,4 +1,4 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column

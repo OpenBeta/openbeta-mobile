@@ -1,4 +1,4 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -81,15 +81,15 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 // This allows us to call functions on the viewmodel without adding lambda parameters to every Composable function
-private val LocalActionHandler = compositionLocalOf<SearchScreenActionHandler> { object : SearchScreenActionHandler {} }
+private val LocalActionHandler = compositionLocalOf<HomeActionHandler> { object : HomeActionHandler {} }
 
 @Serializable
-class SearchScreen : Screen {
+class HomeScreen : Screen {
 
   @OptIn(ExperimentalMaterial3Api::class)
   @Composable
   override fun Content() {
-    val viewModel = koinViewModel<SearchViewModel>()
+    val viewModel = koinViewModel<HomeViewModel>()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
     val navDrawerViewState by viewModel.navDrawerViewState.collectAsStateWithLifecycle()
@@ -125,7 +125,7 @@ class SearchScreen : Screen {
     }
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      SearchScreenContent(
+      HomeScreenContent(
         navDrawerState = navDrawerState,
         bottomSheetScaffoldState = bottomSheetScaffoldState,
         viewState = viewState,
@@ -138,16 +138,16 @@ class SearchScreen : Screen {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SearchScreenContent(
+internal fun HomeScreenContent(
   navDrawerState: DrawerState,
   bottomSheetScaffoldState: BottomSheetScaffoldState,
-  viewState: SearchViewState,
+  viewState: HomeViewState,
   mapViewState: MapViewState,
   navDrawerViewState: NavDrawerViewState,
 ) = ModalNavigationDrawer(
   drawerState = navDrawerState,
   drawerContent = {
-    SearchScreenNavDrawer(
+    NavDrawer(
       actionHandler = LocalActionHandler.current,
       viewState = navDrawerViewState,
     )
@@ -188,25 +188,25 @@ internal fun SearchScreenContent(
           color = SearchBarDefaults.colors().containerColor,
         ) {
           when (viewState) {
-            is SearchViewState.Loading -> Loading(
+            is HomeViewState.Loading -> Loading(
               modifier = Modifier.fillMaxSize(),
             )
 
-            is SearchViewState.ShowingHistory -> SearchHistoryList(
+            is HomeViewState.ShowingHistory -> SearchHistoryList(
               modifier = Modifier.fillMaxSize(),
               history = viewState.searchHistory,
             )
 
-            is SearchViewState.ShowingResults -> ShowingResults(
+            is HomeViewState.ShowingResults -> ShowingResults(
               modifier = Modifier.fillMaxSize(),
               viewState = viewState,
             )
 
-            is SearchViewState.NetworkError -> NetworkError(
+            is HomeViewState.NetworkError -> NetworkError(
               modifier = Modifier.fillMaxSize(),
             )
 
-            is SearchViewState.UnknownError -> UnknownError(
+            is HomeViewState.UnknownError -> UnknownError(
               modifier = Modifier.fillMaxSize(),
             )
           }
@@ -220,7 +220,7 @@ internal fun SearchScreenContent(
 @Composable
 private fun SearchBar(
   modifier: Modifier = Modifier,
-  viewState: SearchViewState,
+  viewState: HomeViewState,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   val actionHandler = LocalActionHandler.current
@@ -241,7 +241,7 @@ private fun SearchBar(
 @Composable
 private fun SearchBarInputField(
   modifier: Modifier = Modifier,
-  viewState: SearchViewState,
+  viewState: HomeViewState,
 ) {
   val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
@@ -316,7 +316,7 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 @Composable
 private fun ShowingResults(
   modifier: Modifier,
-  viewState: SearchViewState.ShowingResults,
+  viewState: HomeViewState.ShowingResults,
 ) = Box {
   if (viewState.hasNoResults || viewState.allResultsFiltered) {
     NoResultsError(
@@ -332,7 +332,7 @@ private fun ShowingResults(
 @Composable
 private fun SearchResultsList(
   modifier: Modifier,
-  viewState: SearchViewState.ShowingResults,
+  viewState: HomeViewState.ShowingResults,
 ) = LazyColumn(
   modifier = modifier,
   contentPadding = PaddingValues(bottom = 16.dp),

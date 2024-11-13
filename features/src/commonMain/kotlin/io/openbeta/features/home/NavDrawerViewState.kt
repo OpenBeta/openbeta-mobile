@@ -1,4 +1,4 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
 import androidx.compose.runtime.Immutable
 import io.openbeta.data.user.User
