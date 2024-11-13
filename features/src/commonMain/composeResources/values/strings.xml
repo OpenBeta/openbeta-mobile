@@ -25,6 +25,8 @@
 
   <string name="bookmarks_screen_areas_header">Areas</string>
   <string name="bookmarks_screen_climbs_header">Climbs</string>
+  <string name="bookmarks_screen_empty_bookmarks_header">No bookmarks found</string>
+  <string name="bookmarks_screen_empty_bookmarks_message">It looks like you haven't bookmarked anything yet! Areas and climbs you bookmark will show up here.</string>
   <string name="bookmarks_screen_title">Bookmarks</string>
 
   <string name="climb_screen_created_title">Created:</string>
