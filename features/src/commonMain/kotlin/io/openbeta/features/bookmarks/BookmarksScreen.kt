@@ -1,14 +1,20 @@
 package io.openbeta.features.bookmarks
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +41,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,6 +52,8 @@ import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.bookmarks_screen_areas_header
 import openbeta.features.generated.resources.bookmarks_screen_climbs_header
+import openbeta.features.generated.resources.bookmarks_screen_empty_bookmarks_header
+import openbeta.features.generated.resources.bookmarks_screen_empty_bookmarks_message
 import openbeta.features.generated.resources.bookmarks_screen_title
 import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.common_generic_error_message
@@ -84,7 +93,8 @@ internal fun BookmarksScaffold(viewState: BookmarksViewState) {
     when (viewState) {
       is BookmarksViewState.Loading -> Loading()
       is BookmarksViewState.Content -> BookmarksScreenContent(
-        modifier = Modifier.padding(paddingValues),
+        modifier = Modifier.fillMaxSize()
+          .padding(paddingValues),
         viewState = viewState,
       )
 
@@ -123,6 +133,9 @@ private fun BookmarksScreenContent(
     .fillMaxSize(),
   contentPadding = PaddingValues(bottom = 16.dp),
 ) {
+  if (viewState.areaBookmarks.isEmpty() && viewState.climbBookmarks.isEmpty()) {
+    item { EmptyContent(modifier = Modifier.fillParentMaxSize()) }
+  }
   if (viewState.climbBookmarks.isNotEmpty()) {
     item { ClimbBookmarksHeader() }
   }
@@ -143,6 +156,33 @@ private fun BookmarksScreenContent(
       HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
     }
   }
+}
+
+@Composable
+private fun EmptyContent(modifier: Modifier = Modifier) = Column(
+  modifier = modifier.padding(16.dp),
+  horizontalAlignment = Alignment.CenterHorizontally,
+  verticalArrangement = Arrangement.Center,
+) {
+  Icon(
+    modifier = Modifier.size(64.dp)
+      .padding(bottom = 16.dp),
+    imageVector = Icons.Outlined.Bookmarks,
+    contentDescription = null,
+  )
+  Text(
+    modifier = Modifier.fillMaxWidth()
+      .wrapContentHeight(),
+    text = stringResource(Res.string.bookmarks_screen_empty_bookmarks_header),
+    style = MaterialTheme.typography.headlineSmall,
+    textAlign = TextAlign.Center,
+  )
+  Text(
+    modifier = Modifier.padding(horizontal = 16.dp),
+    text = stringResource(Res.string.bookmarks_screen_empty_bookmarks_message),
+    style = MaterialTheme.typography.bodyMedium,
+    textAlign = TextAlign.Center,
+  )
 }
 
 @Composable
