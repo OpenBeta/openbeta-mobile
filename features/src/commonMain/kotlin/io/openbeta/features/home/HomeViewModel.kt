@@ -199,6 +199,7 @@ internal class HomeViewModel(
   }
 
   override fun onBackClick() {
+    searchQuery.clearText()
     _searchExpanded.value = false
     _viewState.update {
       ShowingHistory(searchHistory = currentSearchHistory.toImmutableList())
