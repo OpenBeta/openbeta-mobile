@@ -92,6 +92,8 @@ class HomeScreen : Screen {
   @Composable
   override fun Content() {
     val viewModel = koinViewModel<HomeViewModel>()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val searchExpanded by viewModel.searchExpanded.collectAsStateWithLifecycle()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
     val navDrawerViewState by viewModel.navDrawerViewState.collectAsStateWithLifecycle()
@@ -130,6 +132,8 @@ class HomeScreen : Screen {
       HomeScreenContent(
         navDrawerState = navDrawerState,
         bottomSheetScaffoldState = bottomSheetScaffoldState,
+        searchQuery = searchQuery,
+        searchExpanded = searchExpanded,
         viewState = viewState,
         mapViewState = mapViewState,
         navDrawerViewState = navDrawerViewState,
@@ -143,6 +147,8 @@ class HomeScreen : Screen {
 internal fun HomeScreenContent(
   navDrawerState: DrawerState,
   bottomSheetScaffoldState: BottomSheetScaffoldState,
+  searchQuery: String,
+  searchExpanded: Boolean,
   viewState: HomeViewState,
   mapViewState: MapViewState,
   navDrawerViewState: NavDrawerViewState,
@@ -183,7 +189,8 @@ internal fun HomeScreenContent(
       SearchBar(
         modifier = Modifier
           .wrapContentHeight(),
-        viewState = viewState,
+        query = searchQuery,
+        expanded = searchExpanded,
       ) {
         // Necessary because SearchBar doesn't properly handle dark mode colors for items within it's content layout
         Surface(
@@ -222,17 +229,19 @@ internal fun HomeScreenContent(
 @Composable
 private fun SearchBar(
   modifier: Modifier = Modifier,
-  viewState: HomeViewState,
+  query: String,
+  expanded: Boolean,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   val actionHandler = LocalActionHandler.current
   SearchBar(
     inputField = {
       SearchBarInputField(
-        viewState = viewState,
+        query = query,
+        expanded = expanded,
       )
     },
-    expanded = viewState.searchExpanded,
+    expanded = expanded,
     onExpandedChange = { actionHandler.onSearchExpandedChange(it) },
     modifier = modifier,
     content = content,
@@ -243,28 +252,29 @@ private fun SearchBar(
 @Composable
 private fun SearchBarInputField(
   modifier: Modifier = Modifier,
-  viewState: HomeViewState,
+  query: String,
+  expanded: Boolean,
 ) {
   val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   InputField(
     modifier = modifier,
-    query = viewState.searchQuery,
+    query = query,
     onQueryChange = { actionHandler.onSearchQueryChange(it) },
     onSearch = {
       actionHandler.onSearch(it)
       keyboardController?.hide()
     },
-    expanded = viewState.searchExpanded,
+    expanded = expanded,
     onExpandedChange = { actionHandler.onSearchExpandedChange(it) },
     enabled = true,
     placeholder = { SearchPlaceholder() },
-    leadingIcon = { SearchBarLeadingIcon(searchActive = viewState.searchExpanded) },
+    leadingIcon = { SearchBarLeadingIcon(searchActive = expanded) },
     trailingIcon = {
       SearchBarTrailingIcon(
-        searchActive = viewState.searchExpanded,
-        searchQuery = viewState.searchQuery,
+        searchActive = expanded,
+        searchQuery = query,
       )
     },
   )

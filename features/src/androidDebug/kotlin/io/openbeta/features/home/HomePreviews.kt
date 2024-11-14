@@ -23,6 +23,8 @@ private fun InactivePreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
+    searchExpanded = false,
+    searchQuery = "",
     viewState = HomeViewState.ShowingHistory(),
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
@@ -38,10 +40,9 @@ private fun NoResultsPreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    viewState = HomeViewState.ShowingResults(
-      searchExpanded = true,
-      searchQuery = "Atlantis",
-    ),
+    searchExpanded = true,
+    searchQuery = "Atlantis",
+    viewState = HomeViewState.ShowingResults(),
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
   )
@@ -56,9 +57,9 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
+    searchExpanded = true,
+    searchQuery = "Atlantis",
     viewState = HomeViewState.ShowingResults(
-      searchExpanded = true,
-      searchQuery = "Atlantis",
       climbSearchResults = persistentListOf(
         ClimbSearchResult(
           id = "c1",
@@ -103,9 +104,9 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
+    searchExpanded = true,
+    searchQuery = "",
     viewState = HomeViewState.ShowingHistory(
-      searchExpanded = true,
-      searchQuery = "",
       searchHistory = persistentListOf(
         "Atlantis",
         "The Pond",
@@ -130,6 +131,8 @@ private fun ShowingBottomSheetPreview() = OpenBetaTheme {
         initialValue = SheetValue.Expanded,
       ),
     ),
+    searchExpanded = false,
+    searchQuery = "",
     viewState = HomeViewState.ShowingHistory(),
     mapViewState = MapViewState(
       selectedArea = fakeCragMapAreas.first(),
@@ -147,10 +150,9 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    viewState = HomeViewState.NetworkError(
-      searchExpanded = true,
-      searchQuery = "",
-    ),
+    searchExpanded = true,
+    searchQuery = "",
+    viewState = HomeViewState.NetworkError,
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
   )
@@ -165,10 +167,9 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    viewState = HomeViewState.UnknownError(
-      searchExpanded = true,
-      searchQuery = "",
-    ),
+    searchExpanded = true,
+    searchQuery = "",
+    viewState = HomeViewState.UnknownError,
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
   )

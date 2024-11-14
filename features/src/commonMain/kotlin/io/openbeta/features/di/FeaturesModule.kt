@@ -4,10 +4,10 @@ import io.openbeta.features.area.areaModule
 import io.openbeta.features.bookmarks.bookmarksModule
 import io.openbeta.features.climb.climbModule
 import io.openbeta.features.gallery.galleryModule
+import io.openbeta.features.home.homeModule
 import io.openbeta.features.imageviewer.imageViewerModule
 import io.openbeta.features.organization.organizationModule
 import io.openbeta.features.profile.profileModule
-import io.openbeta.features.home.homeModule
 import io.openbeta.features.settings.settingsModule
 import io.openbeta.features.signin.signInModule
 import io.openbeta.features.tick.tickModule

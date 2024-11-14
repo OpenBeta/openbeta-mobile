@@ -7,54 +7,23 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
-internal sealed class HomeViewState {
-
-  abstract val searchExpanded: Boolean
-  abstract val searchQuery: String
-
-  abstract fun copy(
-    newSearchQuery: String = this.searchQuery,
-    newSearchExpanded: Boolean = this.searchExpanded,
-  ): HomeViewState
+internal sealed interface HomeViewState {
 
   @Immutable
-  data class Loading(
-    override val searchExpanded: Boolean = false,
-    override val searchQuery: String = "",
-  ) : HomeViewState() {
-    override fun copy(
-      newSearchQuery: String,
-      newSearchExpanded: Boolean,
-    ): Loading = copy(
-      searchQuery = newSearchQuery,
-      searchExpanded = newSearchExpanded,
-    )
-  }
+  data object Loading : HomeViewState
 
   @Immutable
   data class ShowingHistory(
-    override val searchExpanded: Boolean = false,
-    override val searchQuery: String = "",
     val searchHistory: ImmutableList<String> = persistentListOf(),
-  ) : HomeViewState() {
-    override fun copy(
-      newSearchQuery: String,
-      newSearchExpanded: Boolean,
-    ): ShowingHistory = copy(
-      searchQuery = newSearchQuery,
-      searchExpanded = newSearchExpanded,
-    )
-  }
+  ) : HomeViewState
 
   @Immutable
   data class ShowingResults(
-    override val searchExpanded: Boolean = false,
-    override val searchQuery: String = "",
     val areaSearchResults: ImmutableList<AreaSearchResult> = persistentListOf(),
     val climbSearchResults: ImmutableList<ClimbSearchResult> = persistentListOf(),
     val areaFilterSelected: Boolean = true,
     val climbFilterSelected: Boolean = true,
-  ) : HomeViewState() {
+  ) : HomeViewState {
     val allFiltersSelected = areaFilterSelected && climbFilterSelected
 
     val noFiltersSelected = !areaFilterSelected && !climbFilterSelected
@@ -64,41 +33,11 @@ internal sealed class HomeViewState {
     val allResultsFiltered = noFiltersSelected ||
       (!climbFilterSelected && areaSearchResults.isEmpty()) ||
       (!areaFilterSelected && climbSearchResults.isEmpty())
-
-    override fun copy(
-      newSearchQuery: String,
-      newSearchExpanded: Boolean,
-    ): ShowingResults = copy(
-      searchQuery = newSearchQuery,
-      searchExpanded = newSearchExpanded,
-    )
   }
 
   @Immutable
-  data class NetworkError(
-    override val searchExpanded: Boolean = false,
-    override val searchQuery: String = "",
-  ) : HomeViewState() {
-    override fun copy(
-      newSearchQuery: String,
-      newSearchExpanded: Boolean,
-    ): NetworkError = copy(
-      searchQuery = newSearchQuery,
-      searchExpanded = newSearchExpanded,
-    )
-  }
+  data object NetworkError : HomeViewState
 
   @Immutable
-  data class UnknownError(
-    override val searchExpanded: Boolean = false,
-    override val searchQuery: String = "",
-  ) : HomeViewState() {
-    override fun copy(
-      newSearchQuery: String,
-      newSearchExpanded: Boolean,
-    ): UnknownError = copy(
-      searchQuery = newSearchQuery,
-      searchExpanded = newSearchExpanded,
-    )
-  }
+  data object UnknownError : HomeViewState
 }
