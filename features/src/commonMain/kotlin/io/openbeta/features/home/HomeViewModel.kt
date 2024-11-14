@@ -70,6 +70,9 @@ internal class HomeViewModel(
   private val _searchExpanded = MutableStateFlow(false)
   val searchExpanded = _searchExpanded.asStateFlow()
 
+  private val _loading = MutableStateFlow(false)
+  val loading = _loading.asStateFlow()
+
   private val _viewState = MutableStateFlow<HomeViewState>(
     ShowingHistory(
       searchHistory = currentSearchHistory.toImmutableList(),
@@ -109,6 +112,7 @@ internal class HomeViewModel(
 
   private fun onSearchQueryChange(query: String) {
     if (query.isBlank()) {
+      _loading.value = false
       cancelOngoingSearch()
       clearSearchResults()
     } else {
@@ -153,6 +157,7 @@ internal class HomeViewModel(
 
   private fun search(query: String) {
     cancelOngoingSearch()
+    _loading.value = true
     searchJob = viewModelScope.launch {
       searchService.search(query)
         .onSuccess(::onSearchSuccess)
@@ -170,18 +175,24 @@ internal class HomeViewModel(
     ShowingHistory(searchHistory = currentSearchHistory.toImmutableList())
   }
 
-  private fun onSearchSuccess(searchResults: SearchResults) = _viewState.update {
-    ShowingResults(
-      areaSearchResults = searchResults.areaSearchResults,
-      climbSearchResults = searchResults.climbSearchResults,
-    )
+  private fun onSearchSuccess(searchResults: SearchResults) {
+    _loading.value = false
+    _viewState.update {
+      ShowingResults(
+        areaSearchResults = searchResults.areaSearchResults,
+        climbSearchResults = searchResults.climbSearchResults,
+      )
+    }
   }
 
-  private fun onSearchFailure(error: Error) = _viewState.update {
-    if (error is Error.Network) {
-      NetworkError
-    } else {
-      UnknownError
+  private fun onSearchFailure(error: Error) {
+    _loading.value = false
+    _viewState.update {
+      if (error is Error.Network) {
+        NetworkError
+      } else {
+        UnknownError
+      }
     }
   }
 
@@ -200,6 +211,7 @@ internal class HomeViewModel(
 
   override fun onBackClick() {
     searchQuery.clearText()
+    _loading.value = false
     _searchExpanded.value = false
     _viewState.update {
       ShowingHistory(searchHistory = currentSearchHistory.toImmutableList())
@@ -250,16 +262,10 @@ internal class HomeViewModel(
   }
 
   override fun onSearchHistoryEntryClick(entry: String) {
-    _viewState.update {
-      HomeViewState.Loading
-    }
     searchQuery.setTextAndPlaceCursorAtEnd(entry)
   }
 
   override fun onRetryClick() {
-    _viewState.update {
-      HomeViewState.Loading
-    }
     search(query = searchQuery.text.toString())
   }
 

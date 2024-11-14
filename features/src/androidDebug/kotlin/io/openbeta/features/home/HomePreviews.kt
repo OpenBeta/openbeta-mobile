@@ -25,6 +25,7 @@ private fun InactivePreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = false,
+    loading = false,
     searchQuery = TextFieldState(),
     viewState = HomeViewState.ShowingHistory(),
     mapViewState = MapViewState(),
@@ -42,6 +43,7 @@ private fun NoResultsPreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = true,
+    loading = false,
     searchQuery = TextFieldState("Atlantis"),
     viewState = HomeViewState.ShowingResults(),
     mapViewState = MapViewState(),
@@ -59,6 +61,7 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = true,
+    loading = false,
     searchQuery = TextFieldState("Atlantis"),
     viewState = HomeViewState.ShowingResults(
       climbSearchResults = persistentListOf(
@@ -106,6 +109,7 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = true,
+    loading = false,
     searchQuery = TextFieldState(),
     viewState = HomeViewState.ShowingHistory(
       searchHistory = persistentListOf(
@@ -133,6 +137,7 @@ private fun ShowingBottomSheetPreview() = OpenBetaTheme {
       ),
     ),
     searchExpanded = false,
+    loading = false,
     searchQuery = TextFieldState(),
     viewState = HomeViewState.ShowingHistory(),
     mapViewState = MapViewState(
@@ -152,6 +157,7 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = true,
+    loading = false,
     searchQuery = TextFieldState(),
     viewState = HomeViewState.NetworkError,
     mapViewState = MapViewState(),
@@ -169,6 +175,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = true,
+    loading = false,
     searchQuery = TextFieldState(),
     viewState = HomeViewState.UnknownError,
     mapViewState = MapViewState(),

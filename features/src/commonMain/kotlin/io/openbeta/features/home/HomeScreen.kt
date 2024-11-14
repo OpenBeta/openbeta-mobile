@@ -29,13 +29,13 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetScaffoldState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -93,6 +93,7 @@ class HomeScreen : Screen {
   override fun Content() {
     val viewModel = koinViewModel<HomeViewModel>()
     val searchExpanded by viewModel.searchExpanded.collectAsStateWithLifecycle()
+    val loading by viewModel.loading.collectAsStateWithLifecycle()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
     val navDrawerViewState by viewModel.navDrawerViewState.collectAsStateWithLifecycle()
@@ -131,6 +132,7 @@ class HomeScreen : Screen {
       HomeScreenContent(
         navDrawerState = navDrawerState,
         bottomSheetScaffoldState = bottomSheetScaffoldState,
+        loading = loading,
         searchQuery = viewModel.searchQuery,
         searchExpanded = searchExpanded,
         viewState = viewState,
@@ -146,6 +148,7 @@ class HomeScreen : Screen {
 internal fun HomeScreenContent(
   navDrawerState: DrawerState,
   bottomSheetScaffoldState: BottomSheetScaffoldState,
+  loading: Boolean,
   searchQuery: TextFieldState,
   searchExpanded: Boolean,
   viewState: HomeViewState,
@@ -192,12 +195,10 @@ internal fun HomeScreenContent(
         queryState = searchQuery,
         expanded = searchExpanded,
       ) {
+        AnimatedVisibility(loading) {
+          LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
         when (viewState) {
-          is HomeViewState.Loading -> Loading(
-            modifier = Modifier.fillMaxSize()
-              .navigationBarsPadding(),
-          )
-
           is HomeViewState.ShowingHistory -> SearchHistoryList(
             modifier = Modifier.fillMaxSize(),
             history = viewState.searchHistory,
@@ -209,11 +210,13 @@ internal fun HomeScreenContent(
           )
 
           is HomeViewState.NetworkError -> NetworkError(
+            loading = loading,
             modifier = Modifier.fillMaxSize()
               .navigationBarsPadding(),
           )
 
           is HomeViewState.UnknownError -> UnknownError(
+            loading = loading,
             modifier = Modifier.fillMaxSize()
               .navigationBarsPadding(),
           )
@@ -312,14 +315,6 @@ private fun SearchBarTrailingIcon(
       contentDescription = null,
     )
   }
-}
-
-@Composable
-private fun Loading(modifier: Modifier = Modifier) = Box(
-  modifier = modifier,
-  contentAlignment = Alignment.Center,
-) {
-  CircularProgressIndicator()
 }
 
 @Composable
@@ -591,24 +586,32 @@ private fun NoResultsError(modifier: Modifier = Modifier) = ErrorPlaceholder(
 )
 
 @Composable
-private fun NetworkError(modifier: Modifier = Modifier) {
+private fun NetworkError(
+  loading: Boolean,
+  modifier: Modifier = Modifier
+) {
   val actionHandler = LocalActionHandler.current
   ErrorPlaceholder(
     modifier = modifier,
     image = Icons.Rounded.WifiOff,
     message = stringResource(Res.string.common_network_error_message),
+    enabled = !loading,
     showRetry = true,
     onRetryClick = { actionHandler.onRetryClick() },
   )
 }
 
 @Composable
-private fun UnknownError(modifier: Modifier = Modifier) {
+private fun UnknownError(
+  loading: Boolean,
+  modifier: Modifier = Modifier,
+) {
   val actionHandler = LocalActionHandler.current
   ErrorPlaceholder(
     modifier = modifier,
     image = Icons.Rounded.Warning,
     message = stringResource(Res.string.common_generic_error_message),
+    enabled = !loading,
     showRetry = true,
     onRetryClick = { actionHandler.onRetryClick() },
   )

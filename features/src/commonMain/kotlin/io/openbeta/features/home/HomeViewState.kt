@@ -10,9 +10,6 @@ import kotlinx.collections.immutable.persistentListOf
 internal sealed interface HomeViewState {
 
   @Immutable
-  data object Loading : HomeViewState
-
-  @Immutable
   data class ShowingHistory(
     val searchHistory: ImmutableList<String> = persistentListOf(),
   ) : HomeViewState
