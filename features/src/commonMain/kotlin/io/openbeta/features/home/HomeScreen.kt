@@ -41,10 +41,8 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.SearchBar
-import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarDefaults.InputField
 import androidx.compose.material3.SheetValue.Hidden
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberDrawerState
@@ -194,36 +192,31 @@ internal fun HomeScreenContent(
         queryState = searchQuery,
         expanded = searchExpanded,
       ) {
-        // Necessary because SearchBar doesn't properly handle dark mode colors for items within it's content layout
-        Surface(
-          color = SearchBarDefaults.colors().containerColor,
-        ) {
-          when (viewState) {
-            is HomeViewState.Loading -> Loading(
-              modifier = Modifier.fillMaxSize()
-                .navigationBarsPadding(),
-            )
+        when (viewState) {
+          is HomeViewState.Loading -> Loading(
+            modifier = Modifier.fillMaxSize()
+              .navigationBarsPadding(),
+          )
 
-            is HomeViewState.ShowingHistory -> SearchHistoryList(
-              modifier = Modifier.fillMaxSize(),
-              history = viewState.searchHistory,
-            )
+          is HomeViewState.ShowingHistory -> SearchHistoryList(
+            modifier = Modifier.fillMaxSize(),
+            history = viewState.searchHistory,
+          )
 
-            is HomeViewState.ShowingResults -> ShowingResults(
-              modifier = Modifier.fillMaxSize(),
-              viewState = viewState,
-            )
+          is HomeViewState.ShowingResults -> ShowingResults(
+            modifier = Modifier.fillMaxSize(),
+            viewState = viewState,
+          )
 
-            is HomeViewState.NetworkError -> NetworkError(
-              modifier = Modifier.fillMaxSize()
-                .navigationBarsPadding(),
-            )
+          is HomeViewState.NetworkError -> NetworkError(
+            modifier = Modifier.fillMaxSize()
+              .navigationBarsPadding(),
+          )
 
-            is HomeViewState.UnknownError -> UnknownError(
-              modifier = Modifier.fillMaxSize()
-                .navigationBarsPadding(),
-            )
-          }
+          is HomeViewState.UnknownError -> UnknownError(
+            modifier = Modifier.fillMaxSize()
+              .navigationBarsPadding(),
+          )
         }
       }
     }
