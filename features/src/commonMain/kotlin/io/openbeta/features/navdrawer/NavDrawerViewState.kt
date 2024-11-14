@@ -1,4 +1,4 @@
-package io.openbeta.features.search
+package io.openbeta.features.navdrawer
 
 import androidx.compose.runtime.Immutable
 import io.openbeta.data.user.User

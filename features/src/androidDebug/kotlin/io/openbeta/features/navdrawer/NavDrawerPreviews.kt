@@ -1,15 +1,16 @@
-package io.openbeta.features.search
+package io.openbeta.features.navdrawer
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.openbeta.data.user.User
+import io.openbeta.features.home.HomeActionHandler
 import io.openbeta.ui.common.theme.OpenBetaTheme
 
 @PreviewLightDark
 @Composable
 private fun SearchScreenNavDrawerPreview() = OpenBetaTheme {
-  SearchScreenNavDrawer(
-    actionHandler = object : SearchScreenActionHandler {},
+  NavDrawer(
+    actionHandler = object : HomeActionHandler {},
     viewState = NavDrawerViewState(),
   )
 }
@@ -17,8 +18,8 @@ private fun SearchScreenNavDrawerPreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun SearchScreenAuthenticatedNavDrawerPreview() = OpenBetaTheme {
-  SearchScreenNavDrawer(
-    actionHandler = object : SearchScreenActionHandler {},
+  NavDrawer(
+    actionHandler = object : HomeActionHandler {},
     viewState = NavDrawerViewState(
       User(
         id = "",

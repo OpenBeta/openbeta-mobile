@@ -1,5 +1,6 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
@@ -10,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
+import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.collections.immutable.persistentListOf
 
@@ -17,12 +19,15 @@ import kotlinx.collections.immutable.persistentListOf
 @PreviewLightDark
 @Composable
 private fun InactivePreview() = OpenBetaTheme {
-  SearchScreenContent(
+  HomeScreenContent(
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    viewState = SearchViewState.ShowingHistory(),
+    searchExpanded = false,
+    loading = false,
+    searchQuery = TextFieldState(),
+    viewState = HomeViewState.ShowingHistory(),
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
   )
@@ -32,15 +37,15 @@ private fun InactivePreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun NoResultsPreview() = OpenBetaTheme {
-  SearchScreenContent(
+  HomeScreenContent(
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    viewState = SearchViewState.ShowingResults(
-      searchExpanded = true,
-      searchQuery = "Atlantis",
-    ),
+    searchExpanded = true,
+    loading = false,
+    searchQuery = TextFieldState("Atlantis"),
+    viewState = HomeViewState.ShowingResults(),
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
   )
@@ -50,14 +55,15 @@ private fun NoResultsPreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun ShowingSearchResultsPreview() = OpenBetaTheme {
-  SearchScreenContent(
+  HomeScreenContent(
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    viewState = SearchViewState.ShowingResults(
-      searchExpanded = true,
-      searchQuery = "Atlantis",
+    searchExpanded = true,
+    loading = false,
+    searchQuery = TextFieldState("Atlantis"),
+    viewState = HomeViewState.ShowingResults(
       climbSearchResults = persistentListOf(
         ClimbSearchResult(
           id = "c1",
@@ -97,14 +103,15 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun ShowingHistoryPreview() = OpenBetaTheme {
-  SearchScreenContent(
+  HomeScreenContent(
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    viewState = SearchViewState.ShowingHistory(
-      searchExpanded = true,
-      searchQuery = "",
+    searchExpanded = true,
+    loading = false,
+    searchQuery = TextFieldState(),
+    viewState = HomeViewState.ShowingHistory(
       searchHistory = persistentListOf(
         "Atlantis",
         "The Pond",
@@ -120,7 +127,7 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun ShowingBottomSheetPreview() = OpenBetaTheme {
-  SearchScreenContent(
+  HomeScreenContent(
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
@@ -129,7 +136,10 @@ private fun ShowingBottomSheetPreview() = OpenBetaTheme {
         initialValue = SheetValue.Expanded,
       ),
     ),
-    viewState = SearchViewState.ShowingHistory(),
+    searchExpanded = false,
+    loading = false,
+    searchQuery = TextFieldState(),
+    viewState = HomeViewState.ShowingHistory(),
     mapViewState = MapViewState(
       selectedArea = fakeCragMapAreas.first(),
     ),
@@ -141,15 +151,15 @@ private fun ShowingBottomSheetPreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun NetworkErrorPreview() = OpenBetaTheme {
-  SearchScreenContent(
+  HomeScreenContent(
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    viewState = SearchViewState.NetworkError(
-      searchExpanded = true,
-      searchQuery = "",
-    ),
+    searchExpanded = true,
+    loading = false,
+    searchQuery = TextFieldState(),
+    viewState = HomeViewState.NetworkError,
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
   )
@@ -159,15 +169,15 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun UnknownErrorPreview() = OpenBetaTheme {
-  SearchScreenContent(
+  HomeScreenContent(
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    viewState = SearchViewState.UnknownError(
-      searchExpanded = true,
-      searchQuery = "",
-    ),
+    searchExpanded = true,
+    loading = false,
+    searchQuery = TextFieldState(),
+    viewState = HomeViewState.UnknownError,
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
   )

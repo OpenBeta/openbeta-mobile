@@ -1,14 +1,14 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
-internal interface SearchScreenActionHandler : SearchScreenNavDrawerActionHandler {
+import io.openbeta.features.navdrawer.NavDrawerActionHandler
+
+internal interface HomeActionHandler : NavDrawerActionHandler {
 
   fun onMenuClick() = Unit
 
   fun onBackClick() = Unit
 
   fun onClearClick() = Unit
-
-  fun onSearchQueryChange(query: String) = Unit
 
   fun onSearchExpandedChange(expanded: Boolean) = Unit
 

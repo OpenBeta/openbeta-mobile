@@ -1,21 +1,24 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -27,22 +30,21 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetScaffoldState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.SearchBar
-import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarDefaults.InputField
 import androidx.compose.material3.SheetValue.Hidden
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberDrawerState
@@ -66,7 +68,10 @@ import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.CragMap
 import io.openbeta.features.common.ErrorPlaceholder
+import io.openbeta.features.navdrawer.NavDrawer
+import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.navigation.Screen
+import io.openbeta.ui.common.animation.fadeIn
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -81,15 +86,17 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 // This allows us to call functions on the viewmodel without adding lambda parameters to every Composable function
-private val LocalActionHandler = compositionLocalOf<SearchScreenActionHandler> { object : SearchScreenActionHandler {} }
+private val LocalActionHandler = compositionLocalOf<HomeActionHandler> { object : HomeActionHandler {} }
 
 @Serializable
-class SearchScreen : Screen {
+class HomeScreen : Screen {
 
   @OptIn(ExperimentalMaterial3Api::class)
   @Composable
   override fun Content() {
-    val viewModel = koinViewModel<SearchViewModel>()
+    val viewModel = koinViewModel<HomeViewModel>()
+    val searchExpanded by viewModel.searchExpanded.collectAsStateWithLifecycle()
+    val loading by viewModel.loading.collectAsStateWithLifecycle()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
     val navDrawerViewState by viewModel.navDrawerViewState.collectAsStateWithLifecycle()
@@ -125,9 +132,12 @@ class SearchScreen : Screen {
     }
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      SearchScreenContent(
+      HomeScreenContent(
         navDrawerState = navDrawerState,
         bottomSheetScaffoldState = bottomSheetScaffoldState,
+        loading = loading,
+        searchQuery = viewModel.searchQuery,
+        searchExpanded = searchExpanded,
         viewState = viewState,
         mapViewState = mapViewState,
         navDrawerViewState = navDrawerViewState,
@@ -138,16 +148,19 @@ class SearchScreen : Screen {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SearchScreenContent(
+internal fun HomeScreenContent(
   navDrawerState: DrawerState,
   bottomSheetScaffoldState: BottomSheetScaffoldState,
-  viewState: SearchViewState,
+  loading: Boolean,
+  searchQuery: TextFieldState,
+  searchExpanded: Boolean,
+  viewState: HomeViewState,
   mapViewState: MapViewState,
   navDrawerViewState: NavDrawerViewState,
 ) = ModalNavigationDrawer(
   drawerState = navDrawerState,
   drawerContent = {
-    SearchScreenNavDrawer(
+    NavDrawer(
       actionHandler = LocalActionHandler.current,
       viewState = navDrawerViewState,
     )
@@ -180,36 +193,36 @@ internal fun SearchScreenContent(
 
       SearchBar(
         modifier = Modifier
-          .wrapContentHeight(),
-        viewState = viewState,
+          .wrapContentHeight()
+          .imePadding(),
+        queryState = searchQuery,
+        expanded = searchExpanded,
       ) {
-        // Necessary because SearchBar doesn't properly handle dark mode colors for items within it's content layout
-        Surface(
-          color = SearchBarDefaults.colors().containerColor,
-        ) {
-          when (viewState) {
-            is SearchViewState.Loading -> Loading(
-              modifier = Modifier.fillMaxSize(),
-            )
+        AnimatedVisibility(loading) {
+          LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
+        when (viewState) {
+          is HomeViewState.ShowingHistory -> SearchHistoryList(
+            modifier = Modifier.fillMaxSize(),
+            history = viewState.searchHistory,
+          )
 
-            is SearchViewState.ShowingHistory -> SearchHistoryList(
-              modifier = Modifier.fillMaxSize(),
-              history = viewState.searchHistory,
-            )
+          is HomeViewState.ShowingResults -> ShowingResults(
+            modifier = Modifier.fillMaxSize(),
+            viewState = viewState,
+          )
 
-            is SearchViewState.ShowingResults -> ShowingResults(
-              modifier = Modifier.fillMaxSize(),
-              viewState = viewState,
-            )
+          is HomeViewState.NetworkError -> NetworkError(
+            loading = loading,
+            modifier = Modifier.fillMaxSize()
+              .navigationBarsPadding(),
+          )
 
-            is SearchViewState.NetworkError -> NetworkError(
-              modifier = Modifier.fillMaxSize(),
-            )
-
-            is SearchViewState.UnknownError -> UnknownError(
-              modifier = Modifier.fillMaxSize(),
-            )
-          }
+          is HomeViewState.UnknownError -> UnknownError(
+            loading = loading,
+            modifier = Modifier.fillMaxSize()
+              .navigationBarsPadding(),
+          )
         }
       }
     }
@@ -220,17 +233,19 @@ internal fun SearchScreenContent(
 @Composable
 private fun SearchBar(
   modifier: Modifier = Modifier,
-  viewState: SearchViewState,
+  queryState: TextFieldState,
+  expanded: Boolean,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   val actionHandler = LocalActionHandler.current
   SearchBar(
     inputField = {
       SearchBarInputField(
-        viewState = viewState,
+        state = queryState,
+        expanded = expanded,
       )
     },
-    expanded = viewState.searchExpanded,
+    expanded = expanded,
     onExpandedChange = { actionHandler.onSearchExpandedChange(it) },
     modifier = modifier,
     content = content,
@@ -241,29 +256,47 @@ private fun SearchBar(
 @Composable
 private fun SearchBarInputField(
   modifier: Modifier = Modifier,
-  viewState: SearchViewState,
+  state: TextFieldState,
+  expanded: Boolean,
 ) {
   val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   InputField(
     modifier = modifier,
-    query = viewState.searchQuery,
-    onQueryChange = { actionHandler.onSearchQueryChange(it) },
+    state = state,
     onSearch = {
       actionHandler.onSearch(it)
       keyboardController?.hide()
     },
-    expanded = viewState.searchExpanded,
+    expanded = expanded,
     onExpandedChange = { actionHandler.onSearchExpandedChange(it) },
     enabled = true,
     placeholder = { SearchPlaceholder() },
-    leadingIcon = { SearchBarLeadingIcon(searchActive = viewState.searchExpanded) },
+    leadingIcon = {
+      AnimatedVisibility(
+        visible = expanded,
+        enter = fadeIn(),
+        exit = fadeOut(),
+      ) {
+        BackButton()
+      }
+      AnimatedVisibility(
+        visible = !expanded,
+        enter = fadeIn(),
+        exit = fadeOut(),
+      ) {
+        MenuButton()
+      }
+    },
     trailingIcon = {
-      SearchBarTrailingIcon(
-        searchActive = viewState.searchExpanded,
-        searchQuery = viewState.searchQuery,
-      )
+      AnimatedVisibility(
+        visible = expanded && state.text.isNotEmpty(),
+        enter = fadeIn(),
+        exit = fadeOut(),
+      ) {
+        ClearButton()
+      }
     },
   )
 }
@@ -272,33 +305,38 @@ private fun SearchBarInputField(
 private fun SearchPlaceholder() = Text(stringResource(Res.string.search_screen_search_placeholder))
 
 @Composable
-private fun SearchBarLeadingIcon(searchActive: Boolean) = if (searchActive) {
+private fun BackButton() {
   val actionHandler = LocalActionHandler.current
-  Icon(
-    modifier = Modifier.clickable { actionHandler.onBackClick() },
-    imageVector = Icons.AutoMirrored.Default.ArrowBack,
-    contentDescription = null,
-  )
-} else {
-  val actionHandler = LocalActionHandler.current
-  Icon(
-    modifier = Modifier.clickable { actionHandler.onMenuClick() },
-    imageVector = Icons.Default.Menu,
-    contentDescription = null,
-  )
+  IconButton(
+    onClick = { actionHandler.onBackClick() },
+  ) {
+    Icon(
+      imageVector = Icons.AutoMirrored.Default.ArrowBack,
+      contentDescription = null,
+    )
+  }
 }
 
 @Composable
-private fun SearchBarTrailingIcon(
-  searchActive: Boolean,
-  searchQuery: String,
-) {
+private fun MenuButton() {
   val actionHandler = LocalActionHandler.current
-  if (searchActive && searchQuery.isNotEmpty()) {
+  IconButton(
+    onClick = { actionHandler.onMenuClick() },
+  ) {
     Icon(
-      modifier = Modifier.clickable(
-        onClick = { actionHandler.onClearClick() },
-      ),
+      imageVector = Icons.Default.Menu,
+      contentDescription = null,
+    )
+  }
+}
+
+@Composable
+private fun ClearButton() {
+  val actionHandler = LocalActionHandler.current
+  IconButton(
+    onClick = { actionHandler.onClearClick() },
+  ) {
+    Icon(
       imageVector = Icons.Default.Clear,
       contentDescription = null,
     )
@@ -306,17 +344,9 @@ private fun SearchBarTrailingIcon(
 }
 
 @Composable
-private fun Loading(modifier: Modifier = Modifier) = Box(
-  modifier = modifier,
-  contentAlignment = Alignment.Center,
-) {
-  CircularProgressIndicator()
-}
-
-@Composable
 private fun ShowingResults(
   modifier: Modifier,
-  viewState: SearchViewState.ShowingResults,
+  viewState: HomeViewState.ShowingResults,
 ) = Box {
   if (viewState.hasNoResults || viewState.allResultsFiltered) {
     NoResultsError(
@@ -332,11 +362,8 @@ private fun ShowingResults(
 @Composable
 private fun SearchResultsList(
   modifier: Modifier,
-  viewState: SearchViewState.ShowingResults,
-) = LazyColumn(
-  modifier = modifier,
-  contentPadding = PaddingValues(bottom = 16.dp),
-) {
+  viewState: HomeViewState.ShowingResults,
+) = LazyColumn(modifier = modifier) {
   item(key = "filters") {
     FilterRow(
       areaFilterSelected = viewState.areaFilterSelected,
@@ -384,17 +411,21 @@ private fun SearchResultsList(
       }
     }
   }
+  item("nav-bar-padding") {
+    Spacer(modifier = Modifier.navigationBarsPadding())
+  }
 }
 
 @Composable
 private fun SearchHistoryList(
   modifier: Modifier,
   history: List<String>,
-) = LazyColumn(
-  modifier = modifier,
-) {
+) = LazyColumn(modifier = modifier) {
   items(history) {
     SearchHistoryEntry(text = it)
+  }
+  item("nav-bar-padding") {
+    Spacer(modifier = Modifier.navigationBarsPadding())
   }
 }
 
@@ -581,24 +612,32 @@ private fun NoResultsError(modifier: Modifier = Modifier) = ErrorPlaceholder(
 )
 
 @Composable
-private fun NetworkError(modifier: Modifier = Modifier) {
+private fun NetworkError(
+  loading: Boolean,
+  modifier: Modifier = Modifier,
+) {
   val actionHandler = LocalActionHandler.current
   ErrorPlaceholder(
     modifier = modifier,
     image = Icons.Rounded.WifiOff,
     message = stringResource(Res.string.common_network_error_message),
+    enabled = !loading,
     showRetry = true,
     onRetryClick = { actionHandler.onRetryClick() },
   )
 }
 
 @Composable
-private fun UnknownError(modifier: Modifier = Modifier) {
+private fun UnknownError(
+  loading: Boolean,
+  modifier: Modifier = Modifier,
+) {
   val actionHandler = LocalActionHandler.current
   ErrorPlaceholder(
     modifier = modifier,
     image = Icons.Rounded.Warning,
     message = stringResource(Res.string.common_generic_error_message),
+    enabled = !loading,
     showRetry = true,
     onRetryClick = { actionHandler.onRetryClick() },
   )

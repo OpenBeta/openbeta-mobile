@@ -9,9 +9,9 @@ import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
+import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.organization.OrganizationDialog
-import io.openbeta.features.search.SearchScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -99,7 +99,7 @@ internal class AreaViewModel(
 
   override fun onHomeClick() {
     viewModelScope.launch {
-      navigator.popBackStack(popUpTo = SearchScreen())
+      navigator.popBackStack(popUpTo = HomeScreen())
     }
   }
 

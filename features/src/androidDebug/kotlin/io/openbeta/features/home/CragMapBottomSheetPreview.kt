@@ -1,4 +1,4 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable

@@ -1,5 +1,9 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.map.CragMapAreaParser
@@ -11,15 +15,16 @@ import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.home.BottomSheetEvent.Hide
+import io.openbeta.features.home.BottomSheetEvent.Show
+import io.openbeta.features.home.HomeViewState.NetworkError
+import io.openbeta.features.home.HomeViewState.ShowingHistory
+import io.openbeta.features.home.HomeViewState.ShowingResults
+import io.openbeta.features.home.HomeViewState.UnknownError
+import io.openbeta.features.home.NavDrawerEvent.Close
+import io.openbeta.features.home.NavDrawerEvent.Open
+import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.features.profile.ProfileScreen
-import io.openbeta.features.search.BottomSheetEvent.Hide
-import io.openbeta.features.search.BottomSheetEvent.Show
-import io.openbeta.features.search.NavDrawerEvent.Close
-import io.openbeta.features.search.NavDrawerEvent.Open
-import io.openbeta.features.search.SearchViewState.NetworkError
-import io.openbeta.features.search.SearchViewState.ShowingHistory
-import io.openbeta.features.search.SearchViewState.ShowingResults
-import io.openbeta.features.search.SearchViewState.UnknownError
 import io.openbeta.features.settings.SettingsScreen
 import io.openbeta.features.signin.SignInScreen
 import io.openbeta.navigation.Navigator
@@ -35,8 +40,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -44,14 +49,14 @@ import kotlinx.coroutines.launch
 private const val SEARCH_DEBOUNCE_MS = 200L
 
 @OptIn(FlowPreview::class)
-internal class SearchViewModel(
+internal class HomeViewModel(
   private val searchService: SearchService,
   private val searchHistoryRepository: SearchHistoryRepository,
   private val navigator: Navigator,
   private val permissionsService: PermissionsService,
   private val cragMapAreaParser: CragMapAreaParser,
   private val userRepository: UserRepository,
-) : ViewModel(), SearchScreenActionHandler {
+) : ViewModel(), HomeActionHandler {
 
   private val currentUser: User?
     get() = userRepository.currentlyLoggedInUser.value
@@ -60,7 +65,15 @@ internal class SearchViewModel(
     get() = searchHistoryRepository.searchHistory.value
       .filter { it.isNotBlank() }
 
-  private val _viewState = MutableStateFlow<SearchViewState>(
+  val searchQuery = TextFieldState()
+
+  private val _searchExpanded = MutableStateFlow(false)
+  val searchExpanded = _searchExpanded.asStateFlow()
+
+  private val _loading = MutableStateFlow(false)
+  val loading = _loading.asStateFlow()
+
+  private val _viewState = MutableStateFlow<HomeViewState>(
     ShowingHistory(
       searchHistory = currentSearchHistory.toImmutableList(),
     ),
@@ -81,19 +94,30 @@ internal class SearchViewModel(
   private val _navDrawerEvents = MutableSharedFlow<NavDrawerEvent>()
   val navDrawerEvents = _navDrawerEvents.asSharedFlow()
 
-  private var searchQuery = MutableStateFlow("")
   private var searchJob: Job? = null
 
   init {
     requestLocationPermission()
-    viewModelScope.launch {
-      searchQuery.debounce(SEARCH_DEBOUNCE_MS)
-        .filter { it.isNotBlank() }
-        .collect { search(it) }
-    }
 
+    observeSearchQuery()
     observeCurrentUser()
     collectSearchHistory()
+  }
+
+  private fun observeSearchQuery() = snapshotFlow { searchQuery.text }
+    .debounce(SEARCH_DEBOUNCE_MS)
+    .map { it.toString() }
+    .onEach(::onSearchQueryChange)
+    .launchIn(viewModelScope)
+
+  private fun onSearchQueryChange(query: String) {
+    if (query.isBlank()) {
+      _loading.value = false
+      cancelOngoingSearch()
+      clearSearchResults()
+    } else {
+      search(query)
+    }
   }
 
   private fun requestLocationPermission() = viewModelScope.launch {
@@ -126,29 +150,14 @@ internal class SearchViewModel(
     it.copy(user = user)
   }
 
-  override fun onSearchQueryChange(query: String) {
-    searchQuery.value = query
-
-    if (query.isBlank()) {
-      cancelOngoingSearch()
-      clearSearchResults()
-      return
-    }
-
-    _viewState.update {
-      it.copy(
-        newSearchQuery = query,
-      )
-    }
-  }
-
   override fun onSearch(query: String) {
     search(query)
-    saveSearchQuery(query)
+    saveSearchQuery()
   }
 
   private fun search(query: String) {
     cancelOngoingSearch()
+    _loading.value = true
     searchJob = viewModelScope.launch {
       searchService.search(query)
         .onSuccess(::onSearchSuccess)
@@ -156,54 +165,44 @@ internal class SearchViewModel(
     }
   }
 
-  private fun saveSearchQuery(query: String) = viewModelScope.launch {
-    searchHistoryRepository.addSearchQuery(query)
+  private fun saveSearchQuery() = viewModelScope.launch {
+    searchHistoryRepository.addSearchQuery(searchQuery.text.toString())
   }
 
   private fun cancelOngoingSearch() = searchJob?.cancel()
 
   private fun clearSearchResults() = _viewState.update {
-    ShowingHistory(
-      searchExpanded = it.searchExpanded,
-      searchQuery = "",
-      searchHistory = currentSearchHistory.toImmutableList(),
-    )
+    ShowingHistory(searchHistory = currentSearchHistory.toImmutableList())
   }
 
-  private fun onSearchSuccess(searchResults: SearchResults) = _viewState.update {
-    ShowingResults(
-      searchExpanded = it.searchExpanded,
-      searchQuery = it.searchQuery,
-      areaSearchResults = searchResults.areaSearchResults,
-      climbSearchResults = searchResults.climbSearchResults,
-    )
+  private fun onSearchSuccess(searchResults: SearchResults) {
+    _loading.value = false
+    _viewState.update {
+      ShowingResults(
+        areaSearchResults = searchResults.areaSearchResults,
+        climbSearchResults = searchResults.climbSearchResults,
+      )
+    }
   }
 
-  private fun onSearchFailure(error: Error) = _viewState.update {
-    if (error is Error.Network) {
-      NetworkError(
-        searchExpanded = it.searchExpanded,
-        searchQuery = it.searchQuery,
-      )
-    } else {
-      UnknownError(
-        searchExpanded = it.searchExpanded,
-        searchQuery = it.searchQuery,
-      )
+  private fun onSearchFailure(error: Error) {
+    _loading.value = false
+    _viewState.update {
+      if (error is Error.Network) {
+        NetworkError
+      } else {
+        UnknownError
+      }
     }
   }
 
   override fun onSearchExpandedChange(expanded: Boolean) {
-    _viewState.update {
-      it.copy(
-        newSearchQuery = "",
-        newSearchExpanded = expanded,
-      )
-    }
+    _searchExpanded.value = expanded
+    searchQuery.clearText()
+
     if (expanded) {
       hideBottomSheet()
     }
-    searchQuery.value = ""
   }
 
   override fun onMenuClick() {
@@ -211,19 +210,17 @@ internal class SearchViewModel(
   }
 
   override fun onBackClick() {
+    searchQuery.clearText()
+    _loading.value = false
+    _searchExpanded.value = false
     _viewState.update {
-      ShowingHistory(
-        searchExpanded = false,
-        searchQuery = "",
-        searchHistory = currentSearchHistory.toImmutableList(),
-      )
+      ShowingHistory(searchHistory = currentSearchHistory.toImmutableList())
     }
-    searchQuery.value = ""
   }
 
   override fun onClearClick() {
+    searchQuery.clearText()
     clearSearchResults()
-    searchQuery.value = ""
   }
 
   override fun onAreaFilterClick() = _viewState.update {
@@ -239,7 +236,7 @@ internal class SearchViewModel(
   }
 
   override fun onAreaSearchResultClick(id: String) {
-    saveSearchQuery(viewState.value.searchQuery)
+    saveSearchQuery()
 
     val result = (viewState.value as ShowingResults).areaSearchResults
       .first { it.id == id }
@@ -252,7 +249,7 @@ internal class SearchViewModel(
   }
 
   override fun onClimbSearchResultClick(id: String) {
-    saveSearchQuery(viewState.value.searchQuery)
+    saveSearchQuery()
 
     val result = (viewState.value as ShowingResults).climbSearchResults
       .first { it.id == id }
@@ -265,23 +262,11 @@ internal class SearchViewModel(
   }
 
   override fun onSearchHistoryEntryClick(entry: String) {
-    _viewState.update {
-      SearchViewState.Loading(
-        searchExpanded = it.searchExpanded,
-        searchQuery = entry,
-      )
-    }
-    searchQuery.value = entry
+    searchQuery.setTextAndPlaceCursorAtEnd(entry)
   }
 
   override fun onRetryClick() {
-    _viewState.update {
-      SearchViewState.Loading(
-        searchExpanded = it.searchExpanded,
-        searchQuery = it.searchQuery,
-      )
-    }
-    search(query = viewState.value.searchQuery)
+    search(query = searchQuery.text.toString())
   }
 
   override fun onCragMapAreaClicked(jsonString: String) {

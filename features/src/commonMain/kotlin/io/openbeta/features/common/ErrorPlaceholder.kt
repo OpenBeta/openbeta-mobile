@@ -20,6 +20,7 @@ internal fun ErrorPlaceholder(
   modifier: Modifier = Modifier,
   image: ImageVector,
   message: String,
+  enabled: Boolean = true,
   showRetry: Boolean = false,
   onRetryClick: () -> Unit = { },
 ) = Column(
@@ -38,6 +39,7 @@ internal fun ErrorPlaceholder(
   Text(message)
   if (showRetry) {
     Button(
+      enabled = enabled,
       onClick = { onRetryClick() },
     ) {
       Text(stringResource(Res.string.common_retry_label))

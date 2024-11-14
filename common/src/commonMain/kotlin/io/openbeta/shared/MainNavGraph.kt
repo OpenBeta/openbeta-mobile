@@ -12,10 +12,10 @@ import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
+import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.features.profile.ProfileScreen
-import io.openbeta.features.search.SearchScreen
 import io.openbeta.features.settings.SettingsScreen
 import io.openbeta.features.signin.SignInScreen
 import io.openbeta.features.tick.TickDialog
@@ -43,9 +43,9 @@ internal fun MainNavGraph(
 ) {
   NavHost(
     navController = navController,
-    startDestination = SearchScreen(),
+    startDestination = HomeScreen(),
   ) {
-    composable<SearchScreen>(
+    composable<HomeScreen>(
       exitTransition = {
         when {
           targetState.destination.hasRoute(BookmarksScreen::class) -> slideOutRight()
@@ -65,7 +65,7 @@ internal fun MainNavGraph(
         }
       },
     ) { backStackEntry ->
-      val screen = backStackEntry.toRoute<SearchScreen>()
+      val screen = backStackEntry.toRoute<HomeScreen>()
       screen.Content()
     }
     composable<AreaScreen>(
@@ -141,10 +141,10 @@ internal fun MainNavGraph(
     }
     composable<ProfileScreen>(
       enterTransition = {
-        if (initialState.destination.hasRoute(SearchScreen::class)) slideInRight() else scaleAndFadeIn()
+        if (initialState.destination.hasRoute(HomeScreen::class)) slideInRight() else scaleAndFadeIn()
       },
       popExitTransition = {
-        if (targetState.destination.hasRoute(SearchScreen::class)) slideOutLeft() else fadeOut()
+        if (targetState.destination.hasRoute(HomeScreen::class)) slideOutLeft() else fadeOut()
       },
     ) { backstackEntry ->
       val screen = backstackEntry.toRoute<ProfileScreen>()

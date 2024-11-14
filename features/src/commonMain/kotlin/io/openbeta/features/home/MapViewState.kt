@@ -1,4 +1,4 @@
-package io.openbeta.features.search
+package io.openbeta.features.home
 
 import androidx.compose.runtime.Stable
 import io.openbeta.data.map.CragMapArea

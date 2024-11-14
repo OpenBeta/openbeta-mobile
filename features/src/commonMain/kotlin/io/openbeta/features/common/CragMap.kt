@@ -1,12 +1,14 @@
 package io.openbeta.features.common
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalInspectionMode
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.BuildKonfig
@@ -32,6 +34,12 @@ internal fun CragMap(
   displayCurrentLocation: Boolean,
   onAreaClicked: (String) -> Unit,
 ) {
+  // Maps are not supported in previews, so render nothing instead.
+  if (LocalInspectionMode.current) {
+    Box(modifier = modifier)
+    return
+  }
+
   val settingsRepository = koinInject<SettingsRepository>()
   val theme by settingsRepository.theme.collectAsState()
   val styleUrl = getMapStyleUrl(theme)
