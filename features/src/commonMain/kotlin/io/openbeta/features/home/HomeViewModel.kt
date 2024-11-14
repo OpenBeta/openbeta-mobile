@@ -1,5 +1,9 @@
 package io.openbeta.features.home
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.map.CragMapAreaParser
@@ -36,8 +40,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -61,11 +65,10 @@ internal class HomeViewModel(
     get() = searchHistoryRepository.searchHistory.value
       .filter { it.isNotBlank() }
 
+  val searchQuery = TextFieldState()
+
   private val _searchExpanded = MutableStateFlow(false)
   val searchExpanded = _searchExpanded.asStateFlow()
-
-  private val _searchQuery = MutableStateFlow("")
-  val searchQuery = _searchQuery.asStateFlow()
 
   private val _viewState = MutableStateFlow<HomeViewState>(
     ShowingHistory(
@@ -92,14 +95,25 @@ internal class HomeViewModel(
 
   init {
     requestLocationPermission()
-    viewModelScope.launch {
-      searchQuery.debounce(SEARCH_DEBOUNCE_MS)
-        .filter { it.isNotBlank() }
-        .collect { search(it) }
-    }
 
+    observeSearchQuery()
     observeCurrentUser()
     collectSearchHistory()
+  }
+
+  private fun observeSearchQuery() = snapshotFlow { searchQuery.text }
+    .debounce(SEARCH_DEBOUNCE_MS)
+    .map { it.toString() }
+    .onEach(::onSearchQueryChange)
+    .launchIn(viewModelScope)
+
+  private fun onSearchQueryChange(query: String) {
+    if (query.isBlank()) {
+      cancelOngoingSearch()
+      clearSearchResults()
+    } else {
+      search(query)
+    }
   }
 
   private fun requestLocationPermission() = viewModelScope.launch {
@@ -132,16 +146,6 @@ internal class HomeViewModel(
     it.copy(user = user)
   }
 
-  override fun onSearchQueryChange(query: String) {
-    _searchQuery.value = query
-
-    if (query.isBlank()) {
-      cancelOngoingSearch()
-      clearSearchResults()
-      return
-    }
-  }
-
   override fun onSearch(query: String) {
     search(query)
     saveSearchQuery()
@@ -157,7 +161,7 @@ internal class HomeViewModel(
   }
 
   private fun saveSearchQuery() = viewModelScope.launch {
-    searchHistoryRepository.addSearchQuery(searchQuery.value)
+    searchHistoryRepository.addSearchQuery(searchQuery.text.toString())
   }
 
   private fun cancelOngoingSearch() = searchJob?.cancel()
@@ -183,7 +187,7 @@ internal class HomeViewModel(
 
   override fun onSearchExpandedChange(expanded: Boolean) {
     _searchExpanded.value = expanded
-    _searchQuery.value = ""
+    searchQuery.clearText()
 
     if (expanded) {
       hideBottomSheet()
@@ -199,11 +203,10 @@ internal class HomeViewModel(
     _viewState.update {
       ShowingHistory(searchHistory = currentSearchHistory.toImmutableList())
     }
-    _searchQuery.value = ""
   }
 
   override fun onClearClick() {
-    _searchQuery.value = ""
+    searchQuery.clearText()
     clearSearchResults()
   }
 
@@ -249,14 +252,14 @@ internal class HomeViewModel(
     _viewState.update {
       HomeViewState.Loading
     }
-    _searchQuery.value = entry
+    searchQuery.setTextAndPlaceCursorAtEnd(entry)
   }
 
   override fun onRetryClick() {
     _viewState.update {
       HomeViewState.Loading
     }
-    search(query = searchQuery.value)
+    search(query = searchQuery.text.toString())
   }
 
   override fun onCragMapAreaClicked(jsonString: String) {

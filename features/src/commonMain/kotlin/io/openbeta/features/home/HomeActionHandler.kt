@@ -10,8 +10,6 @@ internal interface HomeActionHandler : NavDrawerActionHandler {
 
   fun onClearClick() = Unit
 
-  fun onSearchQueryChange(query: String) = Unit
-
   fun onSearchExpandedChange(expanded: Boolean) = Unit
 
   fun onSearch(query: String) = Unit

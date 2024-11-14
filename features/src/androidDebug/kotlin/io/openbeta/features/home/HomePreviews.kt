@@ -1,5 +1,6 @@
 package io.openbeta.features.home
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
@@ -24,7 +25,7 @@ private fun InactivePreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = false,
-    searchQuery = "",
+    searchQuery = TextFieldState(),
     viewState = HomeViewState.ShowingHistory(),
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
@@ -41,7 +42,7 @@ private fun NoResultsPreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = true,
-    searchQuery = "Atlantis",
+    searchQuery = TextFieldState("Atlantis"),
     viewState = HomeViewState.ShowingResults(),
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
@@ -58,7 +59,7 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = true,
-    searchQuery = "Atlantis",
+    searchQuery = TextFieldState("Atlantis"),
     viewState = HomeViewState.ShowingResults(
       climbSearchResults = persistentListOf(
         ClimbSearchResult(
@@ -105,7 +106,7 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = true,
-    searchQuery = "",
+    searchQuery = TextFieldState(),
     viewState = HomeViewState.ShowingHistory(
       searchHistory = persistentListOf(
         "Atlantis",
@@ -132,7 +133,7 @@ private fun ShowingBottomSheetPreview() = OpenBetaTheme {
       ),
     ),
     searchExpanded = false,
-    searchQuery = "",
+    searchQuery = TextFieldState(),
     viewState = HomeViewState.ShowingHistory(),
     mapViewState = MapViewState(
       selectedArea = fakeCragMapAreas.first(),
@@ -151,7 +152,7 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = true,
-    searchQuery = "",
+    searchQuery = TextFieldState(),
     viewState = HomeViewState.NetworkError,
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
@@ -168,7 +169,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchExpanded = true,
-    searchQuery = "",
+    searchQuery = TextFieldState(),
     viewState = HomeViewState.UnknownError,
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
