@@ -2,6 +2,7 @@ package io.openbeta.features.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -35,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -69,6 +71,7 @@ import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.navdrawer.NavDrawer
 import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.navigation.Screen
+import io.openbeta.ui.common.animation.fadeIn
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -270,12 +273,30 @@ private fun SearchBarInputField(
     onExpandedChange = { actionHandler.onSearchExpandedChange(it) },
     enabled = true,
     placeholder = { SearchPlaceholder() },
-    leadingIcon = { SearchBarLeadingIcon(searchActive = expanded) },
+    leadingIcon = {
+      AnimatedVisibility(
+        visible = expanded,
+        enter = fadeIn(),
+        exit = fadeOut(),
+      ) {
+        BackButton()
+      }
+      AnimatedVisibility(
+        visible = !expanded,
+        enter = fadeIn(),
+        exit = fadeOut(),
+      ) {
+        MenuButton()
+      }
+    },
     trailingIcon = {
-      SearchBarTrailingIcon(
-        searchActive = expanded,
-        searchQuery = state.text.toString(),
-      )
+      AnimatedVisibility(
+        visible = expanded && state.text.isNotEmpty(),
+        enter = fadeIn(),
+        exit = fadeOut(),
+      ) {
+        ClearButton()
+      }
     },
   )
 }
@@ -284,33 +305,38 @@ private fun SearchBarInputField(
 private fun SearchPlaceholder() = Text(stringResource(Res.string.search_screen_search_placeholder))
 
 @Composable
-private fun SearchBarLeadingIcon(searchActive: Boolean) = if (searchActive) {
+private fun BackButton() {
   val actionHandler = LocalActionHandler.current
-  Icon(
-    modifier = Modifier.clickable { actionHandler.onBackClick() },
-    imageVector = Icons.AutoMirrored.Default.ArrowBack,
-    contentDescription = null,
-  )
-} else {
-  val actionHandler = LocalActionHandler.current
-  Icon(
-    modifier = Modifier.clickable { actionHandler.onMenuClick() },
-    imageVector = Icons.Default.Menu,
-    contentDescription = null,
-  )
+  IconButton(
+    onClick = { actionHandler.onBackClick() },
+  ) {
+    Icon(
+      imageVector = Icons.AutoMirrored.Default.ArrowBack,
+      contentDescription = null,
+    )
+  }
 }
 
 @Composable
-private fun SearchBarTrailingIcon(
-  searchActive: Boolean,
-  searchQuery: String,
-) {
+private fun MenuButton() {
   val actionHandler = LocalActionHandler.current
-  if (searchActive && searchQuery.isNotEmpty()) {
+  IconButton(
+    onClick = { actionHandler.onMenuClick() },
+  ) {
     Icon(
-      modifier = Modifier.clickable(
-        onClick = { actionHandler.onClearClick() },
-      ),
+      imageVector = Icons.Default.Menu,
+      contentDescription = null,
+    )
+  }
+}
+
+@Composable
+private fun ClearButton() {
+  val actionHandler = LocalActionHandler.current
+  IconButton(
+    onClick = { actionHandler.onClearClick() },
+  ) {
+    Icon(
       imageVector = Icons.Default.Clear,
       contentDescription = null,
     )
@@ -588,7 +614,7 @@ private fun NoResultsError(modifier: Modifier = Modifier) = ErrorPlaceholder(
 @Composable
 private fun NetworkError(
   loading: Boolean,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   val actionHandler = LocalActionHandler.current
   ErrorPlaceholder(
