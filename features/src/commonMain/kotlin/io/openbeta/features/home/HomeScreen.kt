@@ -5,11 +5,12 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -188,7 +189,8 @@ internal fun HomeScreenContent(
 
       SearchBar(
         modifier = Modifier
-          .wrapContentHeight(),
+          .wrapContentHeight()
+          .imePadding(),
         queryState = searchQuery,
         expanded = searchExpanded,
       ) {
@@ -198,7 +200,8 @@ internal fun HomeScreenContent(
         ) {
           when (viewState) {
             is HomeViewState.Loading -> Loading(
-              modifier = Modifier.fillMaxSize(),
+              modifier = Modifier.fillMaxSize()
+                .navigationBarsPadding(),
             )
 
             is HomeViewState.ShowingHistory -> SearchHistoryList(
@@ -212,11 +215,13 @@ internal fun HomeScreenContent(
             )
 
             is HomeViewState.NetworkError -> NetworkError(
-              modifier = Modifier.fillMaxSize(),
+              modifier = Modifier.fillMaxSize()
+                .navigationBarsPadding(),
             )
 
             is HomeViewState.UnknownError -> UnknownError(
-              modifier = Modifier.fillMaxSize(),
+              modifier = Modifier.fillMaxSize()
+                .navigationBarsPadding(),
             )
           }
         }
@@ -344,10 +349,7 @@ private fun ShowingResults(
 private fun SearchResultsList(
   modifier: Modifier,
   viewState: HomeViewState.ShowingResults,
-) = LazyColumn(
-  modifier = modifier,
-  contentPadding = PaddingValues(bottom = 16.dp),
-) {
+) = LazyColumn(modifier = modifier) {
   item(key = "filters") {
     FilterRow(
       areaFilterSelected = viewState.areaFilterSelected,
@@ -395,17 +397,21 @@ private fun SearchResultsList(
       }
     }
   }
+  item("nav-bar-padding") {
+    Spacer(modifier = Modifier.navigationBarsPadding())
+  }
 }
 
 @Composable
 private fun SearchHistoryList(
   modifier: Modifier,
   history: List<String>,
-) = LazyColumn(
-  modifier = modifier,
-) {
+) = LazyColumn(modifier = modifier) {
   items(history) {
     SearchHistoryEntry(text = it)
+  }
+  item("nav-bar-padding") {
+    Spacer(modifier = Modifier.navigationBarsPadding())
   }
 }
 
