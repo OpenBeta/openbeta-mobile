@@ -15,6 +15,7 @@ query AreaQuery($uuid: ID) {
       lat
       isBoulder
       leaf
+      leftRightIndex
     }
     aggregate {
       byGrade {
@@ -43,6 +44,9 @@ query AreaQuery($uuid: ID) {
       children {
         uuid
       }
+      metadata {
+        leftRightIndex
+      }
     }
     totalClimbs
     climbs {
@@ -56,6 +60,9 @@ query AreaQuery($uuid: ID) {
       }
       pitches {
         id
+      }
+      metadata {
+        leftRightIndex
       }
     }
     media {

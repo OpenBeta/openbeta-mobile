@@ -40,6 +40,7 @@ data class Area(
     val createdAt: Long,
     val updatedAt: Long,
     val isLeaf: Boolean,
+    val leftRightIndex: Int?,
   )
 
   data class Climb(
@@ -48,6 +49,7 @@ data class Area(
     val grade: String?,
     val types: List<String>,
     val numberOfPitches: Int,
+    val leftRightIndex: Int?,
   )
 }
 
@@ -59,6 +61,7 @@ data class Child(
   val name: String,
   val totalClimbs: Int,
   val numberOfChildren: Int,
+  val leftRightIndex: Int?,
 )
 
 data class AreaWithClimbsChildrenAndImages(

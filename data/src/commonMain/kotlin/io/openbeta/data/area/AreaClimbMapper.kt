@@ -9,6 +9,7 @@ import io.openbeta.data.remote.AreaQuery as RemoteArea
 @JvmName("remoteClimbsToDomainModels")
 internal fun List<RemoteArea.Climb?>.toDomainModels() = filterNotNull()
   .map { it.toDomainModel() }
+  .sortedBy { it.leftRightIndex }
   .toImmutableList()
 
 internal fun RemoteArea.Climb.toDomainModel() = Area.Climb(
@@ -17,4 +18,5 @@ internal fun RemoteArea.Climb.toDomainModel() = Area.Climb(
   name = name,
   types = type.typeFragment.toDomainModels(),
   numberOfPitches = pitches?.count() ?: 1,
+  leftRightIndex = metadata.leftRightIndex,
 )
