@@ -44,6 +44,7 @@ kotlin {
       implementation(libs.kotlinx.serialization)
       implementation(libs.ktor.client.auth)
       implementation(libs.ktor.client.contentNegotiation)
+      implementation(libs.ktor.client.logging)
       implementation(libs.ktor.serialization)
       implementation(libs.ktorfit)
     }

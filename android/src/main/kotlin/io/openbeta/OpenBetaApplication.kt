@@ -23,14 +23,13 @@ class OpenBetaApplication : Application() {
   }
 
   @OptIn(ExperimentalKermitApi::class)
-  private fun configureLogging() {
-    Logger.addLogWriter(LogcatWriter())
-    Logger.addLogWriter(
-      CrashlyticsLogWriter(
-        minCrashSeverity = Severity.Error,
-      ),
-    )
-  }
+  private fun configureLogging() = Logger.setLogWriters(
+    LogcatWriter(),
+    CrashlyticsLogWriter(
+      minSeverity = Severity.Info,
+      minCrashSeverity = Severity.Error,
+    ),
+  )
 
   private fun setUpKoin() = startKoin {
     androidContext(this@OpenBetaApplication)
