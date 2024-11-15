@@ -5,6 +5,10 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.addDefaultResponseValidation
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.plugins.logging.SIMPLE
 import io.ktor.serialization.kotlinx.json.json
 import io.openbeta.data.remote.BuildKonfig
 import io.openbeta.data.remote.auth.TypeSenseAuthProvider
@@ -26,6 +30,10 @@ internal val typeSenseModule = module {
   single<HttpClient>(TypeSense) {
     HttpClient {
       addDefaultResponseValidation()
+      install(Logging) {
+        logger = Logger.SIMPLE
+        level = LogLevel.ALL
+      }
       install(ContentNegotiation) {
         json(get<Json>())
       }
