@@ -36,7 +36,7 @@ import io.openbeta.data.local.user.UserDao
     User::class,
   ],
   version = 1,
-  exportSchema = false,
+  exportSchema = true,
 )
 @TypeConverters(CommonTypeConverters::class)
 @ConstructedBy(OpenBetaDatabaseConstructor::class)
