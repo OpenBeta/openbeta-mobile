@@ -21,6 +21,7 @@ private val metadata = Area.Metadata(
     dayOfMonth = 1,
   ),
   isLeaf = false,
+  leftRightIndex = null,
 )
 private val location = Location(
   latitude = 33.27466,
@@ -68,24 +69,28 @@ internal val fakeAreas = listOf(
         name = "Totem-Proto Area",
         totalClimbs = 20,
         numberOfChildren = 0,
+        leftRightIndex = null,
       ),
       Area.Child(
         id = "2",
         name = "Road Area",
         totalClimbs = 13,
         numberOfChildren = 0,
+        leftRightIndex = null,
       ),
       Area.Child(
         id = "3",
         name = "Refuge, The",
         totalClimbs = 120,
         numberOfChildren = 9,
+        leftRightIndex = null,
       ),
       Area.Child(
         id = "4",
         name = "Lion's Den",
         totalClimbs = 2,
         numberOfChildren = 0,
+        leftRightIndex = null,
       ),
     ),
     organizations = persistentListOf(
@@ -156,6 +161,7 @@ internal val fakeAreas = listOf(
         grade = "5.8",
         types = listOf(Type.SPORT),
         numberOfPitches = 1,
+        leftRightIndex = null,
       ),
       Area.Climb(
         id = "2",
@@ -163,6 +169,7 @@ internal val fakeAreas = listOf(
         grade = "5.7",
         types = listOf(Type.SPORT),
         numberOfPitches = 1,
+        leftRightIndex = null,
       ),
     ),
     children = persistentListOf(),

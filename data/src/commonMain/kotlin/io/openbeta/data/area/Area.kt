@@ -41,6 +41,7 @@ data class Area(
     val createdAt: LocalDate,
     val updatedAt: LocalDate,
     val isLeaf: Boolean,
+    val leftRightIndex: Int?,
   )
 
   @Immutable
@@ -49,6 +50,7 @@ data class Area(
     val name: String,
     val totalClimbs: Int,
     val numberOfChildren: Int,
+    val leftRightIndex: Int?,
   )
 
   @Immutable
@@ -58,6 +60,7 @@ data class Area(
     val name: String,
     val types: List<Type>,
     val numberOfPitches: Int,
+    val leftRightIndex: Int?,
   )
 
   @Immutable

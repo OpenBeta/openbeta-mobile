@@ -36,6 +36,7 @@ internal fun RemoteArea.toDomainModel() = Area(
 @JvmName("remoteChildrenToDomainModels")
 private fun List<RemoteAreaChild?>.toDomainModels() = filterNotNull()
   .map { it.toDomainModel() }
+  .sortedBy { it.leftRightIndex }
   .toImmutableList()
 
 private fun RemoteAreaChild.toDomainModel() = Area.Child(
@@ -43,6 +44,7 @@ private fun RemoteAreaChild.toDomainModel() = Area.Child(
   name = areaName,
   totalClimbs = totalClimbs,
   numberOfChildren = children?.filterNotNull()?.count() ?: 0,
+  leftRightIndex = metadata.leftRightIndex,
 )
 
 internal fun LocalAreaWithClimbsChildrenAndImages.toDomainModel() = Area(
@@ -64,6 +66,7 @@ internal fun LocalAreaWithClimbsChildrenAndImages.toDomainModel() = Area(
 
 @JvmName("localChildrenToDomainModels")
 private fun List<LocalChild>.toDomainModels() = map { it.toDomainModel() }
+  .sortedBy { it.leftRightIndex }
   .toImmutableList()
 
 private fun LocalChild.toDomainModel() = Area.Child(
@@ -71,10 +74,12 @@ private fun LocalChild.toDomainModel() = Area.Child(
   name = name,
   totalClimbs = totalClimbs,
   numberOfChildren = numberOfChildren,
+  leftRightIndex = leftRightIndex,
 )
 
 @JvmName("localClimbsToDomainModels")
 private fun List<LocalClimb>.toDomainModels() = map { it.toDomainModel() }
+  .sortedBy { it.leftRightIndex }
   .toImmutableList()
 
 private fun LocalClimb.toDomainModel() = Area.Climb(
@@ -83,6 +88,7 @@ private fun LocalClimb.toDomainModel() = Area.Climb(
   grade = grade,
   types = types.toTypes(),
   numberOfPitches = numberOfPitches,
+  leftRightIndex = leftRightIndex,
 )
 
 internal fun RemoteArea.toLocalModel() = LocalArea(

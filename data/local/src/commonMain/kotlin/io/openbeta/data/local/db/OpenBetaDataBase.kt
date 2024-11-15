@@ -35,7 +35,7 @@ import io.openbeta.data.local.user.UserDao
     Pitch::class,
     User::class,
   ],
-  version = 1,
+  version = 2,
   exportSchema = true,
 )
 @TypeConverters(CommonTypeConverters::class)

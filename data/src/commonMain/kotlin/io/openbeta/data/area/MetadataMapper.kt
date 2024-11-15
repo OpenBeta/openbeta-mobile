@@ -8,16 +8,19 @@ internal fun RemoteArea.getMetadataDomainModel() = Area.Metadata(
   createdAt = (authorMetadata.authorMetadataFragment.createdAt as Long).toLocalDate(),
   updatedAt = (authorMetadata.authorMetadataFragment.updatedAt as Long).toLocalDate(),
   isLeaf = metadata.leaf,
+  leftRightIndex = metadata.leftRightIndex,
 )
 
 internal fun LocalArea.MetaData.toDomainModel() = Area.Metadata(
   createdAt = createdAt.toLocalDate(),
   updatedAt = updatedAt.toLocalDate(),
   isLeaf = isLeaf,
+  leftRightIndex = leftRightIndex,
 )
 
 internal fun RemoteArea.getMetadataLocalModel() = LocalArea.MetaData(
   createdAt = (authorMetadata.authorMetadataFragment.createdAt as Long),
   updatedAt = (authorMetadata.authorMetadataFragment.updatedAt as Long),
   isLeaf = metadata.leaf,
+  leftRightIndex = metadata.leftRightIndex,
 )
