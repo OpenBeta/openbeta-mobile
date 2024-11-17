@@ -19,14 +19,16 @@ internal val STYLE_URL_LIGHT = "https://api.maptiler.com/maps/3997c0df-f765-45fa
 internal val STYLE_URL_DARK = "https://api.maptiler.com/maps/c3a43774-ad98-490c-9668-2f93edc39a53/style.json" +
   "?key=${BuildKonfig.MAP_TILER_KEY}"
 internal const val TILESET_SPEC = "2.1.0"
+internal const val TILESET_MIN_ZOOM = 0f
+internal const val TILESET_MAX_ZOOM = 11f
 internal const val CRAG_TILESET_URL = "https://maptiles.openbeta.io/crags/{z}/{x}/{y}.pbf"
 internal const val CRAG_LAYER_ID = "crags"
 internal const val CRAGS_SOURCE_ID = "crags-source"
 internal const val DEFAULT_LAT = 39.50
 internal const val DEFAULT_LNG = -98.35
 internal const val DEFAULT_ZOOM = 4.0
-internal const val DEFAULT_CURRENT_AFTER_LOCATION_LOCK = 10.0
-internal const val LOCATION_UPDATE_INTERVAL_MS = 1000L
+internal const val DEFAULT_ZOOM_AFTER_LOCATION_LOCK = 10.0
+internal const val LOCATION_UPDATE_INTERVAL_MS = 10_000L
 
 @Composable
 internal fun CragMap(
