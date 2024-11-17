@@ -100,6 +100,8 @@ internal fun MainNavGraph(
     }
     composable<ImageViewerScreen>(
       enterTransition = { scaleAndFadeIn() },
+      exitTransition = null,
+      popEnterTransition = null,
       popExitTransition = { fadeOut() },
     ) { backStackEntry ->
       val screen = backStackEntry.toRoute<ImageViewerScreen>()
