@@ -127,19 +127,24 @@ internal fun ClimbScreenScaffold(
   name: String,
   content: @Composable () -> Unit,
 ) {
-  val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+  val contentScrollState = rememberScrollState()
+  val topAppBarState = rememberTopAppBarState()
+  val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
+    state = topAppBarState,
+    canScroll = {
+      topAppBarState.collapsedFraction > 0 ||
+        contentScrollState.canScrollBackward ||
+        contentScrollState.canScrollForward
+    },
+  )
 
   Scaffold(
-    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    modifier = Modifier
+      .fillMaxSize()
+      .nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = { TopAppBar(scrollBehavior = scrollBehavior) },
   ) { padding ->
-    Column(
-      modifier = if (scrollable) {
-        Modifier.verticalScroll(rememberScrollState())
-      } else {
-        Modifier
-      },
-    ) {
+    Column(modifier = if (scrollable) Modifier.verticalScroll(contentScrollState) else Modifier) {
       Path(
         modifier = Modifier
           .fillMaxWidth()
