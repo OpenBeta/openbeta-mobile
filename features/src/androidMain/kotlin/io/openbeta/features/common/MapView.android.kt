@@ -98,7 +98,10 @@ internal actual fun MapView(
 private suspend fun MapLibreMap.initialize(mapStyle: MapStyle) = suspendCancellableCoroutine { continuation ->
   val cragTileSet = VectorSource(
     id = CRAGS_SOURCE_ID,
-    tileSet = TileSet(TILESET_SPEC, CRAG_TILESET_URL),
+    tileSet = TileSet(TILESET_SPEC, CRAG_TILESET_URL).apply {
+      setMinZoom(TILESET_MIN_ZOOM)
+      setMaxZoom(TILESET_MAX_ZOOM)
+    },
   )
 
   val symbolLayerProperties = arrayOf(
