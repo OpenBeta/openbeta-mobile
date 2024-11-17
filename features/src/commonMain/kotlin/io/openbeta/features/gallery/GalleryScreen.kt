@@ -79,16 +79,15 @@ private fun GalleryScreenContent(
   ) { padding ->
     LazyVerticalGrid(
       columns = GridCells.Fixed(2),
-      modifier = Modifier
-        .padding(
-          top = padding.calculateTopPadding(),
-          start = 16.dp,
-          end = 16.dp,
-        ),
+      modifier = Modifier.padding(horizontal = 16.dp),
+      contentPadding = padding,
       verticalArrangement = Arrangement.spacedBy(8.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      items(urls.size) { index ->
+      items(
+        count = urls.size,
+        key = { index -> urls[index] },
+      ) { index ->
         Image(
           url = urls[index],
           onClick = { onImageClick(index) },

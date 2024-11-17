@@ -4,9 +4,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -100,12 +101,12 @@ internal fun BookmarksScaffold(viewState: BookmarksViewState) {
         scrollBehavior = scrollBehavior,
       )
     },
-  ) { paddingValues ->
+  ) { padding ->
     when (viewState) {
       is BookmarksViewState.Loading -> Loading()
       is BookmarksViewState.Content -> BookmarksScreenContent(
         modifier = Modifier.fillMaxSize()
-          .padding(paddingValues),
+          .padding(top = padding.calculateTopPadding()),
         lazyListState = lazyListState,
         viewState = viewState,
       )
@@ -145,15 +146,17 @@ private fun BookmarksScreenContent(
   modifier = modifier
     .fillMaxSize(),
   state = lazyListState,
-  contentPadding = PaddingValues(bottom = 16.dp),
 ) {
   if (viewState.areaBookmarks.isEmpty() && viewState.climbBookmarks.isEmpty()) {
-    item { EmptyContent(modifier = Modifier.fillParentMaxSize()) }
+    item("empty-content") { EmptyContent(modifier = Modifier.fillParentMaxSize()) }
   }
   if (viewState.climbBookmarks.isNotEmpty()) {
-    item { ClimbBookmarksHeader() }
+    item("climb-bookmarks-header") { ClimbBookmarksHeader() }
   }
-  itemsIndexed(viewState.climbBookmarks) { index, bookmark ->
+  itemsIndexed(
+    items = viewState.climbBookmarks,
+    key = { index, item -> item.id },
+  ) { index, bookmark ->
     ClimbBookmark(bookmark = bookmark)
 
     if (index < viewState.climbBookmarks.size - 1) {
@@ -161,14 +164,20 @@ private fun BookmarksScreenContent(
     }
   }
   if (viewState.areaBookmarks.isNotEmpty()) {
-    item { AreaBookmarksHeader() }
+    item("area-bookmarks-header") { AreaBookmarksHeader() }
   }
-  itemsIndexed(viewState.areaBookmarks) { index, bookmark ->
+  itemsIndexed(
+    items = viewState.areaBookmarks,
+    key = { index, item -> item.id },
+  ) { index, bookmark ->
     AreaBookmark(bookmark = bookmark)
 
     if (index < viewState.areaBookmarks.size - 1) {
       HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
     }
+  }
+  item("nav-bar-padding") {
+    Spacer(modifier = Modifier.navigationBarsPadding())
   }
 }
 
