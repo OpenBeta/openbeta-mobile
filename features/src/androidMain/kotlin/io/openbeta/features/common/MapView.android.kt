@@ -183,7 +183,7 @@ private fun MapLibreMap.setDefaultCameraPosition() {
 private fun MapLibreMap.centerCameraOnLastKnownLocation() = locationComponent.lastKnownLocation?.let { location ->
   val cameraUpdate = CameraUpdateFactory.newLatLngZoom(
     latLng = location.toLatLng(),
-    zoom = DEFAULT_CURRENT_AFTER_LOCATION_LOCK,
+    zoom = DEFAULT_ZOOM_AFTER_LOCATION_LOCK,
   )
   animateCamera(cameraUpdate)
 }
