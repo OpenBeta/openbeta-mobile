@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -200,8 +201,9 @@ internal fun Content(
   viewState: AreaViewState.Content,
 ) = Column(
   modifier = modifier
-    .padding(vertical = 16.dp)
-    .fillMaxWidth(),
+    .padding(top = 16.dp)
+    .fillMaxWidth()
+    .navigationBarsPadding(),
 ) {
   val actionHandler = LocalActionHandler.current
   val area = viewState.area
