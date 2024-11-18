@@ -5,12 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class TokenResponse(
-  @SerialName("data")
-  val data: TokenData,
-)
-
-@Serializable
-internal data class TokenData(
   @SerialName("access_token")
   val accessToken: String,
   @SerialName("refresh_token")
