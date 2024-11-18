@@ -17,6 +17,7 @@ import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.flatMap
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
@@ -220,29 +221,33 @@ internal class AreaViewModel(
   }
 
   override fun onShowAllImagesClick() {
-    val imageUrls = (viewState.value as? AreaViewState.Content)?.area
-      ?.images
-      ?.map { it.url } ?: return
-
-    val galleryScreen = GalleryScreen(urls = imageUrls)
-    viewModelScope.launch { navigator.navigate(galleryScreen) }
-  }
-
-  override fun onImageClick(index: Int) {
-    val area = (viewState.value as? AreaViewState.Content)?.area ?: return
-
-    // We can't pass a list of objects to the image screen, so we need to write the images to the database that the
-    // image viewer screen can then retrieve using the image url.
     viewModelScope.launch {
-      // Clear any existing images out to avoid the cache growing too large as you visit different areas.
-      imageRepository.deleteAllImages()
-        .flatMap { imageRepository.putImages(area.images) }
-        .onSuccess { onSaveImagesSuccess(index) }
-        .onFailure { onSaveImagesFailure() }
+      saveImages().onSuccess { openGalleryScreen() }
     }
   }
 
-  private fun onSaveImagesSuccess(index: Int) {
+  override fun onImageClick(index: Int) {
+    viewModelScope.launch {
+      saveImages().onSuccess { openImageViewerScreen(index) }
+    }
+  }
+
+  // We can't pass a list of objects to the image screen, so we need to write the images to the database that the
+  // image viewer screen can then retrieve using the image url.
+  private suspend fun saveImages(): Result<Unit> {
+    val images = (viewState.value as AreaViewState.Content).area.images
+
+    // Clear any existing images out to avoid the cache growing too large as you visit different areas.
+    return imageRepository.deleteAllImages()
+      .flatMap { imageRepository.putImages(images) }
+      .onFailure { onSaveImagesFailure() }
+  }
+
+  private fun onSaveImagesFailure() = viewModelScope.launch {
+    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+  }
+
+  private fun openImageViewerScreen(index: Int) {
     val imageUrls = (viewState.value as? AreaViewState.Content)?.area
       ?.images
       ?.map { it.url } ?: return
@@ -253,8 +258,13 @@ internal class AreaViewModel(
     viewModelScope.launch { navigator.navigate(imageViewerScreen) }
   }
 
-  private fun onSaveImagesFailure() = viewModelScope.launch {
-    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+  private fun openGalleryScreen() {
+    val imageUrls = (viewState.value as? AreaViewState.Content)?.area
+      ?.images
+      ?.map { it.url } ?: return
+
+    val galleryScreen = GalleryScreen(urls = imageUrls)
+    viewModelScope.launch { navigator.navigate(galleryScreen) }
   }
 
   override fun onImageTagClick(tag: Image.Tag) {
