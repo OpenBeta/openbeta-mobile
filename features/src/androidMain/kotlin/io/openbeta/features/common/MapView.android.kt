@@ -133,6 +133,7 @@ private suspend fun MapLibreMap.initialize(mapStyle: MapStyle) = suspendCancella
   uiSettings.apply {
     isCompassEnabled = false
     isAttributionEnabled = false
+    isLogoEnabled = false
   }
 
   setStyle(mapStyle.styleUrl) { style ->
