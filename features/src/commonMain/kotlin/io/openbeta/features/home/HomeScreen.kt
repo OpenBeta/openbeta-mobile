@@ -175,6 +175,7 @@ internal fun HomeScreenContent(
     sheetContent = {
       mapViewState.selectedArea?.let { area ->
         CragMapBottomSheet(
+          modifier = Modifier.animateContentSize(),
           area = area,
           onNameClicked = { actionHandler.onBottomSheetAreaClicked(it) },
         )
