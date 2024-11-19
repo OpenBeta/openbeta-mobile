@@ -181,6 +181,8 @@ internal fun HomeScreenContent(
         )
       }
     },
+    sheetTonalElevation = 8.dp,
+    sheetShadowElevation = 8.dp,
   ) {
     Box(
       modifier = Modifier.fillMaxSize(),
@@ -249,6 +251,7 @@ private fun SearchBar(
     expanded = expanded,
     onExpandedChange = { actionHandler.onSearchExpandedChange(it) },
     modifier = modifier,
+    shadowElevation = 4.dp,
     content = content,
   )
 }
