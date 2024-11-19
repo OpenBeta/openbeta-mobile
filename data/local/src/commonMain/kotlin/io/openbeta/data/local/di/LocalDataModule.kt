@@ -57,8 +57,11 @@ val localDataModule = module {
 
   singleOf(::BundledSQLiteDriver) bind SQLiteDriver::class
 
+  singleOf(::DatabaseLogger)
+
   single<OpenBetaDataBase> {
     get<RoomDatabase.Builder<OpenBetaDataBase>>()
+      .addCallback(get<DatabaseLogger>())
       .fallbackToDestructiveMigration(true)
       .setDriver(get<SQLiteDriver>())
       .setQueryCoroutineContext(get<CoroutineContext>(IoContext))
