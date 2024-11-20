@@ -91,7 +91,7 @@ private fun NavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
   }
 
   LogBookDrawerItem(
-    onClick = { },
+    onClick = { actionHandler.onLogBookClick() },
   )
 
   BookmarksDrawerItem(
