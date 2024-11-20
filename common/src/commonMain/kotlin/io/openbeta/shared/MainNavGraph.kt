@@ -14,6 +14,7 @@ import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.logbook.LogbookScreen
 import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.features.settings.SettingsScreen
@@ -51,6 +52,7 @@ internal fun MainNavGraph(
           targetState.destination.hasRoute(BookmarksScreen::class) -> slideOutRight()
           targetState.destination.hasRoute(SettingsScreen::class) -> slideOutRight()
           targetState.destination.hasRoute(ProfileScreen::class) -> slideOutRight()
+          targetState.destination.hasRoute(LogbookScreen::class) -> slideOutRight()
           else -> null
         }
       },
@@ -59,6 +61,7 @@ internal fun MainNavGraph(
           initialState.destination.hasRoute(BookmarksScreen::class) -> slideInLeft()
           initialState.destination.hasRoute(SettingsScreen::class) -> slideInLeft()
           initialState.destination.hasRoute(ProfileScreen::class) -> slideInLeft()
+          initialState.destination.hasRoute(LogbookScreen::class) -> slideInLeft()
           initialState.destination.hasRoute(ClimbScreen::class) -> fadeIn()
           initialState.destination.hasRoute(AreaScreen::class) -> fadeIn()
           else -> null
@@ -150,6 +153,17 @@ internal fun MainNavGraph(
       },
     ) { backstackEntry ->
       val screen = backstackEntry.toRoute<ProfileScreen>()
+      screen.Content()
+    }
+    composable<LogbookScreen>(
+      enterTransition = {
+        if (initialState.destination.hasRoute(HomeScreen::class)) slideInRight() else scaleAndFadeIn()
+      },
+      popExitTransition = {
+        if (targetState.destination.hasRoute(HomeScreen::class)) slideOutLeft() else fadeOut()
+      },
+    ) { backstackEntry ->
+      val screen = backstackEntry.toRoute<LogbookScreen>()
       screen.Content()
     }
   }

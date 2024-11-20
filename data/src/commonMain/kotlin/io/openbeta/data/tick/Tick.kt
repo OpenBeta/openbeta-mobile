@@ -1,6 +1,7 @@
 package io.openbeta.data.tick
 
 data class Tick(
+  val id: String,
   val climbId: String,
   val name: String,
   val dateClimbed: Long,

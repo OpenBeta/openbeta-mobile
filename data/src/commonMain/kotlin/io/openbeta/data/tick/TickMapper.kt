@@ -1,8 +1,10 @@
 package io.openbeta.data.tick
 
-import io.openbeta.data.remote.tick.Tick as RemoteTick
+import io.ktor.util.toLowerCasePreservingASCIIRules
+import io.openbeta.data.remote.fragment.TickFragment as RemoteTick
 
 internal fun Tick.toRemoteModel(userId: String) = RemoteTick(
+  _id = null,
   userId = userId,
   climbId = climbId,
   name = name,
@@ -31,4 +33,37 @@ private fun AttemptType.toRemoteString() = when (this) {
   AttemptType.Redpoint -> "redpoint"
   AttemptType.Pinkpoint -> "pinkpoint"
   AttemptType.FellHung -> "attempt"
+}
+
+internal fun List<RemoteTick>.toDomainModels() = map { it.toDomainModel() }
+
+internal fun RemoteTick.toDomainModel() = Tick(
+  id = requireNotNull(_id),
+  climbId = requireNotNull(climbId),
+  name = requireNotNull(name),
+  dateClimbed = dateClimbed as Long,
+  grade = grade,
+  style = style?.toTickStyle(),
+  attemptType = attemptType?.toAttemptType(),
+  notes = notes ?: "",
+)
+
+private fun String.toTickStyle() = when (this.toLowerCasePreservingASCIIRules()) {
+  "solo" -> TickStyle.Solo
+  "lead" -> TickStyle.Lead
+  "follow" -> TickStyle.Follow
+  "top_rope", "tr" -> TickStyle.TopRope
+  "flash" -> TickStyle.Flash
+  "send" -> TickStyle.Send
+  "attempt" -> TickStyle.Attempt
+  else -> null
+}
+
+private fun String.toAttemptType() = when (this.toLowerCasePreservingASCIIRules()) {
+  "onsight" -> AttemptType.Onsight
+  "flash" -> AttemptType.Flash
+  "redpoint" -> AttemptType.Redpoint
+  "pinkpoint" -> AttemptType.Pinkpoint
+  "attempt", "fell/hung" -> AttemptType.FellHung
+  else -> null
 }

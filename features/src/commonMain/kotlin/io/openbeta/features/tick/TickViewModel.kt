@@ -89,6 +89,7 @@ internal class TickViewModel(
 
   private fun recordTick() = viewModelScope.launch {
     val tick = Tick(
+      id = "",
       climbId = args.climbId,
       name = args.climbName,
       dateClimbed = viewState.value.date,

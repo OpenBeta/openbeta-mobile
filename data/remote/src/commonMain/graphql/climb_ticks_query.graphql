@@ -1,0 +1,6 @@
+query UserTicksQuery($userId: MUUID) {
+
+  userTicks(userId: $userId) {
+    ...tickFragment
+  }
+}

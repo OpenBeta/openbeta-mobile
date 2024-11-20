@@ -1,0 +1,17 @@
+package io.openbeta.features.logbook
+
+import io.openbeta.data.tick.TickRepository
+import io.openbeta.navigation.Navigator
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+
+internal val logbookModule = module {
+
+  viewModel<LogbookViewModel> { parameters ->
+    LogbookViewModel(
+      userId = parameters.get<String>(),
+      tickRepository = get<TickRepository>(),
+      navigator = get<Navigator>(),
+    )
+  }
+}
