@@ -3,6 +3,7 @@ package io.openbeta.data.tick
 import io.openbeta.data.remote.tick.TickRemoteDataSource
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
+import io.openbeta.util.common.result.map
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
@@ -18,5 +19,12 @@ internal class DefaultTickRepository(
   override suspend fun addTick(tick: Tick) = withContext(coroutineContext) {
     val remoteTick = tick.toRemoteModel(userId = currentlyLoggedInUser.id)
     remoteDataSource.addTick(remoteTick)
+  }
+
+  override suspend fun getTicksForUser(userId: String) = withContext(coroutineContext) {
+    remoteDataSource.getTicksForUser(userId)
+      .map {
+        it.toDomainModels().sortedByDescending { tick -> tick.dateClimbed }
+      }
   }
 }
