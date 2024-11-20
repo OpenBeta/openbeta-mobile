@@ -110,7 +110,7 @@ private fun NavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
   )
 
   AboutDrawerItem(
-    onClick = { },
+    onClick = { actionHandler.onAboutClicked() },
   )
 
   if (viewState.user == null) {

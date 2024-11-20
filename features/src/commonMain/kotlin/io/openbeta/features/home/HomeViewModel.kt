@@ -12,6 +12,7 @@ import io.openbeta.data.search.SearchResults
 import io.openbeta.data.search.SearchService
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
+import io.openbeta.features.about.AboutScreen
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
@@ -323,6 +324,10 @@ internal class HomeViewModel(
 
   override fun onSignInClicked() {
     viewModelScope.launch { navigator.navigate(SignInScreen()) }
+  }
+
+  override fun onAboutClicked() {
+    viewModelScope.launch { navigator.navigate(AboutScreen()) }
   }
 
   override fun onProfileClick() {
