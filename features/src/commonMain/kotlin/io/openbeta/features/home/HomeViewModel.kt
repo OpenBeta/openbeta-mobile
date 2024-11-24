@@ -33,6 +33,7 @@ import io.openbeta.ui.common.permissions.PermissionsService
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
+import io.openbeta.util.common.version.VersionProvider
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -57,6 +58,7 @@ internal class HomeViewModel(
   private val permissionsService: PermissionsService,
   private val cragMapAreaParser: CragMapAreaParser,
   private val userRepository: UserRepository,
+  versionProvider: VersionProvider,
 ) : ViewModel(), HomeActionHandler {
 
   private val currentUser: User?
@@ -85,7 +87,10 @@ internal class HomeViewModel(
   val mapViewState = _mapViewState.asStateFlow()
 
   private val _navDrawerViewState = MutableStateFlow(
-    NavDrawerViewState(user = userRepository.currentlyLoggedInUser.value),
+    NavDrawerViewState(
+      user = userRepository.currentlyLoggedInUser.value,
+      version = versionProvider.version,
+    ),
   )
   val navDrawerViewState = _navDrawerViewState.asStateFlow()
 

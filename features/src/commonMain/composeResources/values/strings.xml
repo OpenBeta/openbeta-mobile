@@ -88,6 +88,7 @@
   <string name="nav_drawer_profile_button_label">Profile</string>
   <string name="nav_drawer_settings_button_label">Settings</string>
   <string name="nav_drawer_sign_in_button_label">Sign in</string>
+  <string name="nav_drawer_version_label">Version: %1$d</string>
 
   <string name="organization_dialog_facebook_button_title">Facebook</string>
   <string name="organization_dialog_instagram_button_title">Instagram</string>

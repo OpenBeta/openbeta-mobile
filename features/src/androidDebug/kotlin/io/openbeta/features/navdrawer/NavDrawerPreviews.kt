@@ -11,7 +11,7 @@ import io.openbeta.ui.common.theme.OpenBetaTheme
 private fun SearchScreenNavDrawerPreview() = OpenBetaTheme {
   NavDrawer(
     actionHandler = object : HomeActionHandler {},
-    viewState = NavDrawerViewState(),
+    viewState = NavDrawerViewState(version = "1.0.0"),
   )
 }
 
