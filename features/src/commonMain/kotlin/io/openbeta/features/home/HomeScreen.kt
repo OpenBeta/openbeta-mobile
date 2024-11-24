@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
+import io.openbeta.features.common.CragMap
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.navdrawer.NavDrawer
 import io.openbeta.features.navdrawer.NavDrawerViewState
@@ -198,6 +199,12 @@ internal fun HomeScreenContent(
     sheetShadowElevation = 8.dp,
   ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+      CragMap(
+        displayCurrentLocation = mapViewState.displayCurrentLocation,
+        modifier = Modifier.fillMaxSize(),
+        onAreaClicked = { actionHandler.onCragMapAreaClicked(it) },
+      )
+
       SearchBar(
         modifier = Modifier
           .wrapContentHeight()
