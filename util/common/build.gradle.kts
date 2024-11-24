@@ -14,5 +14,10 @@ kotlin {
       api(libs.kotlin.stdlib)
       api(libs.kotlinx.datetime)
     }
+    iosMain.dependencies {
+      api(project.dependencies.platform(libs.koin.bom))
+
+      api(libs.koin.core)
+    }
   }
 }
