@@ -16,6 +16,8 @@ internal fun YdsGradeGraph(
       .toImmutableMap()
   }
 
+  // If there are no grades, don't show the graph.
+  gradeBucketToCountMap.values.maxOrNull()?.takeIf { it > 0 } ?: return
   GradeGraph(
     modifier = modifier,
     gradeToCountMap = gradeBucketToCountMap,
