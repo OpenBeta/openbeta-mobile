@@ -71,7 +71,6 @@ internal fun GradeGraph(
     horizontalMinorGridLineStyle = null,
     verticalMajorGridLineStyle = null,
     verticalMinorGridLineStyle = null,
-    panZoomEnabled = false,
   ) {
     VerticalBarPlot(
       data = graphEntries,
