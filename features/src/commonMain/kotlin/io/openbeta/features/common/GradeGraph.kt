@@ -3,6 +3,7 @@ package io.openbeta.features.common
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -63,15 +64,26 @@ internal fun GradeGraph(
     xAxisModel = xAxisModel,
     yAxisModel = yAxisModel,
     xAxisStyle = xAxisStyle,
-    xAxisLabels = { it.takeIf { xAxisLabels.indexOf(it) % 2 == 0 } ?: "" },
+    xAxisLabels = {
+      it.takeIf {
+        xAxisLabels.indexOf(it) % 2 == 0
+      }?.let { label ->
+        Text(
+          text = label,
+          color = MaterialTheme.colorScheme.onBackground,
+          style = MaterialTheme.typography.bodySmall,
+          maxLines = 1,
+        )
+      }
+    },
+    xAxisTitle = { },
+    yAxisLabels = { },
+    yAxisTitle = { },
     yAxisStyle = yAxisStyle,
-    yAxisLabels = { "" },
-    yAxisTitle = null,
     horizontalMajorGridLineStyle = null,
     horizontalMinorGridLineStyle = null,
     verticalMajorGridLineStyle = null,
     verticalMinorGridLineStyle = null,
-    panZoomEnabled = false,
   ) {
     VerticalBarPlot(
       data = graphEntries,
