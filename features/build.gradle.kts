@@ -33,6 +33,7 @@ kotlin {
       implementation(compose.preview)
       implementation(compose.uiTooling)
       implementation(libs.maplibre)
+      implementation(libs.maplibre.scalebar)
     }
     commonMain.dependencies {
       api(project(":data"))

@@ -16,6 +16,7 @@ import io.openbeta.features.util.awaitMap
 import io.openbeta.features.util.centerCameraOnLatLng
 import io.openbeta.features.util.rememberMapViewWithLifecycle
 import io.openbeta.features.util.toLatLng
+import io.openbeta.features.util.trueHeight
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -24,6 +25,9 @@ import org.maplibre.android.location.LocationComponentActivationOptions
 import org.maplibre.android.location.LocationComponentOptions
 import org.maplibre.android.location.engine.LocationEngineRequest
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.plugins.scalebar.ScaleBarOptions
+import org.maplibre.android.plugins.scalebar.ScaleBarPlugin
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
 import org.maplibre.android.style.layers.PropertyFactory.iconAnchor
@@ -69,6 +73,11 @@ internal actual fun MapView(
       coroutineScope.launch {
         val map = it.awaitMap()
         map.initialize(mapStyle)
+        mapView.addScaleBar(
+          context = context,
+          map = map,
+          mapStyle = mapStyle,
+        )
 
         if (isInitialRender) {
           map.setDefaultCameraPosition()
@@ -93,6 +102,30 @@ internal actual fun MapView(
       }
     },
   )
+}
+
+private fun MapView.addScaleBar(
+  context: Context,
+  map: MapLibreMap,
+  mapStyle: MapStyle,
+) {
+  val scaleBarPlugin = ScaleBarPlugin(this, map)
+  val scaleBarOptions = ScaleBarOptions(context)
+
+  scaleBarOptions
+    .setBarHeight(5f)
+    .setBorderWidth(2f)
+    .setRefreshInterval(15)
+    .setTextBarMargin(15f)
+    .setMaxWidthRatio(0.4f)
+    .setShowTextBorder(false)
+    .setTextBorderWidth(5f)
+  scaleBarPlugin.create(scaleBarOptions).apply {
+    textSize = mapStyle.scaleBarTextSize
+    textColor = mapStyle.labelColor
+    marginLeft = mapStyle.scaleBarMarginStart.toFloat()
+    marginTop = map.height - trueHeight - mapStyle.scaleBarMarginBottom
+  }
 }
 
 private suspend fun MapLibreMap.initialize(mapStyle: MapStyle) = suspendCancellableCoroutine { continuation ->

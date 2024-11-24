@@ -2,13 +2,17 @@ package io.openbeta.features.common
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.unit.dp
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.BuildKonfig
@@ -47,7 +51,9 @@ internal fun CragMap(
   val styleUrl = getMapStyleUrl(theme)
   val textColor = MaterialTheme.colorScheme.onBackground.toArgb()
   val textHaloColor = MaterialTheme.colorScheme.background.toArgb()
-  val textSize = MaterialTheme.typography.bodyLarge.fontSize.value
+  val textSize = MaterialTheme.typography.bodyMedium.fontSize.value
+  val scaleBarTextSize = MaterialTheme.typography.bodySmall.fontSize
+  val density = LocalDensity.current
 
   val mapStyle = MapStyle(
     styleUrl = styleUrl,
@@ -57,6 +63,9 @@ internal fun CragMap(
     labelHaloWidth = 1f,
     labelHaloBlur = .25f,
     minZoom = 3.0,
+    scaleBarTextSize = with(density) { scaleBarTextSize.toPx() },
+    scaleBarMarginBottom = WindowInsets.navigationBars.getBottom(density) + with(density) { 16.dp.toPx() },
+    scaleBarMarginStart = with(density) { 16.dp.toPx() },
   )
 
   MapView(
