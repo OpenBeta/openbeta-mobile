@@ -50,6 +50,7 @@ import openbeta.features.generated.resources.nav_drawer_log_book_button_label
 import openbeta.features.generated.resources.nav_drawer_profile_button_label
 import openbeta.features.generated.resources.nav_drawer_settings_button_label
 import openbeta.features.generated.resources.nav_drawer_sign_in_button_label
+import openbeta.features.generated.resources.nav_drawer_version_label
 import openbeta.features.generated.resources.openbeta_logo
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -118,6 +119,12 @@ private fun NavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
   }
 
   Spacer(modifier = Modifier.weight(1f))
+
+  VersionText(
+    modifier = Modifier.padding(bottom = 16.dp)
+      .align(CenterHorizontally),
+    version = viewState.version,
+  )
 
   TosAndPrivacyPolicyText(
     modifier = Modifier.align(CenterHorizontally)
@@ -297,3 +304,18 @@ private fun SignInButton(
     text = stringResource(Res.string.nav_drawer_sign_in_button_label),
   )
 }
+
+@Composable
+private fun VersionText(
+  modifier: Modifier = Modifier,
+  version: String,
+) = Text(
+  modifier = modifier,
+  text = stringResource(
+    resource = Res.string.nav_drawer_version_label,
+    formatArgs = arrayOf(version),
+  ),
+  maxLines = 1,
+  color = MaterialTheme.colorScheme.onSurface.copy(alpha = .5f),
+  style = MaterialTheme.typography.labelSmall,
+)
