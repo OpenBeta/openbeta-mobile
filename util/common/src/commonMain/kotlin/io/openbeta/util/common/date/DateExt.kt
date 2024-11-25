@@ -10,12 +10,13 @@ import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 
-fun today() = Clock.System.now().toLocalDateTime(TimeZone.UTC).date
+fun today() = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
 
-fun Long.toLocalDate() = Instant.fromEpochMilliseconds(this)
-  .toLocalDateTime(TimeZone.UTC).date
+fun Long.toLocalDate(timeZone: TimeZone = TimeZone.currentSystemDefault()) =
+  Instant.fromEpochMilliseconds(this).toLocalDateTime(timeZone).date
 
-fun LocalDate.toLong() = this.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+fun LocalDate.toLong(timeZone: TimeZone = TimeZone.currentSystemDefault()) =
+  atStartOfDayIn(timeZone).toEpochMilliseconds()
 
 fun LocalDate.monthYearFormat() = LocalDate.Format {
   monthName(MonthNames.ENGLISH_ABBREVIATED)
