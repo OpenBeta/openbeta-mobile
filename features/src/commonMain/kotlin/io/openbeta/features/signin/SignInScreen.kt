@@ -30,6 +30,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -114,9 +115,13 @@ private fun TopAppBar() = TopAppBar(
 
 @Composable
 private fun BackButton() {
+  val keyboardController = LocalSoftwareKeyboardController.current
   val actionHandler = LocalActionHandler.current
   IconButton(
-    onClick = { actionHandler.onBackClick() },
+    onClick = {
+      keyboardController?.hide()
+      actionHandler.onBackClick()
+    },
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
