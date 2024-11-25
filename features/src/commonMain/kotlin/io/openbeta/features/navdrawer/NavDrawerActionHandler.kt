@@ -6,6 +6,8 @@ internal interface NavDrawerActionHandler {
 
   fun onBookmarksClick() = Unit
 
+  fun onForumsClick() = Unit
+
   fun onSettingsClicked() = Unit
 
   fun onSignInClicked() = Unit
