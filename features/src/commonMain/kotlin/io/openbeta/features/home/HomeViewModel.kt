@@ -30,6 +30,7 @@ import io.openbeta.features.settings.SettingsScreen
 import io.openbeta.features.signin.SignInScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.permissions.PermissionsService
+import io.openbeta.ui.common.web.WebLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -47,6 +48,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.common_urls_open_beta_forums
+import org.jetbrains.compose.resources.getString
 
 private const val SEARCH_DEBOUNCE_MS = 200L
 
@@ -58,6 +62,7 @@ internal class HomeViewModel(
   private val permissionsService: PermissionsService,
   private val cragMapAreaParser: CragMapAreaParser,
   private val userRepository: UserRepository,
+  private val webLauncher: WebLauncher,
   versionProvider: VersionProvider,
 ) : ViewModel(), HomeActionHandler {
 
@@ -303,6 +308,13 @@ internal class HomeViewModel(
 
   override fun onBookmarksClick() {
     viewModelScope.launch { navigator.navigate(BookmarksScreen()) }
+  }
+
+  override fun onForumsClick() {
+    viewModelScope.launch {
+      val forumsUrl = getString(Res.string.common_urls_open_beta_forums)
+      webLauncher.openUrl(forumsUrl)
+    }
   }
 
   override fun onSettingsClicked() {

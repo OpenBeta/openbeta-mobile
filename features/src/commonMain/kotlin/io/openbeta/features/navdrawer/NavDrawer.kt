@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
@@ -46,6 +47,7 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_app_title
 import openbeta.features.generated.resources.nav_drawer_about_button_label
 import openbeta.features.generated.resources.nav_drawer_bookmarks_button_label
+import openbeta.features.generated.resources.nav_drawer_forums_button_label
 import openbeta.features.generated.resources.nav_drawer_log_book_button_label
 import openbeta.features.generated.resources.nav_drawer_profile_button_label
 import openbeta.features.generated.resources.nav_drawer_settings_button_label
@@ -97,6 +99,10 @@ private fun NavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
 
   BookmarksDrawerItem(
     onClick = { actionHandler.onBookmarksClick() },
+  )
+
+  ForumsDrawerItem(
+    onClick = { actionHandler.onForumsClick() },
   )
 
   SettingsDrawerItem(
@@ -243,6 +249,25 @@ private fun BookmarksDrawerItem(
   },
   label = {
     Text(text = stringResource(Res.string.nav_drawer_bookmarks_button_label))
+  },
+  selected = false,
+  onClick = { onClick() },
+)
+
+@Composable
+private fun ForumsDrawerItem(
+  modifier: Modifier = Modifier,
+  onClick: () -> Unit,
+) = NavigationDrawerItem(
+  modifier = modifier,
+  icon = {
+    Icon(
+      imageVector = Icons.Outlined.Forum,
+      contentDescription = null,
+    )
+  },
+  label = {
+    Text(text = stringResource(Res.string.nav_drawer_forums_button_label))
   },
   selected = false,
   onClick = { onClick() },
