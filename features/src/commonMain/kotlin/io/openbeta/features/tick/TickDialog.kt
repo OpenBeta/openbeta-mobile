@@ -174,10 +174,9 @@ private fun StyleField(
     modifier = Modifier.fillMaxWidth(),
     label = { Text(stringResource(Res.string.tick_dialog_style_label)) },
     enabled = enabled,
-    options = styles
-      .map { stringResource(it.displayName) },
-    selectedIndex = selectedStyle?.ordinal,
-    onSelectedIndexChange = { actionHandler.onStyleChange(TickStyle.entries[it]) },
+    options = styles.map { stringResource(it.displayName) },
+    selectedIndex = selectedStyle?.let { styles.indexOf(it) },
+    onSelectedIndexChange = { actionHandler.onStyleChange(styles[it]) },
   )
 }
 
