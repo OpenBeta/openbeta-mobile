@@ -1,7 +1,7 @@
 [versions]
 agp = "8.7.2"
 firebaseBom = "33.6.0"
-kermitCrashlytics = "2.0.4"
+kermitCrashlytics = "2.0.5"
 kvault = "1.12.0"
 leakcanary = "2.14"
 maplibre = "11.6.1"
