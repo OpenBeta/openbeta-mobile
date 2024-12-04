@@ -92,6 +92,10 @@ buildkonfig {
 apollo {
   service("open_beta") {
     packageName.set("io.openbeta.data.remote")
+    introspection {
+      endpointUrl.set("https://api.openbeta.io/graphql")
+      schemaFile.set(file("src/commonMain/graphql/schema.graphqls"))
+    }
   }
 }
 
