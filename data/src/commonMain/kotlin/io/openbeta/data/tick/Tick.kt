@@ -1,9 +1,15 @@
 package io.openbeta.data.tick
 
+import kotlinx.collections.immutable.ImmutableList
+
 data class Tick(
   val id: String,
-  val climbId: String,
+  val climbId: String?,
+  val userId: String,
+  val userName: String,
+  val userAvatar: String?,
   val name: String,
+  val path: ImmutableList<String>,
   val dateClimbed: Long,
   val grade: String?,
   val style: TickStyle?,

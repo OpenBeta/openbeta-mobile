@@ -6,6 +6,7 @@ import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.navigation.Navigator
+import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -14,11 +15,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.logbook_screen_no_climb_found_error_message
 
 internal class LogbookViewModel(
   private val userId: String,
   private val tickRepository: TickRepository,
   private val navigator: Navigator,
+  private val snackbarManager: SnackbarManager,
 ) : ViewModel(), LogbookActionsHandler {
 
   private val _viewState = MutableStateFlow<LogbookViewState>(LogbookViewState.Loading)
@@ -49,8 +53,18 @@ internal class LogbookViewModel(
   }
 
   override fun onTickClick(tick: Tick) {
-    val climbScreen = ClimbScreen(id = tick.climbId)
-    viewModelScope.launch { navigator.navigate(climbScreen) }
+    tick.climbId?.let {
+      navigateToClimbScreen(climbId = it)
+    } ?: showNoClimbFoundSnackbar()
+  }
+
+  private fun navigateToClimbScreen(climbId: String) = viewModelScope.launch {
+    val climbScreen = ClimbScreen(id = climbId)
+    navigator.navigate(climbScreen)
+  }
+
+  private fun showNoClimbFoundSnackbar() = viewModelScope.launch {
+    snackbarManager.showSnackbar(Res.string.logbook_screen_no_climb_found_error_message)
   }
 
   override fun onRetryClick() {

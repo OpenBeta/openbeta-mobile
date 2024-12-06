@@ -16,9 +16,9 @@ internal class DefaultTickRepository(
   private val currentlyLoggedInUser: User
     get() = checkNotNull(userRepository.currentlyLoggedInUser.value)
 
-  override suspend fun addTick(tick: Tick) = withContext(coroutineContext) {
-    val remoteTick = tick.toRemoteModel(userId = currentlyLoggedInUser.id)
-    remoteDataSource.addTick(remoteTick)
+  override suspend fun addTick(tickUpdate: TickUpdate) = withContext(coroutineContext) {
+    val tickMutation = tickUpdate.toTickMutation(userId = currentlyLoggedInUser.id)
+    remoteDataSource.addTick(tickMutation)
   }
 
   override suspend fun getTicksForUser(userId: String) = withContext(coroutineContext) {

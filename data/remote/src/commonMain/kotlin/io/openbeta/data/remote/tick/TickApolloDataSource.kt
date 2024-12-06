@@ -6,7 +6,6 @@ import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.UserTicksQuery
-import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
@@ -15,18 +14,8 @@ internal class TickApolloDataSource(
   private val apolloClient: ApolloClient,
 ) : TickRemoteDataSource {
 
-  override suspend fun addTick(tick: TickFragment) = try {
-    val mutation = AddTickMutation(
-      climbId = requireNotNull(tick.climbId),
-      userId = requireNotNull(tick.userId),
-      name = requireNotNull(tick.name),
-      grade = tick.grade ?: "N/A",
-      dateClimbed = requireNotNull(tick.dateClimbed),
-      style = tick.style ?: "N/A",
-      attemptType = tick.attemptType ?: "N/A",
-      notes = requireNotNull(tick.notes),
-    )
-    apolloClient.mutation(mutation)
+  override suspend fun addTick(tick: AddTickMutation) = try {
+    apolloClient.mutation(tick)
       .execute()
       .dataAssertNoErrors
     Result.success(Unit)

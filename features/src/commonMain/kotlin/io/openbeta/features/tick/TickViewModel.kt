@@ -6,9 +6,9 @@ import io.openbeta.data.climb.Type
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.BoulderingStyles
 import io.openbeta.data.tick.RopedStyles
-import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.tick.TickStyle
+import io.openbeta.data.tick.TickUpdate
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.date.toLong
@@ -88,17 +88,16 @@ internal class TickViewModel(
   }
 
   private fun recordTick() = viewModelScope.launch {
-    val tick = Tick(
-      id = "",
+    val tickUpdate = TickUpdate(
       climbId = args.climbId,
-      name = args.climbName,
+      climbName = args.climbName,
       dateClimbed = viewState.value.date,
       grade = args.climbGrade,
       style = viewState.value.selectedStyle,
       attemptType = viewState.value.attemptType,
       notes = viewState.value.notes,
     )
-    tickRepository.addTick(tick)
+    tickRepository.addTick(tickUpdate)
       .onSuccess { onRecordTickSuccess() }
       .onFailure(::onRecordTickFailure)
   }

@@ -1,17 +1,19 @@
 package io.openbeta.data.tick
 
 import io.ktor.util.toLowerCasePreservingASCIIRules
+import io.openbeta.data.remote.AddTickMutation
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import io.openbeta.data.remote.fragment.TickFragment as RemoteTick
 
-internal fun Tick.toRemoteModel(userId: String) = RemoteTick(
-  _id = null,
+internal fun TickUpdate.toTickMutation(userId: String) = AddTickMutation(
   userId = userId,
   climbId = climbId,
-  name = name,
-  grade = grade,
+  name = climbName,
+  grade = grade ?: "N/A",
   dateClimbed = dateClimbed,
-  style = style?.toRemoteString(),
-  attemptType = attemptType?.toRemoteString(),
+  style = style?.toRemoteString() ?: "N/A",
+  attemptType = attemptType?.toRemoteString() ?: "N/A",
   notes = notes,
 )
 
@@ -39,13 +41,17 @@ internal fun List<RemoteTick>.toDomainModels() = map { it.toDomainModel() }
 
 internal fun RemoteTick.toDomainModel() = Tick(
   id = requireNotNull(_id),
-  climbId = requireNotNull(climbId),
-  name = requireNotNull(name),
+  climbId = climb?.uuid,
+  path = climb?.pathTokens?.toImmutableList() ?: persistentListOf(),
+  name = name ?: "",
   dateClimbed = dateClimbed as Long,
   grade = grade,
   style = style?.toTickStyle(),
   attemptType = attemptType?.toAttemptType(),
   notes = notes ?: "",
+  userId = requireNotNull(user).userUuid,
+  userName = requireNotNull(user).displayName ?: user.username,
+  userAvatar = requireNotNull(user).avatar,
 )
 
 private fun String.toTickStyle() = when (this.toLowerCasePreservingASCIIRules()) {
