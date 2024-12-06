@@ -1,11 +1,19 @@
 fragment tickFragment on TickType {
   _id
-  userId
-  name
-  notes
-  climbId
-  style
   attemptType
+  name
+  climb {
+    uuid
+    pathTokens
+  }
   dateClimbed
   grade
+  notes
+  style
+  user {
+    userUuid
+    displayName
+    username
+    avatar
+  }
 }
