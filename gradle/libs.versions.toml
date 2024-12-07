@@ -34,7 +34,7 @@ kotlinx-serialization = "1.7.3"
 ksp = "2.0.21-1.0.25"
 ktlint = "12.1.2"
 ktor = "3.0.2"
-ktorfit = "2.1.0"
+ktorfit = "2.2.0"
 moko-permissions = "0.18.1"
 
 [libraries]
