@@ -99,7 +99,7 @@ internal fun LogbookScaffold(viewState: LogbookViewState) {
     when (viewState) {
       LogbookViewState.Loading -> Loading()
       is LogbookViewState.Content -> LogBookContent(
-        modifier = Modifier.padding(padding),
+        modifier = Modifier.padding(top = padding.calculateTopPadding()),
         lazyListState = lazyListState,
         viewState = viewState,
       )
