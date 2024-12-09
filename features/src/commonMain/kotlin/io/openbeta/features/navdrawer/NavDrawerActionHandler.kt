@@ -10,6 +10,8 @@ internal interface NavDrawerActionHandler {
 
   fun onSettingsClicked() = Unit
 
+  fun onAboutClicked() = Unit
+
   fun onSignInClicked() = Unit
 
   fun onProfileClick() = Unit

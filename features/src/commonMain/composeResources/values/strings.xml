@@ -120,6 +120,22 @@
   <string name="sign_in_screen_sign_in_button_label">Sign in</string>
   <string name="sign_in_screen_subtitle">Sign in to edit or tick climbs.</string>
 
+  <string name="about_screen_info_header">About Us</string>
+  <string name="about_screen_info_description">We are a proud nonprofit initiative that enables new and innovative uses of data about rock climbing routes. Our mission is to provide free and open access to rock climbing data for computer programming, research, and data science endeavors.\nWe are a collective under the Open Collective Foundation, a 501(c)(3) organization.</string>
+  <string name="about_screen_contact_header">Where to find us</string>
+  <string name="about_screen_contact_description">Check out our GitHub to see what else we're up to. Join us for discussions on Instagram or Discord!</string>
+  <string name="about_screen_instagram_url">https://www.instagram.com/openbetaproject/</string>
+  <string name="about_screen_instagram_handle">@openbetaproject</string>
+  <string name="about_screen_github_url">https://github.com/OpenBeta/</string>
+  <string name="about_screen_github_handle">OpenBeta</string>
+  <string name="about_screen_discord_url">https://discord.com/invite/a6vuuTQxS8</string>
+  <string name="about_screen_discord_handle">OpenBetaDiscord</string>
+  <string name="about_screen_linkedin_url">https://www.linkedin.com/company/openbetahq/</string>
+  <string name="about_screen_linkedin_handle">openbetahq</string>
+  <string name="about_screen_rate_description">What do you think of the app? Let us know and rate us on</string>
+  <string name="about_screen_rate_googleplay_url">https://play.google.com/store/apps/details?id=io.openbeta</string>
+  <string name="about_screen_rate_googleplay_short">Google Play</string>
+
   <string name="tick_dialog_header">Record tick</string>
   <string name="tick_dialog_date_label">Date</string>
   <string name="tick_dialog_style_label">Style</string>

@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
+import io.openbeta.features.about.AboutScreen
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
@@ -130,6 +131,13 @@ internal fun MainNavGraph(
       val screen = backStackEntry.toRoute<SettingsScreen>()
       screen.Content()
     }
+    composable<AboutScreen>(
+      enterTransition = { slideInRight() },
+      popExitTransition = { slideOutLeft() },
+    ) { backStackEntry ->
+      val screen = backStackEntry.toRoute<AboutScreen>()
+      screen.Content()
+    }
     composable<SignInScreen>(
       enterTransition = { scaleAndFadeIn() },
       popExitTransition = { fadeOut() },
@@ -175,6 +183,7 @@ internal fun MainNavGraph(
           screen = event.screen,
           navOptions = event.navOptions,
         )
+
         is NavEvent.ShowDialog -> navController.showDialog(dialog = event.dialog)
         is NavEvent.ShowBottomSheet -> navController.showBottomSheet(event.bottomSheet)
         is NavEvent.PopBackstack -> event.popUpTo?.let {

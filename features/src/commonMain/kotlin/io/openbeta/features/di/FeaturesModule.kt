@@ -1,5 +1,6 @@
 package io.openbeta.features.di
 
+import io.openbeta.features.about.aboutModule
 import io.openbeta.features.area.areaModule
 import io.openbeta.features.bookmarks.bookmarksModule
 import io.openbeta.features.climb.climbModule
@@ -17,6 +18,7 @@ import org.koin.dsl.module
 val featuresModule = module {
 
   includes(
+    aboutModule,
     areaModule,
     bookmarksModule,
     climbModule,
