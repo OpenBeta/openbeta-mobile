@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -28,8 +27,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
@@ -45,6 +48,10 @@ import io.openbeta.features.common.ImagePlaceholder
 import io.openbeta.features.common.ImageTag
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
+import me.saket.telephoto.zoomable.ZoomableContentLocation
+import me.saket.telephoto.zoomable.ZoomableState
+import me.saket.telephoto.zoomable.rememberZoomableState
+import me.saket.telephoto.zoomable.zoomable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -152,8 +159,15 @@ private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
         ) { actionHandler.onScreenClick() },
       contentAlignment = Alignment.Center,
     ) {
+      val zoomableState = rememberZoomableState()
+      var zoomEnabled by remember { mutableStateOf(false) }
       SubcomposeAsyncImage(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxSize()
+          .zoomable(
+            enabled = zoomEnabled,
+            state = zoomableState,
+            onClick = { actionHandler.onScreenClick() },
+          ),
         loading = { Loading() },
         error = { ImagePlaceholder(icon = Icons.Default.BrokenImage) },
         model = ImageRequest.Builder(LocalPlatformContext.current)
@@ -162,7 +176,11 @@ private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
           .crossfade(true)
           .build(),
         onLoading = { onImageLoading(image.url) },
-        onSuccess = { onImageLoadingSuccess(image.url) },
+        onSuccess = {
+          zoomableState.setContentLocation(it.result.image)
+          zoomEnabled = true
+          onImageLoadingSuccess(image.url)
+        },
         onError = {
           onImageLoadingError(
             url = image.url,
@@ -170,7 +188,7 @@ private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
           )
         },
         contentDescription = null,
-        contentScale = ContentScale.Fit,
+        contentScale = ContentScale.FillWidth,
       )
       AnimatedVisibility(
         modifier = Modifier.align(Alignment.BottomStart),
@@ -209,6 +227,14 @@ private fun Tags(
       onClick = { actionHandler.onTagClick(tag) },
     )
   }
+}
+
+private fun ZoomableState.setContentLocation(image: coil3.Image) {
+  val imageSize = Size(
+    width = image.width.toFloat(),
+    height = image.height.toFloat(),
+  )
+  setContentLocation(ZoomableContentLocation.scaledToFitAndCenterAligned(imageSize))
 }
 
 private fun onImageLoading(url: String) = log.d { "Loading image $url" }
