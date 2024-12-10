@@ -171,6 +171,8 @@ internal fun MainNavGraph(
       enterTransition = {
         if (initialState.destination.hasRoute(HomeScreen::class)) slideInRight() else scaleAndFadeIn()
       },
+      popEnterTransition = null,
+      exitTransition = null,
       popExitTransition = {
         if (targetState.destination.hasRoute(HomeScreen::class)) slideOutLeft() else fadeOut()
       },

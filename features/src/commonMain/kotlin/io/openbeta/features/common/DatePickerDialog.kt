@@ -15,10 +15,11 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DatePickerDialog(
+  initialSelectedDate: Long? = null,
   onDateSelected: (Long) -> Unit,
   onDismiss: () -> Unit,
 ) {
-  val datePickerState = rememberDatePickerState()
+  val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialSelectedDate)
 
   DatePickerDialog(
     onDismissRequest = onDismiss,

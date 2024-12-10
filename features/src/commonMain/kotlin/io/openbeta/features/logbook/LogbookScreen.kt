@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
@@ -172,6 +173,7 @@ private fun TickListItem(tick: Tick) {
     overlineContent = { TickListItemOverlineContent(tick.path) },
     headlineContent = { Text(tick.name) },
     supportingContent = { TickListItemSupportingContent(tick) },
+    trailingContent = { EditButton(tick) },
   )
 }
 
@@ -205,6 +207,19 @@ private fun TickListItemSupportingContent(tick: Tick) {
     }
   }
   Text(supportingText)
+}
+
+@Composable
+private fun EditButton(tick: Tick) {
+  val actionHandler = LocalActionHandler.current
+  IconButton(
+    onClick = { actionHandler.onEditTickClick(tick) },
+  ) {
+    Icon(
+      imageVector = Icons.Default.Edit,
+      contentDescription = null,
+    )
+  }
 }
 
 @Composable

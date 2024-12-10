@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.openbeta.data.climb.Type
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.features.common.DatePickerDialog
@@ -50,6 +49,7 @@ import openbeta.features.generated.resources.tick_dialog_date_label
 import openbeta.features.generated.resources.tick_dialog_notes_label
 import openbeta.features.generated.resources.tick_dialog_style_label
 import openbeta.features.generated.resources.tick_dialog_title
+import openbeta.features.generated.resources.tick_dialog_title_editing
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -60,20 +60,32 @@ private val LocalActionHandler = compositionLocalOf<TickActionHandler> {
 
 @Serializable
 data class TickDialog(
-  val climbId: String,
+  val isEditing: Boolean,
+  val tickId: String? = null,
+  val date: Long,
+  val climbId: String?,
   val climbName: String,
   val climbGrade: String?,
-  val climbType: Type,
+  val isBoulder: Boolean,
+  val style: TickStyle? = null,
+  val attemptType: AttemptType? = null,
+  val notes: String = "",
 ) : Screen {
 
   @Composable
   override fun Content() {
     val viewModel = koinViewModel<TickViewModel> {
       val args = TickArgs(
+        tickId = tickId,
+        editing = isEditing,
+        date = date,
         climbId = climbId,
         climbName = climbName,
         climbGrade = climbGrade,
-        climbType = climbType,
+        style = style,
+        attemptType = attemptType,
+        isBoulder = isBoulder,
+        notes = notes,
       )
       parametersOf(args)
     }
@@ -84,6 +96,7 @@ data class TickDialog(
 
       if (viewState.showingDatePicker) {
         DatePickerDialog(
+          initialSelectedDate = date,
           onDateSelected = viewModel::onDateSelected,
           onDismiss = viewModel::onDatePickerDismiss,
         )
@@ -96,7 +109,12 @@ data class TickDialog(
 @Composable
 internal fun TickDialogContent(viewState: TickViewState) = Scaffold(
   modifier = Modifier.fillMaxSize(),
-  topBar = { TopAppBar(loading = viewState.loading) },
+  topBar = {
+    TopAppBar(
+      editing = viewState.editing,
+      loading = viewState.loading,
+    )
+  },
 ) { padding ->
   Column(
     modifier = Modifier.fillMaxSize()
@@ -136,8 +154,11 @@ internal fun TickDialogContent(viewState: TickViewState) = Scaffold(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar(loading: Boolean) = TopAppBar(
-  title = { Text(stringResource(Res.string.tick_dialog_title)) },
+private fun TopAppBar(
+  editing: Boolean,
+  loading: Boolean,
+) = TopAppBar(
+  title = { Text(stringResource(if (editing) Res.string.tick_dialog_title_editing else Res.string.tick_dialog_title)) },
   navigationIcon = { CloseButton() },
   actions = { SaveButton(loading = loading) },
 )

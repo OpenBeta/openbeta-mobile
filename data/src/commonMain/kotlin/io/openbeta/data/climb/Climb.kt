@@ -24,6 +24,8 @@ data class Climb(
   val images: ImmutableList<Image>,
 ) {
 
+  val isBoulder: Boolean = types.contains(Type.BOULDERING)
+
   val hasMetadata = location != null && metadata.createdAt != null && metadata.updatedAt != null
 
   @Immutable

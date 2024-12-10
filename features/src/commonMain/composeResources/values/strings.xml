@@ -143,6 +143,8 @@
   <string name="tick_dialog_recorded_success_message">Tick recorded!</string>
   <string name="tick_dialog_style_label">Style</string>
   <string name="tick_dialog_title">Record tick</string>
+  <string name="tick_dialog_title_editing">Edit tick</string>
+  <string name="tick_dialog_updated_success_message">Tick updated!</string>
 
   <string-array name="climb_types">
     <item>Aid</item>

@@ -17,6 +17,7 @@ private fun TickDialogEmptyPreview() = OpenBetaTheme {
   Surface(modifier = Modifier.fillMaxSize()) {
     TickDialogContent(
       viewState = TickViewState(
+        editing = false,
         date = 0L,
         styles = RopedStyles.toImmutableList(),
       ),
@@ -30,6 +31,7 @@ private fun TickDialogPreview() = OpenBetaTheme {
   Surface(modifier = Modifier.fillMaxSize()) {
     TickDialogContent(
       viewState = TickViewState(
+        editing = false,
         date = 0L,
         styles = RopedStyles.toImmutableList(),
         selectedStyle = TickStyle.Lead,
@@ -47,6 +49,7 @@ private fun TickDialogLoadingPreview() = OpenBetaTheme {
   Surface(modifier = Modifier.fillMaxSize()) {
     TickDialogContent(
       viewState = TickViewState(
+        editing = false,
         date = 0L,
         styles = RopedStyles.toImmutableList(),
         selectedStyle = TickStyle.Lead,

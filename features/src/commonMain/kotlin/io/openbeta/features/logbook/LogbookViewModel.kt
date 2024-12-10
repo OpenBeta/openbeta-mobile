@@ -2,9 +2,11 @@ package io.openbeta.features.logbook
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.openbeta.data.tick.BoulderingStyles
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.tick.TickDialog
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
@@ -65,6 +67,22 @@ internal class LogbookViewModel(
 
   private fun showNoClimbFoundSnackbar() = viewModelScope.launch {
     snackbarManager.showSnackbar(Res.string.logbook_screen_no_climb_found_error_message)
+  }
+
+  override fun onEditTickClick(tick: Tick) {
+    val tickDialog = TickDialog(
+      isEditing = true,
+      tickId = tick.id,
+      date = tick.dateClimbed,
+      climbId = tick.climbId,
+      climbName = tick.name,
+      climbGrade = tick.grade,
+      isBoulder = BoulderingStyles.contains(tick.style),
+      style = tick.style,
+      attemptType = tick.attemptType,
+      notes = tick.notes,
+    )
+    viewModelScope.launch { navigator.navigate(tickDialog) }
   }
 
   override fun onRetryClick() {
