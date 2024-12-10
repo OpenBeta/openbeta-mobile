@@ -122,7 +122,7 @@ internal class TickViewModel(
     }
   }
 
-  override fun onDismiss() {
+  override fun onCloseClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 }

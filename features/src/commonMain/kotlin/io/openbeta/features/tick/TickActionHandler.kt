@@ -17,7 +17,7 @@ internal interface TickActionHandler {
 
   fun onDatePickerDismiss() = Unit
 
-  fun onSaveClick() = Unit
+  fun onCloseClick() = Unit
 
-  fun onDismiss() = Unit
+  fun onSaveClick() = Unit
 }

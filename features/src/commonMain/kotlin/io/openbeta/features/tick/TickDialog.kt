@@ -1,50 +1,55 @@
 package io.openbeta.features.tick
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement.spacedBy
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.climb.Type
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.features.common.DatePickerDialog
 import io.openbeta.features.common.MenuTextField
-import io.openbeta.navigation.Dialog
+import io.openbeta.navigation.Screen
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.common_save_button_label
 import openbeta.features.generated.resources.tick_dialog_attempt_type_label
 import openbeta.features.generated.resources.tick_dialog_date_label
-import openbeta.features.generated.resources.tick_dialog_header
 import openbeta.features.generated.resources.tick_dialog_notes_label
 import openbeta.features.generated.resources.tick_dialog_style_label
-import openbeta.features.generated.resources.tick_dialog_submit_button_label
+import openbeta.features.generated.resources.tick_dialog_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -59,7 +64,7 @@ data class TickDialog(
   val climbName: String,
   val climbGrade: String?,
   val climbType: Type,
-) : Dialog {
+) : Screen {
 
   @Composable
   override fun Content() {
@@ -75,9 +80,7 @@ data class TickDialog(
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      Dialog(onDismissRequest = viewModel::onDismiss) {
-        TickDialogContent(viewState = viewState)
-      }
+      TickDialogContent(viewState = viewState)
 
       if (viewState.showingDatePicker) {
         DatePickerDialog(
@@ -91,54 +94,91 @@ data class TickDialog(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TickDialogContent(
-  modifier: Modifier = Modifier,
-  viewState: TickViewState,
-) = ElevatedCard(
-  modifier = modifier
-    .wrapContentHeight()
-    .fillMaxWidth(),
-) {
+internal fun TickDialogContent(viewState: TickViewState) = Scaffold(
+  modifier = Modifier.fillMaxSize(),
+  topBar = { TopAppBar(loading = viewState.loading) },
+) { padding ->
   Column(
-    modifier = Modifier.fillMaxWidth()
-      .padding(16.dp),
-    verticalArrangement = spacedBy(16.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
+    modifier = Modifier.fillMaxSize()
+      .padding(top = padding.calculateTopPadding())
+      .padding(horizontal = 16.dp),
   ) {
-    Header()
-
     DateField(
       date = viewState.date,
       enabled = !viewState.loading,
     )
 
     StyleField(
+      modifier = Modifier.padding(top = 16.dp),
       styles = viewState.styles,
       selectedStyle = viewState.selectedStyle,
       enabled = !viewState.loading,
     )
-
-    AnimatedVisibility(viewState.attemptTypeVisible) {
+    AnimatedVisibility(
+      visible = viewState.attemptTypeVisible,
+      enter = fadeIn() + expandVertically(),
+      exit = fadeOut() + shrinkVertically(),
+    ) {
       AttemptTypeField(
+        modifier = Modifier.padding(top = 16.dp),
         selectedAttemptType = viewState.attemptType,
         enabled = !viewState.loading,
       )
     }
 
     NotesField(
+      modifier = Modifier.padding(top = 16.dp),
       notes = viewState.notes,
       enabled = !viewState.loading,
     )
+  }
+}
 
-    SubmitButton(loading = viewState.loading)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TopAppBar(loading: Boolean) = TopAppBar(
+  title = { Text(stringResource(Res.string.tick_dialog_title)) },
+  navigationIcon = { CloseButton() },
+  actions = { SaveButton(loading = loading) },
+)
+
+@Composable
+private fun CloseButton() {
+  val keyboardController = LocalSoftwareKeyboardController.current
+  val actionHandler = LocalActionHandler.current
+  IconButton(
+    onClick = {
+      keyboardController?.hide()
+      actionHandler.onCloseClick()
+    },
+  ) {
+    Icon(
+      imageVector = Icons.Outlined.Close,
+      contentDescription = null,
+    )
   }
 }
 
 @Composable
-private fun Header() = Text(
-  text = stringResource(Res.string.tick_dialog_header),
-  style = MaterialTheme.typography.headlineSmall,
-)
+private fun SaveButton(loading: Boolean) {
+  val keyboardController = LocalSoftwareKeyboardController.current
+  val actionHandler = LocalActionHandler.current
+  TextButton(
+    onClick = {
+      keyboardController?.hide()
+      actionHandler.onSaveClick()
+    },
+  ) {
+    if (loading) {
+      CircularProgressIndicator(
+        strokeWidth = 2.dp,
+        modifier = Modifier.size(ButtonDefaults.IconSize),
+      )
+    } else {
+      Text(stringResource(Res.string.common_save_button_label))
+    }
+  }
+}
 
 @Composable
 private fun DateField(
@@ -165,13 +205,14 @@ private fun DateField(
 
 @Composable
 private fun StyleField(
+  modifier: Modifier = Modifier,
   styles: ImmutableList<TickStyle>,
   selectedStyle: TickStyle?,
   enabled: Boolean,
 ) {
   val actionHandler = LocalActionHandler.current
   MenuTextField(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = modifier.fillMaxWidth(),
     label = { Text(stringResource(Res.string.tick_dialog_style_label)) },
     enabled = enabled,
     options = styles.map { stringResource(it.displayName) },
@@ -182,12 +223,13 @@ private fun StyleField(
 
 @Composable
 private fun AttemptTypeField(
+  modifier: Modifier = Modifier,
   selectedAttemptType: AttemptType?,
   enabled: Boolean,
 ) {
   val actionHandler = LocalActionHandler.current
   MenuTextField(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = modifier.fillMaxWidth(),
     label = { Text(stringResource(Res.string.tick_dialog_attempt_type_label)) },
     enabled = enabled,
     options = AttemptType.entries
@@ -199,40 +241,18 @@ private fun AttemptTypeField(
 
 @Composable
 private fun NotesField(
+  modifier: Modifier = Modifier,
   notes: String,
   enabled: Boolean,
 ) {
   val actionHandler = LocalActionHandler.current
 
   OutlinedTextField(
-    modifier = Modifier.fillMaxWidth()
-      .height(150.dp),
+    modifier = modifier.fillMaxWidth()
+      .height(250.dp),
     enabled = enabled,
     value = notes,
     onValueChange = { actionHandler.onNotesChange(it) },
     label = { Text(stringResource(Res.string.tick_dialog_notes_label)) },
   )
-}
-
-@Composable
-private fun SubmitButton(loading: Boolean) {
-  val keyboardController = LocalSoftwareKeyboardController.current
-  val actionHandler = LocalActionHandler.current
-  Button(
-    modifier = Modifier.fillMaxWidth(),
-    onClick = {
-      keyboardController?.hide()
-      actionHandler.onSaveClick()
-    },
-  ) {
-    if (loading) {
-      CircularProgressIndicator(
-        strokeWidth = 2.dp,
-        color = MaterialTheme.colorScheme.onPrimary,
-        modifier = Modifier.size(ButtonDefaults.IconSize),
-      )
-    } else {
-      Text(stringResource(Res.string.tick_dialog_submit_button_label))
-    }
-  }
 }

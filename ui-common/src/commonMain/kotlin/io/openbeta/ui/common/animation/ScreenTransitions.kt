@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 
 private const val TRANSITION_DURATION_MS = 300
@@ -43,4 +44,8 @@ fun slideInRight() = slideInHorizontally(
 fun slideOutRight() = slideOutHorizontally(
   targetOffsetX = { fullWidth -> fullWidth },
   animationSpec = tween(TRANSITION_DURATION_MS),
+)
+
+fun slideInUp() = slideInVertically(
+  initialOffsetY = { fullHeight -> fullHeight },
 )

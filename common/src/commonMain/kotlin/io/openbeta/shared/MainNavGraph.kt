@@ -31,6 +31,7 @@ import io.openbeta.ui.common.animation.fadeOut
 import io.openbeta.ui.common.animation.scaleAndFadeIn
 import io.openbeta.ui.common.animation.slideInLeft
 import io.openbeta.ui.common.animation.slideInRight
+import io.openbeta.ui.common.animation.slideInUp
 import io.openbeta.ui.common.animation.slideOutLeft
 import io.openbeta.ui.common.animation.slideOutRight
 import kotlinx.coroutines.flow.launchIn
@@ -98,7 +99,10 @@ internal fun MainNavGraph(
       val screen = backStackEntry.toRoute<ClimbScreen>()
       screen.Content()
     }
-    dialog<TickDialog> { backStackEntry ->
+    composable<TickDialog>(
+      enterTransition = { slideInUp() },
+      exitTransition = { fadeOut() },
+    ) { backStackEntry ->
       val dialog = backStackEntry.toRoute<TickDialog>()
       dialog.Content()
     }

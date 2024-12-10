@@ -107,7 +107,7 @@ internal class ClimbViewModel(
       climbGrade = climb.grade,
       climbType = climb.types.first(),
     )
-    viewModelScope.launch { navigator.showDialog(dialog) }
+    viewModelScope.launch { navigator.navigate(dialog) }
   }
 
   override fun onBookmarkClick() {
