@@ -51,6 +51,7 @@
   <string name="common_privacy_policy_label">Privacy Policy</string>
   <string name="common_retry_label">Retry</string>
   <string name="common_share_button_label">Share</string>
+  <string name="common_save_button_label">Save</string>
   <string name="common_terms_of_use_label">Terms of Use</string>
 
   <string name="common_urls_open_beta">https://openbeta.io</string>
@@ -70,7 +71,7 @@
   <string name="logbook_screen_title">Log book</string>
   <string name="logbook_screen_empty_ticks_header">No ticks found</string>
   <string name="logbook_screen_empty_ticks_message">It looks like you haven't ticked any climbs yet! Any climbs you tick will show up here.</string>
-  <string name="logbook_screen_no_climb_found_error_message">No corresponding climb found for this tick!</string>
+  <string name="logbook_screen_no_climb_found_error_message">No climb found for this tick!</string>
 
   <string name="metadata_card_created_title">Created:</string>
   <string name="metadata_card_fa_title">FA:</string>
@@ -136,13 +137,14 @@
   <string name="about_screen_rate_googleplay_url">https://play.google.com/store/apps/details?id=io.openbeta</string>
   <string name="about_screen_rate_googleplay_short">Google Play</string>
 
-  <string name="tick_dialog_header">Record tick</string>
-  <string name="tick_dialog_date_label">Date</string>
-  <string name="tick_dialog_style_label">Style</string>
   <string name="tick_dialog_attempt_type_label">Attempt Type</string>
+  <string name="tick_dialog_date_label">Date</string>
   <string name="tick_dialog_notes_label">Notes</string>
-  <string name="tick_dialog_submit_button_label">Submit tick</string>
   <string name="tick_dialog_recorded_success_message">Tick recorded!</string>
+  <string name="tick_dialog_style_label">Style</string>
+  <string name="tick_dialog_title">Record tick</string>
+  <string name="tick_dialog_title_editing">Edit tick</string>
+  <string name="tick_dialog_updated_success_message">Tick updated!</string>
 
   <string-array name="climb_types">
     <item>Aid</item>

@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
@@ -48,6 +49,7 @@ import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -98,7 +100,7 @@ internal fun LogbookScaffold(viewState: LogbookViewState) {
     when (viewState) {
       LogbookViewState.Loading -> Loading()
       is LogbookViewState.Content -> LogBookContent(
-        modifier = Modifier.padding(padding),
+        modifier = Modifier.padding(top = padding.calculateTopPadding()),
         lazyListState = lazyListState,
         viewState = viewState,
       )
@@ -168,14 +170,22 @@ private fun TickListItem(tick: Tick) {
   val actionHandler = LocalActionHandler.current
   ListItem(
     modifier = Modifier.clickable { actionHandler.onTickClick(tick) },
-    overlineContent = { TickListItemOverlineContent(tick) },
+    overlineContent = { TickListItemOverlineContent(tick.path) },
     headlineContent = { Text(tick.name) },
-    supportingContent = { tick.notes.takeIf { it.isNotBlank() }?.let { Text(it) } },
+    supportingContent = { TickListItemSupportingContent(tick) },
+    trailingContent = { EditButton(tick) },
   )
 }
 
 @Composable
-private fun TickListItemOverlineContent(tick: Tick) {
+private fun TickListItemOverlineContent(path: ImmutableList<String>) {
+  if (path.isEmpty()) return
+
+  Text(path.joinToString(" / "))
+}
+
+@Composable
+private fun TickListItemSupportingContent(tick: Tick) {
   val dateString = tick.dateClimbed.toLocalDate().monthDayYearFormat()
   val styleString = tick.style?.displayName?.let { stringResource(it) }
   val attemptString = tick.attemptType?.displayName?.let { stringResource(it) }
@@ -183,13 +193,33 @@ private fun TickListItemOverlineContent(tick: Tick) {
   val styleAndGradeString = listOfNotNull(styleAttemptString, tick.grade)
     .filter { it.isNotBlank() }
     .joinToString(" • ")
+  val notes = tick.notes.takeIf { it.isNotBlank() }
 
-  val overlineText = buildAnnotatedString {
-    bold { append(dateString) }
-    append(" • ")
-    append(styleAndGradeString)
+  val supportingText = buildAnnotatedString {
+    bold {
+      append(dateString)
+      append(" • ")
+      append(styleAndGradeString)
+    }
+    notes?.let {
+      appendLine()
+      append(it)
+    }
   }
-  Text(overlineText)
+  Text(supportingText)
+}
+
+@Composable
+private fun EditButton(tick: Tick) {
+  val actionHandler = LocalActionHandler.current
+  IconButton(
+    onClick = { actionHandler.onEditTickClick(tick) },
+  ) {
+    Icon(
+      imageVector = Icons.Default.Edit,
+      contentDescription = null,
+    )
+  }
 }
 
 @Composable

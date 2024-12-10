@@ -2,7 +2,6 @@ package io.openbeta.features.tick
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.openbeta.data.climb.Type
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.BoulderingStyles
 import io.openbeta.data.tick.RopedStyles
@@ -11,8 +10,6 @@ import io.openbeta.data.tick.TickStyle
 import io.openbeta.data.tick.TickUpdate
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.snackbar.SnackbarManager
-import io.openbeta.util.common.date.toLong
-import io.openbeta.util.common.date.today
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -25,6 +22,7 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.tick_dialog_recorded_success_message
+import openbeta.features.generated.resources.tick_dialog_updated_success_message
 
 internal class TickViewModel(
   private val args: TickArgs,
@@ -35,8 +33,13 @@ internal class TickViewModel(
 
   private val _viewState = MutableStateFlow(
     TickViewState(
-      date = today().toLong(),
-      styles = (if (args.climbType == Type.BOULDERING) BoulderingStyles else RopedStyles).toImmutableList(),
+      editing = args.editing,
+      date = args.date,
+      styles = (if (args.isBoulder) BoulderingStyles else RopedStyles).toImmutableList(),
+      selectedStyle = args.style,
+      attemptType = args.attemptType,
+      attemptTypeVisible = args.style == TickStyle.Lead,
+      notes = args.notes,
     ),
   )
   val viewState = _viewState.asStateFlow()
@@ -84,7 +87,11 @@ internal class TickViewModel(
     _viewState.update {
       it.copy(loading = true)
     }
-    recordTick()
+    if (args.editing) {
+      updateTick()
+    } else {
+      recordTick()
+    }
   }
 
   private fun recordTick() = viewModelScope.launch {
@@ -114,6 +121,34 @@ internal class TickViewModel(
     showSnackbarError(error)
   }
 
+  private fun updateTick() = viewModelScope.launch {
+    val tickUpdate = TickUpdate(
+      tickId = args.tickId,
+      climbId = args.climbId,
+      climbName = args.climbName,
+      dateClimbed = viewState.value.date,
+      grade = args.climbGrade,
+      style = viewState.value.selectedStyle,
+      attemptType = viewState.value.attemptType,
+      notes = viewState.value.notes,
+    )
+    tickRepository.updateTick(tickUpdate)
+      .onSuccess { onUpdateTickSuccess() }
+      .onFailure(::onUpdateTickFailure)
+  }
+
+  private fun onUpdateTickSuccess() = viewModelScope.launch {
+    snackbarManager.showSnackbar(Res.string.tick_dialog_updated_success_message)
+    navigator.popBackStack()
+  }
+
+  private fun onUpdateTickFailure(error: Error) {
+    _viewState.update {
+      it.copy(loading = false)
+    }
+    showSnackbarError(error)
+  }
+
   private fun showSnackbarError(error: Error) = viewModelScope.launch {
     if (error is Error.Network) {
       snackbarManager.showSnackbar(Res.string.common_network_error_message)
@@ -122,7 +157,7 @@ internal class TickViewModel(
     }
   }
 
-  override fun onDismiss() {
+  override fun onCloseClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 }

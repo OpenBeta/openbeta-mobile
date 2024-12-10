@@ -1,12 +1,10 @@
 package io.openbeta.features.tick
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.RopedStyles
 import io.openbeta.data.tick.TickStyle
@@ -18,8 +16,8 @@ import kotlinx.collections.immutable.toImmutableList
 private fun TickDialogEmptyPreview() = OpenBetaTheme {
   Surface(modifier = Modifier.fillMaxSize()) {
     TickDialogContent(
-      modifier = Modifier.padding(16.dp),
       viewState = TickViewState(
+        editing = false,
         date = 0L,
         styles = RopedStyles.toImmutableList(),
       ),
@@ -32,8 +30,8 @@ private fun TickDialogEmptyPreview() = OpenBetaTheme {
 private fun TickDialogPreview() = OpenBetaTheme {
   Surface(modifier = Modifier.fillMaxSize()) {
     TickDialogContent(
-      modifier = Modifier.padding(16.dp),
       viewState = TickViewState(
+        editing = false,
         date = 0L,
         styles = RopedStyles.toImmutableList(),
         selectedStyle = TickStyle.Lead,
@@ -50,8 +48,8 @@ private fun TickDialogPreview() = OpenBetaTheme {
 private fun TickDialogLoadingPreview() = OpenBetaTheme {
   Surface(modifier = Modifier.fillMaxSize()) {
     TickDialogContent(
-      modifier = Modifier.padding(16.dp),
       viewState = TickViewState(
+        editing = false,
         date = 0L,
         styles = RopedStyles.toImmutableList(),
         selectedStyle = TickStyle.Lead,

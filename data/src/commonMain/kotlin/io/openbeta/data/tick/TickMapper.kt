@@ -2,13 +2,26 @@ package io.openbeta.data.tick
 
 import io.ktor.util.toLowerCasePreservingASCIIRules
 import io.openbeta.data.remote.AddTickMutation
+import io.openbeta.data.remote.UpdateTickMutation
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import io.openbeta.data.remote.fragment.TickFragment as RemoteTick
 
-internal fun TickUpdate.toTickMutation(userId: String) = AddTickMutation(
+internal fun TickUpdate.toAddTickMutation(userId: String) = AddTickMutation(
   userId = userId,
-  climbId = climbId,
+  climbId = requireNotNull(climbId) { "Cannot submit tick without a climb id" },
+  name = climbName,
+  grade = grade ?: "N/A",
+  dateClimbed = dateClimbed,
+  style = style?.toRemoteString() ?: "N/A",
+  attemptType = attemptType?.toRemoteString() ?: "N/A",
+  notes = notes,
+)
+
+internal fun TickUpdate.toUpdateTickMutation(userId: String) = UpdateTickMutation(
+  tickId = requireNotNull(tickId) { "Cannot update tick without tick id" },
+  userId = userId,
+  climbId = climbId ?: "",
   name = climbName,
   grade = grade ?: "N/A",
   dateClimbed = dateClimbed,

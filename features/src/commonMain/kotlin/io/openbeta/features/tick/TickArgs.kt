@@ -1,12 +1,19 @@
 package io.openbeta.features.tick
 
-import io.openbeta.data.climb.Type
+import io.openbeta.data.tick.AttemptType
+import io.openbeta.data.tick.TickStyle
 import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class TickArgs(
-  val climbId: String,
+  val editing: Boolean,
+  val tickId: String?,
+  val date: Long,
+  val climbId: String?,
   val climbName: String,
   val climbGrade: String?,
-  val climbType: Type,
+  val style: TickStyle?,
+  val attemptType: AttemptType?,
+  val isBoulder: Boolean,
+  val notes: String,
 )

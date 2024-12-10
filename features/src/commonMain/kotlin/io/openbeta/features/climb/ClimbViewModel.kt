@@ -15,6 +15,8 @@ import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.util.common.date.toLong
+import io.openbeta.util.common.date.today
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.flatMap
@@ -102,12 +104,14 @@ internal class ClimbViewModel(
   override fun onTickClick() {
     val climb = (viewState.value as? ClimbViewState.Content)?.climb ?: return
     val dialog = TickDialog(
+      isEditing = false,
+      date = today().toLong(),
       climbId = climb.id,
       climbName = climb.name,
       climbGrade = climb.grade,
-      climbType = climb.types.first(),
+      isBoulder = climb.isBoulder,
     )
-    viewModelScope.launch { navigator.showDialog(dialog) }
+    viewModelScope.launch { navigator.navigate(dialog) }
   }
 
   override fun onBookmarkClick() {

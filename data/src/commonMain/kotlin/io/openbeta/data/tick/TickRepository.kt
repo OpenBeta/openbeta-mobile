@@ -6,5 +6,7 @@ interface TickRepository {
 
   suspend fun addTick(tickUpdate: TickUpdate): Result<Unit>
 
+  suspend fun updateTick(tickUpdate: TickUpdate): Result<Unit>
+
   suspend fun getTicksForUser(userId: String): Result<List<Tick>>
 }

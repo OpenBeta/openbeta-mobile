@@ -7,6 +7,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
 internal data class TickViewState(
+  val editing: Boolean,
   val date: Long,
   val styles: ImmutableList<TickStyle>,
   val selectedStyle: TickStyle? = null,

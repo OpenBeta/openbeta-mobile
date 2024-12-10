@@ -1,7 +1,9 @@
 package io.openbeta.data.tick
 
+import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 
+@Immutable
 data class Tick(
   val id: String,
   val climbId: String?,
