@@ -1,0 +1,7 @@
+mutation UpdateTickMutation($tickId: ID!, $climbId: String!, $userId: String!, $name: String!, $grade: String!, $dateClimbed: Date!, $style: String!, $notes: String!, $attemptType: String!) {
+  editTick(
+    input: {_id: $tickId, updatedTick: {name: $name, climbId: $climbId, userId: $userId, dateClimbed: $dateClimbed, grade: $grade, source: OB, attemptType: $attemptType, notes: $notes, style: $style}}
+  ) {
+    _id
+  }
+}

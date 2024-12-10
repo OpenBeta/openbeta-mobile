@@ -5,6 +5,7 @@ import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.AddTickMutation
+import io.openbeta.data.remote.UpdateTickMutation
 import io.openbeta.data.remote.UserTicksQuery
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
@@ -25,6 +26,21 @@ internal class TickApolloDataSource(
     Result.failure(Error.Network)
   } catch (e: ApolloException) {
     log.e(e) { "Error ticking climb $tick" }
+
+    Result.failure(Error.HttpError.UnknownError)
+  }
+
+  override suspend fun updateTick(tickUpdate: UpdateTickMutation) = try {
+    apolloClient.mutation(tickUpdate)
+      .execute()
+      .dataAssertNoErrors
+    Result.success(Unit)
+  } catch (e: ApolloNetworkException) {
+    log.e(e) { "Error updating tick $tickUpdate" }
+
+    Result.failure(Error.Network)
+  } catch (e: ApolloException) {
+    log.e(e) { "Error updating tick $tickUpdate" }
 
     Result.failure(Error.HttpError.UnknownError)
   }
