@@ -11,6 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import io.openbeta.features.map.MapController
+import io.openbeta.features.map.MapEvent.CenterOnUserLocation
 import io.openbeta.features.util.addOnFeatureClickListener
 import io.openbeta.features.util.awaitMap
 import io.openbeta.features.util.centerCameraOnLatLng
@@ -19,6 +21,7 @@ import io.openbeta.features.util.toLatLng
 import io.openbeta.features.util.trueHeight
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import org.koin.compose.koinInject
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.location.LocationComponentActivationOptions
@@ -60,6 +63,8 @@ internal actual fun MapView(
   val coroutineScope = rememberCoroutineScope()
   val mapView = rememberMapViewWithLifecycle()
 
+  val mapController = koinInject<MapController>()
+
   // This determines if we should set the camera position. Without this the camera position would be reset every time
   // we navigate away and back to the map.
   var isInitialRender by rememberSaveable { mutableStateOf(true) }
@@ -99,6 +104,12 @@ internal actual fun MapView(
         }
 
         isInitialRender = false
+
+        mapController.mapEvents.collect { event ->
+          when (event) {
+            CenterOnUserLocation -> map.centerCameraOnLastKnownLocation()
+          }
+        }
       }
     },
   )

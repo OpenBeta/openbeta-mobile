@@ -645,10 +645,11 @@ private fun ClimbSearchResult(
 
 @Composable
 private fun UserLocationButton(modifier: Modifier = Modifier) = Box(modifier = modifier) {
+  val actionHandler = LocalActionHandler.current
   FloatingActionButton(
     modifier = Modifier.align(Alignment.CenterEnd),
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    onClick = { },
+    onClick = { actionHandler.onUserLocationClick() },
   ) {
     Icon(
       imageVector = Icons.Default.MyLocation,

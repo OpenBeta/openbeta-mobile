@@ -26,6 +26,8 @@ internal interface HomeActionHandler : NavDrawerActionHandler {
 
   fun onRetryClick() = Unit
 
+  fun onUserLocationClick() = Unit
+
   fun onCragMapAreaClicked(jsonString: String) = Unit
 
   fun onBottomSheetAreaClicked(id: String) = Unit

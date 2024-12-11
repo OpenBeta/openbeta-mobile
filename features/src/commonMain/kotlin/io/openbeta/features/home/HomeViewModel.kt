@@ -25,6 +25,7 @@ import io.openbeta.features.home.HomeViewState.UnknownError
 import io.openbeta.features.home.NavDrawerEvent.Close
 import io.openbeta.features.home.NavDrawerEvent.Open
 import io.openbeta.features.logbook.LogbookScreen
+import io.openbeta.features.map.MapController
 import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.features.settings.SettingsScreen
@@ -64,6 +65,7 @@ internal class HomeViewModel(
   private val cragMapAreaParser: CragMapAreaParser,
   private val userRepository: UserRepository,
   private val webLauncher: WebLauncher,
+  private val mapController: MapController,
   versionProvider: VersionProvider,
 ) : ViewModel(), HomeActionHandler {
 
@@ -299,6 +301,10 @@ internal class HomeViewModel(
       path = selectedArea.path,
     )
     viewModelScope.launch { navigator.navigate(areaScreen) }
+  }
+
+  override fun onUserLocationClick() {
+    viewModelScope.launch { mapController.centerOnUserLocation() }
   }
 
   override fun onLogBookClick() {
