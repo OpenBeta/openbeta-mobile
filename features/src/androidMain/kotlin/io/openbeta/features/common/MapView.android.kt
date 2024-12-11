@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -13,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import io.openbeta.features.map.MapController
 import io.openbeta.features.map.MapEvent.CenterOnUserLocation
+import io.openbeta.features.map.MapEvent.ResetBearing
 import io.openbeta.features.util.addOnFeatureClickListener
 import io.openbeta.features.util.awaitMap
 import io.openbeta.features.util.centerCameraOnLatLng
@@ -51,6 +53,7 @@ import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.TileSet
 import org.maplibre.android.style.sources.VectorSource
 import kotlin.coroutines.resume
+import kotlin.math.abs
 
 @Composable
 internal actual fun MapView(
@@ -58,6 +61,7 @@ internal actual fun MapView(
   mapStyle: MapStyle,
   displayCurrentLocation: Boolean,
   onAreaClicked: (String) -> Unit,
+  onBearingChange: (Double) -> Unit,
 ) {
   val context = LocalContext.current
   val coroutineScope = rememberCoroutineScope()
@@ -70,6 +74,8 @@ internal actual fun MapView(
   var isInitialRender by rememberSaveable { mutableStateOf(true) }
   // We only want to center on the users location once. If we navigate away and back, don't move the camera.
   var shouldCenterOnLocation by rememberSaveable { mutableStateOf(true) }
+
+  var lastBearing by rememberSaveable { mutableDoubleStateOf(0.0) }
 
   AndroidView(
     modifier = modifier,
@@ -103,11 +109,21 @@ internal actual fun MapView(
           onAreaClicked(jsonString)
         }
 
+        map.addOnCameraMoveListener {
+          val currentBearing = map.cameraPosition.bearing
+
+          if (abs(currentBearing - lastBearing) > 0.01) {
+            lastBearing = currentBearing
+            onBearingChange(currentBearing)
+          }
+        }
+
         isInitialRender = false
 
         mapController.mapEvents.collect { event ->
           when (event) {
             CenterOnUserLocation -> map.centerCameraOnLastKnownLocation()
+            ResetBearing -> map.resetBearing()
           }
         }
       }
@@ -231,4 +247,9 @@ private fun MapLibreMap.centerCameraOnLastKnownLocation() = locationComponent.la
     zoom = DEFAULT_ZOOM_AFTER_LOCATION_LOCK,
   )
   animateCamera(cameraUpdate, CAMERA_ANIMATION_MS)
+}
+
+private fun MapLibreMap.resetBearing() {
+  val cameraUpdate = CameraUpdateFactory.bearingTo(0.0)
+  animateCamera(cameraUpdate)
 }

@@ -10,6 +10,7 @@ internal expect fun MapView(
   mapStyle: MapStyle,
   displayCurrentLocation: Boolean,
   onAreaClicked: (String) -> Unit = { },
+  onBearingChange: (Double) -> Unit = { },
 )
 
 @Immutable

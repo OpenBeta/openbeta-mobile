@@ -40,6 +40,7 @@ internal fun CragMap(
   modifier: Modifier,
   displayCurrentLocation: Boolean,
   onAreaClicked: (String) -> Unit,
+  onBearingChange: (Double) -> Unit,
 ) {
   // Maps are not supported in previews, so render nothing instead.
   if (LocalInspectionMode.current) {
@@ -74,6 +75,7 @@ internal fun CragMap(
     mapStyle = mapStyle,
     displayCurrentLocation = displayCurrentLocation,
     onAreaClicked = { onAreaClicked(it) },
+    onBearingChange = { onBearingChange(it) },
   )
 }
 

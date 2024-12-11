@@ -303,6 +303,10 @@ internal class HomeViewModel(
     viewModelScope.launch { navigator.navigate(areaScreen) }
   }
 
+  override fun onCompassClick() {
+    viewModelScope.launch { mapController.resetBearing() }
+  }
+
   override fun onUserLocationClick() {
     viewModelScope.launch { mapController.centerOnUserLocation() }
   }
