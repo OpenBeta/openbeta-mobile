@@ -222,7 +222,7 @@ private fun MapLibreMap.setDefaultCameraPosition() {
     latLng = defaultLatLng,
     zoom = DEFAULT_ZOOM,
   )
-  animateCamera(cameraUpdate)
+  moveCamera(cameraUpdate)
 }
 
 private fun MapLibreMap.centerCameraOnLastKnownLocation() = locationComponent.lastKnownLocation?.let { location ->
@@ -230,5 +230,5 @@ private fun MapLibreMap.centerCameraOnLastKnownLocation() = locationComponent.la
     latLng = location.toLatLng(),
     zoom = DEFAULT_ZOOM_AFTER_LOCATION_LOCK,
   )
-  animateCamera(cameraUpdate)
+  animateCamera(cameraUpdate, CAMERA_ANIMATION_MS)
 }

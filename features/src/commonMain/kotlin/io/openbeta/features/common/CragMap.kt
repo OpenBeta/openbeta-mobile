@@ -33,6 +33,7 @@ internal const val DEFAULT_LNG = -98.35
 internal const val DEFAULT_ZOOM = 4.0
 internal const val DEFAULT_ZOOM_AFTER_LOCATION_LOCK = 10.1
 internal const val LOCATION_UPDATE_INTERVAL_MS = 10_000L
+internal const val CAMERA_ANIMATION_MS = 2_000
 
 @Composable
 internal fun CragMap(
