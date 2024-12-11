@@ -15,11 +15,14 @@ import io.openbeta.data.local.bookmark.AreaBookmarkLocalDataSource
 import io.openbeta.data.local.bookmark.ClimbBookmarkLocalDataSource
 import io.openbeta.data.local.climb.ClimbLocalDataSource
 import io.openbeta.data.local.di.localDataModule
+import io.openbeta.data.local.map.MapSettingsDataSource
 import io.openbeta.data.local.media.ImageLocalDataSource
 import io.openbeta.data.local.search.SearchHistoryDataSource
 import io.openbeta.data.local.settings.SettingsDataSource
 import io.openbeta.data.local.user.UserLocalDataSource
 import io.openbeta.data.map.CragMapAreaParser
+import io.openbeta.data.map.DefaultMapSettingsRepository
+import io.openbeta.data.map.MapSettingsRepository
 import io.openbeta.data.media.DefaultImageRepository
 import io.openbeta.data.media.ImageRepository
 import io.openbeta.data.remote.area.AreaRemoteDataSource
@@ -138,6 +141,15 @@ val dataModule = module {
     UserUpdater(
       userRepository = get<UserRepository>(),
       userLocalDataSource = get<UserLocalDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  }
+
+  single<MapSettingsRepository>(
+    createdAtStart = true,
+  ) {
+    DefaultMapSettingsRepository(
+      dataSource = get<MapSettingsDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }

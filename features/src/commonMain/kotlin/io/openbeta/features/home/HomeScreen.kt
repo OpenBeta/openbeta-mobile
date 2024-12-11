@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,14 +23,17 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.outlined.Landscape
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
@@ -51,6 +55,7 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults.InputField
 import androidx.compose.material3.SheetValue.Hidden
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberDrawerState
@@ -60,11 +65,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -88,12 +95,14 @@ import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
+import openbeta.features.generated.resources.ic_compass
 import openbeta.features.generated.resources.search_screen_area_filter_text
 import openbeta.features.generated.resources.search_screen_areas_header
 import openbeta.features.generated.resources.search_screen_climb_filter_text
 import openbeta.features.generated.resources.search_screen_climbs_header
 import openbeta.features.generated.resources.search_screen_no_results_message
 import openbeta.features.generated.resources.search_screen_search_placeholder
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.min
@@ -199,46 +208,63 @@ internal fun HomeScreenContent(
     sheetShadowElevation = 8.dp,
   ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+      var mapBearing by remember { mutableDoubleStateOf(0.0) }
       CragMap(
         displayCurrentLocation = mapViewState.displayCurrentLocation,
         modifier = Modifier.fillMaxSize(),
         onAreaClicked = { actionHandler.onCragMapAreaClicked(it) },
+        onBearingChange = { mapBearing = it },
       )
 
-      SearchBar(
+      Column(
         modifier = Modifier
           .wrapContentHeight()
           .align(Alignment.TopCenter)
           .imePadding(),
-        queryState = searchQuery,
-        expanded = searchExpanded,
       ) {
-        AnimatedVisibility(loading) {
-          LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        SearchBar(
+          queryState = searchQuery,
+          expanded = searchExpanded,
+        ) {
+          AnimatedVisibility(loading) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+          }
+          when (viewState) {
+            is HomeViewState.ShowingHistory -> SearchHistoryList(
+              modifier = Modifier.fillMaxSize(),
+              history = viewState.searchHistory,
+            )
+
+            is HomeViewState.ShowingResults -> ShowingResults(
+              modifier = Modifier.fillMaxSize(),
+              viewState = viewState,
+            )
+
+            is HomeViewState.NetworkError -> NetworkError(
+              loading = loading,
+              modifier = Modifier.fillMaxSize()
+                .navigationBarsPadding(),
+            )
+
+            is HomeViewState.UnknownError -> UnknownError(
+              loading = loading,
+              modifier = Modifier.fillMaxSize()
+                .navigationBarsPadding(),
+            )
+          }
         }
-        when (viewState) {
-          is HomeViewState.ShowingHistory -> SearchHistoryList(
-            modifier = Modifier.fillMaxSize(),
-            history = viewState.searchHistory,
-          )
 
-          is HomeViewState.ShowingResults -> ShowingResults(
-            modifier = Modifier.fillMaxSize(),
-            viewState = viewState,
-          )
+        SatelliteButton(
+          modifier = Modifier.align(Alignment.End)
+            .padding(top = 16.dp),
+          enabled = mapViewState.satelliteEnabled,
+        )
 
-          is HomeViewState.NetworkError -> NetworkError(
-            loading = loading,
-            modifier = Modifier.fillMaxSize()
-              .navigationBarsPadding(),
-          )
-
-          is HomeViewState.UnknownError -> UnknownError(
-            loading = loading,
-            modifier = Modifier.fillMaxSize()
-              .navigationBarsPadding(),
-          )
-        }
+        Compass(
+          modifier = Modifier.align(Alignment.End)
+            .padding(top = 8.dp),
+          mapBearing = mapBearing,
+        )
       }
 
       AnimatedVisibility(mapViewState.displayCurrentLocation) {
@@ -644,11 +670,50 @@ private fun ClimbSearchResult(
 }
 
 @Composable
+private fun SatelliteButton(
+  modifier: Modifier = Modifier,
+  enabled: Boolean,
+) {
+  val actionHandler = LocalActionHandler.current
+  SmallFloatingActionButton(
+    modifier = modifier,
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    onClick = { actionHandler.onSatelliteButtonClick() },
+  ) {
+    Icon(
+      imageVector = if (enabled) Icons.Filled.Landscape else Icons.Outlined.Landscape,
+      contentDescription = null,
+    )
+  }
+}
+
+@Composable
+private fun Compass(
+  modifier: Modifier = Modifier,
+  mapBearing: Double,
+) {
+  val actionHandler = LocalActionHandler.current
+  SmallFloatingActionButton(
+    modifier = modifier,
+    shape = CircleShape,
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    onClick = { actionHandler.onCompassClick() },
+  ) {
+    Icon(
+      modifier = Modifier.rotate(-mapBearing.toFloat()),
+      painter = painterResource(Res.drawable.ic_compass),
+      contentDescription = null,
+    )
+  }
+}
+
+@Composable
 private fun UserLocationButton(modifier: Modifier = Modifier) = Box(modifier = modifier) {
+  val actionHandler = LocalActionHandler.current
   FloatingActionButton(
     modifier = Modifier.align(Alignment.CenterEnd),
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    onClick = { },
+    onClick = { actionHandler.onUserLocationClick() },
   ) {
     Icon(
       imageVector = Icons.Default.MyLocation,

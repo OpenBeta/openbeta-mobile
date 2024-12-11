@@ -8,6 +8,7 @@ import io.openbeta.features.gallery.galleryModule
 import io.openbeta.features.home.homeModule
 import io.openbeta.features.imageviewer.imageViewerModule
 import io.openbeta.features.logbook.logbookModule
+import io.openbeta.features.map.mapModule
 import io.openbeta.features.organization.organizationModule
 import io.openbeta.features.profile.profileModule
 import io.openbeta.features.settings.settingsModule
@@ -26,6 +27,7 @@ val featuresModule = module {
     homeModule,
     imageViewerModule,
     logbookModule,
+    mapModule,
     organizationModule,
     profileModule,
     settingsModule,
