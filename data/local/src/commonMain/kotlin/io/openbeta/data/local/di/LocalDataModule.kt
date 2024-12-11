@@ -19,6 +19,8 @@ import io.openbeta.data.local.climb.ClimbDao
 import io.openbeta.data.local.climb.ClimbLocalDataSource
 import io.openbeta.data.local.climb.ClimbRoomDataSource
 import io.openbeta.data.local.db.OpenBetaDataBase
+import io.openbeta.data.local.map.MapSettingsDataSource
+import io.openbeta.data.local.map.MapSettingsDataStore
 import io.openbeta.data.local.media.ImageDao
 import io.openbeta.data.local.media.ImageLocalDataSource
 import io.openbeta.data.local.media.ImageRoomDataSource
@@ -93,4 +95,6 @@ val localDataModule = module {
   singleOf(::ImageRoomDataSource) bind ImageLocalDataSource::class
 
   singleOf(::SettingsDataStore) bind SettingsDataSource::class
+
+  singleOf(::MapSettingsDataStore) bind MapSettingsDataSource::class
 }

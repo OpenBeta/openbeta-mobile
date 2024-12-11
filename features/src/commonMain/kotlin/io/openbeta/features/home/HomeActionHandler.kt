@@ -26,6 +26,8 @@ internal interface HomeActionHandler : NavDrawerActionHandler {
 
   fun onRetryClick() = Unit
 
+  fun onSatelliteButtonClick() = Unit
+
   fun onCompassClick() = Unit
 
   fun onUserLocationClick() = Unit

@@ -30,8 +30,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.outlined.Landscape
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
@@ -251,6 +253,12 @@ internal fun HomeScreenContent(
             )
           }
         }
+
+        SatelliteButton(
+          modifier = Modifier.align(Alignment.End)
+            .padding(top = 16.dp),
+          enabled = mapViewState.satelliteEnabled,
+        )
 
         Compass(
           modifier = Modifier.align(Alignment.End)
@@ -659,6 +667,24 @@ private fun ClimbSearchResult(
       containerColor = Color.Transparent,
     ),
   )
+}
+
+@Composable
+private fun SatelliteButton(
+  modifier: Modifier = Modifier,
+  enabled: Boolean,
+) {
+  val actionHandler = LocalActionHandler.current
+  SmallFloatingActionButton(
+    modifier = modifier,
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    onClick = { actionHandler.onSatelliteButtonClick() },
+  ) {
+    Icon(
+      imageVector = if (enabled) Icons.Filled.Landscape else Icons.Outlined.Landscape,
+      contentDescription = null,
+    )
+  }
 }
 
 @Composable

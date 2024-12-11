@@ -7,4 +7,5 @@ import io.openbeta.data.map.CragMapArea
 internal data class MapViewState(
   val displayCurrentLocation: Boolean = false,
   val selectedArea: CragMapArea? = null,
+  val satelliteEnabled: Boolean = false,
 )
