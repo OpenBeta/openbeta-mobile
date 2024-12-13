@@ -33,7 +33,12 @@ kotlin {
       implementation(compose.preview)
       implementation(compose.uiTooling)
       implementation(libs.maplibre)
-      implementation(libs.maplibre.scalebar)
+      implementation(libs.maplibre.scalebar.get().toString()) {
+        exclude(
+          group = "org.maplibre.gl",
+          module = "android-sdk",
+        )
+      }
     }
     commonMain.dependencies {
       api(project(":data"))
