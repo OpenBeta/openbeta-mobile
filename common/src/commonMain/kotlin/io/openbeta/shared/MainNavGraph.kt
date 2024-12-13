@@ -2,12 +2,14 @@ package io.openbeta.shared
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
+import co.touchlab.kermit.Logger
 import io.openbeta.features.about.AboutScreen
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
@@ -38,6 +40,8 @@ import io.openbeta.ui.common.animation.slideOutRight
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.koin.compose.koinInject
+
+private val navigationLogger = Logger.withTag("Navigation")
 
 @Suppress("detekt:CyclomaticComplexMethod")
 @Composable
@@ -188,6 +192,11 @@ internal fun MainNavGraph(
 
   LaunchedEffect("navigation") {
     navigator.navEvents.onEach { event ->
+      if (navController.currentBackStackEntry?.lifecycle?.currentState != Lifecycle.State.RESUMED) {
+        navigationLogger.i { "Dropping duplicate navigation event: $event" }
+        return@onEach
+      }
+
       when (event) {
         is NavEvent.Navigate -> navController.navigate(
           screen = event.screen,
