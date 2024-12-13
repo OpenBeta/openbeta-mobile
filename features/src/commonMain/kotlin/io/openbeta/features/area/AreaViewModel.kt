@@ -10,6 +10,7 @@ import io.openbeta.data.media.ImageRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.home.HomeScreen
+import io.openbeta.features.home.SEARCH_EXPANDED_KEY
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.navigation.Navigator
@@ -101,6 +102,7 @@ internal class AreaViewModel(
   override fun onHomeClick() {
     viewModelScope.launch {
       navigator.popBackStack(popUpTo = HomeScreen())
+      navigator.setSavedStateValue(SEARCH_EXPANDED_KEY, false)
     }
   }
 

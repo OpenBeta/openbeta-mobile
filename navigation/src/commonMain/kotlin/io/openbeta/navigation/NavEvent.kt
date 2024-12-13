@@ -45,4 +45,16 @@ sealed interface NavEvent {
     val popUpTo: Screen? = null,
     val inclusive: Boolean = false,
   ) : NavEvent
+
+  /**
+   * Navigation event for setting a value in the [androidx.lifecycle.SavedStateHandle] of the current backstack entry.
+   * This can be used for returning a result after navigating back.
+   *
+   * @param key a key used to associate with the given value.
+   * @param value object of any type that can be accepted by Bundle.
+   */
+  data class SetSavedStateValue<T>(
+    val key: String,
+    val value: T,
+  ) : NavEvent
 }

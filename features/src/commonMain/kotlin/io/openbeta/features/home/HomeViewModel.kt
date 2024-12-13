@@ -4,6 +4,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.map.CragMapAreaParser
@@ -57,10 +58,13 @@ import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_forums
 import org.jetbrains.compose.resources.getString
 
+const val SEARCH_EXPANDED_KEY = "search-expanded"
+
 private const val SEARCH_DEBOUNCE_MS = 200L
 
 @OptIn(FlowPreview::class)
 internal class HomeViewModel(
+  val savedStateHandle: SavedStateHandle,
   private val searchService: SearchService,
   private val searchHistoryRepository: SearchHistoryRepository,
   private val mapSettingsRepository: MapSettingsRepository,
@@ -83,8 +87,7 @@ internal class HomeViewModel(
 
   val searchQuery = TextFieldState()
 
-  private val _searchExpanded = MutableStateFlow(false)
-  val searchExpanded = _searchExpanded.asStateFlow()
+  val searchExpanded = savedStateHandle.getStateFlow(SEARCH_EXPANDED_KEY, false)
 
   private val _loading = MutableStateFlow(false)
   val loading = _loading.asStateFlow()
@@ -125,6 +128,10 @@ internal class HomeViewModel(
     observeSearchQuery()
     observeCurrentUser()
     collectSearchHistory()
+
+    searchExpanded
+      .onEach { searchQuery.clearText() }
+      .launchIn(viewModelScope)
   }
 
   private fun observeSearchQuery() = snapshotFlow { searchQuery.text }
@@ -220,8 +227,7 @@ internal class HomeViewModel(
   }
 
   override fun onSearchExpandedChange(expanded: Boolean) {
-    _searchExpanded.value = expanded
-    searchQuery.clearText()
+    savedStateHandle[SEARCH_EXPANDED_KEY] = expanded
 
     if (expanded) {
       hideBottomSheet()
@@ -235,7 +241,7 @@ internal class HomeViewModel(
   override fun onBackClick() {
     searchQuery.clearText()
     _loading.value = false
-    _searchExpanded.value = false
+    savedStateHandle[SEARCH_EXPANDED_KEY] = false
     _viewState.update {
       ShowingHistory(searchHistory = currentSearchHistory.toImmutableList())
     }

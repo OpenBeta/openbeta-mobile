@@ -5,6 +5,7 @@ import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.navOptions
 import io.openbeta.navigation.NavEvent.Navigate
 import io.openbeta.navigation.NavEvent.PopBackstack
+import io.openbeta.navigation.NavEvent.SetSavedStateValue
 import io.openbeta.navigation.NavEvent.ShowDialog
 import io.openbeta.util.common.log.log
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -78,6 +79,25 @@ class Navigator {
     val navEvent = PopBackstack(
       popUpTo = popUpTo,
       inclusive = inclusive,
+    )
+    _navEvents.emit(navEvent)
+  }
+
+  /**
+   * Set a value in the [androidx.lifecycle.SavedStateHandle] of the current backstack entry. This can be used for
+   * returning a result after navigating back.
+   *
+   * @param key a key used to associate with the given value.
+   * @param value object of any type that can be accepted by Bundle.
+   */
+  suspend fun <T> setSavedStateValue(
+    key: String,
+    value: T?,
+  ) {
+    log.i { "Setting SavedStateHandle field $key to $value" }
+    val navEvent = SetSavedStateValue(
+      key = key,
+      value = value,
     )
     _navEvents.emit(navEvent)
   }

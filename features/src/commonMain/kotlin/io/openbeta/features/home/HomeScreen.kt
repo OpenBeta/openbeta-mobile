@@ -82,6 +82,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
@@ -113,6 +114,11 @@ private val LocalActionHandler = compositionLocalOf<HomeActionHandler> { object 
 
 @Serializable
 class HomeScreen : Screen {
+
+  // This allows retrieval of HomeViewModel.savedStateHandle without exposing the internal HomeViewModel class
+  @Composable
+  fun getViewModelSavedStateHandle(viewModelStoreOwner: ViewModelStoreOwner) =
+    koinViewModel<HomeViewModel>(viewModelStoreOwner = viewModelStoreOwner).savedStateHandle
 
   @OptIn(ExperimentalMaterial3Api::class)
   @Composable
