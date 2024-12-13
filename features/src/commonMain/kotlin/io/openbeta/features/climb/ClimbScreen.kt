@@ -191,7 +191,7 @@ internal fun Content(
   val climb = viewState.climb
   val typeNames = stringArrayResource(Res.array.climb_types)
   val types = climb.types.joinToString(", ") { typeNames[it.ordinal] }
-  val subtitle = listOf(climb.grade, types).joinToString(" • ")
+  val subtitle = listOfNotNull(climb.grade, types).joinToString(" • ")
 
   if (subtitle.isNotEmpty()) {
     Text(
