@@ -225,8 +225,7 @@ internal fun HomeScreenContent(
       Column(
         modifier = Modifier
           .wrapContentHeight()
-          .align(Alignment.TopCenter)
-          .imePadding(),
+          .align(Alignment.TopCenter),
       ) {
         SearchBar(
           queryState = searchQuery,
@@ -246,34 +245,34 @@ internal fun HomeScreenContent(
               viewState = viewState,
             )
 
-            is HomeViewState.NetworkError -> NetworkError(
-              loading = loading,
-              modifier = Modifier.fillMaxSize()
-                .navigationBarsPadding(),
-            )
+            is HomeViewState.NetworkError -> NetworkError(loading = loading)
 
-            is HomeViewState.UnknownError -> UnknownError(
-              loading = loading,
-              modifier = Modifier.fillMaxSize()
-                .navigationBarsPadding(),
-            )
+            is HomeViewState.UnknownError -> UnknownError(loading = loading)
           }
         }
 
-        SatelliteButton(
-          modifier = Modifier.align(Alignment.End)
-            .padding(top = 16.dp),
-          enabled = mapViewState.satelliteEnabled,
-        )
+        AnimatedVisibility(
+          modifier = Modifier.align(Alignment.End),
+          visible = !searchExpanded,
+        ) {
+          SatelliteButton(
+            modifier = Modifier.padding(top = 16.dp),
+            enabled = mapViewState.satelliteEnabled,
+          )
+        }
 
-        Compass(
-          modifier = Modifier.align(Alignment.End)
-            .padding(top = 8.dp),
-          mapBearing = mapBearing,
-        )
+        AnimatedVisibility(
+          modifier = Modifier.align(Alignment.End),
+          visible = !searchExpanded,
+        ) {
+          Compass(
+            modifier = Modifier.padding(top = 8.dp),
+            mapBearing = mapBearing,
+          )
+        }
       }
 
-      AnimatedVisibility(mapViewState.displayCurrentLocation) {
+      AnimatedVisibility(mapViewState.displayCurrentLocation && !searchExpanded) {
         val bottomSheetState = bottomSheetScaffoldState.bottomSheetState
         val density = LocalDensity.current
         val navBarPadding = WindowInsets.navigationBars.getBottom(density)
@@ -420,9 +419,7 @@ private fun ShowingResults(
   viewState: HomeViewState.ShowingResults,
 ) = Box {
   if (viewState.hasNoResults || viewState.allResultsFiltered) {
-    NoResultsError(
-      modifier = Modifier.fillMaxSize(),
-    )
+    NoResultsError()
   }
   SearchResultsList(
     modifier = modifier,
@@ -483,7 +480,10 @@ private fun SearchResultsList(
     }
   }
   item("nav-bar-padding") {
-    Spacer(modifier = Modifier.navigationBarsPadding())
+    Spacer(
+      modifier = Modifier.navigationBarsPadding()
+        .imePadding(),
+    )
   }
 }
 
@@ -496,7 +496,10 @@ private fun SearchHistoryList(
     SearchHistoryEntry(text = it)
   }
   item("nav-bar-padding") {
-    Spacer(modifier = Modifier.navigationBarsPadding())
+    Spacer(
+      modifier = Modifier.navigationBarsPadding()
+        .imePadding(),
+    )
   }
 }
 
@@ -729,20 +732,21 @@ private fun UserLocationButton(modifier: Modifier = Modifier) = Box(modifier = m
 }
 
 @Composable
-private fun NoResultsError(modifier: Modifier = Modifier) = ErrorPlaceholder(
-  modifier = modifier,
-  image = Icons.Rounded.Search,
-  message = stringResource(Res.string.search_screen_no_results_message),
-)
+private fun NoResultsError() = Box(modifier = Modifier.fillMaxSize()) {
+  ErrorPlaceholder(
+    modifier = Modifier.align(Alignment.Center)
+      .imePadding(),
+    image = Icons.Rounded.Search,
+    message = stringResource(Res.string.search_screen_no_results_message),
+  )
+}
 
 @Composable
-private fun NetworkError(
-  loading: Boolean,
-  modifier: Modifier = Modifier,
-) {
+private fun NetworkError(loading: Boolean) = Box(modifier = Modifier.fillMaxSize()) {
   val actionHandler = LocalActionHandler.current
   ErrorPlaceholder(
-    modifier = modifier,
+    modifier = Modifier.align(Alignment.Center)
+      .imePadding(),
     image = Icons.Rounded.WifiOff,
     message = stringResource(Res.string.common_network_error_message),
     enabled = !loading,
@@ -752,13 +756,11 @@ private fun NetworkError(
 }
 
 @Composable
-private fun UnknownError(
-  loading: Boolean,
-  modifier: Modifier = Modifier,
-) {
+private fun UnknownError(loading: Boolean) = Box(modifier = Modifier.fillMaxSize()) {
   val actionHandler = LocalActionHandler.current
   ErrorPlaceholder(
-    modifier = modifier,
+    modifier = Modifier.align(Alignment.Center)
+      .imePadding(),
     image = Icons.Rounded.Warning,
     message = stringResource(Res.string.common_generic_error_message),
     enabled = !loading,
