@@ -260,20 +260,28 @@ internal fun HomeScreenContent(
           }
         }
 
-        SatelliteButton(
-          modifier = Modifier.align(Alignment.End)
-            .padding(top = 16.dp),
-          enabled = mapViewState.satelliteEnabled,
-        )
+        AnimatedVisibility(
+          modifier = Modifier.align(Alignment.End),
+          visible = !searchExpanded,
+        ) {
+          SatelliteButton(
+            modifier = Modifier.padding(top = 16.dp),
+            enabled = mapViewState.satelliteEnabled,
+          )
+        }
 
-        Compass(
-          modifier = Modifier.align(Alignment.End)
-            .padding(top = 8.dp),
-          mapBearing = mapBearing,
-        )
+        AnimatedVisibility(
+          modifier = Modifier.align(Alignment.End),
+          visible = !searchExpanded,
+        ) {
+          Compass(
+            modifier = Modifier.padding(top = 8.dp),
+            mapBearing = mapBearing,
+          )
+        }
       }
 
-      AnimatedVisibility(mapViewState.displayCurrentLocation) {
+      AnimatedVisibility(mapViewState.displayCurrentLocation && !searchExpanded) {
         val bottomSheetState = bottomSheetScaffoldState.bottomSheetState
         val density = LocalDensity.current
         val navBarPadding = WindowInsets.navigationBars.getBottom(density)
