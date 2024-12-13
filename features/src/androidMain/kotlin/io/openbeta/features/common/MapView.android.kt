@@ -13,11 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import io.openbeta.features.map.MapController
+import io.openbeta.features.map.MapEvent
 import io.openbeta.features.map.MapEvent.CenterOnUserLocation
 import io.openbeta.features.map.MapEvent.ResetBearing
 import io.openbeta.features.util.addOnFeatureClickListener
 import io.openbeta.features.util.awaitMap
 import io.openbeta.features.util.centerCameraOnLatLng
+import io.openbeta.features.util.centerCameraOnLocation
 import io.openbeta.features.util.rememberMapViewWithLifecycle
 import io.openbeta.features.util.toLatLng
 import io.openbeta.features.util.trueHeight
@@ -124,6 +126,11 @@ internal actual fun MapView(
           when (event) {
             CenterOnUserLocation -> map.centerCameraOnLastKnownLocation()
             ResetBearing -> map.resetBearing()
+            is MapEvent.CenterOnLocation -> map.centerCameraOnLocation(
+              location = event.location,
+              zoom = DEFAULT_ZOOM_AFTER_LOCATION_LOCK,
+              animationDuration = CAMERA_ANIMATION_MS,
+            )
           }
         }
       }

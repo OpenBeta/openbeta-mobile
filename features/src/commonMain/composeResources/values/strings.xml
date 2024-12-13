@@ -21,6 +21,7 @@
   <string name="area_screen_show_all_images_button_label">Show All</string>
   <string name="area_screen_updated_title">Updated:</string>
   <string name="area_screen_v_scale_header">%1$d Boulders</string>
+  <string name="area_screen_view_on_map_button_label">View on map</string>
   <string name="area_screen_yds_header">%1$d Routes</string>
 
   <string name="bookmarks_screen_areas_header">Areas</string>

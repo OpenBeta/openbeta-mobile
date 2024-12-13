@@ -14,6 +14,7 @@ import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.home.HomeScreen
+import io.openbeta.features.home.SEARCH_EXPANDED_KEY
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.logbook.LogbookScreen
 import io.openbeta.features.organization.OrganizationDialog
@@ -71,6 +72,9 @@ internal fun MainNavGraph(
       },
     ) { backStackEntry ->
       val screen = backStackEntry.toRoute<HomeScreen>()
+      backStackEntry.savedStateHandle.get<Boolean>(SEARCH_EXPANDED_KEY)?.let {
+        screen.getViewModelSavedStateHandle(backStackEntry).set(SEARCH_EXPANDED_KEY, it)
+      }
       screen.Content()
     }
     composable<AreaScreen>(
@@ -198,6 +202,10 @@ internal fun MainNavGraph(
             inclusive = event.inclusive,
           )
         } ?: navController.popBackStack()
+
+        is NavEvent.SetSavedStateValue<*> ->
+          navController.currentBackStackEntry
+            ?.savedStateHandle[event.key] = event.value
       }
     }.launchIn(this)
   }
