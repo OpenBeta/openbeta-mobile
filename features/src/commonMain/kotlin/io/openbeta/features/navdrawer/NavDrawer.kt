@@ -91,11 +91,11 @@ private fun NavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
     ProfileDrawerItem(
       onClick = { actionHandler.onProfileClick() },
     )
-  }
 
-  LogBookDrawerItem(
-    onClick = { actionHandler.onLogBookClick() },
-  )
+    LogBookDrawerItem(
+      onClick = { actionHandler.onLogBookClick() },
+    )
+  }
 
   BookmarksDrawerItem(
     onClick = { actionHandler.onBookmarksClick() },
