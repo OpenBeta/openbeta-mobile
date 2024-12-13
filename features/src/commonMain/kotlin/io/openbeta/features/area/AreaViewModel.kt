@@ -12,6 +12,7 @@ import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.home.SEARCH_EXPANDED_KEY
 import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.map.MapController
 import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
@@ -44,6 +45,7 @@ internal class AreaViewModel(
   private val shareLauncher: ShareLauncher,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
+  private val mapController: MapController,
 ) : ViewModel(), AreaScreenActionHandler {
 
   private val _viewState = MutableStateFlow<AreaViewState>(
@@ -101,6 +103,15 @@ internal class AreaViewModel(
 
   override fun onHomeClick() {
     viewModelScope.launch {
+      navigator.popBackStack(popUpTo = HomeScreen())
+      navigator.setSavedStateValue(SEARCH_EXPANDED_KEY, false)
+    }
+  }
+
+  override fun onViewOnMapClick() {
+    val location = (viewState.value as AreaViewState.Content).area.location
+    viewModelScope.launch {
+      mapController.centerOnLocation(location)
       navigator.popBackStack(popUpTo = HomeScreen())
       navigator.setSavedStateValue(SEARCH_EXPANDED_KEY, false)
     }

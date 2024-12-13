@@ -1,6 +1,5 @@
 package io.openbeta.features.util
 
-import android.location.Location
 import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -18,7 +17,9 @@ import androidx.lifecycle.Lifecycle.Event.ON_START
 import androidx.lifecycle.Lifecycle.Event.ON_STOP
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.openbeta.data.location.Location
 import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.constants.MapLibreConstants
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
@@ -79,7 +80,15 @@ private fun getMapLifecycleObserver(
 }
 
 /**
- * Converts Android [Location] to [LatLng] used by MapLibre
+ * Converts Android [android.location.Location] to [LatLng] used by MapLibre
+ */
+internal fun android.location.Location.toLatLng() = LatLng(
+  latitude = latitude,
+  longitude = longitude,
+)
+
+/**
+ * Converts [Location] to [LatLng] used by MapLibre
  */
 internal fun Location.toLatLng() = LatLng(
   latitude = latitude,
@@ -89,11 +98,31 @@ internal fun Location.toLatLng() = LatLng(
 /**
  * Centers the camera on [latLng].
  */
-internal fun MapLibreMap.centerCameraOnLatLng(latLng: LatLng) {
-  val cameraUpdate = CameraUpdateFactory.newLatLng(
-    latLng = latLng,
-  )
-  animateCamera(cameraUpdate)
+internal fun MapLibreMap.centerCameraOnLocation(
+  location: Location,
+  zoom: Double? = null,
+  animationDuration: Int = MapLibreConstants.ANIMATION_DURATION,
+) = centerCameraOnLatLng(
+  location.toLatLng(),
+  zoom = zoom,
+  animationDuration = animationDuration,
+)
+
+/**
+ * Centers the camera on [latLng].
+ */
+internal fun MapLibreMap.centerCameraOnLatLng(
+  latLng: LatLng,
+  zoom: Double? = null,
+  animationDuration: Int = MapLibreConstants.ANIMATION_DURATION,
+) {
+  val cameraUpdate = zoom?.let {
+    CameraUpdateFactory.newLatLngZoom(
+      latLng = latLng,
+      zoom = it,
+    )
+  } ?: CameraUpdateFactory.newLatLng(latLng = latLng)
+  animateCamera(cameraUpdate, animationDuration)
 }
 
 /**

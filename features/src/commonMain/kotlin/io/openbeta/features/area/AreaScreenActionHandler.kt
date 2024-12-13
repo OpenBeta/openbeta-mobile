@@ -13,6 +13,8 @@ internal interface AreaScreenActionHandler {
 
   fun onLocationClick() = Unit
 
+  fun onViewOnMapClick() = Unit
+
   fun onBookmarkClick() = Unit
 
   fun onDownloadClick() = Unit

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.AssistChip
@@ -89,6 +90,7 @@ import openbeta.features.generated.resources.area_screen_number_of_pitches
 import openbeta.features.generated.resources.area_screen_organizations_header
 import openbeta.features.generated.resources.area_screen_show_all_images_button_label
 import openbeta.features.generated.resources.area_screen_v_scale_header
+import openbeta.features.generated.resources.area_screen_view_on_map_button_label
 import openbeta.features.generated.resources.area_screen_yds_header
 import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.common_bookmark_button_label
@@ -484,6 +486,11 @@ private fun ButtonRow(
     horizontalArrangement = spacedBy(8.dp),
   ) {
     item {
+      ViewOnMapButton(
+        onClick = { actionHandler.onViewOnMapClick() },
+      )
+    }
+    item {
       BookmarkButton(
         isBookmarked = isBookmarked,
         onClick = { actionHandler.onBookmarkClick() },
@@ -501,6 +508,18 @@ private fun ButtonRow(
     }
   }
 }
+
+@Composable
+private fun ViewOnMapButton(onClick: () -> Unit) = AssistChip(
+  onClick = { onClick() },
+  leadingIcon = {
+    Icon(
+      imageVector = Icons.Outlined.Map,
+      contentDescription = null,
+    )
+  },
+  label = { Text(stringResource(Res.string.area_screen_view_on_map_button_label)) },
+)
 
 @Composable
 private fun BookmarkButton(
