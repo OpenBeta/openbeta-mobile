@@ -63,6 +63,7 @@ const val SEARCH_EXPANDED_KEY = "search-expanded"
 private const val SEARCH_DEBOUNCE_MS = 200L
 
 @OptIn(FlowPreview::class)
+@Suppress("detekt:LongParameterList")
 internal class HomeViewModel(
   val savedStateHandle: SavedStateHandle,
   private val searchService: SearchService,
