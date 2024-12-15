@@ -20,4 +20,6 @@ internal interface ClimbFilterSheetActionHandler {
   fun onMaxBoulderGradeSelect(maxBoulderGrade: VScaleGrade) = Unit
 
   fun onClearClick() = Unit
+
+  fun onCancelClick() = Unit
 }

@@ -31,10 +31,12 @@
   <string name="bookmarks_screen_title">Bookmarks</string>
 
   <string name="climb_filter_sheet_apply_button_label">Apply</string>
+  <string name="climb_filter_sheet_apply_error_message">Something went wrong applying filters!</string>
   <string name="climb_filter_sheet_boulders_title">Filter Boulders</string>
+  <string name="climb_filter_sheet_cancel_button_label">Cancel</string>
   <string name="climb_filter_sheet_clear_button_label">Clear</string>
   <string name="climb_filter_sheet_climbs_title">Filter Climbs</string>
-  <string name="climb_filter_sheet_apply_error_message">Something went wrong applying filters!</string>
+  <string name="climb_filter_sheet_grade_label">Grade</string>
   <string name="climb_filter_sheet_pitch_label">Pitches</string>
   <string name="climb_filter_sheet_type_label">Type</string>
 
@@ -155,7 +157,7 @@
   <string name="tick_dialog_title_editing">Edit tick</string>
   <string name="tick_dialog_updated_success_message">Tick updated!</string>
 
-  <string-array name="climb_filter_pitch">
+  <string-array name="climb_filter_pitches">
     <item>Any</item>
     <item>1</item>
     <item>2</item>

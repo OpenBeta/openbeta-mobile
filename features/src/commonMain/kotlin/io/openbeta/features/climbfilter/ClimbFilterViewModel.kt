@@ -101,4 +101,8 @@ internal class ClimbFilterViewModel(
   override fun onClearClick() = _viewState.update {
     it.copy(climbFilter = ClimbFilter())
   }
+
+  override fun onCancelClick() {
+    viewModelScope.launch { navigator.popBackStack() }
+  }
 }
