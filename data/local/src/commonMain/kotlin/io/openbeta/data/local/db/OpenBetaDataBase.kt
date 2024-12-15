@@ -14,6 +14,8 @@ import io.openbeta.data.local.bookmark.ClimbBookmarkDao
 import io.openbeta.data.local.climb.Climb
 import io.openbeta.data.local.climb.ClimbDao
 import io.openbeta.data.local.climb.Pitch
+import io.openbeta.data.local.climbfilter.ClimbFilter
+import io.openbeta.data.local.climbfilter.ClimbFilterDao
 import io.openbeta.data.local.media.Image
 import io.openbeta.data.local.media.ImageAreaCrossRef
 import io.openbeta.data.local.media.ImageClimbCrossRef
@@ -28,6 +30,7 @@ import io.openbeta.data.local.user.UserDao
     Child::class,
     Climb::class,
     ClimbBookmark::class,
+    ClimbFilter::class,
     Image::class,
     Image.Tag::class,
     ImageClimbCrossRef::class,
@@ -35,7 +38,7 @@ import io.openbeta.data.local.user.UserDao
     Pitch::class,
     User::class,
   ],
-  version = 2,
+  version = 3,
   exportSchema = true,
 )
 @TypeConverters(CommonTypeConverters::class)
@@ -49,6 +52,8 @@ internal abstract class OpenBetaDataBase : RoomDatabase() {
   abstract val climbDao: ClimbDao
 
   abstract val climbBookmarkDao: ClimbBookmarkDao
+
+  abstract val climbFilterDao: ClimbFilterDao
 
   abstract val imageDao: ImageDao
 

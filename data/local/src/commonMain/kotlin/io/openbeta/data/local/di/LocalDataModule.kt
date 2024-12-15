@@ -18,6 +18,9 @@ import io.openbeta.data.local.bookmark.ClimbBookmarkRoomDataSource
 import io.openbeta.data.local.climb.ClimbDao
 import io.openbeta.data.local.climb.ClimbLocalDataSource
 import io.openbeta.data.local.climb.ClimbRoomDataSource
+import io.openbeta.data.local.climbfilter.ClimbFilterDao
+import io.openbeta.data.local.climbfilter.ClimbFilterLocalDataSource
+import io.openbeta.data.local.climbfilter.ClimbFilterRoomDataSource
 import io.openbeta.data.local.db.OpenBetaDataBase
 import io.openbeta.data.local.map.MapSettingsDataSource
 import io.openbeta.data.local.map.MapSettingsDataStore
@@ -78,6 +81,8 @@ val localDataModule = module {
 
   single<ClimbBookmarkDao> { get<OpenBetaDataBase>().climbBookmarkDao }
 
+  single<ClimbFilterDao> { get<OpenBetaDataBase>().climbFilterDao }
+
   single<ImageDao> { get<OpenBetaDataBase>().imageDao }
 
   single<UserDao> { get<OpenBetaDataBase>().userDao }
@@ -89,6 +94,8 @@ val localDataModule = module {
   singleOf(::ClimbRoomDataSource) bind ClimbLocalDataSource::class
 
   singleOf(::ClimbBookmarkRoomDataSource) bind ClimbBookmarkLocalDataSource::class
+
+  singleOf(::ClimbFilterRoomDataSource) bind ClimbFilterLocalDataSource::class
 
   singleOf(::UserRoomDataSource) bind UserLocalDataSource::class
 
