@@ -23,6 +23,7 @@ val featuresModule = module {
     areaModule,
     bookmarksModule,
     climbModule,
+    climbFilterModule,
     galleryModule,
     homeModule,
     imageViewerModule,

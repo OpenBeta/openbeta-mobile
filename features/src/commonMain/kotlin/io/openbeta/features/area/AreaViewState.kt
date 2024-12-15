@@ -3,6 +3,7 @@ package io.openbeta.features.area
 import androidx.compose.runtime.Immutable
 import io.openbeta.data.area.Area
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toPersistentList
 
 internal sealed interface AreaViewState {
 
@@ -18,6 +19,8 @@ internal sealed interface AreaViewState {
   @Immutable
   data class Content(
     val area: Area,
+    // Climbs remaining after filtering
+    val filteredClimbIds: ImmutableList<String> = area.climbs.map { it.id }.toPersistentList(),
     val isBookmarked: Boolean,
     override val name: String = area.name,
     override val path: ImmutableList<String> = area.path,

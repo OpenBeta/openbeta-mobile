@@ -25,6 +25,8 @@ data class Area(
   val images: ImmutableList<Image>,
 ) {
 
+  val isBoulderingArea: Boolean = climbCount.bouldering > climbCount.total
+
   @Immutable
   data class ClimbCount(
     val total: Int,
@@ -61,7 +63,9 @@ data class Area(
     val types: List<Type>,
     val numberOfPitches: Int,
     val leftRightIndex: Int?,
-  )
+  ) {
+    val isBoulder: Boolean = types.contains(Type.BOULDERING)
+  }
 
   @Immutable
   data class Organization(

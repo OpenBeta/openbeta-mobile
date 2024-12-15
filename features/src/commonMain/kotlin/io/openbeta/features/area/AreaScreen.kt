@@ -334,6 +334,7 @@ internal fun Content(
       .fillMaxWidth()
       .padding(top = 16.dp),
     area = area,
+    filteredClimbIds = viewState.filteredClimbIds,
   )
 }
 
@@ -627,10 +628,12 @@ private fun OrganizationCard(
 private fun ListContent(
   modifier: Modifier = Modifier,
   area: Area,
+  filteredClimbIds: ImmutableList<String>,
 ) = if (area.children.isEmpty() && area.climbs.isNotEmpty()) {
   ClimbList(
     modifier = modifier,
     area = area,
+    filteredClimbIds = filteredClimbIds,
   )
 } else if (area.climbs.isEmpty() && area.children.isNotEmpty()) {
   AreaList(
@@ -712,13 +715,18 @@ private fun AreaListItemSubtitle(area: Area.Child) {
 private fun ClimbList(
   modifier: Modifier = Modifier,
   area: Area,
+  filteredClimbIds: ImmutableList<String>,
 ) = Column(
   modifier = modifier,
 ) {
   ClimbListHeader(area = area)
   HorizontalDivider()
   area.climbs.forEachIndexed { index, climb ->
-    ClimbListItem(climb = climb)
+    val isFilteredOut = !filteredClimbIds.contains(climb.id)
+    ClimbListItem(
+      climb = climb,
+      isFilteredOut = isFilteredOut,
+    )
     if (index < area.climbs.size - 1) {
       HorizontalDivider(
         modifier = Modifier.padding(
@@ -761,17 +769,36 @@ private fun ClimbListHeader(
 }
 
 @Composable
-private fun ClimbListItem(climb: Area.Climb) {
+private fun ClimbListItem(
+  climb: Area.Climb,
+  isFilteredOut: Boolean,
+) {
   val actionHandler = LocalActionHandler.current
+  val textColor = if (isFilteredOut) {
+    MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+  } else {
+    MaterialTheme.colorScheme.onBackground
+  }
   ListItem(
     modifier = Modifier.clickable { actionHandler.onClimbClick(climb.id) },
-    headlineContent = { Text(climb.name) },
-    supportingContent = { ClimbListItemSubtitle(climb) },
+    headlineContent = {
+      Text(
+        text = climb.name,
+        color = textColor,
+      )
+    },
+    supportingContent = {
+      ClimbListItemSubtitle(
+        climb = climb,
+        textColor = textColor,
+      )
+    },
     trailingContent = {
       climb.grade?.let {
         Text(
           text = it,
           style = MaterialTheme.typography.labelLarge,
+          color = textColor,
         )
       }
     },
@@ -779,7 +806,10 @@ private fun ClimbListItem(climb: Area.Climb) {
 }
 
 @Composable
-private fun ClimbListItemSubtitle(climb: Area.Climb) {
+private fun ClimbListItemSubtitle(
+  climb: Area.Climb,
+  textColor: Color,
+) {
   val typeNames = stringArrayResource(Res.array.climb_types)
   val types = climb.types.joinToString(", ") { typeNames[it.ordinal] }
   val pitches = pluralStringResource(
@@ -790,7 +820,10 @@ private fun ClimbListItemSubtitle(climb: Area.Climb) {
   val isBoulder = climb.types.contains(Type.BOULDERING)
   val subtitle = if (isBoulder) types else "$types • $pitches"
 
-  Text(subtitle)
+  Text(
+    text = subtitle,
+    color = textColor,
+  )
 }
 
 @Composable

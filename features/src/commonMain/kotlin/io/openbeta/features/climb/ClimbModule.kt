@@ -19,11 +19,11 @@ internal val climbModule = module {
       climbRepository = get<ClimbRepository>(),
       bookmarkRepository = get<BookmarkRepository>(),
       imageRepository = get<ImageRepository>(),
-      userRepository = get<UserRepository>(),
       mapLauncher = get<MapLauncher>(),
       shareLauncher = get<ShareLauncher>(),
       navigator = get<Navigator>(),
       snackbarManager = get<SnackbarManager>(),
+      userRepository = get<UserRepository>(),
     )
   }
 }

@@ -33,6 +33,7 @@ kotlin {
       api(project.dependencies.platform(libs.koin.bom))
 
       api(compose.runtime)
+      api(libs.androidx.material.navigation)
       api(libs.androidx.navigation.compose)
       api(libs.androidx.material.navigation)
       api(libs.koin.compose)
