@@ -35,26 +35,17 @@ sealed interface NavEvent {
   ) : NavEvent
 
   /**
-   * Navigation event for popping [Screen]s off the back stack. By default this will only pop the last [Screen] off the
+   * Navigation event for popping [Screen]s off the backstack. By default this will only pop the last [Screen] off the
    * backstack unless [popUpTo] is specified.
    *
    * @param popUpTo If this is not null, this will pop all [Screen]s off the backstack until it reaches [popUpTo].
-   * @param inclusive Whether [popUpTo] should also be popped from the backstack/
+   * @param inclusive Whether [popUpTo] should also be popped from the backstack.
+   * @param savedStateValues Map of values to be applied to the [androidx.lifecycle.SavedStateHandle] of the current
+   * backstack entry after popping the backstack. The values can be objects of any type that can be accepted by Bundle.
    */
   data class PopBackstack(
     val popUpTo: Screen? = null,
     val inclusive: Boolean = false,
-  ) : NavEvent
-
-  /**
-   * Navigation event for setting a value in the [androidx.lifecycle.SavedStateHandle] of the current backstack entry.
-   * This can be used for returning a result after navigating back.
-   *
-   * @param key a key used to associate with the given value.
-   * @param value object of any type that can be accepted by Bundle.
-   */
-  data class SetSavedStateValue<T>(
-    val key: String,
-    val value: T,
+    val savedStateValues: Map<String, Any> = emptyMap(),
   ) : NavEvent
 }

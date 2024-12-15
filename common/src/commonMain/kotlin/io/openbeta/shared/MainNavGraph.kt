@@ -210,16 +210,18 @@ internal fun MainNavGraph(
 
         is NavEvent.ShowDialog -> navController.showDialog(dialog = event.dialog)
         is NavEvent.ShowBottomSheet -> navController.navigate(event.bottomSheet)
-        is NavEvent.PopBackstack -> event.popUpTo?.let {
-          navController.popBackStack(
-            route = it,
-            inclusive = event.inclusive,
-          )
-        } ?: navController.popBackStack()
+        is NavEvent.PopBackstack -> {
+          event.popUpTo?.let {
+            navController.popBackStack(
+              route = it,
+              inclusive = event.inclusive,
+            )
+          } ?: navController.popBackStack()
 
-        is NavEvent.SetSavedStateValue<*> ->
-          navController.currentBackStackEntry
-            ?.savedStateHandle[event.key] = event.value
+          event.savedStateValues.forEach {
+            navController.currentBackStackEntry?.savedStateHandle[it.key] = it.value
+          }
+        }
       }
     }.launchIn(this)
   }
