@@ -5,7 +5,6 @@ import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.navOptions
 import io.openbeta.navigation.NavEvent.Navigate
 import io.openbeta.navigation.NavEvent.PopBackstack
-import io.openbeta.navigation.NavEvent.SetSavedStateValue
 import io.openbeta.navigation.NavEvent.ShowDialog
 import io.openbeta.util.common.log.log
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -69,35 +68,25 @@ class Navigator {
    *
    * @param popUpTo If this is not null, this will pop all [Screen]s off the backstack until it reaches [popUpTo].
    * @param inclusive Whether [popUpTo] should also be popped from the backstack.
+   * @param savedStateValues Map of values to be applied to the [androidx.lifecycle.SavedStateHandle] of the current
+   * backstack entry after popping the backstack. The values can be objects of any type that can be accepted by Bundle.
    */
   suspend fun popBackStack(
     popUpTo: Screen? = null,
     inclusive: Boolean = false,
+    savedStateValues: Map<String, Any> = emptyMap(),
   ) {
-    log.i { "Popping back stack" }
+    log.i {
+      "Popping back stack\n" +
+        "popUpTo: $popUpTo\n" +
+        "inclusive: $inclusive\n" +
+        "savedStateValues: $savedStateValues"
+    }
 
     val navEvent = PopBackstack(
       popUpTo = popUpTo,
       inclusive = inclusive,
-    )
-    _navEvents.emit(navEvent)
-  }
-
-  /**
-   * Set a value in the [androidx.lifecycle.SavedStateHandle] of the current backstack entry. This can be used for
-   * returning a result after navigating back.
-   *
-   * @param key a key used to associate with the given value.
-   * @param value object of any type that can be accepted by Bundle.
-   */
-  suspend fun <T> setSavedStateValue(
-    key: String,
-    value: T?,
-  ) {
-    log.i { "Setting SavedStateHandle field $key to $value" }
-    val navEvent = SetSavedStateValue(
-      key = key,
-      value = value,
+      savedStateValues = savedStateValues,
     )
     _navEvents.emit(navEvent)
   }

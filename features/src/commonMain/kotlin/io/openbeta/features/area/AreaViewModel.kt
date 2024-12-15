@@ -117,8 +117,12 @@ internal class AreaViewModel(
 
   override fun onHomeClick() {
     viewModelScope.launch {
-      navigator.popBackStack(popUpTo = HomeScreen())
-      navigator.setSavedStateValue(SEARCH_EXPANDED_KEY, false)
+      navigator.popBackStack(
+        popUpTo = HomeScreen(),
+        savedStateValues = mapOf(
+          SEARCH_EXPANDED_KEY to false,
+        ),
+      )
     }
   }
 
@@ -126,8 +130,12 @@ internal class AreaViewModel(
     val location = (viewState.value as AreaViewState.Content).area.location
     viewModelScope.launch {
       mapController.centerOnLocation(location)
-      navigator.popBackStack(popUpTo = HomeScreen())
-      navigator.setSavedStateValue(SEARCH_EXPANDED_KEY, false)
+      navigator.popBackStack(
+        popUpTo = HomeScreen(),
+        savedStateValues = mapOf(
+          SEARCH_EXPANDED_KEY to false,
+        ),
+      )
     }
   }
 
