@@ -1,5 +1,7 @@
 package io.openbeta.shared
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.navigation.ModalBottomSheetLayout
 import androidx.compose.material.navigation.rememberBottomSheetNavigator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -9,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.ui.common.snackbar.SnackbarManager
@@ -38,7 +41,15 @@ fun App() = KoinContext {
     ) {
       val bottomSheetNavigator = rememberBottomSheetNavigator()
       val navController = rememberNavController(bottomSheetNavigator)
-      MainNavGraph(navController = navController)
+      ModalBottomSheetLayout(
+        bottomSheetNavigator = bottomSheetNavigator,
+        sheetShape = RoundedCornerShape(
+          topStart = 16.dp,
+          topEnd = 16.dp,
+        ),
+      ) {
+        MainNavGraph(navController = navController)
+      }
     }
   }
 }

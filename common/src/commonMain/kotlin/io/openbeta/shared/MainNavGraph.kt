@@ -14,6 +14,7 @@ import io.openbeta.features.about.AboutScreen
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.home.SEARCH_EXPANDED_KEY
@@ -26,8 +27,8 @@ import io.openbeta.features.signin.SignInScreen
 import io.openbeta.features.tick.TickDialog
 import io.openbeta.navigation.NavEvent
 import io.openbeta.navigation.Navigator
+import io.openbeta.navigation.util.bottomSheet
 import io.openbeta.navigation.util.navigate
-import io.openbeta.navigation.util.showBottomSheet
 import io.openbeta.navigation.util.showDialog
 import io.openbeta.ui.common.animation.fadeIn
 import io.openbeta.ui.common.animation.fadeOut
@@ -92,6 +93,10 @@ internal fun MainNavGraph(
       popExitTransition = { fadeOut() },
     ) { backStackEntry ->
       val screen = backStackEntry.toRoute<AreaScreen>()
+      screen.Content()
+    }
+    bottomSheet<ClimbFilterSheet> { backStackEntry ->
+      val screen = backStackEntry.toRoute<ClimbFilterSheet>()
       screen.Content()
     }
     composable<ClimbScreen>(
@@ -204,7 +209,7 @@ internal fun MainNavGraph(
         )
 
         is NavEvent.ShowDialog -> navController.showDialog(dialog = event.dialog)
-        is NavEvent.ShowBottomSheet -> navController.showBottomSheet(event.bottomSheet)
+        is NavEvent.ShowBottomSheet -> navController.navigate(event.bottomSheet)
         is NavEvent.PopBackstack -> event.popUpTo?.let {
           navController.popBackStack(
             route = it,

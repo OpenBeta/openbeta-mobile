@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import io.openbeta.data.area.Area
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
+import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageRepository
 import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.home.SEARCH_EXPANDED_KEY
@@ -40,6 +42,7 @@ internal class AreaViewModel(
   private val args: AreaScreenArgs,
   private val areaRepository: AreaRepository,
   private val bookmarkRepository: BookmarkRepository,
+  private val climbFilterRepository: ClimbFilterRepository,
   private val imageRepository: ImageRepository,
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
@@ -71,6 +74,17 @@ internal class AreaViewModel(
         )
       }
       .onFailure(::onFetchAreaFailure)
+
+    climbFilterRepository.climbFilter
+      .collect { filter ->
+        _viewState.update {
+          (it as AreaViewState.Content).copy(
+            filteredClimbIds = filter.filter(it.area.climbs)
+              .map { climb -> climb.id }
+              .toImmutableList(),
+          )
+        }
+      }
   }
 
   private fun onFetchAreaSuccess(
@@ -204,7 +218,10 @@ internal class AreaViewModel(
   }
 
   override fun onFilterClimbsClick() {
-    TODO("Not implemented")
+    viewModelScope.launch {
+      val isBoulderingArea = ((viewState.value as? AreaViewState.Content)?.area?.isBoulderingArea) ?: false
+      navigator.showBottomSheet(ClimbFilterSheet(isBoulderingArea))
+    }
   }
 
   override fun onClimbClick(id: String) {
