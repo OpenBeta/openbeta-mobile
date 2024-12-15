@@ -219,7 +219,7 @@ internal class AreaViewModel(
 
   override fun onFilterClimbsClick() {
     viewModelScope.launch {
-      val isBoulderingArea = ((viewState.value as? AreaViewState.Content)?.area?.isBoulderingArea) ?: false
+      val isBoulderingArea = (viewState.value as AreaViewState.Content).area.isBoulderingArea
       navigator.showBottomSheet(ClimbFilterSheet(isBoulderingArea))
     }
   }

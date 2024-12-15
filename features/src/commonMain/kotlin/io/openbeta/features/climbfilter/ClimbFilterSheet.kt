@@ -1,20 +1,21 @@
 package io.openbeta.features.climbfilter
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.BottomSheetDefaults.DragHandle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.climbfilter.ClimbFilter
@@ -36,11 +38,13 @@ import io.openbeta.features.common.MenuTextField
 import io.openbeta.navigation.BottomSheet
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
-import openbeta.features.generated.resources.climb_filter_pitch
+import openbeta.features.generated.resources.climb_filter_pitches
 import openbeta.features.generated.resources.climb_filter_sheet_apply_button_label
 import openbeta.features.generated.resources.climb_filter_sheet_boulders_title
+import openbeta.features.generated.resources.climb_filter_sheet_cancel_button_label
 import openbeta.features.generated.resources.climb_filter_sheet_clear_button_label
 import openbeta.features.generated.resources.climb_filter_sheet_climbs_title
+import openbeta.features.generated.resources.climb_filter_sheet_grade_label
 import openbeta.features.generated.resources.climb_filter_sheet_pitch_label
 import openbeta.features.generated.resources.climb_filter_sheet_type_label
 import openbeta.features.generated.resources.climb_filter_types
@@ -81,6 +85,7 @@ internal fun ClimbFilterSheetContent(
   modifier = Modifier
     .wrapContentSize()
     .padding(horizontal = 16.dp)
+    .padding(bottom = 32.dp)
     .navigationBarsPadding(),
 ) {
   val actionHandler = LocalActionHandler.current
@@ -112,39 +117,40 @@ internal fun ClimbFilterSheetContent(
     }
   }
 
-  val typeNames = stringArrayResource(Res.array.climb_filter_types)
-
-  val pitchNames = stringArrayResource(Res.array.climb_filter_pitch)
   if (!isBoulderingArea) {
     Row(
       modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = spacedBy(16.dp),
     ) {
       MenuTextField(
         modifier = Modifier.weight(0.65f),
-        label = { Res.string.climb_filter_sheet_type_label },
-        options = typeNames,
+        label = { Text(stringResource(Res.string.climb_filter_sheet_type_label)) },
+        options = stringArrayResource(Res.array.climb_filter_types),
         selectedIndex = climbFilter.type.ordinal,
         onSelectedIndexChange = { actionHandler.onTypeSelect(it) },
       )
 
-      Spacer(modifier = Modifier.width(16.dp))
-
       MenuTextField(
         modifier = Modifier.weight(0.35f),
-        label = { Res.string.climb_filter_sheet_pitch_label },
-        options = pitchNames,
+        label = { Text(stringResource(Res.string.climb_filter_sheet_pitch_label)) },
+        options = stringArrayResource(Res.array.climb_filter_pitches),
         selectedIndex = climbFilter.pitches.ordinal,
         onSelectedIndexChange = { actionHandler.onPitchSelect(it) },
       )
     }
   }
 
+  Text(
+    modifier = Modifier.padding(top = 16.dp),
+    text = stringResource(Res.string.climb_filter_sheet_grade_label),
+    style = MaterialTheme.typography.bodyLarge,
+  )
+
   if (isBoulderingArea) {
     VScaleGradeSlider(
       modifier = Modifier
         .fillMaxWidth()
-        .wrapContentHeight()
-        .padding(vertical = 16.dp),
+        .wrapContentHeight(),
       filterId = climbFilter.id,
       minBoulderGrade = climbFilter.minBoulderGrade,
       maxBoulderGrade = climbFilter.maxBoulderGrade,
@@ -153,130 +159,149 @@ internal fun ClimbFilterSheetContent(
     YdsGradeSlider(
       modifier = Modifier
         .fillMaxWidth()
-        .wrapContentHeight()
-        .padding(vertical = 16.dp),
+        .wrapContentHeight(),
       filterId = climbFilter.id,
       minRopeGrade = climbFilter.minRopeGrade,
       maxRopeGrade = climbFilter.maxRopeGrade,
     )
   }
 
-  Button(
-    modifier = Modifier.fillMaxWidth(),
-    onClick = { actionHandler.onApplyClick() },
+  Row(
+    modifier = Modifier.fillMaxWidth()
+      .padding(top = 16.dp),
+    horizontalArrangement = spacedBy(16.dp),
   ) {
-    Text(
-      text = stringResource(Res.string.climb_filter_sheet_apply_button_label),
-    )
+    OutlinedButton(
+      modifier = Modifier.weight(.5f),
+      onClick = { actionHandler.onCancelClick() },
+    ) {
+      Text(
+        text = stringResource(Res.string.climb_filter_sheet_cancel_button_label),
+        color = MaterialTheme.colorScheme.primary,
+      )
+    }
+    Button(
+      modifier = Modifier.weight(.5f),
+      onClick = { actionHandler.onApplyClick() },
+    ) {
+      Text(
+        text = stringResource(Res.string.climb_filter_sheet_apply_button_label),
+      )
+    }
   }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun YdsGradeSlider(
   modifier: Modifier = Modifier,
   filterId: String,
   minRopeGrade: YdsGrade,
   maxRopeGrade: YdsGrade,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.CenterVertically,
+  horizontalArrangement = spacedBy(8.dp),
 ) {
   val actionHandler = LocalActionHandler.current
-  val rangeValues = YdsGrade.entries.filterNot { it.displayName.contains(Regex("[+\\-/]")) }
+  val rangeValues = remember { YdsGrade.entries.filterNot { it.displayName.contains(Regex("[B+\\-/]")) } }
   var sliderPosition by remember(filterId) {
     mutableStateOf(
-      rangeValues.indexOf(minRopeGrade)
-        .toFloat()..rangeValues.indexOf(maxRopeGrade).toFloat(),
+      rangeValues.indexOf(minRopeGrade).toFloat()..rangeValues.indexOf(maxRopeGrade).toFloat(),
     )
   }
-  val stepSize = 1f
+  Text(
+    modifier = Modifier.weight(0.1f),
+    text = rangeValues[sliderPosition.start.toInt()].displayName,
+    style = MaterialTheme.typography.bodyMedium,
+    overflow = TextOverflow.Visible,
+    maxLines = 1,
+  )
 
-  Row(
-    modifier = modifier,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(
-      modifier = Modifier
-        .padding(end = 8.dp)
-        .weight(0.6f),
-      text = rangeValues[sliderPosition.start.toInt()].displayName,
-      style = MaterialTheme.typography.bodyMedium,
-    )
+  RangeSlider(
+    modifier = Modifier.weight(.8f),
+    value = sliderPosition,
+    onValueChange = { newRange -> sliderPosition = newRange.start..newRange.endInclusive },
+    valueRange = 0f..rangeValues.lastIndex.toFloat(),
+    steps = rangeValues.size,
+    onValueChangeFinished = {
+      actionHandler.onMinRopeGradeSelect(rangeValues[sliderPosition.start.roundToInt()])
+      actionHandler.onMaxRopeGradeSelect(rangeValues[sliderPosition.endInclusive.roundToInt()])
+    },
+    track = { rangeSliderState ->
+      SliderDefaults.Track(
+        colors = SliderDefaults.colors(),
+        enabled = true,
+        rangeSliderState = rangeSliderState,
+        drawTick = { _, _ -> },
+      )
+    },
+  )
 
-    RangeSlider(
-      modifier = Modifier.weight(3f),
-      value = sliderPosition,
-      onValueChange = { newRange ->
-        val snappedStart = (newRange.start / stepSize).roundToInt() * stepSize
-        val snappedEnd = (newRange.endInclusive / stepSize).roundToInt() * stepSize
-        sliderPosition = snappedStart..snappedEnd
-      },
-      valueRange = 0f..rangeValues.size.toFloat(),
-      onValueChangeFinished = {
-        actionHandler.onMinRopeGradeSelect(rangeValues[sliderPosition.start.roundToInt()])
-        actionHandler.onMaxRopeGradeSelect(rangeValues[sliderPosition.endInclusive.roundToInt()])
-      },
-    )
-
-    Text(
-      modifier = Modifier
-        .padding(start = 8.dp)
-        .weight(0.6f),
-      text = rangeValues[sliderPosition.endInclusive.toInt()].displayName,
-      style = MaterialTheme.typography.bodyMedium,
-    )
-  }
+  Text(
+    modifier = Modifier.weight(0.1f),
+    text = rangeValues[sliderPosition.endInclusive.toInt()].displayName,
+    style = MaterialTheme.typography.bodyMedium,
+    overflow = TextOverflow.Visible,
+    textAlign = TextAlign.End,
+    maxLines = 1,
+  )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VScaleGradeSlider(
   modifier: Modifier = Modifier,
   filterId: String,
   minBoulderGrade: VScaleGrade,
   maxBoulderGrade: VScaleGrade,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.CenterVertically,
+  horizontalArrangement = spacedBy(8.dp),
 ) {
   val actionHandler = LocalActionHandler.current
-  val rangeValues = VScaleGrade.entries.filterNot { it.displayName.contains(Regex("[+\\-B]")) }
+  val rangeValues = remember { VScaleGrade.entries.filterNot { it.displayName.contains(Regex("[+\\-B]")) } }
 
   var sliderPosition by remember(filterId) {
     mutableStateOf(
-      rangeValues.indexOf(minBoulderGrade)
-        .toFloat()..rangeValues.indexOf(maxBoulderGrade).toFloat(),
+      rangeValues.indexOf(minBoulderGrade).toFloat()..rangeValues.indexOf(maxBoulderGrade).toFloat(),
     )
   }
-  val stepSize = 1f
+  Text(
+    modifier = Modifier.weight(0.1f),
+    text = rangeValues[sliderPosition.start.toInt()].displayName,
+    style = MaterialTheme.typography.bodyMedium,
+    overflow = TextOverflow.Visible,
+    maxLines = 1,
+  )
 
-  Row(
-    modifier = modifier,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(
-      modifier = Modifier
-        .padding(end = 8.dp)
-        .weight(0.5f),
-      text = rangeValues[sliderPosition.start.toInt()].displayName,
-      style = MaterialTheme.typography.bodyMedium,
-    )
+  RangeSlider(
+    modifier = Modifier.weight(.9f),
+    value = sliderPosition,
+    onValueChange = { newRange -> sliderPosition = newRange.start..newRange.endInclusive },
+    valueRange = 0f..rangeValues.lastIndex.toFloat(),
+    steps = rangeValues.size,
+    track = { rangeSliderState ->
+      SliderDefaults.Track(
+        colors = SliderDefaults.colors(),
+        enabled = true,
+        rangeSliderState = rangeSliderState,
+        drawTick = { _, _ -> },
+      )
+    },
+    onValueChangeFinished = {
+      actionHandler.onMinBoulderGradeSelect(rangeValues[sliderPosition.start.roundToInt()])
+      actionHandler.onMaxBoulderGradeSelect(rangeValues[sliderPosition.endInclusive.roundToInt()])
+    },
+  )
 
-    RangeSlider(
-      modifier = Modifier.weight(3f),
-      value = sliderPosition,
-      onValueChange = { newRange ->
-        val snappedStart = (newRange.start / stepSize).roundToInt() * stepSize
-        val snappedEnd = (newRange.endInclusive / stepSize).roundToInt() * stepSize
-        sliderPosition = snappedStart..snappedEnd
-      },
-      valueRange = 0f..rangeValues.size.toFloat(),
-      onValueChangeFinished = {
-        actionHandler.onMinBoulderGradeSelect(rangeValues[sliderPosition.start.roundToInt()])
-        actionHandler.onMaxBoulderGradeSelect(rangeValues[sliderPosition.endInclusive.roundToInt()])
-      },
-    )
-
-    Text(
-      modifier = Modifier
-        .padding(start = 8.dp)
-        .weight(0.5f),
-      text = rangeValues[sliderPosition.endInclusive.toInt()].displayName,
-      style = MaterialTheme.typography.bodyMedium,
-      textAlign = TextAlign.End,
-    )
-  }
+  Text(
+    modifier = Modifier.weight(0.1f),
+    text = rangeValues[sliderPosition.endInclusive.toInt()].displayName,
+    style = MaterialTheme.typography.bodyMedium,
+    overflow = TextOverflow.Visible,
+    textAlign = TextAlign.End,
+    maxLines = 1,
+  )
 }

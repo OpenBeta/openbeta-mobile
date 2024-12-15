@@ -25,7 +25,7 @@ data class Area(
   val images: ImmutableList<Image>,
 ) {
 
-  val isBoulderingArea: Boolean = climbCount.bouldering > climbCount.total
+  val isBoulderingArea: Boolean = climbCount.bouldering > climbCount.roped
 
   @Immutable
   data class ClimbCount(

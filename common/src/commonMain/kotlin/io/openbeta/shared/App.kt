@@ -44,8 +44,8 @@ fun App() = KoinContext {
       ModalBottomSheetLayout(
         bottomSheetNavigator = bottomSheetNavigator,
         sheetShape = RoundedCornerShape(
-          topStart = 16.dp,
-          topEnd = 16.dp,
+          topStart = 24.dp,
+          topEnd = 24.dp,
         ),
       ) {
         MainNavGraph(navController = navController)
