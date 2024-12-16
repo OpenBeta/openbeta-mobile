@@ -38,6 +38,9 @@ class MainActivity : ComponentActivity() {
     setContent {
       App()
     }
+
+    val deeplink = intent.toDeeplink() ?: return
+    lifecycleScope.launch { deeplinkHandler.handleDeeplink(deeplink) }
   }
 
   override fun onNewIntent(intent: Intent) {
