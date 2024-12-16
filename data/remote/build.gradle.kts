@@ -70,7 +70,7 @@ buildkonfig {
     buildConfigField(
       type = STRING,
       name = "TYPE_SENSE_HOST",
-      value = properties.getProperty("TYPE_SENSE_HOST"),
+      value = "https://typesense-01.openbeta.io/",
     )
   }
   defaultConfigs("stage") {
