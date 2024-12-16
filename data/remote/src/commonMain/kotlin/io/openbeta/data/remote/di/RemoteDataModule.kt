@@ -30,6 +30,7 @@ val remoteDataModule = module {
     Json {
       isLenient = true
       ignoreUnknownKeys = true
+      encodeDefaults = true
     }
   }
 
