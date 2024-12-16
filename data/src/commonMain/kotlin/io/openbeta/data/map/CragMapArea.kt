@@ -17,7 +17,7 @@ data class CragMapArea(
   @Serializable
   data class Content(
     @SerialName("description")
-    val description: String,
+    val description: String = "",
   )
 
   @Serializable
@@ -25,9 +25,9 @@ data class CragMapArea(
     @SerialName("name")
     val name: String,
     @SerialName("grade")
-    val grade: Grade,
+    val grade: Grade = Grade(),
     @SerialName("discipline")
-    val discipline: Discipline,
+    val discipline: Discipline = Discipline(),
   ) {
 
     @Serializable
