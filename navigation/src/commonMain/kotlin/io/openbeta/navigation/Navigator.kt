@@ -7,8 +7,8 @@ import io.openbeta.navigation.NavEvent.Navigate
 import io.openbeta.navigation.NavEvent.PopBackstack
 import io.openbeta.navigation.NavEvent.ShowDialog
 import io.openbeta.util.common.log.log
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 
 /**
  * Navigation wrapper to allow navigating from outside the composable hierarchy. You can inject this class into
@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.asSharedFlow
  */
 class Navigator {
 
-  private val _navEvents = MutableSharedFlow<NavEvent>()
-  val navEvents = _navEvents.asSharedFlow()
+  private val _navEvents = Channel<NavEvent>(capacity = 1)
+  val navEvents = _navEvents.receiveAsFlow()
 
   /**
    * Navigates to [Screen] with the given [navOptions].
@@ -35,7 +35,7 @@ class Navigator {
       screen = screen,
       navOptions = navOptions(builder),
     )
-    _navEvents.emit(navEvent)
+    _navEvents.send(navEvent)
   }
 
   /**
@@ -47,7 +47,7 @@ class Navigator {
     log.i { "Showing $dialog" }
 
     val navEvent = ShowDialog(dialog)
-    _navEvents.emit(navEvent)
+    _navEvents.send(navEvent)
   }
 
   /**
@@ -59,7 +59,7 @@ class Navigator {
     log.i { "Showing $bottomSheet" }
 
     val navEvent = NavEvent.ShowBottomSheet(bottomSheet)
-    _navEvents.emit(navEvent)
+    _navEvents.send(navEvent)
   }
 
   /**
@@ -88,6 +88,6 @@ class Navigator {
       inclusive = inclusive,
       savedStateValues = savedStateValues,
     )
-    _navEvents.emit(navEvent)
+    _navEvents.send(navEvent)
   }
 }
