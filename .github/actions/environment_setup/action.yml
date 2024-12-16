@@ -3,8 +3,6 @@ name: Setup Environment
 inputs:
   type_sense_api_key:
     required: false
-  type_sense_host:
-    required: false
   map_tiler_key:
     required: false
   auth_stage_secret:
@@ -21,9 +19,6 @@ runs:
         touch ./local.properties
         if [ -n "${{ inputs.type_sense_api_key }}" ]; then
           echo TYPE_SENSE_API_KEY=${{ inputs.type_sense_api_key }} >> ./local.properties
-        fi
-        if [ -n "${{ inputs.type_sense_host }}" ]; then
-          echo TYPE_SENSE_HOST=${{ inputs.type_sense_host }} >> ./local.properties
         fi
         if [ -n "${{ inputs.map_tiler_key }}" ]; then
           echo MAP_TILER_KEY=${{ inputs.map_tiler_key }} >> ./local.properties
