@@ -204,14 +204,14 @@ private fun YdsGradeSlider(
   horizontalArrangement = spacedBy(8.dp),
 ) {
   val actionHandler = LocalActionHandler.current
-  val rangeValues = remember { YdsGrade.entries.filterNot { it.displayName.contains(Regex("[B+\\-/]")) } }
+  val rangeValues = remember { YdsGrade.entries.filterNot { it.displayName.contains(Regex("[+\\-/]")) } }
   var sliderPosition by remember(filterId) {
     mutableStateOf(
       rangeValues.indexOf(minRopeGrade).toFloat()..rangeValues.indexOf(maxRopeGrade).toFloat(),
     )
   }
   Text(
-    modifier = Modifier.weight(0.1f),
+    modifier = Modifier.weight(0.12f),
     text = rangeValues[sliderPosition.start.toInt()].displayName,
     style = MaterialTheme.typography.bodyMedium,
     overflow = TextOverflow.Visible,
@@ -219,7 +219,7 @@ private fun YdsGradeSlider(
   )
 
   RangeSlider(
-    modifier = Modifier.weight(.8f),
+    modifier = Modifier.weight(.76f),
     value = sliderPosition,
     onValueChange = { newRange -> sliderPosition = newRange.start..newRange.endInclusive },
     valueRange = 0f..rangeValues.lastIndex.toFloat(),
@@ -239,7 +239,7 @@ private fun YdsGradeSlider(
   )
 
   Text(
-    modifier = Modifier.weight(0.1f),
+    modifier = Modifier.weight(0.12f),
     text = rangeValues[sliderPosition.endInclusive.toInt()].displayName,
     style = MaterialTheme.typography.bodyMedium,
     overflow = TextOverflow.Visible,
