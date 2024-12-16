@@ -8,9 +8,10 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
+import kotlinx.datetime.offsetAt
 import kotlinx.datetime.toLocalDateTime
 
-fun today() = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+fun today() = Clock.System.now().toLocalDateTime(TimeZone.UTC).date
 
 fun Long.toLocalDate(timeZone: TimeZone = TimeZone.currentSystemDefault()) =
   Instant.fromEpochMilliseconds(this).toLocalDateTime(timeZone).date
@@ -31,3 +32,5 @@ fun LocalDate.monthDayYearFormat() = LocalDate.Format {
   char('/')
   year()
 }.format(this)
+
+fun currentZoneOffsetMillis() = TimeZone.currentSystemDefault().offsetAt(Clock.System.now()).totalSeconds * 1000
