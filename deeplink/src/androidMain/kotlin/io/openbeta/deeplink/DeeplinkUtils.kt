@@ -1,6 +1,7 @@
 package io.openbeta.deeplink
 
 import android.content.Intent
+import android.content.Intent.ACTION_VIEW
 import android.net.Uri
 
 /**
@@ -9,6 +10,7 @@ import android.net.Uri
  * @return The parsed [Deeplink] or null if the intent is not a deeplink.
  */
 fun Intent.toDeeplink(): Deeplink? {
+  if (action != ACTION_VIEW) return null
   val uri: Uri = data ?: return null
 
   return Deeplink(
