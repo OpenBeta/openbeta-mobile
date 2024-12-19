@@ -1,6 +1,7 @@
 package io.openbeta
 
 import android.content.Intent
+import android.content.Intent.ACTION_MAIN
 import android.os.Bundle
 import android.view.Window
 import androidx.activity.ComponentActivity
@@ -39,16 +40,23 @@ class MainActivity : ComponentActivity() {
       App()
     }
 
-    val deeplink = intent.toDeeplink() ?: return
-    lifecycleScope.launch { deeplinkHandler.handleDeeplink(deeplink) }
+    handleDeeplink(intent)
   }
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     log.i { "onNewIntent: $intent" }
 
+    handleDeeplink(intent)
+  }
+
+  private fun handleDeeplink(intent: Intent) {
     val deeplink = intent.toDeeplink() ?: return
     lifecycleScope.launch { deeplinkHandler.handleDeeplink(deeplink) }
+
+    // Reset intent so we don't restore to a previously handled deeplink
+    intent.data = null
+    intent.action = ACTION_MAIN
   }
 
   override fun onStart() {
