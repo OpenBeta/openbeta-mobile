@@ -78,6 +78,8 @@
     <item quantity="other">%1$d Climbs</item>
   </plurals>
   <string name="crag_map_description_placeholder">No description available.</string>
+  <string name="crag_map_view_area_button_label">View area</string>
+  <string name="crag_map_more_climbs_available_message">And %1$d more climbs...</string>
 
   <string name="logbook_screen_title">Log book</string>
   <string name="logbook_screen_empty_ticks_header">No ticks found</string>

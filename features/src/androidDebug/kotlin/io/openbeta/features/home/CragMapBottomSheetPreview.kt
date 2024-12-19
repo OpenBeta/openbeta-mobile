@@ -83,7 +83,7 @@ private fun CragMapBottomSheetPreview(
   Surface {
     CragMapBottomSheet(
       area = cragMapArea,
-      onNameClicked = { },
+      onViewAreaClick = { },
     )
   }
 }

@@ -206,7 +206,7 @@ internal fun HomeScreenContent(
         CragMapBottomSheet(
           modifier = Modifier.animateContentSize(),
           area = area,
-          onNameClicked = { actionHandler.onBottomSheetAreaClicked(it) },
+          onViewAreaClick = { actionHandler.onBottomSheetAreaClicked(it) },
         )
       }
     },
