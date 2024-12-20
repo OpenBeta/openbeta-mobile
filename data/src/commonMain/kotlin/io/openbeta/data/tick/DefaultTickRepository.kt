@@ -32,4 +32,11 @@ internal class DefaultTickRepository(
         it.toDomainModels().sortedByDescending { tick -> tick.dateClimbed }
       }
   }
+
+  override suspend fun getTicksForClimb(climbId: String) = withContext(coroutineContext) {
+    remoteDataSource.getTicksForClimb(climbId)
+      .map {
+        it.toDomainModels().sortedByDescending { tick -> tick.dateClimbed }
+      }
+  }
 }

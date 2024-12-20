@@ -9,4 +9,6 @@ interface TickRepository {
   suspend fun updateTick(tickUpdate: TickUpdate): Result<Unit>
 
   suspend fun getTicksForUser(userId: String): Result<List<Tick>>
+
+  suspend fun getTicksForClimb(climbId: String): Result<List<Tick>>
 }
