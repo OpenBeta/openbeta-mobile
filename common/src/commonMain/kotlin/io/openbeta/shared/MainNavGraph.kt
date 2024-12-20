@@ -25,6 +25,7 @@ import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.features.settings.SettingsScreen
 import io.openbeta.features.signin.SignInScreen
 import io.openbeta.features.tick.TickDialog
+import io.openbeta.features.ticklist.TickListScreen
 import io.openbeta.navigation.NavEvent
 import io.openbeta.navigation.Navigator
 import io.openbeta.navigation.util.bottomSheet
@@ -191,6 +192,15 @@ internal fun MainNavGraph(
       },
     ) { backstackEntry ->
       val screen = backstackEntry.toRoute<LogbookScreen>()
+      screen.Content()
+    }
+    composable<TickListScreen>(
+      enterTransition = { scaleAndFadeIn() },
+      exitTransition = null,
+      popEnterTransition = null,
+      popExitTransition = { fadeOut() },
+    ) { backStackEntry ->
+      val screen = backStackEntry.toRoute<TickListScreen>()
       screen.Content()
     }
   }

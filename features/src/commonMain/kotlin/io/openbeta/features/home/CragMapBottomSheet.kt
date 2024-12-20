@@ -31,7 +31,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val MAX_CLIMBS = 10
 
 /**
- * If the total climbs is just over the max climbs, we wont truncate, but just render them all. We do this because it 
+ * If the total climbs is just over the max climbs, we wont truncate, but just render them all. We do this because it
  * seems odd to say "And 1 additional climb". At that point we should just display all the climbs.
  */
 private const val MAX_CLIMBS_OVERFLOW = 3

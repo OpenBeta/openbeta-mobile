@@ -159,6 +159,10 @@
   <string name="tick_dialog_title_editing">Edit tick</string>
   <string name="tick_dialog_updated_success_message">Tick updated!</string>
 
+  <string name="tick_list_screen_empty_ticks_header">No ticks found</string>
+  <string name="tick_list_screen_empty_ticks_message">It looks like nobody has ticked this climb yet. Be the first to record an attempt!</string>
+  <string name="tick_list_screen_title">Ticks</string>
+
   <string-array name="climb_filter_pitches">
     <item>Any</item>
     <item>1</item>

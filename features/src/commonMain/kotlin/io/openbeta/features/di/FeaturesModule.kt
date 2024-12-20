@@ -14,6 +14,7 @@ import io.openbeta.features.profile.profileModule
 import io.openbeta.features.settings.settingsModule
 import io.openbeta.features.signin.signInModule
 import io.openbeta.features.tick.tickModule
+import io.openbeta.features.ticklist.tickListModule
 import org.koin.dsl.module
 
 val featuresModule = module {
@@ -34,5 +35,6 @@ val featuresModule = module {
     settingsModule,
     signInModule,
     tickModule,
+    tickListModule,
   )
 }

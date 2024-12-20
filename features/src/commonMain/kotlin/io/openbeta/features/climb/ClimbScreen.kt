@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
@@ -369,6 +371,11 @@ private fun ButtonRow(
     ),
     horizontalArrangement = spacedBy(8.dp),
   ) {
+    item {
+      ViewTicksButton(
+        onClick = { actionHandler.onViewTicksClick() },
+      )
+    }
     if (userLoggedIn) {
       item {
         TickButton(
@@ -400,6 +407,18 @@ private fun TickButton(onClick: () -> Unit) = AssistChip(
     )
   },
   label = { Text("Tick") },
+)
+
+@Composable
+private fun ViewTicksButton(onClick: () -> Unit) = AssistChip(
+  onClick = { onClick() },
+  leadingIcon = {
+    Icon(
+      imageVector = Icons.AutoMirrored.Default.ListAlt,
+      contentDescription = null,
+    )
+  },
+  label = { Text("View ticks") },
 )
 
 @Composable

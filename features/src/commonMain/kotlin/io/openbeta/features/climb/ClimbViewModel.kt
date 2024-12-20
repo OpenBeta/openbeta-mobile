@@ -11,6 +11,7 @@ import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.tick.TickDialog
+import io.openbeta.features.ticklist.TickListScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -112,6 +113,11 @@ internal class ClimbViewModel(
       isBoulder = climb.isBoulder,
     )
     viewModelScope.launch { navigator.navigate(dialog) }
+  }
+
+  override fun onViewTicksClick() {
+    val screen = TickListScreen(climbId = args.id)
+    viewModelScope.launch { navigator.navigate(screen) }
   }
 
   override fun onBookmarkClick() {
