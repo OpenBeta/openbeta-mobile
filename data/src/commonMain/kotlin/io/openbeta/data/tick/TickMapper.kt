@@ -50,7 +50,8 @@ private fun AttemptType.toRemoteString() = when (this) {
   AttemptType.FellHung -> "attempt"
 }
 
-internal fun List<RemoteTick>.toDomainModels() = map { it.toDomainModel() }
+internal fun List<RemoteTick>.toDomainModels() = filter { it.dateClimbed != null }
+  .map { it.toDomainModel() }
 
 internal fun RemoteTick.toDomainModel() = Tick(
   id = requireNotNull(_id),

@@ -12,4 +12,6 @@ interface TickRemoteDataSource {
   suspend fun updateTick(tickUpdate: UpdateTickMutation): Result<Unit>
 
   suspend fun getTicksForUser(userId: String): Result<List<TickFragment>>
+
+  suspend fun getTicksForClimb(climbId: String): Result<List<TickFragment>>
 }
