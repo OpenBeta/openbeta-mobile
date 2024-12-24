@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.ui.common.systembar.SystemBarsController
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -26,8 +27,13 @@ import org.koin.compose.koinInject
 @Composable
 fun App() = KoinContext {
   val settingsRepository = koinInject<SettingsRepository>()
+  val systemBarsController = koinInject<SystemBarsController>()
   val theme by settingsRepository.theme.collectAsState()
   val dynamicColorSchemeEnabled by settingsRepository.dynamicColorSchemeEnabled.collectAsState()
+
+  LaunchedEffect(theme) {
+    systemBarsController.setIconColor(theme)
+  }
 
   OpenBetaTheme(
     theme = theme,
