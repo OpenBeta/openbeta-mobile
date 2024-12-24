@@ -64,6 +64,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -92,6 +93,7 @@ import io.openbeta.features.navdrawer.NavDrawer
 import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.animation.fadeIn
+import io.openbeta.ui.common.systembar.SystemBarsController
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -105,6 +107,7 @@ import openbeta.features.generated.resources.search_screen_no_results_message
 import openbeta.features.generated.resources.search_screen_search_placeholder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -124,6 +127,8 @@ class HomeScreen : Screen {
   @Composable
   override fun Content() {
     val viewModel = koinViewModel<HomeViewModel>()
+    val systemBarsController = koinInject<SystemBarsController>()
+
     val searchExpanded by viewModel.searchExpanded.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
@@ -157,6 +162,19 @@ class HomeScreen : Screen {
           BottomSheetEvent.Show -> bottomSheetState.expand()
           BottomSheetEvent.Hide -> bottomSheetState.hide()
         }
+      }
+    }
+
+    val lightStatusBars by remember {
+      derivedStateOf {
+        mapViewState.satelliteEnabled && !searchExpanded && !navDrawerState.isOpen && !navDrawerState.isAnimationRunning
+      }
+    }
+    LaunchedEffect(lightStatusBars) {
+      if (lightStatusBars) {
+        systemBarsController.setLightIcons()
+      } else {
+        systemBarsController.resetIconColor()
       }
     }
 

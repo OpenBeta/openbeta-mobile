@@ -13,12 +13,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import dev.icerock.moko.permissions.PermissionsController
+import io.openbeta.data.settings.SettingsRepository
+import io.openbeta.data.settings.Theme
 import io.openbeta.deeplink.DeeplinkHandler
 import io.openbeta.deeplink.toDeeplink
 import io.openbeta.shared.App
+import io.openbeta.ui.common.systembar.SystemBarEvent
+import io.openbeta.ui.common.systembar.SystemBarsController
 import io.openbeta.util.common.log.log
 import io.openbeta.util.configuration
+import io.openbeta.util.insetsController
 import io.openbeta.util.isInDarkMode
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
@@ -26,13 +33,18 @@ class MainActivity : ComponentActivity() {
 
   private val permissionsController: PermissionsController by inject()
   private val deeplinkHandler: DeeplinkHandler by inject()
+  private val systemBarsController: SystemBarsController by inject()
+  private val settingsRepository: SettingsRepository by inject()
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     log.i { "onCreate" }
 
-    window.configureSystemBars()
+    window.enableEdgeToEdge()
     actionBar?.hide()
+
+    setSystemBarIconsColor(settingsRepository.theme.value)
+    observeSystemBarEvents()
 
     permissionsController.bind(this)
 
@@ -41,6 +53,16 @@ class MainActivity : ComponentActivity() {
     }
 
     handleDeeplink(intent)
+  }
+
+  private fun observeSystemBarEvents() = systemBarsController.events
+    .onEach(::onSystemBarEventReceived)
+    .launchIn(lifecycleScope)
+
+  private fun onSystemBarEventReceived(event: SystemBarEvent) = when (event) {
+    SystemBarEvent.SetDarkIcons -> setDarkSystemBarIcons()
+    SystemBarEvent.SetLightIcons -> setLightSystemBarIcons()
+    is SystemBarEvent.SetIconColorForTheme -> setSystemBarIconsColor(event.theme)
   }
 
   override fun onNewIntent(intent: Intent) {
@@ -94,17 +116,31 @@ class MainActivity : ComponentActivity() {
     log.i { "onLowMemory" }
   }
 
-  private fun Window.configureSystemBars() {
-    if (decorView.isInEditMode) return
-
+  private fun Window.enableEdgeToEdge() {
     statusBarColor = Transparent.toArgb()
     navigationBarColor = Transparent.toArgb()
 
     WindowCompat.setDecorFitsSystemWindows(this, false)
-    WindowCompat.getInsetsController(this, decorView).apply {
-      isAppearanceLightStatusBars = !configuration.isInDarkMode
-      isAppearanceLightNavigationBars = !configuration.isInDarkMode
-    }
+  }
+
+  private fun setSystemBarIconsColor(theme: Theme) = when (theme) {
+    Theme.Light -> setDarkSystemBarIcons()
+    Theme.Dark -> setLightSystemBarIcons()
+    Theme.System -> if (configuration.isInDarkMode) setLightSystemBarIcons() else setDarkSystemBarIcons()
+  }
+
+  private fun setLightSystemBarIcons() = with(insetsController) {
+    if (!isAppearanceLightNavigationBars && !isAppearanceLightStatusBars) return
+
+    isAppearanceLightStatusBars = false
+    isAppearanceLightNavigationBars = false
+  }
+
+  private fun setDarkSystemBarIcons() = with(insetsController) {
+    if (isAppearanceLightNavigationBars && isAppearanceLightStatusBars) return
+
+    isAppearanceLightStatusBars = true
+    isAppearanceLightNavigationBars = true
   }
 }
 

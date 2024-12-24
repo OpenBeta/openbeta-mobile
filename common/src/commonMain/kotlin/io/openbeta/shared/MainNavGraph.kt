@@ -2,11 +2,13 @@ package io.openbeta.shared
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
 import co.touchlab.kermit.Logger
@@ -39,6 +41,7 @@ import io.openbeta.ui.common.animation.slideInRight
 import io.openbeta.ui.common.animation.slideInUp
 import io.openbeta.ui.common.animation.slideOutLeft
 import io.openbeta.ui.common.animation.slideOutRight
+import io.openbeta.ui.common.systembar.SystemBarsController
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.koin.compose.koinInject
@@ -49,8 +52,18 @@ private val navigationLogger = Logger.withTag("Navigation")
 @Composable
 internal fun MainNavGraph(
   navigator: Navigator = koinInject(),
+  systemBarsController: SystemBarsController = koinInject<SystemBarsController>(),
   navController: NavHostController,
 ) {
+  val currentBackStackEntry by navController.currentBackStackEntryAsState()
+  LaunchedEffect(currentBackStackEntry) {
+    if (currentBackStackEntry?.destination?.hasRoute<ImageViewerScreen>() == true) {
+      systemBarsController.setLightIcons()
+    } else {
+      systemBarsController.resetIconColor()
+    }
+  }
+
   NavHost(
     navController = navController,
     startDestination = HomeScreen(),
@@ -80,6 +93,7 @@ internal fun MainNavGraph(
       val screen = backStackEntry.toRoute<HomeScreen>()
       backStackEntry.savedStateHandle.get<Boolean>(SEARCH_EXPANDED_KEY)?.let {
         screen.getViewModelSavedStateHandle(backStackEntry).set(SEARCH_EXPANDED_KEY, it)
+        backStackEntry.savedStateHandle[SEARCH_EXPANDED_KEY] = null
       }
       screen.Content()
     }
@@ -229,7 +243,7 @@ internal fun MainNavGraph(
           } ?: navController.popBackStack()
 
           event.savedStateValues.forEach {
-            navController.currentBackStackEntry?.savedStateHandle[it.key] = it.value
+            navController.currentBackStackEntry?.savedStateHandle?.set(it.key, it.value)
           }
         }
       }
