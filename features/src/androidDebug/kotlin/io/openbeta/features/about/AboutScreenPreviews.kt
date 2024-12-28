@@ -7,5 +7,5 @@ import io.openbeta.ui.common.theme.OpenBetaTheme
 @PreviewLightDark
 @Composable
 private fun AboutScreenPreview() = OpenBetaTheme {
-  AboutScreenContent()
+  AboutScreenScaffold()
 }
