@@ -11,4 +11,6 @@ internal interface SignInActionHandler {
   fun onPasswordVisibilityClick() = Unit
 
   fun onSignInClick() = Unit
+
+  fun onCreateAccountClick() = Unit
 }
