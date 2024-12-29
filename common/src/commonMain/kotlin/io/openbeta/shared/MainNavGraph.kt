@@ -71,6 +71,7 @@ internal fun MainNavGraph(
     composable<HomeScreen>(
       exitTransition = {
         when {
+          targetState.destination.hasRoute(AboutScreen::class) -> slideOutRight()
           targetState.destination.hasRoute(BookmarksScreen::class) -> slideOutRight()
           targetState.destination.hasRoute(SettingsScreen::class) -> slideOutRight()
           targetState.destination.hasRoute(ProfileScreen::class) -> slideOutRight()
@@ -80,6 +81,7 @@ internal fun MainNavGraph(
       },
       popEnterTransition = {
         when {
+          initialState.destination.hasRoute(AboutScreen::class) -> slideInLeft()
           initialState.destination.hasRoute(BookmarksScreen::class) -> slideInLeft()
           initialState.destination.hasRoute(SettingsScreen::class) -> slideInLeft()
           initialState.destination.hasRoute(ProfileScreen::class) -> slideInLeft()
