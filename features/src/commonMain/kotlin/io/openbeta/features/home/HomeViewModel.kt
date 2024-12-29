@@ -33,6 +33,8 @@ import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.features.settings.SettingsScreen
 import io.openbeta.features.signin.SignInScreen
 import io.openbeta.navigation.Navigator
+import io.openbeta.ui.common.appstore.AppStoreLauncher
+import io.openbeta.ui.common.email.EmailLauncher
 import io.openbeta.ui.common.permissions.PermissionsService
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.ui.common.web.WebLauncher
@@ -54,6 +56,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.common_feedback_email
+import openbeta.features.generated.resources.common_feedback_email_subject
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_forums
 import org.jetbrains.compose.resources.getString
@@ -76,6 +80,8 @@ internal class HomeViewModel(
   private val userRepository: UserRepository,
   private val webLauncher: WebLauncher,
   private val mapController: MapController,
+  private val appStoreLauncher: AppStoreLauncher,
+  private val emailLauncher: EmailLauncher,
   versionProvider: VersionProvider,
 ) : ViewModel(), HomeActionHandler {
 
@@ -377,6 +383,21 @@ internal class HomeViewModel(
     viewModelScope.launch {
       val profileScreen = ProfileScreen(userId = checkNotNull(currentUser).id)
       navigator.navigate(profileScreen)
+    }
+  }
+
+  override fun onRateAppClick() {
+    viewModelScope.launch {
+      appStoreLauncher.launchAppStore()
+    }
+  }
+
+  override fun onFeedbackClick() {
+    viewModelScope.launch {
+      emailLauncher.launchEmailClient(
+        recipient = getString(Res.string.common_feedback_email),
+        subject = getString(Res.string.common_feedback_email_subject),
+      )
     }
   }
 

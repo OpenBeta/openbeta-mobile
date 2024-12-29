@@ -1,6 +1,10 @@
 package io.openbeta.ui.common.di
 
 import dev.icerock.moko.permissions.PermissionsController
+import io.openbeta.ui.common.appstore.AndroidAppStoreLauncher
+import io.openbeta.ui.common.appstore.AppStoreLauncher
+import io.openbeta.ui.common.email.AndroidEmailLauncher
+import io.openbeta.ui.common.email.EmailLauncher
 import io.openbeta.ui.common.intent.IntentLauncher
 import io.openbeta.ui.common.map.AndroidMapLauncher
 import io.openbeta.ui.common.map.MapLauncher
@@ -36,4 +40,8 @@ actual val commonUiModule = module {
   singleOf(::SnackbarManager)
 
   singleOf(::SystemBarsController)
+
+  singleOf(::AndroidAppStoreLauncher) bind AppStoreLauncher::class
+
+  singleOf(::AndroidEmailLauncher) bind EmailLauncher::class
 }

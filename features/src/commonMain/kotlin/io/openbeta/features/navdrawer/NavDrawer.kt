@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -42,14 +43,16 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.data.user.User
-import io.openbeta.features.common.TosAndPrivacyPolicyText
+import io.openbeta.ui.common.compose.color
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_app_title
 import openbeta.features.generated.resources.nav_drawer_about_button_label
 import openbeta.features.generated.resources.nav_drawer_bookmarks_button_label
+import openbeta.features.generated.resources.nav_drawer_feedback_button_label
 import openbeta.features.generated.resources.nav_drawer_forums_button_label
 import openbeta.features.generated.resources.nav_drawer_log_book_button_label
 import openbeta.features.generated.resources.nav_drawer_profile_button_label
+import openbeta.features.generated.resources.nav_drawer_rate_app_button_label
 import openbeta.features.generated.resources.nav_drawer_settings_button_label
 import openbeta.features.generated.resources.nav_drawer_sign_in_button_label
 import openbeta.features.generated.resources.nav_drawer_version_label
@@ -127,14 +130,14 @@ private fun NavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
   Spacer(modifier = Modifier.weight(1f))
 
   VersionText(
-    modifier = Modifier.padding(bottom = 16.dp)
+    modifier = Modifier.padding(bottom = 8.dp)
       .align(CenterHorizontally),
     version = viewState.version,
   )
 
-  TosAndPrivacyPolicyText(
+  RateAndFeedbackRow(
     modifier = Modifier.align(CenterHorizontally)
-      .padding(bottom = 16.dp),
+      .padding(bottom = 8.dp),
   )
 }
 
@@ -344,3 +347,26 @@ private fun VersionText(
   color = MaterialTheme.colorScheme.onSurface.copy(alpha = .5f),
   style = MaterialTheme.typography.labelSmall,
 )
+
+@Composable
+private fun RateAndFeedbackRow(modifier: Modifier = Modifier) = Row(
+  modifier = modifier,
+  verticalAlignment = CenterVertically,
+) {
+  val actionHandler = LocalActionHandler.current
+  TextButton(
+    onClick = { actionHandler.onRateAppClick() },
+  ) {
+    Text(stringResource(Res.string.nav_drawer_rate_app_button_label))
+  }
+  Text(
+    text = " • ",
+    style = MaterialTheme.typography.titleSmall,
+    color = MaterialTheme.colorScheme.primary,
+  )
+  TextButton(
+    onClick = { actionHandler.onFeedbackClick() },
+  ) {
+    Text(stringResource(Res.string.nav_drawer_feedback_button_label))
+  }
+}
