@@ -66,6 +66,8 @@
   <string name="common_bookmarked_button_label">Bookmarked</string>
   <string name="common_cancel_button_label">Cancel</string>
   <string name="common_download_button_label">Download</string>
+  <string name="common_feedback_email">mobile@mail.openbeta.io</string>
+  <string name="common_feedback_email_subject">Mobile App Feedback</string>
   <string name="common_generic_error_message">Something went wrong</string>
   <string name="common_learn_more_button_label">Learn more</string>
   <string name="common_network_error_message">No internet connection</string>
@@ -116,9 +118,11 @@
 
   <string name="nav_drawer_about_button_label">About</string>
   <string name="nav_drawer_bookmarks_button_label">Bookmarks</string>
+  <string name="nav_drawer_feedback_button_label">Feedback</string>
   <string name="nav_drawer_forums_button_label">Forums</string>
   <string name="nav_drawer_log_book_button_label">Log book</string>
   <string name="nav_drawer_profile_button_label">Profile</string>
+  <string name="nav_drawer_rate_app_button_label">Rate app</string>
   <string name="nav_drawer_settings_button_label">Settings</string>
   <string name="nav_drawer_sign_in_button_label">Sign in</string>
   <string name="nav_drawer_version_label">Version: %1$d</string>

@@ -2,6 +2,8 @@ package io.openbeta.features.about
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -25,11 +27,12 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.Alignment
+import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
+import io.openbeta.features.common.TosAndPrivacyPolicyText
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
@@ -73,7 +76,9 @@ class AboutScreen : Screen {
 internal fun AboutScreenScaffold() {
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
   Scaffold(
-    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    modifier = Modifier
+      .fillMaxSize()
+      .nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       TopAppBar(
         scrollBehavior = scrollBehavior,
@@ -81,8 +86,9 @@ internal fun AboutScreenScaffold() {
     },
   ) { paddingValues ->
     AboutScreenContent(
-      modifier = Modifier.padding(top = paddingValues.calculateTopPadding())
-        .fillMaxWidth(),
+      modifier = Modifier
+        .fillMaxSize()
+        .padding(top = paddingValues.calculateTopPadding()),
     )
   }
 }
@@ -135,8 +141,15 @@ private fun AboutScreenContent(modifier: Modifier = Modifier) = Column(
   )
   DonateBody()
   DonateButton(
-    modifier = Modifier.align(Alignment.CenterHorizontally)
+    modifier = Modifier.align(CenterHorizontally)
       .padding(top = 16.dp),
+  )
+
+  Spacer(modifier = Modifier.weight(1f))
+
+  TosAndPrivacyPolicyText(
+    modifier = Modifier.align(CenterHorizontally)
+      .padding(bottom = 16.dp),
   )
 }
 
