@@ -30,6 +30,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -135,6 +136,7 @@ private fun Logo(modifier: Modifier = Modifier) = Image(
   modifier = modifier.size(128.dp),
   imageVector = vectorResource(Res.drawable.openbeta_logo),
   contentDescription = null,
+  colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
 )
 
 @Composable

@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
@@ -151,6 +152,7 @@ private fun Header(modifier: Modifier = Modifier) = Row(
     modifier = Modifier.size(64.dp),
     imageVector = vectorResource(Res.drawable.openbeta_logo),
     contentDescription = null,
+    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
   )
   Text(
     text = stringResource(Res.string.common_app_title),
