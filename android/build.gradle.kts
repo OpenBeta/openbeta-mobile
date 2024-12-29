@@ -13,8 +13,8 @@ android {
 
   defaultConfig {
     applicationId = "io.openbeta"
-    versionCode = 5
-    versionName = "1.0.0-alpha05"
+    versionCode = 6
+    versionName = "1.0.0"
   }
   buildFeatures {
     compose = true
