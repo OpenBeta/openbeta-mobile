@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.ui.common.web.WebLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
+import openbeta.features.generated.resources.common_urls_open_beta
 import openbeta.features.generated.resources.sign_in_screen_forbidden_error_message
 import org.jetbrains.compose.resources.getString
 
@@ -22,6 +24,7 @@ internal class SignInViewModel(
   private val authenticationService: AuthenticationService,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
+  private val webLauncher: WebLauncher,
 ) : ViewModel(), SignInActionHandler {
 
   private val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
@@ -109,4 +112,11 @@ internal class SignInViewModel(
     email: String,
     password: String,
   ) = email.isNotEmpty() && password.isNotEmpty() && emailRegex.matches(email)
+
+  override fun onCreateAccountClick() {
+    viewModelScope.launch {
+      val url = getString(Res.string.common_urls_open_beta)
+      webLauncher.openUrl(url)
+    }
+  }
 }

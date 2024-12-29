@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -43,6 +44,7 @@ import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.openbeta_logo
+import openbeta.features.generated.resources.sign_in_screen_create_account_button_label
 import openbeta.features.generated.resources.sign_in_screen_email_label
 import openbeta.features.generated.resources.sign_in_screen_header
 import openbeta.features.generated.resources.sign_in_screen_password_label
@@ -98,6 +100,8 @@ internal fun SignInScreenContent(viewState: SignInViewState) = Scaffold(
       modifier = Modifier.padding(top = 32.dp),
       viewState = viewState,
     )
+
+    CreateAccountButton()
 
     Spacer(modifier = Modifier.weight(1f))
 
@@ -241,5 +245,15 @@ private fun SignInButton(
     } else {
       Text(stringResource(Res.string.sign_in_screen_sign_in_button_label))
     }
+  }
+}
+
+@Composable
+private fun CreateAccountButton() {
+  val actionHandler = LocalActionHandler.current
+  TextButton(
+    onClick = { actionHandler.onCreateAccountClick() },
+  ) {
+    Text(stringResource(Res.string.sign_in_screen_create_account_button_label))
   }
 }
