@@ -498,11 +498,6 @@ private fun ButtonRow(
       )
     }
     item {
-      DownloadButton(
-        onClick = { actionHandler.onDownloadClick() },
-      )
-    }
-    item {
       ShareButton(
         onClick = { actionHandler.onShareClick() },
       )
