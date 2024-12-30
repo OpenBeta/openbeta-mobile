@@ -1,0 +1,8 @@
+extend type Area @typePolicy(keyFields: "uuid")
+extend type Climb @typePolicy(keyFields: "uuid")
+extend type Pitch @typePolicy(keyFields: "id")
+extend type Organization @typePolicy(keyFields: "orgId")
+extend type EntityTag @typePolicy(keyFields: "id")
+extend type MediaWithTags @typePolicy(keyFields: "id")
+extend type TickType @typePolicy(keyFields: "_id")
+extend type UserPublicProfile @typePolicy(keyFields: "userUuid")

@@ -74,7 +74,22 @@ internal class AreaViewModel(
         )
       }
       .onFailure(::onFetchAreaFailure)
+  }
 
+  private suspend fun onFetchAreaSuccess(
+    area: Area,
+    isBookmarked: Boolean,
+  ) {
+    _viewState.update {
+      AreaViewState.Content(
+        area = area,
+        isBookmarked = isBookmarked,
+      )
+    }
+    observeClimbFilters()
+  }
+
+  private suspend fun observeClimbFilters() {
     climbFilterRepository.climbFilter
       .collect { filter ->
         _viewState.update {
@@ -85,16 +100,6 @@ internal class AreaViewModel(
           )
         }
       }
-  }
-
-  private fun onFetchAreaSuccess(
-    area: Area,
-    isBookmarked: Boolean,
-  ) = _viewState.update {
-    AreaViewState.Content(
-      area = area,
-      isBookmarked = isBookmarked,
-    )
   }
 
   private fun onFetchAreaFailure(error: Error) = _viewState.update {

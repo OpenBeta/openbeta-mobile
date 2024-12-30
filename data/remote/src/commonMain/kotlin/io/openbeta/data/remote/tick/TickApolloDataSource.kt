@@ -2,6 +2,7 @@ package io.openbeta.data.remote.tick
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.cache.normalized.memoryCacheOnly
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.AddTickMutation
@@ -69,6 +70,7 @@ internal class TickApolloDataSource(
   override suspend fun getTicksForClimb(climbId: String): Result<List<TickFragment>> = try {
     val query = ClimbTicksQuery(climbId = Optional.present(climbId))
     val climb = apolloClient.query(query)
+      .memoryCacheOnly(true)
       .execute()
       .dataAssertNoErrors
       .climb
