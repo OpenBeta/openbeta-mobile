@@ -2,6 +2,7 @@ package io.openbeta.data.remote.climb
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.cache.normalized.memoryCacheOnly
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.ClimbQuery
@@ -17,7 +18,10 @@ internal class ClimbApolloDataSource(
     log.i { "Fetching climb with id: $id" }
 
     val query = ClimbQuery(Optional.present(id))
-    val response = apolloClient.query(query).execute().dataAssertNoErrors
+    val response = apolloClient.query(query)
+      .memoryCacheOnly(true)
+      .execute()
+      .dataAssertNoErrors
 
     requireNotNull(response.climb) {
       "No climb found with id $id"

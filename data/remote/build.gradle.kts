@@ -38,6 +38,8 @@ kotlin {
 
       implementation(project(":data:auth"))
       implementation(libs.apollo.api)
+      implementation(libs.apollo.normalizedCache)
+      implementation(libs.apollo.normalizedCacheSqlite)
       implementation(libs.apollo.runtime)
       implementation(libs.kermit)
       implementation(libs.kotlin.stdlib)
@@ -92,6 +94,7 @@ buildkonfig {
 apollo {
   service("open_beta") {
     packageName.set("io.openbeta.data.remote")
+    addTypename.set("always")
     introspection {
       endpointUrl.set("https://api.openbeta.io/graphql")
       schemaFile.set(file("src/commonMain/graphql/schema.graphqls"))

@@ -2,6 +2,7 @@ package io.openbeta.data.remote.area
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.cache.normalized.memoryCacheOnly
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.AreaQuery
@@ -18,6 +19,7 @@ internal class AreaApolloDataSource(
 
     val query = AreaQuery(Optional.present(id))
     val response = apolloClient.query(query)
+      .memoryCacheOnly(true)
       .execute()
       .dataAssertNoErrors
 

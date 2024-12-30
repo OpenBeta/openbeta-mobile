@@ -1,42 +1,6 @@
 query AreaQuery($uuid: ID) {
   area(uuid: $uuid) {
-    uuid
-    areaName
-    content {
-      description
-    }
-    pathTokens
-    ancestors
-    authorMetadata {
-      ...authorMetadataFragment
-    }
-    metadata {
-      lng
-      lat
-      isBoulder
-      leaf
-      leftRightIndex
-    }
-    aggregate {
-      byGrade {
-        count
-        label
-      }
-      byDiscipline {
-        sport {
-          total
-        }
-        tr {
-          total
-        }
-        trad {
-          total
-        }
-        bouldering {
-          total
-        }
-      }
-    }
+    ...areaFragment
     children {
       uuid
       areaName
@@ -48,7 +12,6 @@ query AreaQuery($uuid: ID) {
         leftRightIndex
       }
     }
-    totalClimbs
     climbs {
       uuid
       name
@@ -64,19 +27,6 @@ query AreaQuery($uuid: ID) {
       metadata {
         leftRightIndex
       }
-    }
-    media {
-      ...mediaFragment
-    }
-    organizations {
-      content {
-        description
-        website
-        facebookLink
-        instagramLink
-      }
-      displayName
-      orgId
     }
   }
 }

@@ -1,14 +1,14 @@
 package io.openbeta.data.area
 
-import io.openbeta.data.remote.AreaQuery
+import io.openbeta.data.remote.fragment.AreaFragment
 import kotlinx.collections.immutable.toImmutableList
 import kotlin.jvm.JvmName
 
 @JvmName("remoteOrganizationsToDomainModels")
-internal fun List<AreaQuery.Organization?>.toDomainModels() = filterNotNull().map { it.toDomainModel() }
+internal fun List<AreaFragment.Organization?>.toDomainModels() = filterNotNull().map { it.toDomainModel() }
   .toImmutableList()
 
-private fun AreaQuery.Organization.toDomainModel() = Area.Organization(
+private fun AreaFragment.Organization.toDomainModel() = Area.Organization(
   id = orgId.toString(),
   name = displayName,
   website = content?.website,

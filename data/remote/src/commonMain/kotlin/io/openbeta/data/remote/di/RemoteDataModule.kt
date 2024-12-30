@@ -1,6 +1,13 @@
 package io.openbeta.data.remote.di
 
 import com.apollographql.apollo.ApolloClient
+import com.apollographql.apollo.cache.normalized.FetchPolicy
+import com.apollographql.apollo.cache.normalized.api.MemoryCacheFactory
+import com.apollographql.apollo.cache.normalized.api.NormalizedCacheFactory
+import com.apollographql.apollo.cache.normalized.fetchPolicy
+import com.apollographql.apollo.cache.normalized.normalizedCache
+import com.apollographql.apollo.cache.normalized.sql.SqlNormalizedCacheFactory
+import com.apollographql.apollo.cache.normalized.writeToCacheAsynchronously
 import io.openbeta.data.auth.authModule
 import io.openbeta.data.remote.BuildKonfig
 import io.openbeta.data.remote.area.AreaApolloDataSource
@@ -19,6 +26,8 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
+private const val MEMORY_CACHE_SIZE_BYTES = 10 * 1024 * 1024 // 10MB
+
 val remoteDataModule = module {
 
   includes(
@@ -34,8 +43,24 @@ val remoteDataModule = module {
     }
   }
 
+  single<MemoryCacheFactory> {
+    MemoryCacheFactory(MEMORY_CACHE_SIZE_BYTES)
+  }
+
+  single<SqlNormalizedCacheFactory> {
+    SqlNormalizedCacheFactory()
+  }
+
+  single<NormalizedCacheFactory> {
+    get<MemoryCacheFactory>()
+      .chain(get<SqlNormalizedCacheFactory>())
+  }
+
   single<ApolloClient> {
     ApolloClient.Builder()
+      .normalizedCache(get<NormalizedCacheFactory>())
+      .fetchPolicy(FetchPolicy.NetworkFirst)
+      .writeToCacheAsynchronously(true)
       .serverUrl(BuildKonfig.API_HOST)
       .build()
   }
