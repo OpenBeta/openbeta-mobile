@@ -3,7 +3,7 @@ package io.openbeta.data.climb
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlin.jvm.JvmName
-import io.openbeta.data.remote.ClimbQuery.Pitch as RemotePitch
+import io.openbeta.data.remote.fragment.ClimbFragment.Pitch as RemotePitch
 
 @JvmName("remotePitchesToDomainModels")
 internal fun List<RemotePitch?>?.toDomainModels() = this?.mapNotNull {

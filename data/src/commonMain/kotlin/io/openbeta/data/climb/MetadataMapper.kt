@@ -2,7 +2,7 @@ package io.openbeta.data.climb
 
 import io.openbeta.util.common.date.toLocalDate
 import kotlinx.datetime.TimeZone
-import io.openbeta.data.remote.ClimbQuery.Climb as RemoteClimb
+import io.openbeta.data.remote.fragment.ClimbFragment as RemoteClimb
 
 internal fun RemoteClimb.getMetadataDomainModel() = Climb.Metadata(
   leftRightIndex = metadata.leftRightIndex,

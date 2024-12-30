@@ -1,6 +1,6 @@
 package io.openbeta.data.area
 
-import io.openbeta.data.remote.AreaQuery.Area as RemoteArea
+import io.openbeta.data.remote.fragment.AreaFragment as RemoteArea
 
 internal fun RemoteArea.getClimbCountDomainModel() = Area.ClimbCount(
   total = totalClimbs,

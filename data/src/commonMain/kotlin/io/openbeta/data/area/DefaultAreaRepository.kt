@@ -16,7 +16,7 @@ internal class DefaultAreaRepository(
       .map { it.toDomainModel() }
   }
 
-  override suspend fun downloadArea(id: String): Result<Unit> = withContext(coroutineContext) {
+  override suspend fun downloadArea(id: String) = withContext(coroutineContext) {
     Result.success(Unit)
   }
 }

@@ -1,7 +1,7 @@
 package io.openbeta.data.location
 
-import io.openbeta.data.remote.AreaQuery.Metadata as RemoteAreaMetadata
-import io.openbeta.data.remote.ClimbQuery.Metadata as RemoteClimbMetadata
+import io.openbeta.data.remote.fragment.AreaFragment.Metadata as RemoteAreaMetadata
+import io.openbeta.data.remote.fragment.ClimbFragment.Metadata as RemoteClimbMetadata
 
 internal fun RemoteClimbMetadata.getLocationDomainModel(): Location? {
   if (lat == null || lng == null) return null

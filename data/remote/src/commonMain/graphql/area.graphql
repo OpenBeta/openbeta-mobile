@@ -1,0 +1,69 @@
+fragment areaFragment on Area {
+  uuid
+  areaName
+  content {
+    description
+  }
+  pathTokens
+  ancestors
+  authorMetadata {
+    ...authorMetadataFragment
+  }
+  metadata {
+    lng
+    lat
+    isBoulder
+    leaf
+    leftRightIndex
+  }
+  aggregate {
+    byGrade {
+      count
+      label
+    }
+    byDiscipline {
+      sport {
+        total
+      }
+      tr {
+        total
+      }
+      trad {
+        total
+      }
+      bouldering {
+        total
+      }
+    }
+  }
+  totalClimbs
+  climbs {
+    uuid
+    name
+    grades {
+      ...gradesFragment
+    }
+    type {
+      ...typeFragment
+    }
+    pitches {
+      id
+    }
+    metadata {
+      leftRightIndex
+    }
+  }
+  media {
+    ...mediaFragment
+  }
+  organizations {
+    content {
+      description
+      website
+      facebookLink
+      instagramLink
+    }
+    displayName
+    orgId
+  }
+}

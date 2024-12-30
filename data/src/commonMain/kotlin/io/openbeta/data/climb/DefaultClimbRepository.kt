@@ -12,6 +12,6 @@ internal class DefaultClimbRepository(
 
   override suspend fun getClimb(id: String) = withContext(coroutineContext) {
     remoteDataSource.getClimb(id)
-      .map { it.toDomainModel() }
+      .map { it.climbFragment.toDomainModel() }
   }
 }
