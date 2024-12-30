@@ -6,18 +6,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.room.RoomDatabase
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import io.openbeta.data.local.area.AreaDao
-import io.openbeta.data.local.area.AreaLocalDataSource
-import io.openbeta.data.local.area.AreaRoomDataSource
 import io.openbeta.data.local.bookmark.AreaBookmarkDao
 import io.openbeta.data.local.bookmark.AreaBookmarkLocalDataSource
 import io.openbeta.data.local.bookmark.AreaBookmarkRoomDataSource
 import io.openbeta.data.local.bookmark.ClimbBookmarkDao
 import io.openbeta.data.local.bookmark.ClimbBookmarkLocalDataSource
 import io.openbeta.data.local.bookmark.ClimbBookmarkRoomDataSource
-import io.openbeta.data.local.climb.ClimbDao
-import io.openbeta.data.local.climb.ClimbLocalDataSource
-import io.openbeta.data.local.climb.ClimbRoomDataSource
 import io.openbeta.data.local.climbfilter.ClimbFilterDao
 import io.openbeta.data.local.climbfilter.ClimbFilterLocalDataSource
 import io.openbeta.data.local.climbfilter.ClimbFilterRoomDataSource
@@ -73,11 +67,7 @@ val localDataModule = module {
       .build()
   }
 
-  single<AreaDao> { get<OpenBetaDataBase>().areaDao }
-
   single<AreaBookmarkDao> { get<OpenBetaDataBase>().areaBookmarkDao }
-
-  single<ClimbDao> { get<OpenBetaDataBase>().climbDao }
 
   single<ClimbBookmarkDao> { get<OpenBetaDataBase>().climbBookmarkDao }
 
@@ -87,11 +77,7 @@ val localDataModule = module {
 
   single<UserDao> { get<OpenBetaDataBase>().userDao }
 
-  singleOf(::AreaRoomDataSource) bind AreaLocalDataSource::class
-
   singleOf(::AreaBookmarkRoomDataSource) bind AreaBookmarkLocalDataSource::class
-
-  singleOf(::ClimbRoomDataSource) bind ClimbLocalDataSource::class
 
   singleOf(::ClimbBookmarkRoomDataSource) bind ClimbBookmarkLocalDataSource::class
 

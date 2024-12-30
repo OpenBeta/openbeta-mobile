@@ -21,9 +21,6 @@ internal fun RemoteType.toDomainModels(): ImmutableList<Type> {
   return types.toImmutableList()
 }
 
-internal fun RemoteType.toLocalModels(): List<String> = toDomainModels()
-  .map { it.toString() }
-
 internal fun String.toType() = Type.valueOf(this)
 
 fun List<String>.toTypes() = map { it.toType() }.toImmutableList()

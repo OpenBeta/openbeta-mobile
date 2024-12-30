@@ -12,10 +12,8 @@ import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.climb.DefaultClimbRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.climbfilter.DefaultClimbFilterRepository
-import io.openbeta.data.local.area.AreaLocalDataSource
 import io.openbeta.data.local.bookmark.AreaBookmarkLocalDataSource
 import io.openbeta.data.local.bookmark.ClimbBookmarkLocalDataSource
-import io.openbeta.data.local.climb.ClimbLocalDataSource
 import io.openbeta.data.local.climbfilter.ClimbFilterLocalDataSource
 import io.openbeta.data.local.di.localDataModule
 import io.openbeta.data.local.map.MapSettingsDataSource
@@ -76,8 +74,6 @@ val dataModule = module {
   single {
     DefaultAreaRepository(
       remoteDataSource = get<AreaRemoteDataSource>(),
-      localDataSource = get<AreaLocalDataSource>(),
-      climbRepository = get<ClimbRepository>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind AreaRepository::class
@@ -85,7 +81,6 @@ val dataModule = module {
   single {
     DefaultClimbRepository(
       remoteDataSource = get<ClimbRemoteDataSource>(),
-      localDataSource = get<ClimbLocalDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind ClimbRepository::class
