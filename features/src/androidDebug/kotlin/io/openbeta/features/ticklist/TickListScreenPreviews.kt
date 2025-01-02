@@ -20,7 +20,7 @@ private fun TickListScreenPreview(
   TickListScaffold(viewState = viewState)
 }
 
-private class TickListPreviewParameterProvider() : PreviewParameterProvider<TickListViewState> {
+private class TickListPreviewParameterProvider : PreviewParameterProvider<TickListViewState> {
 
   override val values: Sequence<TickListViewState> = sequenceOf(
     TickListViewState.Loading,

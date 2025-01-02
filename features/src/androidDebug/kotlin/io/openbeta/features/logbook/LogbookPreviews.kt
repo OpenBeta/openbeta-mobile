@@ -20,7 +20,7 @@ private fun LogbookScreenPreview(
   LogbookScaffold(viewState = viewState)
 }
 
-private class LogbookPreviewParameterProvider() : PreviewParameterProvider<LogbookViewState> {
+private class LogbookPreviewParameterProvider : PreviewParameterProvider<LogbookViewState> {
 
   override val values: Sequence<LogbookViewState> = sequenceOf(
     LogbookViewState.Loading,

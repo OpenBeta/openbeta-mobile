@@ -552,6 +552,7 @@ private fun BookmarkButton(
   },
 )
 
+@Suppress("detekt:UnusedPrivateMember")
 @Composable
 private fun DownloadButton(onClick: () -> Unit) = AssistChip(
   onClick = { onClick() },

@@ -138,6 +138,8 @@ internal actual fun MapView(
   )
 }
 
+// We really shouldn't suppress magic number here, but this code is going to be replaced by MapLibre Compose soon.
+@Suppress("detekt:MagicNumber")
 private fun MapView.addScaleBar(
   context: Context,
   map: MapLibreMap,
