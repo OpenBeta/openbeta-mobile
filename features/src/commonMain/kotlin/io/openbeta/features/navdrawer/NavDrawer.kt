@@ -152,7 +152,7 @@ private fun Header(modifier: Modifier = Modifier) = Row(
     modifier = Modifier.size(64.dp),
     imageVector = vectorResource(Res.drawable.openbeta_logo),
     contentDescription = null,
-    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
   )
   Text(
     text = stringResource(Res.string.common_app_title),
