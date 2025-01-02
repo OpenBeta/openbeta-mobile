@@ -33,9 +33,3 @@ jobs:
 
       - name: Build
         run: ./gradlew :android:assembleDebug
-
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v3
-        with:
-          name: debug-artifact
-          path: android/build/outputs/apk/debug/android-debug.apk
