@@ -33,4 +33,5 @@ fun LocalDate.monthDayYearFormat() = LocalDate.Format {
   year()
 }.format(this)
 
+@Suppress("detekt:MagicNumber")
 fun currentZoneOffsetMillis() = TimeZone.currentSystemDefault().offsetAt(Clock.System.now()).totalSeconds * 1000

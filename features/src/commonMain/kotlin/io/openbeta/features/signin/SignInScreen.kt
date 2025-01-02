@@ -140,7 +140,7 @@ private fun Logo(modifier: Modifier = Modifier) = Image(
   modifier = modifier.size(128.dp),
   imageVector = vectorResource(Res.drawable.openbeta_logo),
   contentDescription = null,
-  colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+  colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
 )
 
 @Composable
