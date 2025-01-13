@@ -1,6 +1,7 @@
 package io.openbeta.features.home
 
 import io.openbeta.features.navdrawer.NavDrawerActionHandler
+import kotlinx.serialization.json.JsonObject
 
 internal interface HomeActionHandler : NavDrawerActionHandler {
 
@@ -32,7 +33,7 @@ internal interface HomeActionHandler : NavDrawerActionHandler {
 
   fun onUserLocationClick() = Unit
 
-  fun onCragMapAreaClicked(jsonString: String) = Unit
+  fun onCragMapAreaClick(json: JsonObject) = Unit
 
   fun onBottomSheetAreaClicked(id: String) = Unit
 }

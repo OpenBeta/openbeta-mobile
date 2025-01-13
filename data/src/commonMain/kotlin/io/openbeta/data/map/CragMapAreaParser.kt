@@ -15,9 +15,7 @@ class CragMapAreaParser(
   private val json: Json,
 ) {
 
-  fun parseCragMapArea(jsonString: String): CragMapArea {
-    val jsonObject = json.parseToJsonElement(jsonString).jsonObject
-
+  fun parseCragMapArea(jsonObject: JsonObject): CragMapArea {
     val pathString = jsonObject.getStringValue("pathTokens")
     val path: List<String> = json.decodeFromString(pathString)
     val contentString = jsonObject.getStringValue("content")

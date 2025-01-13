@@ -32,13 +32,6 @@ kotlin {
     androidMain.dependencies {
       implementation(compose.preview)
       implementation(compose.uiTooling)
-      implementation(libs.maplibre)
-      implementation(libs.maplibre.scalebar.get().toString()) {
-        exclude(
-          group = "org.maplibre.gl",
-          module = "android-sdk",
-        )
-      }
     }
     commonMain.dependencies {
       api(project(":data"))
@@ -66,6 +59,8 @@ kotlin {
       implementation(libs.coil.compose.core)
       implementation(libs.coil.network.ktor)
       implementation(libs.koalaplot.core)
+      implementation(libs.maplibre.compose)
+      implementation(libs.maplibre.compose.material3)
       implementation(libs.zoomable)
     }
   }

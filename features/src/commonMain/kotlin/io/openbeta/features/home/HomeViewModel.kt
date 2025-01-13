@@ -12,6 +12,8 @@ import io.openbeta.data.map.MapSettingsRepository
 import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchResults
 import io.openbeta.data.search.SearchService
+import io.openbeta.data.settings.SettingsRepository
+import io.openbeta.data.settings.Theme
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.about.AboutScreen
@@ -55,6 +57,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_feedback_email
 import openbeta.features.generated.resources.common_feedback_email_subject
@@ -72,6 +75,7 @@ internal class HomeViewModel(
   val savedStateHandle: SavedStateHandle,
   private val searchService: SearchService,
   private val searchHistoryRepository: SearchHistoryRepository,
+  private val settingsRepository: SettingsRepository,
   private val mapSettingsRepository: MapSettingsRepository,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
@@ -109,6 +113,7 @@ internal class HomeViewModel(
   private val _mapViewState = MutableStateFlow(
     MapViewState(
       satelliteEnabled = mapSettingsRepository.satelliteEnabled.value,
+      theme = settingsRepository.theme.value,
     ),
   )
   val mapViewState = _mapViewState.asStateFlow()
@@ -132,6 +137,7 @@ internal class HomeViewModel(
   init {
     requestLocationPermission()
 
+    observeTheme()
     observeSearchQuery()
     observeCurrentUser()
     collectSearchHistory()
@@ -139,6 +145,16 @@ internal class HomeViewModel(
     searchExpanded
       .onEach { searchQuery.clearText() }
       .launchIn(viewModelScope)
+  }
+
+  private fun observeTheme() {
+    settingsRepository.theme
+      .onEach(::onThemeChange)
+      .launchIn(viewModelScope)
+  }
+
+  private fun onThemeChange(theme: Theme) = _mapViewState.update {
+    it.copy(theme = theme)
   }
 
   private fun observeSearchQuery() = snapshotFlow { searchQuery.text }
@@ -305,8 +321,8 @@ internal class HomeViewModel(
     search(query = searchQuery.text.toString())
   }
 
-  override fun onCragMapAreaClicked(jsonString: String) {
-    val cragMapArea = cragMapAreaParser.parseCragMapArea(jsonString)
+  override fun onCragMapAreaClick(json: JsonObject) {
+    val cragMapArea = cragMapAreaParser.parseCragMapArea(json)
     _mapViewState.update {
       it.copy(
         selectedArea = cragMapArea,

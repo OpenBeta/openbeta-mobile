@@ -66,7 +66,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -85,6 +84,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.sargunv.maplibrecompose.compose.rememberCameraState
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.CragMap
@@ -232,12 +232,14 @@ internal fun HomeScreenContent(
     sheetShadowElevation = 8.dp,
   ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-      var mapBearing by remember { mutableDoubleStateOf(0.0) }
+      val mapCameraState = rememberCameraState()
       CragMap(
-        displayCurrentLocation = mapViewState.displayCurrentLocation,
         modifier = Modifier.fillMaxSize(),
-        onAreaClicked = { actionHandler.onCragMapAreaClicked(it) },
-        onBearingChange = { mapBearing = it },
+        cameraState = mapCameraState,
+        displayCurrentLocation = mapViewState.displayCurrentLocation,
+        theme = mapViewState.theme,
+        satelliteEnabled = mapViewState.satelliteEnabled,
+        onAreaClick = { actionHandler.onCragMapAreaClick(it) },
       )
 
       Column(
@@ -285,7 +287,7 @@ internal fun HomeScreenContent(
         ) {
           Compass(
             modifier = Modifier.padding(top = 8.dp),
-            mapBearing = mapBearing,
+            mapBearing = mapCameraState.position.bearing,
           )
         }
       }
