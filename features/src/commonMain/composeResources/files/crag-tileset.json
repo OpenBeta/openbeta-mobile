@@ -1,0 +1,8 @@
+{
+  "tiles": [
+    "https://maptiles.openbeta.io/crags/{z}/{x}/{y}.pbf"
+  ],
+  "promoteId": "crags-source",
+  "maxzoom": 11,
+  "attribution": "© OpenBeta contributors"
+}

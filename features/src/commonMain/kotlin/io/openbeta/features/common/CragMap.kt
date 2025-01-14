@@ -2,59 +2,84 @@ package io.openbeta.features.common
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
-import io.openbeta.data.map.MapSettingsRepository
-import io.openbeta.data.settings.SettingsRepository
+import androidx.compose.ui.unit.em
+import dev.sargunv.maplibrecompose.compose.CameraState
+import dev.sargunv.maplibrecompose.compose.ClickResult
+import dev.sargunv.maplibrecompose.compose.MaplibreMap
+import dev.sargunv.maplibrecompose.compose.layer.SymbolLayer
+import dev.sargunv.maplibrecompose.compose.source.rememberVectorSource
+import dev.sargunv.maplibrecompose.core.OrnamentSettings
+import dev.sargunv.maplibrecompose.expressions.dsl.asString
+import dev.sargunv.maplibrecompose.expressions.dsl.const
+import dev.sargunv.maplibrecompose.expressions.dsl.feature
+import dev.sargunv.maplibrecompose.expressions.dsl.image
+import dev.sargunv.maplibrecompose.expressions.dsl.offset
+import dev.sargunv.maplibrecompose.expressions.value.SymbolAnchor
+import dev.sargunv.maplibrecompose.material3.controls.DisappearingScaleBar
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.BuildKonfig
+import io.openbeta.features.map.MapController
+import io.openbeta.features.map.MapEvent
+import io.openbeta.features.map.MapEvent.CenterOnUserLocation
+import io.openbeta.features.map.MapEvent.ResetBearing
+import io.openbeta.features.map.moveToLocation
+import io.openbeta.features.map.moveToPosition
+import io.openbeta.features.map.position
+import io.openbeta.features.map.resetBearing
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import openbeta.features.generated.resources.Res
+import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.koin.compose.koinInject
+import kotlin.time.Duration.Companion.seconds
 
-internal val STYLE_URL_LIGHT = "https://api.maptiler.com/maps/3997c0df-f765-45fa-ae47-f3988aca8cd0/style.json" +
+private val STYLE_URL_LIGHT = "https://api.maptiler.com/maps/3997c0df-f765-45fa-ae47-f3988aca8cd0/style.json" +
   "?key=${BuildKonfig.MAP_TILER_KEY}"
-internal val STYLE_URL_DARK = "https://api.maptiler.com/maps/c3a43774-ad98-490c-9668-2f93edc39a53/style.json" +
+private val STYLE_URL_DARK = "https://api.maptiler.com/maps/c3a43774-ad98-490c-9668-2f93edc39a53/style.json" +
   "?key=${BuildKonfig.MAP_TILER_KEY}"
-internal val STYLE_URL_SATELLITE = "https://api.maptiler.com/maps/38310582-6b9c-499e-950d-87ec78e4d7b6/style.json" +
+private val STYLE_URL_SATELLITE = "https://api.maptiler.com/maps/38310582-6b9c-499e-950d-87ec78e4d7b6/style.json" +
   "?key=${BuildKonfig.MAP_TILER_KEY}"
-internal const val TILESET_SPEC = "2.1.0"
-internal const val TILESET_MIN_ZOOM = 0f
-internal const val TILESET_MAX_ZOOM = 11f
-internal const val CRAG_TILESET_URL = "https://maptiles.openbeta.io/crags/{z}/{x}/{y}.pbf"
-internal const val CRAG_LAYER_ID = "crags"
-internal const val CRAGS_SOURCE_ID = "crags-source"
-internal const val DEFAULT_LAT = 39.50
-internal const val DEFAULT_LNG = -98.35
-internal const val DEFAULT_ZOOM = 4.0
-internal const val DEFAULT_ZOOM_AFTER_LOCATION_LOCK = 10.1
-internal const val LOCATION_UPDATE_INTERVAL_MS = 10_000L
-internal const val CAMERA_ANIMATION_MS = 2_000
 
+private const val CRAG_LAYER_ID = "crags"
+private const val CRAGS_SOURCE_ID = "crags-source"
+
+@Suppress("detekt:UnusedParameter")
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun CragMap(
   modifier: Modifier,
+  cameraState: CameraState,
+  theme: Theme,
+  satelliteEnabled: Boolean,
   displayCurrentLocation: Boolean,
-  onAreaClicked: (String) -> Unit,
-  onBearingChange: (Double) -> Unit,
-) {
+  onAreaClick: (JsonObject) -> Unit,
+) = Box(modifier = modifier) {
   // Maps are not supported in previews, so render nothing instead.
-  if (LocalInspectionMode.current) {
-    Box(modifier = modifier)
-    return
-  }
+  if (LocalInspectionMode.current) return
 
-  val themeSettingsRepository = koinInject<SettingsRepository>()
-  val mapSettingsRepository = koinInject<MapSettingsRepository>()
-  val theme by themeSettingsRepository.theme.collectAsState()
-  val satelliteEnabled by mapSettingsRepository.satelliteEnabled.collectAsState()
+  val mapController = koinInject<MapController>()
+  val coroutineScope = rememberCoroutineScope()
+
+  LaunchedEffect(Unit) {
+    mapController.mapEvents.collect { event ->
+      when (event) {
+        CenterOnUserLocation -> { }
+        ResetBearing -> cameraState.resetBearing()
+        is MapEvent.CenterOnLocation -> cameraState.moveToLocation(event.location)
+      }
+    }
+  }
 
   val styleUrl = getMapStyleUrl(
     theme = theme,
@@ -63,34 +88,64 @@ internal fun CragMap(
   val textColor = getTextColor(
     theme = theme,
     satelliteEnabled = satelliteEnabled,
-  ).toArgb()
-  val textHaloColor = getTextHaloColor(
+  )
+  val haloColor = getTextHaloColor(
     theme = theme,
     satelliteEnabled = satelliteEnabled,
-  ).toArgb()
-  val textSize = MaterialTheme.typography.bodyMedium.fontSize.value
-  val scaleBarTextSize = MaterialTheme.typography.bodySmall.fontSize
-  val density = LocalDensity.current
-
-  val mapStyle = MapStyle(
-    styleUrl = styleUrl,
-    labelColor = textColor,
-    labelHaloColor = textHaloColor,
-    labelTextSize = textSize,
-    labelHaloWidth = 1f,
-    labelHaloBlur = .25f,
-    minZoom = 3.0,
-    scaleBarTextSize = with(density) { scaleBarTextSize.toPx() },
-    scaleBarMarginBottom = WindowInsets.navigationBars.getBottom(density) + with(density) { 16.dp.toPx() },
-    scaleBarMarginStart = with(density) { 16.dp.toPx() },
   )
+  MaplibreMap(
+    modifier = Modifier.fillMaxSize(),
+    styleUri = styleUrl,
+    zoomRange = 3.0f..20.0f,
+    ornamentSettings = OrnamentSettings.AllDisabled,
+    cameraState = cameraState,
+  ) {
+    val cragVectorSource = rememberVectorSource(
+      id = CRAGS_SOURCE_ID,
+      uri = Res.getUri("files/crag-tileset.json"),
+    )
 
-  MapView(
-    modifier = modifier,
-    mapStyle = mapStyle,
-    displayCurrentLocation = displayCurrentLocation,
-    onAreaClicked = { onAreaClicked(it) },
-    onBearingChange = { onBearingChange(it) },
+    SymbolLayer(
+      id = CRAG_LAYER_ID,
+      source = cragVectorSource,
+      sourceLayer = CRAG_LAYER_ID,
+      textField = feature.get("name").asString(),
+      textAllowOverlap = const(false),
+      textAnchor = const(SymbolAnchor.Top),
+      textHaloWidth = const(1.dp),
+      textHaloBlur = const(.25.dp),
+      textColor = const(textColor),
+      textHaloColor = const(haloColor),
+      textOffset = offset(0.em, .5.em),
+      textSize = const(MaterialTheme.typography.bodyMedium.fontSize),
+      textOptional = const(false),
+      iconImage = image("circle-dot"),
+      iconAllowOverlap = const(false),
+      iconColor = const(textColor),
+      iconHaloColor = const(haloColor),
+      iconHaloBlur = const(.25.dp),
+      iconHaloWidth = const(1.dp),
+      iconOptional = const(false),
+      onClick = { features ->
+        val feature = features.first()
+        val areaJson = JsonObject(feature.properties)
+        coroutineScope.launch { cameraState.moveToPosition(feature.position) }
+
+        onAreaClick(areaJson)
+        ClickResult.Consume
+      },
+    )
+  }
+
+  DisappearingScaleBar(
+    modifier = Modifier.align(Alignment.BottomStart)
+      .navigationBarsPadding()
+      .padding(16.dp),
+    color = textColor,
+    haloColor = haloColor,
+    metersPerDp = cameraState.metersPerDpAtTarget,
+    visibilityDuration = 10.seconds,
+    zoom = cameraState.position.zoom,
   )
 }
 
