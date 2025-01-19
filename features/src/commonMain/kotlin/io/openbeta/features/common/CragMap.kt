@@ -11,15 +11,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import dev.sargunv.maplibrecompose.compose.CameraState
 import dev.sargunv.maplibrecompose.compose.ClickResult
 import dev.sargunv.maplibrecompose.compose.MaplibreMap
+import dev.sargunv.maplibrecompose.compose.layer.CircleLayer
 import dev.sargunv.maplibrecompose.compose.layer.SymbolLayer
+import dev.sargunv.maplibrecompose.compose.source.rememberGeoJsonSource
 import dev.sargunv.maplibrecompose.compose.source.rememberVectorSource
 import dev.sargunv.maplibrecompose.core.OrnamentSettings
+import dev.sargunv.maplibrecompose.core.source.Source
 import dev.sargunv.maplibrecompose.expressions.dsl.asString
 import dev.sargunv.maplibrecompose.expressions.dsl.const
 import dev.sargunv.maplibrecompose.expressions.dsl.feature
@@ -27,16 +31,21 @@ import dev.sargunv.maplibrecompose.expressions.dsl.image
 import dev.sargunv.maplibrecompose.expressions.dsl.offset
 import dev.sargunv.maplibrecompose.expressions.value.SymbolAnchor
 import dev.sargunv.maplibrecompose.material3.controls.DisappearingScaleBar
+import io.github.dellisd.spatialk.geojson.Point
+import io.github.dellisd.spatialk.geojson.Position
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.BuildKonfig
 import io.openbeta.features.map.MapController
 import io.openbeta.features.map.MapEvent
-import io.openbeta.features.map.MapEvent.CenterOnUserLocation
 import io.openbeta.features.map.MapEvent.ResetBearing
+import io.openbeta.features.map.locationPuckColor
+import io.openbeta.features.map.locationPuckDisabledColor
+import io.openbeta.features.map.locationPuckShadowColor
 import io.openbeta.features.map.moveToLocation
 import io.openbeta.features.map.moveToPosition
 import io.openbeta.features.map.position
 import io.openbeta.features.map.resetBearing
+import io.openbeta.location.DeviceLocation
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import openbeta.features.generated.resources.Res
@@ -54,6 +63,9 @@ private val STYLE_URL_SATELLITE = "https://api.maptiler.com/maps/38310582-6b9c-4
 private const val CRAG_LAYER_ID = "crags"
 private const val CRAGS_SOURCE_ID = "crags-source"
 
+// The bare minimum accuracy we attempt to display is if we can determine location within 100 meters.
+private const val ACCURACY_THRESHOLD = 100
+
 @Suppress("detekt:UnusedParameter")
 @OptIn(ExperimentalResourceApi::class)
 @Composable
@@ -63,6 +75,7 @@ internal fun CragMap(
   theme: Theme,
   satelliteEnabled: Boolean,
   displayCurrentLocation: Boolean,
+  deviceLocation: DeviceLocation? = null,
   onAreaClick: (JsonObject) -> Unit,
 ) = Box(modifier = modifier) {
   // Maps are not supported in previews, so render nothing instead.
@@ -74,7 +87,6 @@ internal fun CragMap(
   LaunchedEffect(Unit) {
     mapController.mapEvents.collect { event ->
       when (event) {
-        CenterOnUserLocation -> { }
         ResetBearing -> cameraState.resetBearing()
         is MapEvent.CenterOnLocation -> cameraState.moveToLocation(event.location)
       }
@@ -135,6 +147,23 @@ internal fun CragMap(
         ClickResult.Consume
       },
     )
+
+    if (displayCurrentLocation && deviceLocation != null) {
+      val locationSource = rememberGeoJsonSource(
+        id = "location",
+        data = Point(
+          Position(
+            latitude = deviceLocation.latitude,
+            longitude = deviceLocation.longitude,
+          ),
+        ),
+      )
+      LocationPuck(
+        locationSource = locationSource,
+        accuracy = deviceLocation.accuracy,
+        metersPerDp = cameraState.metersPerDpAtTarget,
+      )
+    }
   }
 
   DisappearingScaleBar(
@@ -146,6 +175,41 @@ internal fun CragMap(
     metersPerDp = cameraState.metersPerDpAtTarget,
     visibilityDuration = 10.seconds,
     zoom = cameraState.position.zoom,
+  )
+}
+
+@Composable
+private fun LocationPuck(
+  locationSource: Source,
+  accuracy: Double,
+  metersPerDp: Double,
+) {
+  val isLocationAccurate = accuracy <= ACCURACY_THRESHOLD
+  if (isLocationAccurate) {
+    CircleLayer(
+      id = "location-accuracy",
+      source = locationSource,
+      radius = const((accuracy / metersPerDp).dp),
+      opacity = const(.5f),
+      color = const(locationPuckColor),
+      strokeColor = const(locationPuckColor),
+      strokeWidth = const(1.dp),
+    )
+  }
+  CircleLayer(
+    id = "location-puck-shadow",
+    source = locationSource,
+    radius = const(12.dp),
+    blur = const(.5f),
+    color = const(locationPuckShadowColor),
+  )
+  CircleLayer(
+    id = "location-puck",
+    source = locationSource,
+    radius = const(5.dp),
+    strokeWidth = const(3.dp),
+    strokeColor = const(Color.White),
+    color = const(if (isLocationAccurate) locationPuckColor else locationPuckDisabledColor),
   )
 }
 

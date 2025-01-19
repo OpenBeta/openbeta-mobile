@@ -7,6 +7,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.openbeta.data.location.Location
 import io.openbeta.data.map.CragMapAreaParser
 import io.openbeta.data.map.MapSettingsRepository
 import io.openbeta.data.search.SearchHistoryRepository
@@ -34,6 +35,8 @@ import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.features.settings.SettingsScreen
 import io.openbeta.features.signin.SignInScreen
+import io.openbeta.location.DeviceLocation
+import io.openbeta.location.LocationService
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.appstore.AppStoreLauncher
 import io.openbeta.ui.common.email.EmailLauncher
@@ -86,6 +89,7 @@ internal class HomeViewModel(
   private val mapController: MapController,
   private val appStoreLauncher: AppStoreLauncher,
   private val emailLauncher: EmailLauncher,
+  private val locationService: LocationService,
   versionProvider: VersionProvider,
 ) : ViewModel(), HomeActionHandler {
 
@@ -140,6 +144,7 @@ internal class HomeViewModel(
     observeTheme()
     observeSearchQuery()
     observeCurrentUser()
+    observeDeviceLocation()
     collectSearchHistory()
 
     searchExpanded
@@ -178,10 +183,24 @@ internal class HomeViewModel(
       .onSuccess { onRequestLocationPermissionSuccess() }
   }
 
-  private fun onRequestLocationPermissionSuccess() = _mapViewState.update {
-    it.copy(
-      displayCurrentLocation = true,
-    )
+  private fun onRequestLocationPermissionSuccess() {
+    _mapViewState.update {
+      it.copy(
+        displayCurrentLocation = true,
+      )
+    }
+    viewModelScope.launch {
+      locationService.startLocationTracking()
+      centerMapOnDeviceLocation()
+    }
+  }
+
+  private fun observeDeviceLocation() = locationService.deviceLocation
+    .onEach(::onDeviceLocationChange)
+    .launchIn(viewModelScope)
+
+  private fun onDeviceLocationChange(location: DeviceLocation) = _mapViewState.update {
+    it.copy(deviceLocation = location)
   }
 
   private fun collectSearchHistory() = viewModelScope.launch {
@@ -363,7 +382,12 @@ internal class HomeViewModel(
   }
 
   override fun onUserLocationClick() {
-    viewModelScope.launch { mapController.centerOnUserLocation() }
+    viewModelScope.launch { centerMapOnDeviceLocation() }
+  }
+
+  private suspend fun centerMapOnDeviceLocation() {
+    val lastKnownLocation = locationService.getLastKnownLocation()?.toLocation() ?: return
+    mapController.centerOnLocation(lastKnownLocation)
   }
 
   override fun onLogBookClick() {
@@ -444,3 +468,8 @@ internal enum class NavDrawerEvent {
   Open,
   Close,
 }
+
+private fun DeviceLocation.toLocation() = Location(
+  latitude = latitude,
+  longitude = longitude,
+)

@@ -16,6 +16,7 @@ androidx-sqlite = "2.4.0"
 apollo = "4.1.0"
 buildKonfig = "0.15.2"
 coil = "3.0.4"
+compass="1.2.4"
 compose-plugin = "1.8.0-dev1905"
 crashlytics = "3.0.2"
 dependency-analysis = "2.7.0"
@@ -62,6 +63,8 @@ coil-bom = { group = "io.coil-kt.coil3", name = "coil-bom", version.ref = "coil"
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose" }
 coil-compose-core = { group = "io.coil-kt.coil3", name = "coil-compose-core" }
 coil-network-ktor = { group = "io.coil-kt.coil3", name = "coil-network-ktor3", version.ref = "coil" }
+compass-geolocation = { module = "dev.jordond.compass:geolocation", version.ref = "compass" }
+compass-geolocation-mobile = { module = "dev.jordond.compass:geolocation-mobile", version.ref = "compass" }
 compose-gradlePlugin = { group = "org.jetbrains.compose", name = "org.jetbrains.compose.gradle.plugin", version.ref = "compose-plugin" }
 dependencyAnalysis-gradlePlugin = { group = "com.autonomousapps.dependency-analysis", name = "com.autonomousapps.dependency-analysis.gradle.plugin", version.ref = "dependency-analysis" }
 detekt-gradlePlugin = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
