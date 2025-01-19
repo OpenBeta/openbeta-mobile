@@ -36,6 +36,7 @@ include(
   ":data:remote",
   ":deeplink",
   ":features",
+  ":location",
   ":navigation",
   ":ui-common",
   ":util",

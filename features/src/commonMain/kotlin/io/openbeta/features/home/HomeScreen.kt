@@ -89,6 +89,7 @@ import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.CragMap
 import io.openbeta.features.common.ErrorPlaceholder
+import io.openbeta.features.map.defaultMapCameraPosition
 import io.openbeta.features.navdrawer.NavDrawer
 import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.navigation.Screen
@@ -232,13 +233,14 @@ internal fun HomeScreenContent(
     sheetShadowElevation = 8.dp,
   ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-      val mapCameraState = rememberCameraState()
+      val mapCameraState = rememberCameraState(firstPosition = defaultMapCameraPosition)
       CragMap(
         modifier = Modifier.fillMaxSize(),
         cameraState = mapCameraState,
         displayCurrentLocation = mapViewState.displayCurrentLocation,
         theme = mapViewState.theme,
         satelliteEnabled = mapViewState.satelliteEnabled,
+        deviceLocation = mapViewState.deviceLocation,
         onAreaClick = { actionHandler.onCragMapAreaClick(it) },
       )
 
