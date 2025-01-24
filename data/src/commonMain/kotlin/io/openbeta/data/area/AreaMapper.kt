@@ -30,7 +30,7 @@ internal fun RemoteArea.toDomainModel() = Area(
 @JvmName("remoteChildrenToDomainModels")
 private fun List<RemoteAreaChild?>.toDomainModels() = filterNotNull()
   .map { it.toDomainModel() }
-  .sortedBy { it.leftRightIndex }
+  .sortedBy { it.name }
   .toImmutableList()
 
 private fun RemoteAreaChild.toDomainModel() = Area.Child(
