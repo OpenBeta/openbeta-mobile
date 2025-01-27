@@ -1,5 +1,6 @@
 package io.openbeta.data.climbfilter
 
+import androidx.compose.runtime.Immutable
 import io.openbeta.data.area.Area
 import io.openbeta.data.grade.VScaleGrade
 import io.openbeta.data.grade.YdsGrade
@@ -8,6 +9,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
+@Immutable
 data class ClimbFilter(
   val id: String = Uuid.random().toString(),
   val minRopeGrade: YdsGrade = YdsGrade.FIVE_ZERO,
