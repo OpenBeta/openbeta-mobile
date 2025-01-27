@@ -253,6 +253,8 @@ internal class HomeViewModel(
       ShowingResults(
         areaSearchResults = searchResults.areaSearchResults,
         climbSearchResults = searchResults.climbSearchResults,
+        areaFilterSelected = (it as? ShowingResults)?.areaFilterSelected != false,
+        climbFilterSelected = (it as? ShowingResults)?.climbFilterSelected != false,
       )
     }
   }
