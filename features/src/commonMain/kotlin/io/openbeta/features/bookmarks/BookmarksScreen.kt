@@ -105,8 +105,7 @@ internal fun BookmarksScaffold(viewState: BookmarksViewState) {
     when (viewState) {
       is BookmarksViewState.Loading -> Loading()
       is BookmarksViewState.Content -> BookmarksScreenContent(
-        modifier = Modifier.fillMaxSize()
-          .padding(top = padding.calculateTopPadding()),
+        modifier = Modifier.padding(top = padding.calculateTopPadding()),
         lazyListState = lazyListState,
         viewState = viewState,
       )
@@ -143,13 +142,14 @@ private fun BookmarksScreenContent(
   lazyListState: LazyListState,
   viewState: BookmarksViewState.Content,
 ) = LazyColumn(
-  modifier = modifier
-    .fillMaxSize(),
+  modifier = modifier,
   state = lazyListState,
 ) {
   if (viewState.areaBookmarks.isEmpty() && viewState.climbBookmarks.isEmpty()) {
     item("empty-content") { EmptyContent(modifier = Modifier.fillParentMaxSize()) }
+    return@LazyColumn
   }
+
   if (viewState.climbBookmarks.isNotEmpty()) {
     item("climb-bookmarks-header") { ClimbBookmarksHeader() }
   }
