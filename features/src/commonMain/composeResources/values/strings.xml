@@ -3,8 +3,6 @@
   <string name="about_screen_donate_button_label">Donate now</string>
   <string name="about_screen_donate_header">Donate</string>
   <string name="about_screen_donate_message">OpenBeta is completely free to use and ad-free. An active community of volunteers donate their time, expertise and money to develop and maintain the project. All donated money goes directly to fund OpenBeta's infrastructure.</string>
-  <string name="about_screen_follow_us_header">Follow us</string>
-  <string name="about_screen_follow_us_message">Follow us to get the latest updates on OpenBeta!</string>
   <string name="about_screen_get_involved_header">Get involved</string>
   <string name="about_screen_get_involved_message">All contributions are welcome! You can help by sharing climbing photos, adding new routes, fixing a bug, and more. By contributing to the OpenBeta project, you can help ensure that the knowledge of rock climbing remains accessible to everyone. Whether you're a beginner or an experienced climber, your contributions will make a real difference!</string>
   <string name="about_screen_title">About</string>
@@ -85,7 +83,7 @@
   <string name="common_urls_open_beta_discord">https://discord.com/invite/a6vuuTQxS8</string>
   <string name="common_urls_open_beta_donate">https://opencollective.com/openbeta</string>
   <string name="common_urls_open_beta_github">https://github.com/OpenBeta</string>
-  <string name="common_urls_open_beta_instagram">https://www.instagram.com/openbetaproject</string>
+  <string name="common_urls_open_beta_instagram">https://instagram.com/openbetaproject</string>
   <string name="common_urls_open_beta_forums">https://community.openbeta.io</string>
   <string name="common_urls_open_beta_no_scheme">openbeta.io</string>
   <string name="common_urls_privacy_policy">https://openbeta.io/privacy.html</string>
