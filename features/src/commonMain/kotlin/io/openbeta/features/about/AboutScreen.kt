@@ -1,11 +1,11 @@
 package io.openbeta.features.about
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,8 +42,6 @@ import openbeta.features.generated.resources.about_screen_body
 import openbeta.features.generated.resources.about_screen_donate_button_label
 import openbeta.features.generated.resources.about_screen_donate_header
 import openbeta.features.generated.resources.about_screen_donate_message
-import openbeta.features.generated.resources.about_screen_follow_us_header
-import openbeta.features.generated.resources.about_screen_follow_us_message
 import openbeta.features.generated.resources.about_screen_get_involved_header
 import openbeta.features.generated.resources.about_screen_get_involved_message
 import openbeta.features.generated.resources.about_screen_title
@@ -74,7 +72,16 @@ class AboutScreen : Screen {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AboutScreenScaffold() {
-  val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+  val scrollState = rememberScrollState()
+  val topAppBarState = rememberTopAppBarState()
+  val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
+    state = topAppBarState,
+    canScroll = {
+      topAppBarState.collapsedFraction > 0 ||
+        scrollState.canScrollBackward ||
+        scrollState.canScrollForward
+    },
+  )
   Scaffold(
     modifier = Modifier
       .fillMaxSize()
@@ -87,8 +94,9 @@ internal fun AboutScreenScaffold() {
   ) { paddingValues ->
     AboutScreenContent(
       modifier = Modifier
-        .fillMaxSize()
-        .padding(top = paddingValues.calculateTopPadding()),
+        .padding(paddingValues)
+        .fillMaxSize(),
+      scrollState = scrollState,
     )
   }
 }
@@ -115,26 +123,20 @@ private fun BackButton() {
 }
 
 @Composable
-private fun AboutScreenContent(modifier: Modifier = Modifier) = Column(
+private fun AboutScreenContent(
+  modifier: Modifier = Modifier,
+  scrollState: ScrollState,
+) = Column(
   modifier = modifier
     .padding(horizontal = 16.dp)
-    .navigationBarsPadding()
-    .verticalScroll(rememberScrollState()),
+    .verticalScroll(scrollState),
 ) {
   Body()
 
-  FollowUsHeader(
-    modifier = Modifier.padding(top = 16.dp),
-  )
-  FollowUsBody()
-  FollowUsButtonRow(
-    modifier = Modifier.padding(top = 8.dp),
-  )
-
-  GetInvolvedHeader(
-    modifier = Modifier.padding(top = 16.dp),
-  )
+  GetInvolvedHeader(modifier = Modifier.padding(top = 16.dp))
   GetInvolvedBody()
+
+  SocialButtonRow()
 
   DonateHeader(
     modifier = Modifier.padding(top = 16.dp),
@@ -161,21 +163,7 @@ private fun Body() = Text(
 )
 
 @Composable
-private fun FollowUsHeader(modifier: Modifier = Modifier) = Text(
-  modifier = modifier,
-  text = stringResource(Res.string.about_screen_follow_us_header),
-  style = MaterialTheme.typography.titleLarge,
-)
-
-@Composable
-private fun FollowUsBody() = Text(
-  modifier = Modifier.fillMaxWidth(),
-  text = stringResource(Res.string.about_screen_follow_us_message),
-  style = MaterialTheme.typography.bodyMedium,
-)
-
-@Composable
-private fun FollowUsButtonRow(modifier: Modifier = Modifier) = Row(
+private fun SocialButtonRow(modifier: Modifier = Modifier) = Row(
   modifier = modifier,
 ) {
   InstagramButton()
