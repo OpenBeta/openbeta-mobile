@@ -64,15 +64,12 @@ internal fun LocalImageTag.toDomainModel() = Image.Tag(
   path = path.toImmutableList(),
 )
 
-internal fun List<Image>.toLocalModels() = mapIndexed { index, image ->
-  image.toLocalModel(index)
-}
+internal fun List<Image>.toLocalModels() = map { it.toLocalModel() }
 
-internal fun Image.toLocalModel(index: Int) = ImageWithTags(
+internal fun Image.toLocalModel() = ImageWithTags(
   image = LocalImage(
     url = url,
     username = username,
-    index = index,
   ),
   tags = tags.toLocalModels(url),
 )
