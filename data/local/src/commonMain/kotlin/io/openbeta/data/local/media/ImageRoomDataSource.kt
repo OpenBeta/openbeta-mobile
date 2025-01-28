@@ -26,6 +26,8 @@ internal class ImageRoomDataSource(
   }
 
   override suspend fun deleteAllImages() = try {
+    log.i { "Deleting all images" }
+
     Result.success(imageDao.deleteAllImagesWithTags())
   } catch (e: SQLiteException) {
     log.e(e) { "Error deleting image tags" }

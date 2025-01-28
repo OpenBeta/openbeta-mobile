@@ -20,7 +20,6 @@ import io.openbeta.util.common.date.toLong
 import io.openbeta.util.common.date.today
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.Result
-import io.openbeta.util.common.result.flatMap
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -205,13 +204,11 @@ internal class ClimbViewModel(
   private suspend fun saveImages(): Result<Unit> {
     val images = (viewState.value as ClimbViewState.Content).climb.images
 
-    // Clear any existing images out to avoid the cache growing too large as you visit different areas.
-    return imageRepository.deleteAllImages()
-      .flatMap { imageRepository.putImages(images) }
+    return imageRepository.putImages(images)
       .onFailure { onSaveImagesFailure() }
   }
 
-  private fun onSaveImagesFailure() = viewModelScope.launch {
+  private suspend fun onSaveImagesFailure() {
     snackbarManager.showSnackbar(Res.string.common_generic_error_message)
   }
 

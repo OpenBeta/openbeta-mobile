@@ -24,7 +24,7 @@ import io.openbeta.data.local.user.UserDao
     Image.Tag::class,
     User::class,
   ],
-  version = 4,
+  version = 5,
   exportSchema = true,
 )
 @TypeConverters(CommonTypeConverters::class)

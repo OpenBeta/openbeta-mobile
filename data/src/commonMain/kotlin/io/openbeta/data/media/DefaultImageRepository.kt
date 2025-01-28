@@ -12,7 +12,10 @@ internal class DefaultImageRepository(
 
   override suspend fun getImagesForUrls(urls: List<String>) = withContext(coroutineContext) {
     imageLocalDataSource.getImagesWithUrls(urls)
-      .map { it.sortedBy { it.image.index }.toDomainModels() }
+      .map {
+        it.toDomainModels()
+          .sortedBy { urls.indexOf(it.url) }
+      }
   }
 
   override suspend fun putImages(images: List<Image>) = withContext(coroutineContext) {
