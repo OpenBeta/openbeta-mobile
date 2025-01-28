@@ -22,7 +22,6 @@ import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.Result
-import io.openbeta.util.common.result.flatMap
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -280,13 +279,11 @@ internal class AreaViewModel(
   private suspend fun saveImages(): Result<Unit> {
     val images = (viewState.value as AreaViewState.Content).area.images
 
-    // Clear any existing images out to avoid the cache growing too large as you visit different areas.
-    return imageRepository.deleteAllImages()
-      .flatMap { imageRepository.putImages(images) }
+    return imageRepository.putImages(images)
       .onFailure { onSaveImagesFailure() }
   }
 
-  private fun onSaveImagesFailure() = viewModelScope.launch {
+  private suspend fun onSaveImagesFailure() {
     snackbarManager.showSnackbar(Res.string.common_generic_error_message)
   }
 
