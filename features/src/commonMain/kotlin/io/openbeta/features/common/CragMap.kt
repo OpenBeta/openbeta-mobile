@@ -1,7 +1,8 @@
 package io.openbeta.features.common
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -88,10 +90,12 @@ internal fun CragMap(
   displayCurrentLocation: Boolean,
   deviceLocation: DeviceLocation? = null,
   onAreaClick: (JsonObject) -> Unit,
-) = Box(modifier = modifier) {
+) = BoxWithConstraints(modifier = modifier) {
   // Maps are not supported in previews, so render nothing instead.
-  if (LocalInspectionMode.current) return
+  if (LocalInspectionMode.current) return@BoxWithConstraints
 
+  // Offset for centering the camera on a feature to account for the bottom sheet
+  val cameraOffset = with(LocalDensity.current) { (constraints.maxHeight * .4f).toDp() }
   val mapController = koinInject<MapController>()
   val coroutineScope = rememberCoroutineScope()
 
@@ -159,7 +163,12 @@ internal fun CragMap(
         val areaJson = JsonObject(feature.properties)
         selectedFeature = feature
 
-        coroutineScope.launch { cameraState.moveToPosition(feature.position) }
+        coroutineScope.launch {
+          cameraState.moveToPosition(
+            position = feature.position,
+            padding = PaddingValues(bottom = cameraOffset),
+          )
+        }
 
         onAreaClick(areaJson)
         ClickResult.Consume

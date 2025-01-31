@@ -1,5 +1,6 @@
 package io.openbeta.features.map
 
+import androidx.compose.foundation.layout.PaddingValues
 import dev.sargunv.maplibrecompose.compose.CameraState
 import dev.sargunv.maplibrecompose.core.CameraPosition
 import io.github.dellisd.spatialk.geojson.Feature
@@ -31,12 +32,22 @@ internal suspend fun CameraState.resetBearing() = animateTo(
   duration = RESET_BEARING_DURATION,
 )
 
-internal suspend fun CameraState.moveToLocation(location: Location) = moveToPosition(location.toPosition())
+internal suspend fun CameraState.moveToLocation(
+  location: Location,
+  padding: PaddingValues = PaddingValues(),
+) = moveToPosition(
+  position = location.toPosition(),
+  padding = padding,
+)
 
-internal suspend fun CameraState.moveToPosition(position: Position) = animateTo(
+internal suspend fun CameraState.moveToPosition(
+  position: Position,
+  padding: PaddingValues = PaddingValues(),
+) = animateTo(
   finalPosition = this.position.copy(
     target = position,
     zoom = max(DEFAULT_ZOOM_AFTER_LOCATION_LOCK, this.position.zoom),
+    padding = padding,
   ),
   duration = MOVE_DURATION,
 )
