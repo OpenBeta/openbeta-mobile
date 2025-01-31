@@ -1,5 +1,6 @@
 package io.openbeta.shared
 
+import androidx.compose.material.navigation.bottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,7 +31,6 @@ import io.openbeta.features.tick.TickDialog
 import io.openbeta.features.ticklist.TickListScreen
 import io.openbeta.navigation.NavEvent
 import io.openbeta.navigation.Navigator
-import io.openbeta.navigation.util.bottomSheet
 import io.openbeta.navigation.util.navigate
 import io.openbeta.navigation.util.showDialog
 import io.openbeta.ui.common.animation.fadeIn
