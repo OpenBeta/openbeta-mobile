@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,14 +27,18 @@ import dev.sargunv.maplibrecompose.compose.layer.SymbolLayer
 import dev.sargunv.maplibrecompose.compose.source.rememberGeoJsonSource
 import dev.sargunv.maplibrecompose.compose.source.rememberVectorSource
 import dev.sargunv.maplibrecompose.core.OrnamentSettings
+import dev.sargunv.maplibrecompose.core.source.GeoJsonOptions
 import dev.sargunv.maplibrecompose.core.source.Source
 import dev.sargunv.maplibrecompose.expressions.dsl.asString
 import dev.sargunv.maplibrecompose.expressions.dsl.const
 import dev.sargunv.maplibrecompose.expressions.dsl.feature
 import dev.sargunv.maplibrecompose.expressions.dsl.image
+import dev.sargunv.maplibrecompose.expressions.dsl.neq
 import dev.sargunv.maplibrecompose.expressions.dsl.offset
 import dev.sargunv.maplibrecompose.expressions.value.SymbolAnchor
 import dev.sargunv.maplibrecompose.material3.controls.DisappearingScaleBar
+import io.github.dellisd.spatialk.geojson.Feature
+import io.github.dellisd.spatialk.geojson.FeatureCollection
 import io.github.dellisd.spatialk.geojson.Point
 import io.github.dellisd.spatialk.geojson.Position
 import io.openbeta.data.settings.Theme
@@ -45,6 +53,7 @@ import io.openbeta.features.map.moveToLocation
 import io.openbeta.features.map.moveToPosition
 import io.openbeta.features.map.position
 import io.openbeta.features.map.resetBearing
+import io.openbeta.features.map.selectedAreaColor
 import io.openbeta.location.DeviceLocation
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
@@ -60,8 +69,10 @@ private val STYLE_URL_DARK = "https://api.maptiler.com/maps/c3a43774-ad98-490c-9
 private val STYLE_URL_SATELLITE = "https://api.maptiler.com/maps/38310582-6b9c-499e-950d-87ec78e4d7b6/style.json" +
   "?key=${BuildKonfig.MAP_TILER_KEY}"
 
-private const val CRAG_LAYER_ID = "crags"
 private const val CRAGS_SOURCE_ID = "crags-source"
+private const val CRAG_LAYER_ID = "crags"
+private const val SELECTED_CRAG_LAYER_ID = "selected-crag"
+private const val SELECTED_CRAG_SOURCE_ID = "selected-crag"
 
 // The bare minimum accuracy we attempt to display is if we can determine location within 100 meters.
 private const val ACCURACY_THRESHOLD = 100
@@ -112,6 +123,8 @@ internal fun CragMap(
     ornamentSettings = OrnamentSettings.AllDisabled,
     cameraState = cameraState,
   ) {
+    var selectedFeature: Feature? by remember { mutableStateOf(null) }
+
     val cragVectorSource = rememberVectorSource(
       id = CRAGS_SOURCE_ID,
       uri = Res.getUri("files/crag-tileset.json"),
@@ -121,8 +134,10 @@ internal fun CragMap(
       id = CRAG_LAYER_ID,
       source = cragVectorSource,
       sourceLayer = CRAG_LAYER_ID,
+      filter = feature.get("id").asString().neq(const(selectedFeature?.id ?: "")),
       textField = feature.get("name").asString(),
       textAllowOverlap = const(false),
+      textIgnorePlacement = const(false),
       textAnchor = const(SymbolAnchor.Top),
       textHaloWidth = const(1.dp),
       textHaloBlur = const(.25.dp),
@@ -130,9 +145,10 @@ internal fun CragMap(
       textHaloColor = const(haloColor),
       textOffset = offset(0.em, .5.em),
       textSize = const(MaterialTheme.typography.bodyMedium.fontSize),
-      textOptional = const(false),
+      textOptional = const(true),
       iconImage = image("circle-dot"),
       iconAllowOverlap = const(false),
+      iconIgnorePlacement = const(false),
       iconColor = const(textColor),
       iconHaloColor = const(haloColor),
       iconHaloBlur = const(.25.dp),
@@ -141,11 +157,48 @@ internal fun CragMap(
       onClick = { features ->
         val feature = features.first()
         val areaJson = JsonObject(feature.properties)
+        selectedFeature = feature
+
         coroutineScope.launch { cameraState.moveToPosition(feature.position) }
 
         onAreaClick(areaJson)
         ClickResult.Consume
       },
+    )
+
+    val selectedCragSource = rememberGeoJsonSource(
+      id = SELECTED_CRAG_SOURCE_ID,
+      data = selectedFeature ?: FeatureCollection(),
+      options = GeoJsonOptions(
+        minZoom = 0,
+        maxZoom = 24,
+      ),
+    )
+
+    SymbolLayer(
+      id = SELECTED_CRAG_LAYER_ID,
+      source = selectedCragSource,
+      textField = feature.get("name").asString(),
+      textAllowOverlap = const(true),
+      textIgnorePlacement = const(false),
+      textAnchor = const(SymbolAnchor.Top),
+      textHaloWidth = const(1.dp),
+      textHaloBlur = const(.25.dp),
+      textFont = const(listOf("Open Sans Bold")),
+      textColor = const(selectedAreaColor),
+      textHaloColor = const(haloColor),
+      textOffset = offset(0.em, .5.em),
+      textSize = const(MaterialTheme.typography.bodyMedium.fontSize),
+      textOptional = const(false),
+      iconImage = image("circle-dot"),
+      iconSize = const(1.2f),
+      iconAllowOverlap = const(true),
+      iconIgnorePlacement = const(false),
+      iconColor = const(selectedAreaColor),
+      iconHaloColor = const(haloColor),
+      iconHaloBlur = const(.25.dp),
+      iconHaloWidth = const(1.dp),
+      iconOptional = const(false),
     )
 
     if (displayCurrentLocation && deviceLocation != null) {
@@ -185,17 +238,17 @@ private fun LocationPuck(
   metersPerDp: Double,
 ) {
   val isLocationAccurate = accuracy <= ACCURACY_THRESHOLD
-  if (isLocationAccurate) {
-    CircleLayer(
-      id = "location-accuracy",
-      source = locationSource,
-      radius = const((accuracy / metersPerDp).dp),
-      opacity = const(.5f),
-      color = const(locationPuckColor),
-      strokeColor = const(locationPuckColor),
-      strokeWidth = const(1.dp),
-    )
-  }
+  CircleLayer(
+    id = "location-accuracy",
+    visible = isLocationAccurate,
+    source = locationSource,
+    radius = const((accuracy / metersPerDp).dp),
+    opacity = const(.5f),
+    color = const(locationPuckColor),
+    strokeColor = const(locationPuckColor),
+    strokeWidth = const(1.dp),
+  )
+
   CircleLayer(
     id = "location-puck-shadow",
     source = locationSource,
