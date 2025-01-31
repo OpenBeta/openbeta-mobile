@@ -28,6 +28,7 @@ internal class CompassLocationService(
     val request = LocationRequest(
       priority = Priority.HighAccuracy,
       interval = LOCATION_UPDATE_INTERVAL,
+      ignoreAvailableCheck = true,
     )
     geolocator.startTracking(request)
   }
