@@ -2,6 +2,7 @@ import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 
 plugins {
   id("io.openbeta.androidApplication")
+  alias(libs.plugins.baselineprofile)
   alias(libs.plugins.compose)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.crashlytics)
@@ -18,6 +19,10 @@ android {
   }
   buildFeatures {
     compose = true
+  }
+
+  kotlinOptions {
+    jvmTarget = "17"
   }
 
   buildTypes {
@@ -52,6 +57,7 @@ dependencies {
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.compose.runtime)
   implementation(libs.androidx.compose.preview)
+  implementation(libs.androidx.profileInstaller)
   implementation(libs.firebase.crashlytics)
   implementation(libs.firebase.crashlytics.ndk)
   implementation(libs.firebase.analytics)
@@ -62,6 +68,8 @@ dependencies {
   implementation(libs.moko.permissions)
 
   debugImplementation(libs.leakcanary)
+
+  baselineProfile(project(":android:baselineprofile"))
 }
 
 afterEvaluate {

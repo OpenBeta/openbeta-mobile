@@ -1,0 +1,50 @@
+import com.android.build.api.dsl.ManagedVirtualDevice
+
+plugins {
+  id("io.openbeta.androidTest")
+  alias(libs.plugins.baselineprofile)
+}
+
+android {
+  namespace = "io.openbeta.android.baselineprofile"
+  kotlinOptions {
+    jvmTarget = "17"
+  }
+  defaultConfig {
+    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+  }
+
+  targetProjectPath = ":android"
+
+  @Suppress("UnstableApiUsage")
+  testOptions.managedDevices.devices {
+    create<ManagedVirtualDevice>("pixel6Api34") {
+      device = "Pixel 6"
+      apiLevel = 34
+      systemImageSource = "google"
+    }
+  }
+}
+
+baselineProfile {
+  managedDevices += "pixel6Api34"
+  useConnectedDevices = false
+}
+
+dependencies {
+  implementation(libs.androidx.benchmark.macro.junit4)
+  implementation(libs.androidx.espresso.core)
+  implementation(libs.androidx.junit)
+  implementation(libs.androidx.uiautomator)
+}
+
+@Suppress("UnstableApiUsage")
+androidComponents {
+  onVariants { v ->
+    val artifactsLoader = v.artifacts.getBuiltArtifactsLoader()
+    v.instrumentationRunnerArguments.put(
+      "targetAppId",
+      v.testedApks.map { artifactsLoader.load(it)?.applicationId ?: "" },
+    )
+  }
+}
