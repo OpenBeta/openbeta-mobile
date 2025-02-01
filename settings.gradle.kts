@@ -20,6 +20,7 @@ dependencyResolutionManagement {
 
     maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
     maven("https://oss.sonatype.org/content/repositories/snapshots/")
+    maven("https://jogamp.org/deployment/maven")
   }
 }
 
@@ -27,6 +28,7 @@ rootProject.name = "OpenBeta"
 
 include(
   ":android",
+  ":android:baselineprofile",
   ":common",
   ":data",
   ":data:auth",

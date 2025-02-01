@@ -41,5 +41,10 @@ gradlePlugin {
       id = "io.openbeta.androidLibrary"
       implementationClass = "io.openbeta.convention.plugin.AndroidLibraryPlugin"
     }
+
+    register("androidTest") {
+      id = "io.openbeta.androidTest"
+      implementationClass = "io.openbeta.convention.plugin.AndroidTestPlugin"
+    }
   }
 }
