@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.openbeta.data.tick.AttemptType
-import io.openbeta.data.tick.RopedStyles
+import io.openbeta.data.tick.RopedAttemptTypes
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.collections.immutable.toImmutableList
@@ -19,7 +19,8 @@ private fun TickDialogEmptyPreview() = OpenBetaTheme {
       viewState = TickViewState(
         editing = false,
         date = 0L,
-        styles = RopedStyles.toImmutableList(),
+        attemptTypeVisible = true,
+        attemptTypes = RopedAttemptTypes.toImmutableList(),
       ),
     )
   }
@@ -33,9 +34,10 @@ private fun TickDialogPreview() = OpenBetaTheme {
       viewState = TickViewState(
         editing = false,
         date = 0L,
-        styles = RopedStyles.toImmutableList(),
         selectedStyle = TickStyle.Lead,
+        styleVisible = true,
         attemptTypeVisible = true,
+        attemptTypes = RopedAttemptTypes.toImmutableList(),
         attemptType = AttemptType.FellHung,
         notes = "Redpoint attempt, fell at the third bolt.",
       ),
@@ -51,8 +53,9 @@ private fun TickDialogLoadingPreview() = OpenBetaTheme {
       viewState = TickViewState(
         editing = false,
         date = 0L,
-        styles = RopedStyles.toImmutableList(),
+        attemptTypes = RopedAttemptTypes.toImmutableList(),
         selectedStyle = TickStyle.Lead,
+        styleVisible = true,
         attemptTypeVisible = true,
         attemptType = AttemptType.FellHung,
         notes = "Redpoint attempt, fell at the third bolt.",

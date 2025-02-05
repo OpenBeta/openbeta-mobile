@@ -41,6 +41,7 @@ import io.openbeta.navigation.Screen
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_save_button_label
@@ -126,12 +127,19 @@ internal fun TickDialogContent(viewState: TickViewState) = Scaffold(
       enabled = !viewState.loading,
     )
 
-    StyleField(
-      modifier = Modifier.padding(top = 16.dp),
-      styles = viewState.styles,
-      selectedStyle = viewState.selectedStyle,
-      enabled = !viewState.loading,
-    )
+    AnimatedVisibility(
+      visible = viewState.styleVisible,
+      enter = fadeIn() + expandVertically(),
+      exit = fadeOut() + shrinkVertically(),
+    ) {
+      StyleField(
+        modifier = Modifier.padding(top = 16.dp),
+        styles = (TickStyle.entries - TickStyle.Boulder).toImmutableList(),
+        selectedStyle = viewState.selectedStyle,
+        enabled = !viewState.loading,
+      )
+    }
+
     AnimatedVisibility(
       visible = viewState.attemptTypeVisible,
       enter = fadeIn() + expandVertically(),
@@ -139,6 +147,7 @@ internal fun TickDialogContent(viewState: TickViewState) = Scaffold(
     ) {
       AttemptTypeField(
         modifier = Modifier.padding(top = 16.dp),
+        attemptTypes = viewState.attemptTypes,
         selectedAttemptType = viewState.attemptType,
         enabled = !viewState.loading,
       )
@@ -245,6 +254,7 @@ private fun StyleField(
 @Composable
 private fun AttemptTypeField(
   modifier: Modifier = Modifier,
+  attemptTypes: ImmutableList<AttemptType>,
   selectedAttemptType: AttemptType?,
   enabled: Boolean,
 ) {
@@ -253,8 +263,7 @@ private fun AttemptTypeField(
     modifier = modifier.fillMaxWidth(),
     label = { Text(stringResource(Res.string.tick_dialog_attempt_type_label)) },
     enabled = enabled,
-    options = AttemptType.entries
-      .map { stringResource(it.displayName) },
+    options = attemptTypes.map { stringResource(it.displayName) },
     selectedIndex = selectedAttemptType?.ordinal,
     onSelectedIndexChange = { actionHandler.onAttemptTypeChange(AttemptType.entries[it]) },
   )

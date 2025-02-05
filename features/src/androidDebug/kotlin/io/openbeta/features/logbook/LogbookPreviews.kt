@@ -30,6 +30,7 @@ private class LogbookPreviewParameterProvider : PreviewParameterProvider<Logbook
         Tick(
           id = "1",
           climbId = "1",
+          isBoulder = false,
           userId = "id",
           userName = "Madam Honda",
           userAvatar = null,
@@ -44,6 +45,7 @@ private class LogbookPreviewParameterProvider : PreviewParameterProvider<Logbook
         Tick(
           id = "2",
           climbId = "2",
+          isBoulder = false,
           userId = "id",
           userName = "Madam Honda",
           userAvatar = null,
@@ -58,14 +60,15 @@ private class LogbookPreviewParameterProvider : PreviewParameterProvider<Logbook
         Tick(
           id = "3",
           climbId = "3",
+          isBoulder = true,
           userId = "id",
           userName = "Madam Honda",
           userAvatar = null,
           name = "Boulder",
           path = persistentListOf(),
           grade = "V3",
-          style = TickStyle.Send,
-          attemptType = null,
+          style = null,
+          attemptType = AttemptType.Send,
           dateClimbed = Clock.System.now().toEpochMilliseconds(),
           notes = "Sent this boulder.",
         ),

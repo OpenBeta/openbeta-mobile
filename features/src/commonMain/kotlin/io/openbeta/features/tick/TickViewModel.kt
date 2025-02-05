@@ -3,8 +3,8 @@ package io.openbeta.features.tick
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.tick.AttemptType
-import io.openbeta.data.tick.BoulderingStyles
-import io.openbeta.data.tick.RopedStyles
+import io.openbeta.data.tick.BoulderingAttemptTypes
+import io.openbeta.data.tick.RopedAttemptTypes
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.data.tick.TickUpdate
@@ -35,10 +35,11 @@ internal class TickViewModel(
     TickViewState(
       editing = args.editing,
       date = args.date,
-      styles = (if (args.isBoulder) BoulderingStyles else RopedStyles).toImmutableList(),
-      selectedStyle = args.style,
+      styleVisible = !args.isBoulder,
+      selectedStyle = if (args.isBoulder) TickStyle.Boulder else args.style,
+      attemptTypeVisible = args.style == TickStyle.Lead || args.isBoulder,
+      attemptTypes = (if (args.isBoulder) BoulderingAttemptTypes else RopedAttemptTypes).toImmutableList(),
       attemptType = args.attemptType,
-      attemptTypeVisible = args.style == TickStyle.Lead,
       notes = args.notes,
     ),
   )

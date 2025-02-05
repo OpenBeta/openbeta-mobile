@@ -7,6 +7,7 @@ import kotlinx.collections.immutable.ImmutableList
 data class Tick(
   val id: String,
   val climbId: String?,
+  val isBoulder: Boolean,
   val userId: String,
   val userName: String,
   val userAvatar: String?,

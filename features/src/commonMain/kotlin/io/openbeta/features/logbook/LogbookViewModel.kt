@@ -2,7 +2,6 @@ package io.openbeta.features.logbook
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.openbeta.data.tick.BoulderingStyles
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.features.climb.ClimbScreen
@@ -77,7 +76,7 @@ internal class LogbookViewModel(
       climbId = tick.climbId,
       climbName = tick.name,
       climbGrade = tick.grade,
-      isBoulder = BoulderingStyles.contains(tick.style),
+      isBoulder = tick.isBoulder,
       style = tick.style,
       attemptType = tick.attemptType,
       notes = tick.notes,

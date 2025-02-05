@@ -1,6 +1,0 @@
-<resources>
-  <string name="roped_tick_style_solo">Solo</string>
-  <string name="roped_tick_style_tr">Top Rope</string>
-  <string name="roped_tick_style_follow">Follow</string>
-  <string name="roped_tick_style_lead">Lead</string>
-</resources>
