@@ -9,10 +9,11 @@ import kotlinx.collections.immutable.ImmutableList
 internal data class TickViewState(
   val editing: Boolean,
   val date: Long,
-  val styles: ImmutableList<TickStyle>,
+  val styleVisible: Boolean = false,
   val selectedStyle: TickStyle? = null,
+  val attemptTypeVisible: Boolean,
+  val attemptTypes: ImmutableList<AttemptType>,
   val attemptType: AttemptType? = null,
-  val attemptTypeVisible: Boolean = false,
   val notes: String = "",
   val showingDatePicker: Boolean = false,
   val loading: Boolean = false,

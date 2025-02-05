@@ -30,6 +30,7 @@ private class TickListPreviewParameterProvider : PreviewParameterProvider<TickLi
         Tick(
           id = "1",
           climbId = "1",
+          isBoulder = false,
           userId = "id",
           userName = "Madam Honda",
           userAvatar = null,
@@ -44,6 +45,7 @@ private class TickListPreviewParameterProvider : PreviewParameterProvider<TickLi
         Tick(
           id = "2",
           climbId = "1",
+          isBoulder = false,
           userId = "id",
           userName = "Madam Honda",
           userAvatar = null,
@@ -58,6 +60,7 @@ private class TickListPreviewParameterProvider : PreviewParameterProvider<TickLi
         Tick(
           id = "3",
           climbId = "1",
+          isBoulder = false,
           userId = "id",
           userName = "Madam Honda",
           userAvatar = null,

@@ -1,0 +1,8 @@
+<resources>
+  <string name="tick_style_aid">Aid</string>
+  <string name="tick_style_solo">Solo</string>
+  <string name="tick_style_tr">Top Rope</string>
+  <string name="tick_style_follow">Follow</string>
+  <string name="tick_style_lead">Lead</string>
+  <string name="tick_style_boulder">Boulder</string>
+</resources>

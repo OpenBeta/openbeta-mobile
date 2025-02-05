@@ -32,58 +32,68 @@ internal fun TickUpdate.toUpdateTickMutation(userId: String) = UpdateTickMutatio
 
 // This is what will be sent to the server and is not a localized user-facing string
 private fun TickStyle.toRemoteString() = when (this) {
-  TickStyle.Solo -> "solo"
-  TickStyle.Lead -> "lead"
-  TickStyle.Follow -> "follow"
-  TickStyle.TopRope -> "top_rope"
-  TickStyle.Flash -> "flash"
-  TickStyle.Send -> "send"
-  TickStyle.Attempt -> "attempt"
+  TickStyle.Solo -> "Solo"
+  TickStyle.Lead -> "Lead"
+  TickStyle.Follow -> "Follow"
+  TickStyle.TopRope -> "TR"
+  TickStyle.Aid -> "Aid"
+  TickStyle.Boulder -> "Boulder"
 }
 
 // This is what will be sent to the server and is not a localized user-facing string
 private fun AttemptType.toRemoteString() = when (this) {
-  AttemptType.Onsight -> "onsight"
-  AttemptType.Flash -> "flash"
-  AttemptType.Redpoint -> "redpoint"
-  AttemptType.Pinkpoint -> "pinkpoint"
-  AttemptType.FellHung -> "attempt"
+  AttemptType.Onsight -> "Onsight"
+  AttemptType.Flash -> "Flash"
+  AttemptType.Redpoint -> "Redpoint"
+  AttemptType.Pinkpoint -> "Pinkpoint"
+  AttemptType.FellHung, AttemptType.Attempt -> "Attempt"
+  AttemptType.FrenchFree -> "Frenchfree"
+  AttemptType.Send -> "Send"
 }
 
 internal fun List<RemoteTick>.toDomainModels() = filter { it.dateClimbed != null }
   .map { it.toDomainModel() }
 
-internal fun RemoteTick.toDomainModel() = Tick(
-  id = requireNotNull(_id),
-  climbId = climb?.uuid,
-  path = climb?.pathTokens?.toImmutableList() ?: persistentListOf(),
-  name = name ?: "",
-  dateClimbed = dateClimbed as Long,
-  grade = grade,
-  style = style?.toTickStyle(),
-  attemptType = attemptType?.toAttemptType(),
-  notes = notes ?: "",
-  userId = requireNotNull(user).userUuid,
-  userName = requireNotNull(user).displayName ?: user.username,
-  userAvatar = requireNotNull(user).avatar,
-)
+internal fun RemoteTick.toDomainModel(): Tick {
+  val domainStyle = style?.toTickStyle()
+  val domainAttemptType = attemptType?.toAttemptType(domainStyle)
+  val isBoulder = domainStyle == TickStyle.Boulder
+
+  val username = requireNotNull(user).displayName ?: user.username
+  return Tick(
+    id = requireNotNull(_id),
+    climbId = climb?.uuid,
+    isBoulder = isBoulder,
+    path = climb?.pathTokens?.toImmutableList() ?: persistentListOf(),
+    name = name ?: "",
+    dateClimbed = dateClimbed as Long,
+    grade = grade,
+    style = domainStyle,
+    attemptType = domainAttemptType,
+    notes = notes ?: "",
+    userId = user.userUuid,
+    userName = username,
+    userAvatar = user.avatar,
+  )
+}
 
 private fun String.toTickStyle() = when (this.toLowerCasePreservingASCIIRules()) {
+  "aid" -> TickStyle.Aid
   "solo" -> TickStyle.Solo
   "lead" -> TickStyle.Lead
   "follow" -> TickStyle.Follow
-  "top_rope", "tr" -> TickStyle.TopRope
-  "flash" -> TickStyle.Flash
-  "send" -> TickStyle.Send
-  "attempt" -> TickStyle.Attempt
+  "top_rope", "toprope", "tr" -> TickStyle.TopRope
+  "boulder" -> TickStyle.Boulder
   else -> null
 }
 
-private fun String.toAttemptType() = when (this.toLowerCasePreservingASCIIRules()) {
+private fun String.toAttemptType(style: TickStyle? = null) = when (this.toLowerCasePreservingASCIIRules()) {
   "onsight" -> AttemptType.Onsight
   "flash" -> AttemptType.Flash
   "redpoint" -> AttemptType.Redpoint
   "pinkpoint" -> AttemptType.Pinkpoint
-  "attempt", "fell/hung" -> AttemptType.FellHung
+  "frenchfree" -> AttemptType.FrenchFree
+  "attempt" -> if (style == TickStyle.Boulder) AttemptType.Attempt else AttemptType.FellHung
+  "send" -> AttemptType.Send
   else -> null
 }
