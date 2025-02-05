@@ -47,6 +47,8 @@ import io.openbeta.data.tick.Tick
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
+import io.openbeta.ui.common.compose.underline
+import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
 import kotlinx.collections.immutable.ImmutableList
@@ -54,6 +56,8 @@ import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
+import openbeta.features.generated.resources.common_urls_open_beta
+import openbeta.features.generated.resources.common_urls_open_beta_no_scheme
 import openbeta.features.generated.resources.logbook_screen_empty_ticks_header
 import openbeta.features.generated.resources.logbook_screen_empty_ticks_message
 import openbeta.features.generated.resources.logbook_screen_title
@@ -243,9 +247,23 @@ private fun EmptyContent(modifier: Modifier = Modifier) = Column(
     style = MaterialTheme.typography.headlineSmall,
     textAlign = TextAlign.Center,
   )
+  val messageString = buildAnnotatedString {
+    append(stringResource(Res.string.logbook_screen_empty_ticks_message))
+
+    append(" ")
+
+    val openBetaUrl = stringResource(Res.string.common_urls_open_beta)
+    val openBetaUrlNoScheme = stringResource(Res.string.common_urls_open_beta_no_scheme)
+    underline {
+      url(openBetaUrl) {
+        append(openBetaUrlNoScheme)
+      }
+      append(".")
+    }
+  }
   Text(
     modifier = Modifier.padding(horizontal = 16.dp),
-    text = stringResource(Res.string.logbook_screen_empty_ticks_message),
+    text = messageString,
     style = MaterialTheme.typography.bodyMedium,
     textAlign = TextAlign.Center,
   )
