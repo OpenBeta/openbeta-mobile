@@ -2,9 +2,9 @@ package io.openbeta.ui.common.permissions
 
 import dev.icerock.moko.permissions.DeniedAlwaysException
 import dev.icerock.moko.permissions.DeniedException
-import dev.icerock.moko.permissions.Permission
 import dev.icerock.moko.permissions.PermissionsController
 import dev.icerock.moko.permissions.RequestCanceledException
+import dev.icerock.moko.permissions.location.LocationPermission
 import io.openbeta.util.common.error.Error.SystemPermissionDeniedError
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
@@ -19,7 +19,7 @@ internal class MokoPermissionsService(
   override suspend fun requestLocationPermission() = try {
     log.i { "Requesting location permission" }
 
-    permissionsController.providePermission(Permission.LOCATION)
+    permissionsController.providePermission(LocationPermission)
 
     log.i { "Location permission granted" }
     Result.success(Unit)
