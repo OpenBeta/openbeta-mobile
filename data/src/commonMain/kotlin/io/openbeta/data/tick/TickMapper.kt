@@ -1,11 +1,13 @@
 package io.openbeta.data.tick
 
-import io.ktor.util.toLowerCasePreservingASCIIRules
+import com.apollographql.apollo.api.Optional
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.UpdateTickMutation
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import io.openbeta.data.remote.fragment.TickFragment as RemoteTick
+import io.openbeta.data.remote.type.TickAttemptType as RemoteAttemptType
+import io.openbeta.data.remote.type.TickStyle as RemoteTickStyle
 
 internal fun TickUpdate.toAddTickMutation(userId: String) = AddTickMutation(
   userId = userId,
@@ -13,8 +15,8 @@ internal fun TickUpdate.toAddTickMutation(userId: String) = AddTickMutation(
   name = climbName,
   grade = grade ?: "N/A",
   dateClimbed = dateClimbed,
-  style = style?.toRemoteString() ?: "N/A",
-  attemptType = attemptType?.toRemoteString() ?: "N/A",
+  style = Optional.presentIfNotNull(style?.toRemoteStyle()),
+  attemptType = Optional.presentIfNotNull(attemptType?.toRemoteAttemptType()),
   notes = notes,
 )
 
@@ -25,38 +27,38 @@ internal fun TickUpdate.toUpdateTickMutation(userId: String) = UpdateTickMutatio
   name = climbName,
   grade = grade ?: "N/A",
   dateClimbed = dateClimbed,
-  style = style?.toRemoteString() ?: "N/A",
-  attemptType = attemptType?.toRemoteString() ?: "N/A",
+  style = Optional.presentIfNotNull(style?.toRemoteStyle()),
+  attemptType = Optional.presentIfNotNull(attemptType?.toRemoteAttemptType()),
   notes = notes,
 )
 
 // This is what will be sent to the server and is not a localized user-facing string
-private fun TickStyle.toRemoteString() = when (this) {
-  TickStyle.Solo -> "Solo"
-  TickStyle.Lead -> "Lead"
-  TickStyle.Follow -> "Follow"
-  TickStyle.TopRope -> "TR"
-  TickStyle.Aid -> "Aid"
-  TickStyle.Boulder -> "Boulder"
+private fun TickStyle.toRemoteStyle() = when (this) {
+  TickStyle.Solo -> RemoteTickStyle.Solo
+  TickStyle.Lead -> RemoteTickStyle.Lead
+  TickStyle.Follow -> RemoteTickStyle.Follow
+  TickStyle.TopRope -> RemoteTickStyle.TR
+  TickStyle.Aid -> RemoteTickStyle.Aid
+  TickStyle.Boulder -> RemoteTickStyle.Boulder
 }
 
 // This is what will be sent to the server and is not a localized user-facing string
-private fun AttemptType.toRemoteString() = when (this) {
-  AttemptType.Onsight -> "Onsight"
-  AttemptType.Flash -> "Flash"
-  AttemptType.Redpoint -> "Redpoint"
-  AttemptType.Pinkpoint -> "Pinkpoint"
-  AttemptType.FellHung, AttemptType.Attempt -> "Attempt"
-  AttemptType.FrenchFree -> "Frenchfree"
-  AttemptType.Send -> "Send"
+private fun AttemptType.toRemoteAttemptType() = when (this) {
+  AttemptType.Onsight -> RemoteAttemptType.Onsight
+  AttemptType.Flash -> RemoteAttemptType.Flash
+  AttemptType.Redpoint -> RemoteAttemptType.Redpoint
+  AttemptType.Pinkpoint -> RemoteAttemptType.Pinkpoint
+  AttemptType.FellHung, AttemptType.Attempt -> RemoteAttemptType.Attempt
+  AttemptType.FrenchFree -> RemoteAttemptType.Frenchfree
+  AttemptType.Send -> RemoteAttemptType.Send
 }
 
 internal fun List<RemoteTick>.toDomainModels() = filter { it.dateClimbed != null }
   .map { it.toDomainModel() }
 
 internal fun RemoteTick.toDomainModel(): Tick {
-  val domainStyle = style?.toTickStyle()
-  val domainAttemptType = attemptType?.toAttemptType(domainStyle)
+  val domainStyle = style?.toDomainTickStyle()
+  val domainAttemptType = attemptType?.toDomainAttemptType(domainStyle)
   val isBoulder = domainStyle == TickStyle.Boulder
 
   val username = requireNotNull(user).displayName ?: user.username
@@ -77,23 +79,23 @@ internal fun RemoteTick.toDomainModel(): Tick {
   )
 }
 
-private fun String.toTickStyle() = when (this.toLowerCasePreservingASCIIRules()) {
-  "aid" -> TickStyle.Aid
-  "solo" -> TickStyle.Solo
-  "lead" -> TickStyle.Lead
-  "follow" -> TickStyle.Follow
-  "top_rope", "toprope", "tr" -> TickStyle.TopRope
-  "boulder" -> TickStyle.Boulder
+private fun RemoteTickStyle.toDomainTickStyle() = when (this) {
+  RemoteTickStyle.Aid -> TickStyle.Aid
+  RemoteTickStyle.Solo -> TickStyle.Solo
+  RemoteTickStyle.Lead -> TickStyle.Lead
+  RemoteTickStyle.Follow -> TickStyle.Follow
+  RemoteTickStyle.TR -> TickStyle.TopRope
+  RemoteTickStyle.Boulder -> TickStyle.Boulder
   else -> null
 }
 
-private fun String.toAttemptType(style: TickStyle? = null) = when (this.toLowerCasePreservingASCIIRules()) {
-  "onsight" -> AttemptType.Onsight
-  "flash" -> AttemptType.Flash
-  "redpoint" -> AttemptType.Redpoint
-  "pinkpoint" -> AttemptType.Pinkpoint
-  "frenchfree" -> AttemptType.FrenchFree
-  "attempt" -> if (style == TickStyle.Boulder) AttemptType.Attempt else AttemptType.FellHung
-  "send" -> AttemptType.Send
+private fun RemoteAttemptType.toDomainAttemptType(style: TickStyle? = null) = when (this) {
+  RemoteAttemptType.Onsight -> AttemptType.Onsight
+  RemoteAttemptType.Flash -> AttemptType.Flash
+  RemoteAttemptType.Redpoint -> AttemptType.Redpoint
+  RemoteAttemptType.Pinkpoint -> AttemptType.Pinkpoint
+  RemoteAttemptType.Frenchfree -> AttemptType.FrenchFree
+  RemoteAttemptType.Attempt -> if (style == TickStyle.Boulder) AttemptType.Attempt else AttemptType.FellHung
+  RemoteAttemptType.Send -> AttemptType.Send
   else -> null
 }
