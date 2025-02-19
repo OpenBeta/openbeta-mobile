@@ -1569,15 +1569,15 @@ type TickType {
   If this is a native tick, you can enforce updated values here by referencing
   the climb document (climbId -> climbs:uuid)
   """
-  style: String
+  style: TickStyle
 
   """
   Describe the type of successful attempt that was made here.
-  Fell/Hung, Flash, Redpoint, Onsight, would be examples of values you might find here.
+  Attempt, Flash, Redpoint, Onsight, would be examples of values you might find here.
   This is again a free-form field. Data of practically any descriptive nature may find
   itself here.
   """
-  attemptType: String
+  attemptType: TickAttemptType
 
   """
   Not the same as date created. Ticks can be back-filled by the user, and do
@@ -1624,6 +1624,78 @@ enum TickSource {
 }
 
 """
+The type of attempt the user wants to tick for a route.
+"""
+enum TickAttemptType {
+  """
+  Onsight: Sending a route fist try with no prior knowledge
+  """
+  Onsight
+
+  """
+  Flash: Sending a route first try with prior knowledge
+  """
+  Flash
+
+  """
+  Pinkpoint: Sending a route with no falls on pre-placed gear
+  """
+  Pinkpoint
+
+  """
+  French Free: Doing the route with pulling on gear or draws
+  """
+  Frenchfree
+
+  """
+  Attempt
+  """
+  Attempt
+
+  """
+  Send: Sending a route with no falls
+  """
+  Send
+
+  """
+  Redpoint
+  """
+  Redpoint
+}
+
+enum TickStyle {
+  """
+  Lead
+  """
+  Lead
+
+  """
+  Solo
+  """
+  Solo
+
+  """
+  tr
+  """
+  TR
+
+  """
+  Follow
+  """
+  Follow
+
+  """
+  Aid
+  """
+  Aid
+
+  """
+  Boulder
+  """
+  Boulder
+}
+
+"""
 This is our tick type input, containing the name,
 notes climbId, etc of the ticked climb, all fields are required
 
@@ -1638,13 +1710,13 @@ input Tick {
 
   userId: String!
 
-  style: String
+  style: TickStyle
 
-  attemptType: String
+  attemptType: TickAttemptType
 
   dateClimbed: Date!
 
-  grade: String!
+  grade: String
 
   source: TickSource!
 }

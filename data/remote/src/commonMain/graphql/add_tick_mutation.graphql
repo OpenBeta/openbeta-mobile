@@ -1,4 +1,4 @@
-mutation AddTickMutation($climbId: String!, $userId: String!, $name: String!, $grade: String!, $dateClimbed: Date!, $style: String!, $notes: String!, $attemptType: String!) {
+mutation AddTickMutation($climbId: String!, $userId: String!, $name: String!, $grade: String!, $dateClimbed: Date!, $style: TickStyle, $notes: String!, $attemptType: TickAttemptType) {
   addTick(
     input: {name: $name, climbId: $climbId, userId: $userId, dateClimbed: $dateClimbed, grade: $grade, source: OB, style: $style, notes: $notes, attemptType: $attemptType}
   ) {
