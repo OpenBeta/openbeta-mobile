@@ -35,6 +35,7 @@ kotlin {
       implementation(compose.material3)
       implementation(compose.ui)
       implementation(libs.moko.permissions)
+      implementation(libs.moko.permissions.location)
     }
   }
 }

@@ -35,7 +35,7 @@ ktlint = "12.1.2"
 ktor = "3.1.0"
 ktorfit = "2.3.0"
 maplibre-compose = "0.6.0"
-moko-permissions = "0.18.1"
+moko-permissions = "0.19.0"
 zoomable = "0.15.1"
 junit = "1.2.1"
 espressoCore = "3.6.1"
@@ -111,6 +111,7 @@ leakcanary = { group = "com.squareup.leakcanary", name = "leakcanary-android", v
 maplibre-compose = { group = "dev.sargunv.maplibre-compose", name = "maplibre-compose", version.ref = "maplibre-compose" }
 maplibre-compose-material3 = { group = "dev.sargunv.maplibre-compose", name = "maplibre-compose-material3", version.ref = "maplibre-compose" }
 moko-permissions = { group = "dev.icerock.moko", name = "permissions", version.ref = "moko-permissions" }
+moko-permissions-location = { group = "dev.icerock.moko", name = "permissions-location", version.ref = "moko-permissions" }
 zoomable = { group = "me.saket.telephoto", name = "zoomable", version.ref = "zoomable" }
 
 [plugins]
