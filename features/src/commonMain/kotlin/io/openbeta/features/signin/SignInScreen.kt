@@ -30,9 +30,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -157,6 +161,7 @@ private fun Subtitle(modifier: Modifier = Modifier) = Text(
   style = MaterialTheme.typography.bodyMedium,
 )
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun EmailField(
   modifier: Modifier = Modifier,
@@ -164,7 +169,8 @@ private fun EmailField(
 ) {
   val actionHandler = LocalActionHandler.current
   OutlinedTextField(
-    modifier = modifier.width(280.dp),
+    modifier = modifier.width(280.dp)
+      .semantics { contentType = ContentType.EmailAddress },
     value = viewState.email,
     onValueChange = { actionHandler.onEmailChange(it) },
     enabled = !viewState.loading,
@@ -179,6 +185,7 @@ private fun EmailField(
   )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun PasswordField(
   modifier: Modifier = Modifier,
@@ -187,7 +194,8 @@ private fun PasswordField(
   val actionHandler = LocalActionHandler.current
   val visualTransformation = if (viewState.showPassword) VisualTransformation.None else PasswordVisualTransformation()
   OutlinedTextField(
-    modifier = modifier.width(280.dp),
+    modifier = modifier.width(280.dp)
+      .semantics { contentType = ContentType.Password },
     value = viewState.password,
     onValueChange = { actionHandler.onPasswordChange(it) },
     enabled = !viewState.loading,
