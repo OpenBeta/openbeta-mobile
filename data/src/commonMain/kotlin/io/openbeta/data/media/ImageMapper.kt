@@ -10,10 +10,8 @@ import io.openbeta.data.local.media.Image.Tag as LocalImageTag
 import io.openbeta.data.local.media.ImageWithTags as LocalImageWithTags
 import io.openbeta.data.remote.fragment.MediaFragment as RemoteImage
 
-private const val BASE_URL = "https://media.openbeta.io"
-
 internal fun RemoteImage.toDomainModel(targetId: String) = Image(
-  url = "$BASE_URL$mediaUrl",
+  url = "$MEDIA_BASE_URL$mediaUrl",
   username = username ?: "",
   tags = entityTags?.toDomainModels()
     ?.filter { it.targetId != targetId }

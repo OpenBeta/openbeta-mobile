@@ -10,5 +10,5 @@ data class User(
   val name: String,
   val username: String,
   val bio: String,
-  val profileImage: String,
+  val profileImage: String?,
 )

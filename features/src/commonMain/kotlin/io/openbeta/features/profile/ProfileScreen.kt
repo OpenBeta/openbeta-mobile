@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import co.touchlab.kermit.Logger
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -164,7 +165,7 @@ private fun ProfileScreenContent(
 @Composable
 private fun ProfileImage(
   modifier: Modifier = Modifier,
-  url: String,
+  url: String?,
 ) {
   val defaultProfileImagePainter = rememberVectorPainter(Icons.Default.AccountCircle)
   val profileImageRequest = ImageRequest.Builder(LocalPlatformContext.current)
@@ -177,7 +178,17 @@ private fun ProfileImage(
       .size(150.dp)
       .clip(CircleShape),
     model = profileImageRequest,
-    contentScale = ContentScale.Fit,
+    contentScale = ContentScale.Crop,
+    onLoading = { url?.let { onImageLoading(it) } },
+    onSuccess = { url?.let { onImageLoadingSuccess(it) } },
+    onError = { error ->
+      url?.let {
+        onImageLoadingError(
+          url = url,
+          error = error.result.throwable,
+        )
+      }
+    },
     contentDescription = null,
     placeholder = defaultProfileImagePainter,
     fallback = defaultProfileImagePainter,
@@ -224,3 +235,14 @@ private fun UnknownError(modifier: Modifier = Modifier) {
     onRetryClick = { actionHandler.onRetryClick() },
   )
 }
+
+private val imageLogger = Logger.withTag("Profile Image")
+
+private fun onImageLoading(url: String) = imageLogger.d { "Loading image $url" }
+
+private fun onImageLoadingSuccess(url: String) = imageLogger.d { "Done loading image $url" }
+
+private fun onImageLoadingError(
+  url: String,
+  error: Throwable,
+) = imageLogger.e(error) { "Error loading image $url" }
