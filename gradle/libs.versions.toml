@@ -1,6 +1,6 @@
 [versions]
 agp = "8.9.0"
-firebaseBom = "33.10.0"
+firebaseBom = "33.11.0"
 kermitCrashlytics = "2.0.5"
 kvault = "1.12.0"
 leakcanary = "2.14"
