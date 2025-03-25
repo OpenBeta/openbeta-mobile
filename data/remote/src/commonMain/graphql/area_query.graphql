@@ -12,21 +12,5 @@ query AreaQuery($uuid: ID) {
         leftRightIndex
       }
     }
-    climbs {
-      uuid
-      name
-      grades {
-        ...gradesFragment
-      }
-      type {
-        ...typeFragment
-      }
-      pitches {
-        id
-      }
-      metadata {
-        leftRightIndex
-      }
-    }
   }
 }

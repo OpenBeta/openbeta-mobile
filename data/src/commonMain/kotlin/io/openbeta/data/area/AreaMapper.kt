@@ -19,7 +19,7 @@ internal fun RemoteArea.toDomainModel() = Area(
   location = areaFragment.metadata.getLocationDomainModel(),
   children = children?.toDomainModels() ?: persistentListOf(),
   climbCount = areaFragment.getClimbCountDomainModel(),
-  climbs = climbs?.toDomainModels() ?: persistentListOf(),
+  climbs = areaFragment.climbs?.toDomainModels() ?: persistentListOf(),
   organizations = areaFragment.organizations?.toDomainModels() ?: persistentListOf(),
   images = areaFragment.media
     ?.mapNotNull { it?.mediaFragment?.toDomainModel(areaFragment.uuid) }

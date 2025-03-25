@@ -4,7 +4,7 @@ import io.openbeta.data.climb.toDomainModels
 import io.openbeta.data.climb.toGradeString
 import kotlinx.collections.immutable.toImmutableList
 import kotlin.jvm.JvmName
-import io.openbeta.data.remote.AreaQuery as RemoteArea
+import io.openbeta.data.remote.fragment.AreaFragment as RemoteArea
 
 @JvmName("remoteClimbsToDomainModels")
 internal fun List<RemoteArea.Climb?>.toDomainModels() = filterNotNull()
