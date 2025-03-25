@@ -179,8 +179,9 @@ internal class AreaViewModel(
   }
 
   override fun onDownloadClick() {
+    val area = (viewState.value as AreaViewState.Content).area
     viewModelScope.launch {
-      areaRepository.downloadArea(args.id)
+      areaRepository.downloadArea(area.ancestorIds)
         .onFailure {
           // TODO: Show snackbar
         }

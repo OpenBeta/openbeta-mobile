@@ -6,5 +6,5 @@ interface AreaRepository {
 
   suspend fun getArea(id: String): Result<Area>
 
-  suspend fun downloadArea(id: String): Result<Unit>
+  suspend fun downloadArea(ancestors: List<String>): Result<Unit>
 }

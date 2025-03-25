@@ -1,7 +1,6 @@
 package io.openbeta.data.area
 
 import io.openbeta.data.remote.area.AreaRemoteDataSource
-import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.map
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
@@ -16,7 +15,7 @@ internal class DefaultAreaRepository(
       .map { it.toDomainModel() }
   }
 
-  override suspend fun downloadArea(id: String) = withContext(coroutineContext) {
-    Result.success(Unit)
+  override suspend fun downloadArea(ancestors: List<String>) = withContext(coroutineContext) {
+    remoteDataSource.downloadArea(ancestors)
   }
 }
