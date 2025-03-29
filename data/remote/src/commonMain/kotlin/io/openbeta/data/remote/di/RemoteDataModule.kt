@@ -33,6 +33,7 @@ val remoteDataModule = module {
   includes(
     typeSenseModule,
     authModule,
+    networkMonitorModule,
   )
 
   single<Json> {

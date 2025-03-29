@@ -40,6 +40,7 @@ include(
   ":features",
   ":location",
   ":navigation",
+  ":network",
   ":ui-common",
   ":util",
   ":util:common",
