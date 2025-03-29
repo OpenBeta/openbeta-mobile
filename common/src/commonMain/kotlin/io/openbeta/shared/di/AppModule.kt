@@ -5,6 +5,7 @@ import io.openbeta.deeplink.di.deeplinkModule
 import io.openbeta.features.di.featuresModule
 import io.openbeta.location.di.locationModule
 import io.openbeta.navigation.di.navigationModule
+import io.openbeta.network.networkModule
 import io.openbeta.ui.common.di.commonUiModule
 import io.openbeta.util.coroutines.di.coroutinesModule
 import org.koin.dsl.module
@@ -17,6 +18,7 @@ val appModule = module {
     featuresModule,
     locationModule,
     navigationModule,
+    networkModule,
     coroutinesModule,
     commonUiModule,
   )

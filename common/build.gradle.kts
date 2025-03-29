@@ -27,6 +27,7 @@ kotlin {
       api(project(":deeplink"))
       api(project(":features"))
       api(project(":navigation"))
+      api(project(":network"))
       api(project(":ui-common"))
       api(project(":util:coroutines"))
 
