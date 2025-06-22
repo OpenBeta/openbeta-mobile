@@ -15,8 +15,8 @@ kotlin {
       api(libs.koin.core)
       api(libs.kotlinx.coroutines.core)
 
-      implementation(project(":navigation"))
-      implementation(project(":features"))
+      api(project(":navigation"))
+      api(project(":features"))
     }
   }
 }
