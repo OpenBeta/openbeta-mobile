@@ -16,10 +16,21 @@ kotlin {
       isStatic = !debuggable
 
       export(project(":data"))
+      export(project(":data:auth"))
+      export(project(":data:auth:local"))
+      export(project(":data:auth:remote"))
+      export(project(":data:local"))
+      export(project(":data:remote"))
+      export(project(":deeplink"))
       export(project(":features"))
+      export(project(":location"))
       export(project(":navigation"))
       export(project(":ui-common"))
+      export(project(":util"))
+      export(project(":util:common"))
       export(project(":util:coroutines"))
+      export(project(":util:markdown"))
+      export(project(":util:network"))
     }
   }
   sourceSets {

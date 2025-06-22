@@ -28,13 +28,13 @@ kotlin {
       api(libs.koin.core)
       api(libs.koin.compose)
 
-      implementation(project(":data"))
-      implementation(project(":util:common"))
-      implementation(compose.components.resources)
-      implementation(compose.foundation)
-      implementation(compose.material3)
-      implementation(compose.ui)
-      implementation(libs.moko.permissions)
+      api(project(":data"))
+      api(project(":util:common"))
+      api(compose.components.resources)
+      api(compose.foundation)
+      api(compose.material3)
+      api(compose.ui)
+      api(libs.moko.permissions)
       implementation(libs.moko.permissions.location)
     }
   }
