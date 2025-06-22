@@ -7,7 +7,6 @@ struct iOSApp: App {
 
     init() {
         FirebaseApp.configure()
-        KermitHelperKt.setupKermitCrashlyticsIntegration()
         KoinHelperKt.setUpKoin()
     }
 
