@@ -11,6 +11,7 @@ kotlin {
   targets.withType<KotlinNativeTarget>().configureEach {
     binaries.framework {
       baseName = "Common"
+      freeCompilerArgs += listOf("-Xbinary=bundleId=io.openbeta.common")
 
       isStatic = !debuggable
 
