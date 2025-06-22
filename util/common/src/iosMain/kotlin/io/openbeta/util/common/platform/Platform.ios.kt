@@ -9,6 +9,5 @@ actual object Platform {
   /**
    * Does this platform support dynamic color schemes
    */
-  actual val dynamicColorSchemeSupported: Boolean
-    get() = TODO("Not yet implemented")
+  actual val dynamicColorSchemeSupported = false
 }
