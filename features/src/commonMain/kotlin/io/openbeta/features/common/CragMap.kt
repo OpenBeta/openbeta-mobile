@@ -28,7 +28,9 @@ import dev.sargunv.maplibrecompose.compose.layer.CircleLayer
 import dev.sargunv.maplibrecompose.compose.layer.SymbolLayer
 import dev.sargunv.maplibrecompose.compose.source.rememberGeoJsonSource
 import dev.sargunv.maplibrecompose.compose.source.rememberVectorSource
-import dev.sargunv.maplibrecompose.core.OrnamentSettings
+import dev.sargunv.maplibrecompose.core.MapOptions
+import dev.sargunv.maplibrecompose.core.OrnamentOptions.Companion.AllDisabled
+import dev.sargunv.maplibrecompose.core.source.GeoJsonData.Features
 import dev.sargunv.maplibrecompose.core.source.GeoJsonOptions
 import dev.sargunv.maplibrecompose.core.source.Source
 import dev.sargunv.maplibrecompose.expressions.dsl.asString
@@ -65,11 +67,11 @@ import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.seconds
 
 private val STYLE_URL_LIGHT = "https://api.maptiler.com/maps/3997c0df-f765-45fa-ae47-f3988aca8cd0/style.json" +
-  "?key=${BuildKonfig.MAP_TILER_KEY}"
+    "?key=${BuildKonfig.MAP_TILER_KEY}"
 private val STYLE_URL_DARK = "https://api.maptiler.com/maps/c3a43774-ad98-490c-9668-2f93edc39a53/style.json" +
-  "?key=${BuildKonfig.MAP_TILER_KEY}"
+    "?key=${BuildKonfig.MAP_TILER_KEY}"
 private val STYLE_URL_SATELLITE = "https://api.maptiler.com/maps/38310582-6b9c-499e-950d-87ec78e4d7b6/style.json" +
-  "?key=${BuildKonfig.MAP_TILER_KEY}"
+    "?key=${BuildKonfig.MAP_TILER_KEY}"
 
 private const val CRAGS_SOURCE_ID = "crags-source"
 private const val CRAG_LAYER_ID = "crags"
@@ -124,8 +126,10 @@ internal fun CragMap(
     modifier = Modifier.fillMaxSize(),
     styleUri = styleUrl,
     zoomRange = 3.0f..20.0f,
-    ornamentSettings = OrnamentSettings.AllDisabled,
     cameraState = cameraState,
+    options = MapOptions(
+      ornamentOptions = AllDisabled,
+    ),
   ) {
     var selectedFeature: Feature? by remember { mutableStateOf(null) }
 
@@ -177,7 +181,7 @@ internal fun CragMap(
 
     val selectedCragSource = rememberGeoJsonSource(
       id = SELECTED_CRAG_SOURCE_ID,
-      data = selectedFeature ?: FeatureCollection(),
+      data = Features(geoJson = selectedFeature ?: FeatureCollection()),
       options = GeoJsonOptions(
         minZoom = 0,
         maxZoom = 24,
@@ -213,10 +217,12 @@ internal fun CragMap(
     if (displayCurrentLocation && deviceLocation != null) {
       val locationSource = rememberGeoJsonSource(
         id = "location",
-        data = Point(
-          Position(
-            latitude = deviceLocation.latitude,
-            longitude = deviceLocation.longitude,
+        data = Features(
+          geoJson = Point(
+            coordinates = Position(
+              latitude = deviceLocation.latitude,
+              longitude = deviceLocation.longitude,
+            ),
           ),
         ),
       )
