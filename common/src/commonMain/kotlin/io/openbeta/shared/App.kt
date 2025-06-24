@@ -20,12 +20,10 @@ import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.KoinContext
 import org.koin.compose.koinInject
 
 @Composable
-fun App() = KoinContext {
+fun App() {
   val settingsRepository = koinInject<SettingsRepository>()
   val systemBarsController = koinInject<SystemBarsController>()
   val theme by settingsRepository.theme.collectAsState()

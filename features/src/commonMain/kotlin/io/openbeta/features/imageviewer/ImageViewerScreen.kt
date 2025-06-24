@@ -49,6 +49,7 @@ import io.openbeta.features.common.ImageTag
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import me.saket.telephoto.zoomable.ZoomableContentLocation
+import me.saket.telephoto.zoomable.ZoomableContentLocation.Companion.scaledInsideAndCenterAligned
 import me.saket.telephoto.zoomable.ZoomableState
 import me.saket.telephoto.zoomable.rememberZoomableState
 import me.saket.telephoto.zoomable.zoomable
@@ -234,7 +235,7 @@ private fun ZoomableState.setContentLocation(image: coil3.Image) {
     width = image.width.toFloat(),
     height = image.height.toFloat(),
   )
-  setContentLocation(ZoomableContentLocation.scaledToFitAndCenterAligned(imageSize))
+  setContentLocation(scaledInsideAndCenterAligned(imageSize))
 }
 
 private fun onImageLoading(url: String) = log.d { "Loading image $url" }

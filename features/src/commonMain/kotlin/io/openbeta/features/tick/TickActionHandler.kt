@@ -9,7 +9,7 @@ internal interface TickActionHandler {
 
   fun onAttemptTypeChange(type: AttemptType) = Unit
 
-  fun onNotesChange(note: String) = Unit
+  fun onNotesChange(notes: String) = Unit
 
   fun onDateClick() = Unit
 
