@@ -36,6 +36,7 @@ ktor = "3.1.2"
 ktorfit = "2.5.2"
 maplibre-compose = "0.9.1"
 moko-permissions = "0.19.1"
+spmForKmp = "0.11.2"
 zoomable = "0.16.0"
 junit = "1.2.1"
 espressoCore = "3.6.1"
@@ -132,6 +133,7 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 ktorfit = { id = "de.jensklingenberg.ktorfit", version.ref = "ktorfit" }
+spmForKmp = { id = "io.github.frankois944.spmForKmp", version.ref = "spmForKmp" }
 room = { id = "androidx.room", version.ref = "androidx-room" }
 
 # Project Plugins

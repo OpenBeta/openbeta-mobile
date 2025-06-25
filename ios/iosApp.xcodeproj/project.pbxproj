@@ -3,12 +3,14 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557BA273AAA24004C7B11 /* Assets.xcassets */; };
 		058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */; };
+		112EFB272E0B78F7004A23B4 /* exportedSpmOpenBeta in Frameworks */ = {isa = PBXBuildFile; productRef = 112EFB262E0B78F7004A23B4 /* exportedSpmOpenBeta */; };
+		112EFB292E0B7B0E004A23B4 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 112EFB282E0B7B0E004A23B4 /* GoogleService-Info.plist */; };
 		2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
 		7555FF83242A565900829871 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7555FF82242A565900829871 /* ContentView.swift */; };
 		F6DBA28B2CD1CFB700B8354A /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = F6DBA28A2CD1CFB700B8354A /* FirebaseAnalytics */; };
@@ -18,6 +20,7 @@
 /* Begin PBXFileReference section */
 		058557BA273AAA24004C7B11 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		112EFB282E0B7B0E004A23B4 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		2152FB032600AC8F00CF470E /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 		7555FF7B242A565900829871 /* OpenBeta.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenBeta.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7555FF82242A565900829871 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -32,6 +35,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				112EFB272E0B78F7004A23B4 /* exportedSpmOpenBeta in Frameworks */,
 				F6DBA28B2CD1CFB700B8354A /* FirebaseAnalytics in Frameworks */,
 				F6DBA28D2CD1CFB700B8354A /* FirebaseCrashlytics in Frameworks */,
 			);
@@ -82,6 +86,7 @@
 				7555FF8C242A565B00829871 /* Info.plist */,
 				2152FB032600AC8F00CF470E /* iOSApp.swift */,
 				058557D7273AAEEB004C7B11 /* Preview Content */,
+				112EFB282E0B7B0E004A23B4 /* GoogleService-Info.plist */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -123,6 +128,7 @@
 			packageProductDependencies = (
 				F6DBA28A2CD1CFB700B8354A /* FirebaseAnalytics */,
 				F6DBA28C2CD1CFB700B8354A /* FirebaseCrashlytics */,
+				112EFB262E0B78F7004A23B4 /* exportedSpmOpenBeta */,
 			);
 			productName = iosApp;
 			productReference = 7555FF7B242A565900829871 /* OpenBeta.app */;
@@ -155,6 +161,7 @@
 			mainGroup = 7555FF72242A565900829871;
 			packageReferences = (
 				F6DBA2892CD1CFB700B8354A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				112EFB252E0B78F7004A23B4 /* XCLocalSwiftPackageReference "../common/exportedSpmOpenBeta" */,
 			);
 			productRefGroup = 7555FF7C242A565900829871 /* Products */;
 			projectDirPath = "";
@@ -172,6 +179,7 @@
 			files = (
 				058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */,
 				058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */,
+				112EFB292E0B7B0E004A23B4 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -421,6 +429,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		112EFB252E0B78F7004A23B4 /* XCLocalSwiftPackageReference "../common/exportedSpmOpenBeta" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../common/exportedSpmOpenBeta;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		F6DBA2892CD1CFB700B8354A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -433,6 +448,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		112EFB262E0B78F7004A23B4 /* exportedSpmOpenBeta */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = exportedSpmOpenBeta;
+		};
 		F6DBA28A2CD1CFB700B8354A /* FirebaseAnalytics */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = F6DBA2892CD1CFB700B8354A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;

@@ -59,7 +59,7 @@ private val LocalActionHandler = compositionLocalOf<TickActionHandler> {
   object : TickActionHandler {}
 }
 
-@Serializable
+@Serializable(with = TickDialogSerializer::class)
 data class TickDialog(
   val isEditing: Boolean,
   val tickId: String? = null,

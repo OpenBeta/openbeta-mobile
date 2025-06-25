@@ -88,8 +88,8 @@ internal class HomeViewModel(
   private val userRepository: UserRepository,
   private val webLauncher: WebLauncher,
   private val mapController: MapController,
-  private val appStoreLauncher: AppStoreLauncher,
-  private val emailLauncher: EmailLauncher,
+//  private val appStoreLauncher: AppStoreLauncher,
+//  private val emailLauncher: EmailLauncher,
   private val locationService: LocationService,
   private val imageRepository: ImageRepository,
   versionProvider: VersionProvider,
@@ -442,16 +442,18 @@ internal class HomeViewModel(
 
   override fun onRateAppClick() {
     viewModelScope.launch {
-      appStoreLauncher.launchAppStore()
+      TODO()
+//      appStoreLauncher.launchAppStore()
     }
   }
 
   override fun onFeedbackClick() {
     viewModelScope.launch {
-      emailLauncher.launchEmailClient(
-        recipient = getString(Res.string.common_feedback_email),
-        subject = getString(Res.string.common_feedback_email_subject),
-      )
+      TODO()
+//      emailLauncher.launchEmailClient(
+//        recipient = getString(Res.string.common_feedback_email),
+//        subject = getString(Res.string.common_feedback_email_subject),
+//      )
     }
   }
 

@@ -1,10 +1,12 @@
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import java.net.URI
 
 plugins {
   id("io.openbeta.androidLibrary")
   id("io.openbeta.kotlinMultiplatform")
   alias(libs.plugins.compose)
   alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.spmForKmp)
 }
 
 kotlin {
@@ -31,6 +33,12 @@ kotlin {
       export(project(":util:coroutines"))
       export(project(":util:markdown"))
       export(project(":util:network"))
+    }
+
+    if (name.startsWith("ios")) {
+      compilations.getByName("main") {
+        cinterops.create("spmOpenBeta")
+      }
     }
   }
   sourceSets {
@@ -66,5 +74,17 @@ android {
 
   buildFeatures {
     compose = true
+  }
+}
+
+swiftPackageConfig {
+  create("spmOpenBeta") {
+    dependency {
+      remotePackageVersion(
+        url = URI("https://github.com/maplibre/maplibre-gl-native-distribution.git"),
+        products = { add("MapLibre") },
+        version = "6.15.0",
+      )
+    }
   }
 }
