@@ -11,6 +11,7 @@
 		058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */; };
 		2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
 		7555FF83242A565900829871 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7555FF82242A565900829871 /* ContentView.swift */; };
+		9E2F62512E0DA80F0046C0E2 /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = 9E2F62502E0DA80F0046C0E2 /* MapLibre */; };
 		F6DBA28B2CD1CFB700B8354A /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = F6DBA28A2CD1CFB700B8354A /* FirebaseAnalytics */; };
 		F6DBA28D2CD1CFB700B8354A /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = F6DBA28C2CD1CFB700B8354A /* FirebaseCrashlytics */; };
 /* End PBXBuildFile section */
@@ -33,6 +34,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F6DBA28B2CD1CFB700B8354A /* FirebaseAnalytics in Frameworks */,
+				9E2F62512E0DA80F0046C0E2 /* MapLibre in Frameworks */,
 				F6DBA28D2CD1CFB700B8354A /* FirebaseCrashlytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -114,6 +116,7 @@
 				7555FF77242A565900829871 /* Sources */,
 				B92378962B6B1156000C7307 /* Frameworks */,
 				7555FF79242A565900829871 /* Resources */,
+				9E2F62522E0DAA740046C0E2 /* Run Script */,
 			);
 			buildRules = (
 			);
@@ -123,6 +126,7 @@
 			packageProductDependencies = (
 				F6DBA28A2CD1CFB700B8354A /* FirebaseAnalytics */,
 				F6DBA28C2CD1CFB700B8354A /* FirebaseCrashlytics */,
+				9E2F62502E0DA80F0046C0E2 /* MapLibre */,
 			);
 			productName = iosApp;
 			productReference = 7555FF7B242A565900829871 /* OpenBeta.app */;
@@ -155,6 +159,7 @@
 			mainGroup = 7555FF72242A565900829871;
 			packageReferences = (
 				F6DBA2892CD1CFB700B8354A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				9E2F624F2E0DA80F0046C0E2 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */,
 			);
 			productRefGroup = 7555FF7C242A565900829871 /* Products */;
 			projectDirPath = "";
@@ -178,6 +183,24 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		9E2F62522E0DAA740046C0E2 /* Run Script */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Google Info PList Script";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Name of the resource \nGOOGLESERVICE_INFO_PLIST=GoogleService-Info.plist\n\n# Get references to dev and prod versions of the GoogleService-Info.plist\nGOOGLESERVICE_INFO_DEBUG=${PROJECT_DIR}/${TARGET_NAME}/Firebase/debug/${GOOGLESERVICE_INFO_PLIST}\nGOOGLESERVICE_INFO_RELEASE=${PROJECT_DIR}/${TARGET_NAME}/Firebase/release/${GOOGLESERVICE_INFO_PLIST}\n\n# Make sure the stg & prod version of GoogleService-Info.plist exists\necho \"Looking for ${GOOGLESERVICE_INFO_PLIST} in ${GOOGLESERVICE_INFO_DEBUG}\"\nif [ ! -f $GOOGLESERVICE_INFO_DEBUG ]\nthen\n    echo \"No Development GoogleService-Info.plist found. Please ensure it's in the proper directory.\"\n    exit 1\nfi\n\necho \"Looking for ${GOOGLESERVICE_INFO_PLIST} in ${GOOGLESERVICE_INFO_RELEASE}\"\nif [ ! -f $GOOGLESERVICE_INFO_RELEASE ]\nthen\n    echo \"No Production GoogleService-Info.plist found. Please ensure it's in the proper directory.\"\n    exit 1\nfi\n\n# Get a reference to the destination location for the GoogleService-Info.plist\nPLIST_DESTINATION=${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app\necho \"Will copy ${GOOGLESERVICE_INFO_PLIST} to final destination: ${PLIST_DESTINATION}\"\n\n\n# Copy over the stg GoogleService-Info.plist for Debug builds\nif [ \"${CONFIGURATION}\" == \"Debug\" ]\nthen\n    echo \"-> Using ${GOOGLESERVICE_INFO_DEBUG}\"\n    echo \"-> Config ${CONFIGURATION}\"\n    cp \"${GOOGLESERVICE_INFO_DEBUG}\" \"${PLIST_DESTINATION}\"\nelse\n    echo \"-> Using ${GOOGLESERVICE_INFO_RELEASE}\"\n    echo \"-> Config ${CONFIGURATION}\"\n    cp \"${GOOGLESERVICE_INFO_RELEASE}\" \"${PLIST_DESTINATION}\"\nfi\n";
+		};
 		F36B1CEB2AD83DDC00CB74D5 /* Compile Kotlin Framework */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -422,6 +445,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		9E2F624F2E0DA80F0046C0E2 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 6.15.0;
+			};
+		};
 		F6DBA2892CD1CFB700B8354A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
@@ -433,6 +464,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		9E2F62502E0DA80F0046C0E2 /* MapLibre */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9E2F624F2E0DA80F0046C0E2 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */;
+			productName = MapLibre;
+		};
 		F6DBA28A2CD1CFB700B8354A /* FirebaseAnalytics */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = F6DBA2892CD1CFB700B8354A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
