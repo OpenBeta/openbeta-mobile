@@ -36,6 +36,7 @@ ktor = "3.1.2"
 ktorfit = "2.5.2"
 maplibre-compose = "0.9.1"
 moko-permissions = "0.19.1"
+paging = "3.3.0-alpha02-0.4.0"
 spm = "0.11.2"
 zoomable = "0.16.0"
 junit = "1.2.1"
@@ -113,6 +114,8 @@ maplibre-compose = { group = "dev.sargunv.maplibre-compose", name = "maplibre-co
 maplibre-compose-material3 = { group = "dev.sargunv.maplibre-compose", name = "maplibre-compose-material3", version.ref = "maplibre-compose" }
 moko-permissions = { group = "dev.icerock.moko", name = "permissions", version.ref = "moko-permissions" }
 moko-permissions-location = { group = "dev.icerock.moko", name = "permissions-location", version.ref = "moko-permissions" }
+paging-common = { group = "app.cash.paging", name = "paging-common", version.ref = "paging"}
+paging-compose = { group = "app.cash.paging", name = "paging-compose-common", version.ref = "paging"}
 zoomable = { group = "me.saket.telephoto", name = "zoomable", version.ref = "zoomable" }
 
 [plugins]

@@ -11,6 +11,8 @@ import com.apollographql.apollo.cache.normalized.writeToCacheAsynchronously
 import io.openbeta.data.auth.authModule
 import io.openbeta.data.remote.BuildKonfig
 import io.openbeta.data.remote.area.AreaApolloDataSource
+import io.openbeta.data.remote.area.AreaImageApolloDataSource
+import io.openbeta.data.remote.area.AreaImageRemoteDataSource
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbApolloDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
@@ -75,6 +77,8 @@ val remoteDataModule = module {
   singleOf(::UserApolloDataSource) bind UserRemoteDataSource::class
 
   singleOf(::TickApolloDataSource) bind TickRemoteDataSource::class
+
+  singleOf(::AreaImageApolloDataSource) bind AreaImageRemoteDataSource::class
 
   singleOf(::IdTokenParser)
 }

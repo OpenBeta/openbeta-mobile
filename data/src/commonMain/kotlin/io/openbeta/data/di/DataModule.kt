@@ -1,6 +1,8 @@
 package io.openbeta.data.di
 
+import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
+import io.openbeta.data.area.DefaultAreaImagePagingSourceFactory
 import io.openbeta.data.area.DefaultAreaRepository
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.auth.DefaultAuthenticationService
@@ -158,6 +160,8 @@ val dataModule = module {
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }
+
+  singleOf(::DefaultAreaImagePagingSourceFactory) bind AreaImagePagingSourceFactory::class
 
   singleOf(::CragMapAreaParser)
 }
