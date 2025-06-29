@@ -1,5 +1,6 @@
 package io.openbeta.features.area
 
+import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
@@ -26,6 +27,7 @@ internal val areaModule = module {
       navigator = get<Navigator>(),
       snackbarManager = get<SnackbarManager>(),
       mapController = get<MapController>(),
+      areaImagePagingSourceFactory = get<AreaImagePagingSourceFactory>(),
     )
   }
 }

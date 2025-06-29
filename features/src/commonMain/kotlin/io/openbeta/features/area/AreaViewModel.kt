@@ -2,7 +2,11 @@ package io.openbeta.features.area
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.cachedIn
 import io.openbeta.data.area.Area
+import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
@@ -36,6 +40,8 @@ import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_area
 import org.jetbrains.compose.resources.getString
 
+private const val IMAGE_PAGE_SIZE = 10
+
 @Suppress("detekt:LongParameterList")
 internal class AreaViewModel(
   private val args: AreaScreenArgs,
@@ -48,6 +54,7 @@ internal class AreaViewModel(
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
   private val mapController: MapController,
+  areaImagePagingSourceFactory: AreaImagePagingSourceFactory,
 ) : ViewModel(), AreaScreenActionHandler {
 
   private val _viewState = MutableStateFlow<AreaViewState>(
@@ -57,6 +64,13 @@ internal class AreaViewModel(
     ),
   )
   val viewState = _viewState.asStateFlow()
+
+  private val imagePagingConfig = PagingConfig(
+    pageSize = IMAGE_PAGE_SIZE,
+  )
+  val areaImageFlow = Pager(imagePagingConfig) {
+    areaImagePagingSourceFactory.createPagingSource(areaId = args.id)
+  }.flow.cachedIn(viewModelScope)
 
   init {
     fetchArea(args.id)

@@ -62,6 +62,7 @@ kotlin {
       api(libs.koalaplot.core)
       api(libs.maplibre.compose)
       api(libs.maplibre.compose.material3)
+      api(libs.paging.compose)
       api(libs.zoomable)
     }
   }

@@ -4,6 +4,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.openbeta.ui.common.theme.OpenBetaTheme
+import kotlinx.collections.immutable.persistentListOf
 
 @PreviewLightDark
 @Composable
@@ -36,6 +37,7 @@ private fun AreaWithChildrenPreview() = OpenBetaTheme {
           area = area,
           isBookmarked = false,
         ),
+        images = persistentListOf(),
       )
     }
   }
@@ -56,6 +58,7 @@ private fun AreaWithClimbsPreview() = OpenBetaTheme {
           area = area,
           isBookmarked = false,
         ),
+        images = persistentListOf(),
       )
     }
   }
@@ -76,6 +79,7 @@ private fun EmptyAreaPreview() = OpenBetaTheme {
           area = area,
           isBookmarked = false,
         ),
+        images = persistentListOf(),
       )
     }
   }

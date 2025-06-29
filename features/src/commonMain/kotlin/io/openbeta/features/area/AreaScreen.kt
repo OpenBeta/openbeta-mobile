@@ -54,7 +54,9 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,8 +65,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.cash.paging.compose.collectAsLazyPagingItems
+import dev.sargunv.maplibrecompose.expressions.dsl.image
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Type
+import io.openbeta.data.media.Image
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.Images
 import io.openbeta.features.common.MarkdownView
@@ -78,6 +83,7 @@ import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_description_header
@@ -123,6 +129,11 @@ data class AreaScreen(
     val viewModel = koinViewModel<AreaViewModel> { parametersOf(AreaScreenArgs(id, name, path)) }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
+    val lazyPagingImages = viewModel.areaImageFlow.collectAsLazyPagingItems()
+    val images by remember(lazyPagingImages) {
+      derivedStateOf { lazyPagingImages.itemSnapshotList.items.toImmutableList() }
+    }
+
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
       AreaScreenScaffold(
         scrollable = viewState is AreaViewState.Content,
@@ -130,7 +141,10 @@ data class AreaScreen(
         name = viewState.name,
       ) {
         when (val currentViewState = viewState) {
-          is AreaViewState.Content -> Content(viewState = currentViewState)
+          is AreaViewState.Content -> Content(
+            viewState = currentViewState,
+            images = images,
+          )
           is AreaViewState.Loading -> Loading(modifier = Modifier.fillMaxSize())
           is AreaViewState.NetworkError -> NetworkError()
           is AreaViewState.UnknownError -> UnknownError()
@@ -204,6 +218,7 @@ internal fun Loading(modifier: Modifier = Modifier) = Box(
 internal fun Content(
   modifier: Modifier = Modifier,
   viewState: AreaViewState.Content,
+  images: ImmutableList<Image>,
 ) = Column(
   modifier = modifier
     .padding(top = 16.dp)
@@ -220,7 +235,7 @@ internal fun Content(
       )
       .fillMaxWidth()
       .height(250.dp),
-    images = area.images,
+    images = images,
     shouldDisplayTags = true,
     onImageClick = { actionHandler.onImageClick(it) },
     onTagClick = { actionHandler.onImageTagClick(it) },
