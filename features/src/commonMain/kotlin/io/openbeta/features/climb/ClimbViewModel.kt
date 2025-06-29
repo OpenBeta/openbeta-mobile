@@ -2,8 +2,12 @@ package io.openbeta.features.climb
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.cachedIn
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
+import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.media.ImageRepository
 import io.openbeta.data.user.UserRepository
@@ -34,6 +38,8 @@ import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_climb
 import org.jetbrains.compose.resources.getString
 
+private const val IMAGE_PAGE_SIZE = 10
+
 @Suppress("detekt:LongParameterList")
 internal class ClimbViewModel(
   val args: ClimbScreenArgs,
@@ -45,6 +51,7 @@ internal class ClimbViewModel(
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
   private val snackbarManager: SnackbarManager,
+  imagePagingSourceFactory: ClimbImagePagingSourceFactory,
 ) : ViewModel(), ClimbScreenActionHandler {
 
   private val _viewState = MutableStateFlow<ClimbViewState>(
@@ -54,6 +61,13 @@ internal class ClimbViewModel(
     ),
   )
   val viewState = _viewState.asStateFlow()
+
+  private val imagePagingConfig = PagingConfig(
+    pageSize = IMAGE_PAGE_SIZE,
+  )
+  val images = Pager(imagePagingConfig) {
+    imagePagingSourceFactory.createPagingSource(climbId = args.id)
+  }.flow.cachedIn(viewModelScope)
 
   init {
     fetchClimb(args.id)

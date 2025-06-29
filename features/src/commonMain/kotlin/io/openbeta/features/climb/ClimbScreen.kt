@@ -46,14 +46,18 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.cash.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.climb.Type
+import io.openbeta.data.media.Image
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.Images
 import io.openbeta.features.common.MarkdownView
@@ -104,6 +108,11 @@ data class ClimbScreen(
     }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
+    val lazyPagingImages = viewModel.images.collectAsLazyPagingItems()
+    val images by remember(lazyPagingImages) {
+      derivedStateOf { lazyPagingImages.itemSnapshotList.items.toImmutableList() }
+    }
+
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
       ClimbScreenScaffold(
         scrollable = viewState is ClimbViewState.Content,
@@ -111,7 +120,10 @@ data class ClimbScreen(
         name = viewState.name,
       ) {
         when (val currentViewState = viewState) {
-          is ClimbViewState.Content -> Content(viewState = currentViewState)
+          is ClimbViewState.Content -> Content(
+            viewState = currentViewState,
+            images = images,
+          )
           is ClimbViewState.Loading -> Loading()
           is ClimbViewState.NetworkError -> NetworkError()
           is ClimbViewState.UnknownError -> UnknownError()
@@ -183,6 +195,7 @@ internal fun Loading(modifier: Modifier = Modifier) = Box(
 internal fun Content(
   modifier: Modifier = Modifier,
   viewState: ClimbViewState.Content,
+  images: ImmutableList<Image>,
 ) = Column(
   modifier = modifier.fillMaxWidth()
     .wrapContentHeight()
@@ -214,7 +227,7 @@ internal fun Content(
         start = 16.dp,
         end = 16.dp,
       ),
-    images = climb.images.toImmutableList(),
+    images = images,
     shouldDisplayTags = false,
     onImageClick = { actionHandler.onImageClick(it) },
   )
