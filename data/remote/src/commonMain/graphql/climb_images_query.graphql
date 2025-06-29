@@ -1,0 +1,18 @@
+query ClimbImagesQuery($uuid: ID, $after: ID, $numberPerPage: Int) {
+  climb(uuid: $uuid) {
+    mediaPagination(input: {after: $after, first: $numberPerPage}) {
+      mediaConnection {
+        edges {
+          cursor
+          node {
+            ...mediaFragment
+          }
+        }
+        pageInfo {
+          totalItems
+          hasNextPage
+        }
+      }
+    }
+  }
+}

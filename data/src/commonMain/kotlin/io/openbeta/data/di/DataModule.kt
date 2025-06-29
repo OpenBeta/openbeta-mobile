@@ -10,7 +10,9 @@ import io.openbeta.data.auth.local.TokensDataSource
 import io.openbeta.data.auth.remote.TokenService
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.bookmark.DefaultBookmarkRepository
+import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.data.climb.DefaultClimbImagePagingSourceFactory
 import io.openbeta.data.climb.DefaultClimbRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.climbfilter.DefaultClimbFilterRepository
@@ -162,6 +164,8 @@ val dataModule = module {
   }
 
   singleOf(::DefaultAreaImagePagingSourceFactory) bind AreaImagePagingSourceFactory::class
+
+  singleOf(::DefaultClimbImagePagingSourceFactory) bind ClimbImagePagingSourceFactory::class
 
   singleOf(::CragMapAreaParser)
 }
