@@ -1,6 +1,7 @@
 package io.openbeta.features.climb
 
 import io.openbeta.data.bookmark.BookmarkRepository
+import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.media.ImageRepository
 import io.openbeta.data.user.UserRepository
@@ -24,6 +25,7 @@ internal val climbModule = module {
       navigator = get<Navigator>(),
       snackbarManager = get<SnackbarManager>(),
       userRepository = get<UserRepository>(),
+      imagePagingSourceFactory = get<ClimbImagePagingSourceFactory>(),
     )
   }
 }

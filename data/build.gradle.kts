@@ -26,6 +26,7 @@ kotlin {
       api(libs.kotlinx.coroutines.core)
       api(libs.kotlinx.datetime)
       api(libs.kotlinx.serialization)
+      api(libs.paging.common)
       api(compose.runtime)
 
       implementation(project(":data:local"))
