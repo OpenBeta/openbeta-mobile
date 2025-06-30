@@ -15,6 +15,7 @@ import io.openbeta.data.media.ImageRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
+import io.openbeta.features.gallery.Source
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.home.SEARCH_EXPANDED_KEY
 import io.openbeta.features.imageviewer.ImageViewerScreen
@@ -314,11 +315,10 @@ internal class AreaViewModel(
   }
 
   private fun openGalleryScreen() {
-    val imageUrls = (viewState.value as? AreaViewState.Content)?.area
-      ?.images
-      ?.map { it.url } ?: return
-
-    val galleryScreen = GalleryScreen(urls = imageUrls)
+    val galleryScreen = GalleryScreen(
+      id = args.id,
+      source = Source.Area,
+    )
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }
 

@@ -13,6 +13,7 @@ import io.openbeta.data.media.ImageRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.gallery.GalleryScreen
+import io.openbeta.features.gallery.Source
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.tick.TickDialog
 import io.openbeta.features.ticklist.TickListScreen
@@ -238,11 +239,10 @@ internal class ClimbViewModel(
   }
 
   private fun openGalleryScreen() {
-    val imageUrls = (viewState.value as? ClimbViewState.Content)?.climb
-      ?.images
-      ?.map { it.url } ?: return
-
-    val galleryScreen = GalleryScreen(urls = imageUrls)
+    val galleryScreen = GalleryScreen(
+      id = args.id,
+      source = Source.Climb,
+    )
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }
 

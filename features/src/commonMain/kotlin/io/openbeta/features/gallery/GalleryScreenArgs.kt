@@ -1,5 +1,11 @@
 package io.openbeta.features.gallery
 
+enum class Source {
+  Area,
+  Climb,
+}
+
 internal data class GalleryScreenArgs(
-  val urls: List<String>,
+  val id: String,
+  val source: Source,
 )
