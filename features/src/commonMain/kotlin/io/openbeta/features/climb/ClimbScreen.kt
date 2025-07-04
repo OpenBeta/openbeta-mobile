@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Bookmark
@@ -46,15 +45,14 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.cash.paging.compose.LazyPagingItems
 import app.cash.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.climb.Type
 import io.openbeta.data.media.Image
@@ -69,7 +67,6 @@ import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
@@ -108,10 +105,7 @@ data class ClimbScreen(
     }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    val lazyPagingImages = viewModel.images.collectAsLazyPagingItems()
-    val images by remember(lazyPagingImages) {
-      derivedStateOf { lazyPagingImages.itemSnapshotList.items.toImmutableList() }
-    }
+    val images = viewModel.images.collectAsLazyPagingItems()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
       ClimbScreenScaffold(
@@ -195,7 +189,7 @@ internal fun Loading(modifier: Modifier = Modifier) = Box(
 internal fun Content(
   modifier: Modifier = Modifier,
   viewState: ClimbViewState.Content,
-  images: ImmutableList<Image>,
+  images: LazyPagingItems<Image>,
 ) = Column(
   modifier = modifier.fillMaxWidth()
     .wrapContentHeight()
@@ -256,7 +250,7 @@ internal fun Content(
       onLocationClick = { actionHandler.onLocationClick() },
     )
 
-    if (climb.images.size < MIN_GALLERY_IMAGE) return@Row
+    if (images.itemCount < MIN_GALLERY_IMAGE) return@Row
 
     TextButton(
       onClick = { actionHandler.onShowAllImagesClick() },
