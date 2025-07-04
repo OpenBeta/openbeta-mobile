@@ -11,14 +11,12 @@ import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.media.Image
-import io.openbeta.data.media.ImageRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.gallery.Source
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.home.SEARCH_EXPANDED_KEY
-import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.map.MapController
 import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.navigation.Navigator
@@ -26,7 +24,6 @@ import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
-import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -41,7 +38,7 @@ import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_area
 import org.jetbrains.compose.resources.getString
 
-private const val IMAGE_PAGE_SIZE = 10
+private const val IMAGE_PAGE_SIZE = 2
 
 @Suppress("detekt:LongParameterList")
 internal class AreaViewModel(
@@ -49,7 +46,6 @@ internal class AreaViewModel(
   private val areaRepository: AreaRepository,
   private val bookmarkRepository: BookmarkRepository,
   private val climbFilterRepository: ClimbFilterRepository,
-  private val imageRepository: ImageRepository,
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
   private val navigator: Navigator,
@@ -279,39 +275,15 @@ internal class AreaViewModel(
   }
 
   override fun onShowAllImagesClick() {
-    viewModelScope.launch {
-      saveImages().onSuccess { openGalleryScreen() }
-    }
+    openGalleryScreen()
   }
 
   override fun onImageClick(index: Int) {
-    viewModelScope.launch {
-      saveImages().onSuccess { openImageViewerScreen(index) }
-    }
-  }
-
-  // We can't pass a list of objects to the image screen, so we need to write the images to the database that the
-  // image viewer screen can then retrieve using the image url.
-  private suspend fun saveImages(): Result<Unit> {
-    val images = (viewState.value as AreaViewState.Content).area.images
-
-    return imageRepository.putImages(images)
-      .onFailure { onSaveImagesFailure() }
-  }
-
-  private suspend fun onSaveImagesFailure() {
-    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+    openImageViewerScreen(index)
   }
 
   private fun openImageViewerScreen(index: Int) {
-    val imageUrls = (viewState.value as? AreaViewState.Content)?.area
-      ?.images
-      ?.map { it.url } ?: return
-    val imageViewerScreen = ImageViewerScreen(
-      urls = imageUrls,
-      index = index,
-    )
-    viewModelScope.launch { navigator.navigate(imageViewerScreen) }
+    TODO("Implement when image viewer supports pagination")
   }
 
   private fun openGalleryScreen() {

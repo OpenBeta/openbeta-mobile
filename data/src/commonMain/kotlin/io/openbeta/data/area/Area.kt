@@ -3,7 +3,6 @@ package io.openbeta.data.area
 import androidx.compose.runtime.Immutable
 import io.openbeta.data.climb.Type
 import io.openbeta.data.location.Location
-import io.openbeta.data.media.Image
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.datetime.LocalDate
@@ -22,7 +21,6 @@ data class Area(
   val children: ImmutableList<Child>,
   val climbs: ImmutableList<Climb>,
   val organizations: ImmutableList<Organization>,
-  val images: ImmutableList<Image>,
 ) {
 
   val isBoulderingArea: Boolean = climbCount.bouldering > climbCount.roped

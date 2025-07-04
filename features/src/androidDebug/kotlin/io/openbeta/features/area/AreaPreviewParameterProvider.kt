@@ -119,7 +119,6 @@ internal val fakeAreas = listOf(
         instagramUrl = null,
       ),
     ),
-    images = persistentListOf(),
   ),
   Area(
     id = "2",
@@ -174,7 +173,6 @@ internal val fakeAreas = listOf(
     ),
     children = persistentListOf(),
     organizations = persistentListOf(),
-    images = persistentListOf(),
   ),
   Area(
     id = "3",
@@ -201,7 +199,6 @@ internal val fakeAreas = listOf(
     climbs = persistentListOf(),
     children = persistentListOf(),
     organizations = persistentListOf(),
-    images = persistentListOf(),
   ),
 )
 

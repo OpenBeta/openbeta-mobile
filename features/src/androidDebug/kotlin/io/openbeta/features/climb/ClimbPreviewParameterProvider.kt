@@ -58,7 +58,6 @@ internal val fakeClimbs = listOf(
     types = persistentListOf(Type.TRAD),
     grade = "5.9",
     pitches = persistentListOf(),
-    images = persistentListOf(),
   ),
 )
 

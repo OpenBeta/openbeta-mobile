@@ -9,12 +9,10 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
-import io.openbeta.data.media.ImageRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.gallery.Source
-import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.tick.TickDialog
 import io.openbeta.features.ticklist.TickListScreen
 import io.openbeta.navigation.Navigator
@@ -24,7 +22,6 @@ import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.date.toLong
 import io.openbeta.util.common.date.today
 import io.openbeta.util.common.error.Error
-import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -46,7 +43,6 @@ internal class ClimbViewModel(
   val args: ClimbScreenArgs,
   private val climbRepository: ClimbRepository,
   private val bookmarkRepository: BookmarkRepository,
-  private val imageRepository: ImageRepository,
   private val userRepository: UserRepository,
   private val navigator: Navigator,
   private val mapLauncher: MapLauncher,
@@ -203,39 +199,15 @@ internal class ClimbViewModel(
   } ?: Unit
 
   override fun onShowAllImagesClick() {
-    viewModelScope.launch {
-      saveImages().onSuccess { openGalleryScreen() }
-    }
+    openGalleryScreen()
   }
 
   override fun onImageClick(index: Int) {
-    viewModelScope.launch {
-      saveImages().onSuccess { openImageViewerScreen(index) }
-    }
-  }
-
-  // We can't pass a list of objects to the image screen, so we need to write the images to the database that the
-  // image viewer screen can then retrieve using the image url.
-  private suspend fun saveImages(): Result<Unit> {
-    val images = (viewState.value as ClimbViewState.Content).climb.images
-
-    return imageRepository.putImages(images)
-      .onFailure { onSaveImagesFailure() }
-  }
-
-  private suspend fun onSaveImagesFailure() {
-    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+    openImageViewerScreen(index)
   }
 
   private fun openImageViewerScreen(index: Int) {
-    val imageUrls = (viewState.value as? ClimbViewState.Content)?.climb
-      ?.images
-      ?.map { it.url } ?: return
-    val imageViewerScreen = ImageViewerScreen(
-      urls = imageUrls,
-      index = index,
-    )
-    viewModelScope.launch { navigator.navigate(imageViewerScreen) }
+    TODO("Implement when image viewer supports pagination")
   }
 
   private fun openGalleryScreen() {

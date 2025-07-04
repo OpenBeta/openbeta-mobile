@@ -37,7 +37,4 @@ fragment climbFragment on Climb {
       ...typeFragment
     }
   }
-  media {
-    ...mediaFragment
-  }
 }
