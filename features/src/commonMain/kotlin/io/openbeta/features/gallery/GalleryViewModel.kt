@@ -34,9 +34,8 @@ internal class GalleryViewModel(
       Source.Climb -> climbImagePagingSourceFactory.createPagingSource(climbId = args.id)
     }
 
-  val imageFlow = Pager(imagePagingConfig) { pagingSource }
-    .flow
-    .cachedIn(viewModelScope)
+  val images = Pager(imagePagingConfig) { pagingSource }
+    .flow.cachedIn(viewModelScope)
 
   fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }

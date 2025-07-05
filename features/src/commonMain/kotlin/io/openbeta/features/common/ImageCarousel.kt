@@ -38,12 +38,12 @@ internal fun ImageCarousel(
 ) = when (images.itemCount) {
   0 -> ImagePlaceholder(modifier = modifier)
   // Carousel with one item looks odd, so we use a normal AsyncImage here.
-  1 -> images[0]?.let {
+  1 -> images[0]?.let { image ->
     Image(
       modifier = modifier
         .fillMaxSize()
         .clip(RoundedCornerShape(32.dp)),
-      image = it,
+      image = image,
       tagVisible = shouldDisplayTags,
       onClick = { onImageClick(0) },
       onTagClick = { onTagClick(it) },
@@ -63,12 +63,12 @@ internal fun ImageCarousel(
       preferredItemWidth = 300.dp,
       itemSpacing = 8.dp,
     ) { index ->
-      images[index]?.let {
+      images[index]?.let { image ->
         Image(
           modifier = Modifier
             .fillMaxSize()
             .maskClip(RoundedCornerShape(32.dp)),
-          image = it,
+          image = image,
           tagVisible = shouldDisplayTags,
           onClick = { onImageClick(index) },
           onTagClick = { onTagClick(it) },

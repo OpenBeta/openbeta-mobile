@@ -77,8 +77,9 @@ data class ImageViewerScreen(
         ),
       )
     }
+
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-    val images = viewModel.imageFlow.collectAsLazyPagingItems()
+    val images = viewModel.images.collectAsLazyPagingItems()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
       ImageViewerScreenScaffold(

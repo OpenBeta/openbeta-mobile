@@ -123,10 +123,18 @@ data class AreaScreen(
 
   @Composable
   override fun Content() {
-    val viewModel = koinViewModel<AreaViewModel> { parametersOf(AreaScreenArgs(id, name, path)) }
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+    val viewModel = koinViewModel<AreaViewModel> {
+      parametersOf(
+        AreaScreenArgs(
+          id = id,
+          name = name,
+          path = path,
+        ),
+      )
+    }
 
-    val images = viewModel.areaImageFlow.collectAsLazyPagingItems()
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+    val images = viewModel.images.collectAsLazyPagingItems()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
       AreaScreenScaffold(

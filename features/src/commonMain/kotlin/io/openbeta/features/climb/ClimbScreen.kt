@@ -101,10 +101,16 @@ data class ClimbScreen(
   @Composable
   override fun Content() {
     val viewModel = koinViewModel<ClimbViewModel> {
-      parametersOf(ClimbScreenArgs(id, name, path))
+      parametersOf(
+        ClimbScreenArgs(
+          id = id,
+          name = name,
+          path = path,
+        ),
+      )
     }
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val images = viewModel.images.collectAsLazyPagingItems()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {

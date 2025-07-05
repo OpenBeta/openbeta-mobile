@@ -56,10 +56,10 @@ data class GalleryScreen(
         ),
       )
     }
-    val lazyPagingImages = viewModel.imageFlow.collectAsLazyPagingItems()
+    val images = viewModel.images.collectAsLazyPagingItems()
 
     GalleryScreenContent(
-      images = lazyPagingImages,
+      images = images,
       onBackClick = viewModel::onBackClick,
       onImageClick = viewModel::onImageClick,
     )
