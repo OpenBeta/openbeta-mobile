@@ -1,7 +1,6 @@
 package io.openbeta.data.climb
 
 import io.openbeta.data.location.getLocationDomainModel
-import io.openbeta.data.media.toDomainModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import io.openbeta.data.remote.fragment.ClimbFragment as RemoteClimb
@@ -20,5 +19,4 @@ internal fun RemoteClimb.toDomainModel() = Climb(
   types = type.typeFragment.toDomainModels(),
   grade = grades?.gradesFragment?.toGradeString(type.typeFragment.bouldering == true),
   pitches = pitches.toDomainModels(),
-  images = media?.mapNotNull { it?.mediaFragment?.toDomainModel(uuid) }?.toImmutableList() ?: persistentListOf(),
 )

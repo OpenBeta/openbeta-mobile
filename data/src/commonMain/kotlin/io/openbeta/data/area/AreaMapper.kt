@@ -21,10 +21,6 @@ internal fun RemoteArea.toDomainModel() = Area(
   climbCount = areaFragment.getClimbCountDomainModel(),
   climbs = areaFragment.climbs?.toDomainModels() ?: persistentListOf(),
   organizations = areaFragment.organizations?.toDomainModels() ?: persistentListOf(),
-  images = areaFragment.media
-    ?.mapNotNull { it?.mediaFragment?.toDomainModel(areaFragment.uuid) }
-    ?.toImmutableList()
-    ?: persistentListOf(),
 )
 
 @JvmName("remoteChildrenToDomainModels")

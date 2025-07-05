@@ -2,56 +2,54 @@ package io.openbeta.features.imageviewer
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingSource
+import androidx.paging.cachedIn
+import io.openbeta.data.area.AreaImagePagingSourceFactory
+import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.media.Image
-import io.openbeta.data.media.ImageRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
-import io.openbeta.features.imageviewer.ImageViewerViewState.Content
-import io.openbeta.features.imageviewer.ImageViewerViewState.Loading
 import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.navigation.Navigator
-import io.openbeta.ui.common.snackbar.SnackbarManager
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import openbeta.features.generated.resources.Res
-import openbeta.features.generated.resources.common_generic_error_message
+
+private const val IMAGE_PAGE_SIZE = 5
 
 internal class ImageViewerViewModel(
   private val args: ImageViewerScreenArgs,
-  private val imageRepository: ImageRepository,
   private val navigator: Navigator,
-  private val snackbarManager: SnackbarManager,
+  private val areaImagePagingSourceFactory: AreaImagePagingSourceFactory,
+  private val climbImagePagingSourceFactory: ClimbImagePagingSourceFactory,
 ) : ViewModel(), ImageViewerActionHandler {
 
-  private val _viewState = MutableStateFlow<ImageViewerViewState>(Loading())
+  private val _viewState = MutableStateFlow(
+    ImageViewerViewState(
+      index = args.index,
+    ),
+  )
   val viewState = _viewState.asStateFlow()
 
-  init {
-    getImages()
-  }
+  private val imagePagingConfig = PagingConfig(
+    pageSize = IMAGE_PAGE_SIZE,
+    // we need to fetch all previous images to allow for swiping backwards.
+    initialLoadSize = args.index + 1 + IMAGE_PAGE_SIZE,
+  )
+  private val pagingSource: PagingSource<String, Image>
+    get() = when (args.source) {
+      Source.Area -> areaImagePagingSourceFactory.createPagingSource(areaId = args.id)
+      Source.Climb -> climbImagePagingSourceFactory.createPagingSource(climbId = args.id)
+    }
 
-  private fun getImages() = viewModelScope.launch {
-    imageRepository.getImagesForUrls(args.urls)
-      .onSuccess(::onGetImagesSuccess)
-      .onFailure { onGetImagesFailure() }
-  }
-
-  private fun onGetImagesSuccess(images: List<Image>) = _viewState.update {
-    Content(
-      index = args.index,
-      images = images.toImmutableList(),
-    )
-  }
-
-  private fun onGetImagesFailure() = viewModelScope.launch {
-    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
-    navigator.popBackStack()
-  }
+  val imageFlow = Pager(
+    config = imagePagingConfig,
+  ) { pagingSource }
+    .flow
+    .cachedIn(viewModelScope)
 
   override fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
@@ -82,7 +80,7 @@ internal class ImageViewerViewModel(
   }
 
   override fun onScreenClick() = _viewState.update {
-    (it as Content).copy(
+    it.copy(
       uiVisible = !it.uiVisible,
     )
   }

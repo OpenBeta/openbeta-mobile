@@ -17,13 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import app.cash.paging.compose.LazyPagingItems
 import co.touchlab.kermit.Logger
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.data.media.Image
-import kotlinx.collections.immutable.ImmutableList
 
 private val log = Logger.withTag("Images")
 
@@ -34,46 +34,52 @@ private val log = Logger.withTag("Images")
 @Composable
 internal fun Images(
   modifier: Modifier = Modifier,
-  images: ImmutableList<Image>,
+  images: LazyPagingItems<Image>,
   shouldDisplayTags: Boolean,
   onImageClick: (Int) -> Unit,
   onTagClick: (Image.Tag) -> Unit = { },
-) = if (images.isEmpty()) {
-  ImagePlaceholder(
-    modifier = modifier,
-  )
-} else if (images.size == 1) {
+) = when (images.itemCount) {
+  0 -> ImagePlaceholder(modifier = modifier)
   // Carousel with one item looks odd, so we use a normal AsyncImage here.
-  Image(
-    modifier = modifier
-      .fillMaxSize()
-      .clip(RoundedCornerShape(32.dp)),
-    image = images.first(),
-    tagVisible = shouldDisplayTags,
-    onClick = { onImageClick(0) },
-    onTagClick = { onTagClick(it) },
-  )
-} else {
-  val carouselState = rememberCarouselState(
-    initialItem = 0,
-    itemCount = { images.size },
-  )
-  HorizontalMultiBrowseCarousel(
-    modifier = modifier
-      .height(250.dp),
-    state = carouselState,
-    preferredItemWidth = 300.dp,
-    itemSpacing = 8.dp,
-  ) { index ->
+  1 -> images[0]?.let {
     Image(
-      modifier = Modifier
+      modifier = modifier
         .fillMaxSize()
-        .maskClip(RoundedCornerShape(32.dp)),
-      image = images[index],
+        .clip(RoundedCornerShape(32.dp)),
+      image = it,
       tagVisible = shouldDisplayTags,
-      onClick = { onImageClick(index) },
+      onClick = { onImageClick(0) },
       onTagClick = { onTagClick(it) },
     )
+  } ?: ImagePlaceholder(
+    modifier = modifier.fillMaxSize(),
+  )
+  else -> {
+    val carouselState = rememberCarouselState(
+      initialItem = 0,
+      itemCount = { images.itemCount },
+    )
+    HorizontalMultiBrowseCarousel(
+      modifier = modifier
+        .height(250.dp),
+      state = carouselState,
+      preferredItemWidth = 300.dp,
+      itemSpacing = 8.dp,
+    ) { index ->
+      images[index]?.let {
+        Image(
+          modifier = Modifier
+            .fillMaxSize()
+            .maskClip(RoundedCornerShape(32.dp)),
+          image = it,
+          tagVisible = shouldDisplayTags,
+          onClick = { onImageClick(index) },
+          onTagClick = { onTagClick(it) },
+        )
+      } ?: ImagePlaceholder(
+        modifier = modifier.fillMaxSize(),
+      )
+    }
   }
 }
 

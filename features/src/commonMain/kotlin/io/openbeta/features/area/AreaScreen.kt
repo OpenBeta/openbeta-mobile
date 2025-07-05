@@ -54,9 +54,7 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -65,6 +63,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.cash.paging.compose.LazyPagingItems
 import app.cash.paging.compose.collectAsLazyPagingItems
 import dev.sargunv.maplibrecompose.expressions.dsl.image
 import io.openbeta.data.area.Area
@@ -83,7 +82,6 @@ import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_description_header
@@ -129,10 +127,7 @@ data class AreaScreen(
     val viewModel = koinViewModel<AreaViewModel> { parametersOf(AreaScreenArgs(id, name, path)) }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    val lazyPagingImages = viewModel.areaImageFlow.collectAsLazyPagingItems()
-    val images by remember(lazyPagingImages) {
-      derivedStateOf { lazyPagingImages.itemSnapshotList.items.toImmutableList() }
-    }
+    val images = viewModel.areaImageFlow.collectAsLazyPagingItems()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
       AreaScreenScaffold(
@@ -218,7 +213,7 @@ internal fun Loading(modifier: Modifier = Modifier) = Box(
 internal fun Content(
   modifier: Modifier = Modifier,
   viewState: AreaViewState.Content,
-  images: ImmutableList<Image>,
+  images: LazyPagingItems<Image>,
 ) = Column(
   modifier = modifier
     .padding(top = 16.dp)
@@ -262,7 +257,7 @@ internal fun Content(
       firstAscent = null,
     )
 
-    if (area.images.size < MIN_GALLERY_IMAGE) return@Row
+    if (images.itemCount < MIN_GALLERY_IMAGE) return@Row
 
     TextButton(
       onClick = { actionHandler.onShowAllImagesClick() },

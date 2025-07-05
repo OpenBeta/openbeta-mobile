@@ -10,7 +10,6 @@ import androidx.lifecycle.viewModelScope
 import io.openbeta.data.location.Location
 import io.openbeta.data.map.CragMapAreaParser
 import io.openbeta.data.map.MapSettingsRepository
-import io.openbeta.data.media.ImageRepository
 import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchResults
 import io.openbeta.data.search.SearchService
@@ -91,7 +90,6 @@ internal class HomeViewModel(
   private val appStoreLauncher: AppStoreLauncher,
   private val emailLauncher: EmailLauncher,
   private val locationService: LocationService,
-  private val imageRepository: ImageRepository,
   versionProvider: VersionProvider,
 ) : ViewModel(), HomeActionHandler {
 
@@ -141,8 +139,6 @@ internal class HomeViewModel(
   private var searchJob: Job? = null
 
   init {
-    clearImageCache()
-
     requestLocationPermission()
 
     observeTheme()
@@ -154,14 +150,6 @@ internal class HomeViewModel(
     searchExpanded
       .onEach { searchQuery.clearText() }
       .launchIn(viewModelScope)
-  }
-
-  /*
-   * Image cache is used for navigating to and from the gallery screen. Theres no easy way to determine when those
-   * images are stale, so we just clear on every app start to avoid an endlessly growing cache.
-   */
-  private fun clearImageCache() = viewModelScope.launch {
-    imageRepository.deleteAllImages()
   }
 
   private fun observeTheme() {

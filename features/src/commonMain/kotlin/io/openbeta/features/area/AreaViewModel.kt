@@ -11,7 +11,6 @@ import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.media.Image
-import io.openbeta.data.media.ImageRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
@@ -25,7 +24,6 @@ import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
-import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -39,8 +37,11 @@ import openbeta.features.generated.resources.area_screen_bookmark_error_message
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_area
 import org.jetbrains.compose.resources.getString
+import io.openbeta.features.gallery.Source as GallerySource
+import io.openbeta.features.imageviewer.Source as ImageViewerSource
 
-private const val IMAGE_PAGE_SIZE = 10
+private const val IMAGE_PAGE_SIZE = 5
+private const val IMAGE_INITIAL_LOAD_SIZE = IMAGE_PAGE_SIZE * 2
 
 @Suppress("detekt:LongParameterList")
 internal class AreaViewModel(
@@ -48,7 +49,6 @@ internal class AreaViewModel(
   private val areaRepository: AreaRepository,
   private val bookmarkRepository: BookmarkRepository,
   private val climbFilterRepository: ClimbFilterRepository,
-  private val imageRepository: ImageRepository,
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
   private val navigator: Navigator,
@@ -67,6 +67,7 @@ internal class AreaViewModel(
 
   private val imagePagingConfig = PagingConfig(
     pageSize = IMAGE_PAGE_SIZE,
+    initialLoadSize = IMAGE_INITIAL_LOAD_SIZE,
   )
   val areaImageFlow = Pager(imagePagingConfig) {
     areaImagePagingSourceFactory.createPagingSource(areaId = args.id)
@@ -278,47 +279,27 @@ internal class AreaViewModel(
   }
 
   override fun onShowAllImagesClick() {
-    viewModelScope.launch {
-      saveImages().onSuccess { openGalleryScreen() }
-    }
+    openGalleryScreen()
   }
 
   override fun onImageClick(index: Int) {
-    viewModelScope.launch {
-      saveImages().onSuccess { openImageViewerScreen(index) }
-    }
+    openImageViewerScreen(index)
   }
 
-  // We can't pass a list of objects to the image screen, so we need to write the images to the database that the
-  // image viewer screen can then retrieve using the image url.
-  private suspend fun saveImages(): Result<Unit> {
-    val images = (viewState.value as AreaViewState.Content).area.images
-
-    return imageRepository.putImages(images)
-      .onFailure { onSaveImagesFailure() }
-  }
-
-  private suspend fun onSaveImagesFailure() {
-    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
-  }
-
-  private fun openImageViewerScreen(index: Int) {
-    val imageUrls = (viewState.value as? AreaViewState.Content)?.area
-      ?.images
-      ?.map { it.url } ?: return
+  private fun openImageViewerScreen(index: Int) = viewModelScope.launch {
     val imageViewerScreen = ImageViewerScreen(
-      urls = imageUrls,
+      id = args.id,
+      source = ImageViewerSource.Area,
       index = index,
     )
     viewModelScope.launch { navigator.navigate(imageViewerScreen) }
   }
 
   private fun openGalleryScreen() {
-    val imageUrls = (viewState.value as? AreaViewState.Content)?.area
-      ?.images
-      ?.map { it.url } ?: return
-
-    val galleryScreen = GalleryScreen(urls = imageUrls)
+    val galleryScreen = GalleryScreen(
+      id = args.id,
+      source = GallerySource.Area,
+    )
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }
 

@@ -37,6 +37,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.cash.paging.compose.LazyPagingItems
+import app.cash.paging.compose.collectAsLazyPagingItems
 import co.touchlab.kermit.Logger
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
@@ -62,8 +64,9 @@ private val log = Logger.withTag("ImageViewerScreen")
 
 @Serializable
 data class ImageViewerScreen(
-  private val urls: List<String>,
-  private val index: Int,
+  val id: String,
+  val source: Source,
+  val index: Int,
 ) : Screen {
 
   @Composable
@@ -71,29 +74,37 @@ data class ImageViewerScreen(
     val viewModel = koinViewModel<ImageViewerViewModel> {
       parametersOf(
         ImageViewerScreenArgs(
-          urls = urls,
+          id = id,
+          source = source,
           index = index,
         ),
       )
     }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+    val images = viewModel.imageFlow.collectAsLazyPagingItems()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      ImageViewerScreenScaffold(viewState = viewState)
+      ImageViewerScreenScaffold(
+        viewState = viewState,
+        images = images,
+      )
     }
   }
 }
 
 @Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-private fun ImageViewerScreenScaffold(viewState: ImageViewerViewState) = Scaffold(
+private fun ImageViewerScreenScaffold(
+  viewState: ImageViewerViewState,
+  images: LazyPagingItems<Image>,
+) = Scaffold(
   modifier = Modifier.background(Color.Black),
   topBar = { TopAppBar(viewState = viewState) },
 ) {
-  when (viewState) {
-    is ImageViewerViewState.Loading -> Loading()
-    is ImageViewerViewState.Content -> ImageViewerScreenContent(viewState = viewState)
-  }
+  ImageViewerScreenContent(
+    viewState = viewState,
+    images = images,
+  )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -137,10 +148,13 @@ private fun Loading() = Box(
 }
 
 @Composable
-private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
+private fun ImageViewerScreenContent(
+  viewState: ImageViewerViewState,
+  images: LazyPagingItems<Image>,
+) {
   val pagerState = rememberPagerState(
     initialPage = viewState.index,
-    pageCount = { viewState.images.size },
+    pageCount = { images.itemCount },
   )
   val actionHandler = LocalActionHandler.current
 
@@ -150,7 +164,7 @@ private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
       .fillMaxSize()
       .background(color = Color.Black),
   ) { page ->
-    val image = viewState.images[page]
+    val image = images[page]
 
     Box(
       modifier = Modifier.fillMaxSize()
@@ -162,46 +176,48 @@ private fun ImageViewerScreenContent(viewState: ImageViewerViewState.Content) {
     ) {
       val zoomableState = rememberZoomableState()
       var zoomEnabled by remember { mutableStateOf(false) }
-      SubcomposeAsyncImage(
-        modifier = Modifier.fillMaxSize()
-          .zoomable(
-            enabled = zoomEnabled,
-            state = zoomableState,
-            onClick = { actionHandler.onScreenClick() },
-          ),
-        loading = { Loading() },
-        error = { ImagePlaceholder(icon = Icons.Default.BrokenImage) },
-        model = ImageRequest.Builder(LocalPlatformContext.current)
-          .data(image.url)
-          .size(ORIGINAL)
-          .crossfade(true)
-          .build(),
-        onLoading = { onImageLoading(image.url) },
-        onSuccess = {
-          zoomableState.setContentLocation(it.result.image)
-          zoomEnabled = true
-          onImageLoadingSuccess(image.url)
-        },
-        onError = {
-          onImageLoadingError(
-            url = image.url,
-            error = it.result.throwable,
-          )
-        },
-        contentDescription = null,
-        contentScale = ContentScale.FillWidth,
-      )
-      AnimatedVisibility(
-        modifier = Modifier.align(Alignment.BottomStart),
-        visible = viewState.uiVisible,
-        enter = fadeIn(),
-        exit = fadeOut(),
-      ) {
-        Tags(
-          username = image.username,
-          tags = image.tags,
+      image?.let {
+        SubcomposeAsyncImage(
+          modifier = Modifier.fillMaxSize()
+            .zoomable(
+              enabled = zoomEnabled,
+              state = zoomableState,
+              onClick = { actionHandler.onScreenClick() },
+            ),
+          loading = { Loading() },
+          error = { ImagePlaceholder(icon = Icons.Default.BrokenImage) },
+          model = ImageRequest.Builder(LocalPlatformContext.current)
+            .data(image.url)
+            .size(ORIGINAL)
+            .crossfade(true)
+            .build(),
+          onLoading = { onImageLoading(image.url) },
+          onSuccess = {
+            zoomableState.setContentLocation(it.result.image)
+            zoomEnabled = true
+            onImageLoadingSuccess(image.url)
+          },
+          onError = {
+            onImageLoadingError(
+              url = image.url,
+              error = it.result.throwable,
+            )
+          },
+          contentDescription = null,
+          contentScale = ContentScale.FillWidth,
         )
-      }
+        AnimatedVisibility(
+          modifier = Modifier.align(Alignment.BottomStart),
+          visible = viewState.uiVisible,
+          enter = fadeIn(),
+          exit = fadeOut(),
+        ) {
+          Tags(
+            username = image.username,
+            tags = image.tags,
+          )
+        }
+      } ?: Loading()
     }
   }
 }

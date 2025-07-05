@@ -18,21 +18,21 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.cash.paging.compose.LazyPagingItems
+import app.cash.paging.compose.collectAsLazyPagingItems
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import io.openbeta.data.media.Image
 import io.openbeta.features.common.ImagePlaceholder
 import io.openbeta.navigation.Screen
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -41,18 +41,24 @@ private const val CROSS_FADE_DURATION_MS = 200
 
 @Serializable
 data class GalleryScreen(
-  private val urls: List<String>,
+  private val id: String,
+  private val source: Source,
 ) : Screen {
 
   @Composable
   override fun Content() {
     val viewModel = koinViewModel<GalleryViewModel> {
-      parametersOf(GalleryScreenArgs(urls))
+      parametersOf(
+        GalleryScreenArgs(
+          id = id,
+          source = source,
+        ),
+      )
     }
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+    val lazyPagingImages = viewModel.imageFlow.collectAsLazyPagingItems()
 
     GalleryScreenContent(
-      urls = viewState.urls,
+      images = lazyPagingImages,
       onBackClick = viewModel::onBackClick,
       onImageClick = viewModel::onImageClick,
     )
@@ -62,7 +68,7 @@ data class GalleryScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GalleryScreenContent(
-  urls: ImmutableList<String>,
+  images: LazyPagingItems<Image>,
   onBackClick: () -> Unit,
   onImageClick: (Int) -> Unit,
 ) {
@@ -85,12 +91,16 @@ private fun GalleryScreenContent(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       items(
-        count = urls.size,
-        key = { index -> urls[index] },
+        count = images.itemCount,
+        key = { index -> images.peek(index)?.hashCode() ?: index },
       ) { index ->
-        Image(
-          url = urls[index],
-          onClick = { onImageClick(index) },
+        images[index]?.let {
+          Image(
+            url = it.url,
+            onClick = { onImageClick(index) },
+          )
+        } ?: ImagePlaceholder(
+          modifier = Modifier.height(200.dp),
         )
       }
     }

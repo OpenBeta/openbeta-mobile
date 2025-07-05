@@ -2,7 +2,6 @@ package io.openbeta.data.climb
 
 import androidx.compose.runtime.Immutable
 import io.openbeta.data.location.Location
-import io.openbeta.data.media.Image
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalDate
 
@@ -21,7 +20,6 @@ data class Climb(
   val types: ImmutableList<Type>,
   val grade: String?,
   val pitches: ImmutableList<Pitch>,
-  val images: ImmutableList<Image>,
 ) {
 
   val isBoulder: Boolean = types.contains(Type.BOULDERING)
