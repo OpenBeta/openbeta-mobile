@@ -26,6 +26,6 @@ internal fun EntityTag.toDomainModel(): Image.Tag {
     targetId = targetId,
     type = type,
     name = name,
-    path = ancestors.split(",").toImmutableList(),
+    path = persistentListOf(),
   )
 }

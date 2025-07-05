@@ -7,6 +7,5 @@ fragment mediaFragment on MediaWithTags {
     type
     areaName
     climbName
-    ancestors
   }
 }
