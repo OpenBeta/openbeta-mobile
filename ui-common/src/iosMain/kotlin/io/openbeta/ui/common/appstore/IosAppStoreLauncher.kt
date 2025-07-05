@@ -4,7 +4,7 @@ import io.openbeta.util.common.log.log
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 
-class IosAppStoreLauncher() : AppStoreLauncher {
+class IosAppStoreLauncher : AppStoreLauncher {
 
   override suspend fun launchAppStore() {
     log.i { "Opening Apple App Store listing" }
