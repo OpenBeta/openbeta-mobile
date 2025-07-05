@@ -1,13 +1,9 @@
 package io.openbeta.data.media
 
-import io.openbeta.data.local.media.ImageWithTags
 import io.openbeta.data.remote.fragment.MediaFragment.EntityTag
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlin.jvm.JvmName
-import io.openbeta.data.local.media.Image as LocalImage
-import io.openbeta.data.local.media.Image.Tag as LocalImageTag
-import io.openbeta.data.local.media.ImageWithTags as LocalImageWithTags
 import io.openbeta.data.remote.fragment.MediaFragment as RemoteImage
 
 internal fun RemoteImage.toDomainModel(targetId: String) = Image(
@@ -33,52 +29,3 @@ internal fun EntityTag.toDomainModel(): Image.Tag {
     path = ancestors.split(",").toImmutableList(),
   )
 }
-
-@JvmName("localImagesToDomainModels")
-internal fun List<LocalImageWithTags>.toDomainModels(targetId: String? = null) = map {
-  it.toDomainModel(targetId)
-}
-
-internal fun LocalImageWithTags.toDomainModel(targetId: String? = null) = Image(
-  url = image.url,
-  username = image.username,
-  tags = if (targetId == null) {
-    tags.toDomainModels()
-  } else {
-    tags.toDomainModels()
-      // We don't need to display the id if it is for the current area
-      .filter { it.targetId != targetId }
-  }.toImmutableList(),
-)
-
-@JvmName("localTagsToDomainModels")
-internal fun List<LocalImageTag>.toDomainModels() = map { it.toDomainModel() }
-
-internal fun LocalImageTag.toDomainModel() = Image.Tag(
-  id = id,
-  targetId = targetId,
-  type = Image.Tag.Type.valueOf(type),
-  name = name,
-  path = path.toImmutableList(),
-)
-
-internal fun List<Image>.toLocalModels() = map { it.toLocalModel() }
-
-internal fun Image.toLocalModel() = ImageWithTags(
-  image = LocalImage(
-    url = url,
-    username = username,
-  ),
-  tags = tags.toLocalModels(url),
-)
-
-internal fun List<Image.Tag>.toLocalModels(url: String) = map { it.toLocalModel(url) }
-
-internal fun Image.Tag.toLocalModel(url: String) = LocalImageTag(
-  id = id,
-  targetId = targetId,
-  name = name,
-  imageUrl = url,
-  type = type.toString(),
-  path = path,
-)
