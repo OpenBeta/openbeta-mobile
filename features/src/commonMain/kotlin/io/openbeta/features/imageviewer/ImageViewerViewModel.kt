@@ -45,11 +45,10 @@ internal class ImageViewerViewModel(
       Source.Climb -> climbImagePagingSourceFactory.createPagingSource(climbId = args.id)
     }
 
-  val imageFlow = Pager(
+  val images = Pager(
     config = imagePagingConfig,
   ) { pagingSource }
-    .flow
-    .cachedIn(viewModelScope)
+    .flow.cachedIn(viewModelScope)
 
   override fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }

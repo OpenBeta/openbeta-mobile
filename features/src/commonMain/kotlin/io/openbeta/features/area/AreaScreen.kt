@@ -65,12 +65,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cash.paging.compose.LazyPagingItems
 import app.cash.paging.compose.collectAsLazyPagingItems
-import dev.sargunv.maplibrecompose.expressions.dsl.image
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Type
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ErrorPlaceholder
-import io.openbeta.features.common.Images
+import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
 import io.openbeta.features.common.VScaleGradeGraph
@@ -124,10 +123,18 @@ data class AreaScreen(
 
   @Composable
   override fun Content() {
-    val viewModel = koinViewModel<AreaViewModel> { parametersOf(AreaScreenArgs(id, name, path)) }
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+    val viewModel = koinViewModel<AreaViewModel> {
+      parametersOf(
+        AreaScreenArgs(
+          id = id,
+          name = name,
+          path = path,
+        ),
+      )
+    }
 
-    val images = viewModel.areaImageFlow.collectAsLazyPagingItems()
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+    val images = viewModel.images.collectAsLazyPagingItems()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
       AreaScreenScaffold(
@@ -222,7 +229,7 @@ internal fun Content(
 ) {
   val actionHandler = LocalActionHandler.current
   val area = viewState.area
-  Images(
+  ImageCarousel(
     modifier = Modifier
       .padding(
         start = 16.dp,

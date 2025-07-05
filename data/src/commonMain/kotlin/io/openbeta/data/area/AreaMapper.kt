@@ -1,7 +1,6 @@
 package io.openbeta.data.area
 
 import io.openbeta.data.location.getLocationDomainModel
-import io.openbeta.data.media.toDomainModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlin.jvm.JvmName

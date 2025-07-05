@@ -69,7 +69,7 @@ internal class AreaViewModel(
     pageSize = IMAGE_PAGE_SIZE,
     initialLoadSize = IMAGE_INITIAL_LOAD_SIZE,
   )
-  val areaImageFlow = Pager(imagePagingConfig) {
+  val images = Pager(imagePagingConfig) {
     areaImagePagingSourceFactory.createPagingSource(areaId = args.id)
   }.flow.cachedIn(viewModelScope)
 

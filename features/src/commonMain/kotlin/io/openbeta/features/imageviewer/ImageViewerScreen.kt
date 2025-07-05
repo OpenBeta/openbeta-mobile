@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cash.paging.compose.LazyPagingItems
 import app.cash.paging.compose.collectAsLazyPagingItems
-import co.touchlab.kermit.Logger
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
@@ -47,6 +46,7 @@ import coil3.request.crossfade
 import coil3.size.Size.Companion.ORIGINAL
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ImagePlaceholder
+import io.openbeta.features.common.ImageRequestLogger
 import io.openbeta.features.common.ImageTag
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
@@ -58,8 +58,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 private val LocalActionHandler = compositionLocalOf<ImageViewerActionHandler> { object : ImageViewerActionHandler {} }
-
-private val log = Logger.withTag("ImageViewerScreen")
 
 @Serializable
 data class ImageViewerScreen(
@@ -79,8 +77,9 @@ data class ImageViewerScreen(
         ),
       )
     }
+
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-    val images = viewModel.imageFlow.collectAsLazyPagingItems()
+    val images = viewModel.images.collectAsLazyPagingItems()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
       ImageViewerScreenScaffold(
@@ -187,21 +186,10 @@ private fun ImageViewerScreenContent(
           error = { ImagePlaceholder(icon = Icons.Default.BrokenImage) },
           model = ImageRequest.Builder(LocalPlatformContext.current)
             .data(image.url)
+            .listener(ImageRequestLogger(image.url))
             .size(ORIGINAL)
             .crossfade(true)
             .build(),
-          onLoading = { onImageLoading(image.url) },
-          onSuccess = {
-            zoomableState.setContentLocation(it.result.image)
-            zoomEnabled = true
-            onImageLoadingSuccess(image.url)
-          },
-          onError = {
-            onImageLoadingError(
-              url = image.url,
-              error = it.result.throwable,
-            )
-          },
           contentDescription = null,
           contentScale = ContentScale.FillWidth,
         )
@@ -252,12 +240,3 @@ private fun ZoomableState.setContentLocation(image: coil3.Image) {
   )
   setContentLocation(scaledInsideAndCenterAligned(imageSize))
 }
-
-private fun onImageLoading(url: String) = log.d { "Loading image $url" }
-
-private fun onImageLoadingSuccess(url: String) = log.d { "Done loading image $url" }
-
-private fun onImageLoadingError(
-  url: String,
-  error: Throwable,
-) = log.e(error) { "Error loading image $url" }

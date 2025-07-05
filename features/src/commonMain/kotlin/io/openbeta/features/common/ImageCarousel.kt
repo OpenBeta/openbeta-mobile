@@ -18,21 +18,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import app.cash.paging.compose.LazyPagingItems
-import co.touchlab.kermit.Logger
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.data.media.Image
 
-private val log = Logger.withTag("Images")
-
 /**
  * A composable to show either a carousel of images or a placeholder if no images are present.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun Images(
+internal fun ImageCarousel(
   modifier: Modifier = Modifier,
   images: LazyPagingItems<Image>,
   shouldDisplayTags: Boolean,
@@ -41,12 +38,12 @@ internal fun Images(
 ) = when (images.itemCount) {
   0 -> ImagePlaceholder(modifier = modifier)
   // Carousel with one item looks odd, so we use a normal AsyncImage here.
-  1 -> images[0]?.let {
+  1 -> images[0]?.let { image ->
     Image(
       modifier = modifier
         .fillMaxSize()
         .clip(RoundedCornerShape(32.dp)),
-      image = it,
+      image = image,
       tagVisible = shouldDisplayTags,
       onClick = { onImageClick(0) },
       onTagClick = { onTagClick(it) },
@@ -66,12 +63,12 @@ internal fun Images(
       preferredItemWidth = 300.dp,
       itemSpacing = 8.dp,
     ) { index ->
-      images[index]?.let {
+      images[index]?.let { image ->
         Image(
           modifier = Modifier
             .fillMaxSize()
             .maskClip(RoundedCornerShape(32.dp)),
-          image = it,
+          image = image,
           tagVisible = shouldDisplayTags,
           onClick = { onImageClick(index) },
           onTagClick = { onTagClick(it) },
@@ -101,16 +98,9 @@ private fun Image(
     error = { ImagePlaceholder(icon = Icons.Default.BrokenImage) },
     model = ImageRequest.Builder(LocalPlatformContext.current)
       .data(image.url)
+      .listener(ImageRequestLogger(image.url))
       .crossfade(true)
       .build(),
-    onLoading = { onImageLoading(image.url) },
-    onSuccess = { onImageLoadingSuccess(image.url) },
-    onError = {
-      onImageLoadingError(
-        url = image.url,
-        error = it.result.throwable,
-      )
-    },
     contentDescription = null,
     contentScale = ContentScale.Crop,
   )
@@ -137,12 +127,3 @@ private fun getTagToDisplay(tags: List<Image.Tag>): Image.Tag? {
   val areaTags = tags.filter { it.type == Image.Tag.Type.Area }
   return if (climbTags.size == 1) climbTags.first() else areaTags.lastOrNull()
 }
-
-private fun onImageLoading(url: String) = log.d { "Loading image $url" }
-
-private fun onImageLoadingSuccess(url: String) = log.d { "Done loading image $url" }
-
-private fun onImageLoadingError(
-  url: String,
-  error: Throwable,
-) = log.e(error) { "Error loading image $url" }

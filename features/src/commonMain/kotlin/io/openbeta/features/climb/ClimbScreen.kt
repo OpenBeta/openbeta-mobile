@@ -57,7 +57,7 @@ import app.cash.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.climb.Type
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ErrorPlaceholder
-import io.openbeta.features.common.Images
+import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
 import io.openbeta.navigation.Screen
@@ -101,10 +101,16 @@ data class ClimbScreen(
   @Composable
   override fun Content() {
     val viewModel = koinViewModel<ClimbViewModel> {
-      parametersOf(ClimbScreenArgs(id, name, path))
+      parametersOf(
+        ClimbScreenArgs(
+          id = id,
+          name = name,
+          path = path,
+        ),
+      )
     }
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val images = viewModel.images.collectAsLazyPagingItems()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
@@ -212,7 +218,7 @@ internal fun Content(
     )
   }
 
-  Images(
+  ImageCarousel(
     modifier = Modifier
       .fillMaxWidth()
       .height(250.dp)
