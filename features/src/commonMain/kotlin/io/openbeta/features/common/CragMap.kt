@@ -67,11 +67,11 @@ import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.seconds
 
 private val STYLE_URL_LIGHT = "https://api.maptiler.com/maps/3997c0df-f765-45fa-ae47-f3988aca8cd0/style.json" +
-    "?key=${BuildKonfig.MAP_TILER_KEY}"
+  "?key=${BuildKonfig.MAP_TILER_KEY}"
 private val STYLE_URL_DARK = "https://api.maptiler.com/maps/c3a43774-ad98-490c-9668-2f93edc39a53/style.json" +
-    "?key=${BuildKonfig.MAP_TILER_KEY}"
+  "?key=${BuildKonfig.MAP_TILER_KEY}"
 private val STYLE_URL_SATELLITE = "https://api.maptiler.com/maps/38310582-6b9c-499e-950d-87ec78e4d7b6/style.json" +
-    "?key=${BuildKonfig.MAP_TILER_KEY}"
+  "?key=${BuildKonfig.MAP_TILER_KEY}"
 
 private const val CRAGS_SOURCE_ID = "crags-source"
 private const val CRAG_LAYER_ID = "crags"

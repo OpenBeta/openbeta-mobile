@@ -50,7 +50,6 @@ import io.openbeta.features.common.ImagePlaceholder
 import io.openbeta.features.common.ImageTag
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
-import me.saket.telephoto.zoomable.ZoomableContentLocation
 import me.saket.telephoto.zoomable.ZoomableContentLocation.Companion.scaledInsideAndCenterAligned
 import me.saket.telephoto.zoomable.ZoomableState
 import me.saket.telephoto.zoomable.rememberZoomableState

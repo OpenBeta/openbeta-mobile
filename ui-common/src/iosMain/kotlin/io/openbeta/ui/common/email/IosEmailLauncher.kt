@@ -8,7 +8,7 @@ import platform.Foundation.URLQueryAllowedCharacterSet
 import platform.Foundation.stringByAddingPercentEncodingWithAllowedCharacters
 import platform.UIKit.UIApplication
 
-class IosEmailLauncher() : EmailLauncher {
+class IosEmailLauncher : EmailLauncher {
 
   override suspend fun launchEmailClient(
     subject: String,
@@ -16,13 +16,14 @@ class IosEmailLauncher() : EmailLauncher {
   ) {
     log.i { "Opening email client for recipient $recipient with subject $subject" }
 
-    val encodedSubject = (subject as NSString).stringByAddingPercentEncodingWithAllowedCharacters(
-      NSCharacterSet.URLQueryAllowedCharacterSet,
-    ) ?: throw IllegalStateException("Failed to encode subject")
+    val encodedSubject = checkNotNull(
+      (subject as NSString).stringByAddingPercentEncodingWithAllowedCharacters(
+        NSCharacterSet.URLQueryAllowedCharacterSet,
+      ),
+    ) { "Failed to encode subject" }
 
     val mailto = "mailto:$recipient?subject=$encodedSubject"
-    val url = NSURL.URLWithString(mailto)
-      ?: throw IllegalStateException("Invalid mailto url $mailto")
+    val url = checkNotNull(NSURL.URLWithString(mailto)) { "Invalid mailto url $mailto" }
 
     UIApplication.sharedApplication.openURL(
       url = url,
