@@ -12,7 +12,7 @@ import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.gallery.GalleryScreen
-import io.openbeta.features.gallery.Source
+import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.tick.TickDialog
 import io.openbeta.features.ticklist.TickListScreen
 import io.openbeta.navigation.Navigator
@@ -35,6 +35,8 @@ import openbeta.features.generated.resources.climb_screen_bookmark_error_message
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_climb
 import org.jetbrains.compose.resources.getString
+import io.openbeta.features.gallery.Source as GallerySource
+import io.openbeta.features.imageviewer.Source as ImageViewerSource
 
 private const val IMAGE_PAGE_SIZE = 10
 
@@ -207,13 +209,18 @@ internal class ClimbViewModel(
   }
 
   private fun openImageViewerScreen(index: Int) {
-    TODO("Implement when image viewer supports pagination")
+    val imageViewerScreen = ImageViewerScreen(
+      id = args.id,
+      source = ImageViewerSource.Climb,
+      index = index,
+    )
+    viewModelScope.launch { navigator.navigate(imageViewerScreen) }
   }
 
   private fun openGalleryScreen() {
     val galleryScreen = GalleryScreen(
       id = args.id,
-      source = Source.Climb,
+      source = GallerySource.Climb,
     )
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }

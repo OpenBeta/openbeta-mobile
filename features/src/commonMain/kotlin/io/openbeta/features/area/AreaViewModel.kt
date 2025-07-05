@@ -14,9 +14,9 @@ import io.openbeta.data.media.Image
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
-import io.openbeta.features.gallery.Source
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.home.SEARCH_EXPANDED_KEY
+import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.map.MapController
 import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.navigation.Navigator
@@ -37,6 +37,8 @@ import openbeta.features.generated.resources.area_screen_bookmark_error_message
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_area
 import org.jetbrains.compose.resources.getString
+import io.openbeta.features.gallery.Source as GallerySource
+import io.openbeta.features.imageviewer.Source as ImageViewerSource
 
 private const val IMAGE_PAGE_SIZE = 2
 
@@ -282,14 +284,19 @@ internal class AreaViewModel(
     openImageViewerScreen(index)
   }
 
-  private fun openImageViewerScreen(index: Int) {
-    TODO("Implement when image viewer supports pagination")
+  private fun openImageViewerScreen(index: Int) = viewModelScope.launch {
+    val imageViewerScreen = ImageViewerScreen(
+      id = args.id,
+      source = ImageViewerSource.Area,
+      index = index,
+    )
+    viewModelScope.launch { navigator.navigate(imageViewerScreen) }
   }
 
   private fun openGalleryScreen() {
     val galleryScreen = GalleryScreen(
       id = args.id,
-      source = Source.Area,
+      source = GallerySource.Area,
     )
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }

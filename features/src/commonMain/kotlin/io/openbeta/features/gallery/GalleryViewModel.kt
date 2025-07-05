@@ -9,8 +9,10 @@ import androidx.paging.cachedIn
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.media.Image
+import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.navigation.Navigator
 import kotlinx.coroutines.launch
+import io.openbeta.features.imageviewer.Source as ImageViewerSource
 
 private const val IMAGE_PAGE_SIZE = 10
 
@@ -39,6 +41,16 @@ internal class GalleryViewModel(
   }
 
   fun onImageClick(index: Int) {
-    TODO("Update once the image viewer screen supports pagination")
+    val imageViewerScreen = ImageViewerScreen(
+      id = args.id,
+      source = args.source.toImageViewerSource(),
+      index = index,
+    )
+    viewModelScope.launch { navigator.navigate(imageViewerScreen) }
   }
+}
+
+private fun Source.toImageViewerSource() = when (this) {
+  Source.Area -> ImageViewerSource.Area
+  Source.Climb -> ImageViewerSource.Climb
 }

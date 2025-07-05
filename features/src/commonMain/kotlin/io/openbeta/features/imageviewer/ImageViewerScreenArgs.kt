@@ -1,6 +1,12 @@
 package io.openbeta.features.imageviewer
 
+enum class Source {
+  Area,
+  Climb,
+}
+
 internal data class ImageViewerScreenArgs(
-  val urls: List<String>,
+  val id: String,
+  val source: Source,
   val index: Int,
 )
