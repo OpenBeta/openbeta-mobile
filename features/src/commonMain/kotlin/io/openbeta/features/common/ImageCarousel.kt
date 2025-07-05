@@ -29,7 +29,7 @@ import io.openbeta.data.media.Image
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun Images(
+internal fun ImageCarousel(
   modifier: Modifier = Modifier,
   images: LazyPagingItems<Image>,
   shouldDisplayTags: Boolean,

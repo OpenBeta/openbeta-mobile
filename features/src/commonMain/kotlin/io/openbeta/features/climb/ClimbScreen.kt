@@ -57,7 +57,7 @@ import app.cash.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.climb.Type
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ErrorPlaceholder
-import io.openbeta.features.common.Images
+import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
 import io.openbeta.navigation.Screen
@@ -212,7 +212,7 @@ internal fun Content(
     )
   }
 
-  Images(
+  ImageCarousel(
     modifier = Modifier
       .fillMaxWidth()
       .height(250.dp)
