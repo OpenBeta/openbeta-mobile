@@ -32,6 +32,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ImagePlaceholder
+import io.openbeta.features.common.ImageRequestLogger
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
@@ -151,6 +152,7 @@ private fun Image(
     },
     model = ImageRequest.Builder(LocalPlatformContext.current)
       .data(url)
+      .listener(ImageRequestLogger(url))
       .size(requestedImageSize)
       .crossfade(CROSS_FADE_DURATION_MS)
       .build(),
