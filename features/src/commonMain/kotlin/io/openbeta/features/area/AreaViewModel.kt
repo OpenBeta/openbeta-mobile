@@ -40,7 +40,8 @@ import org.jetbrains.compose.resources.getString
 import io.openbeta.features.gallery.Source as GallerySource
 import io.openbeta.features.imageviewer.Source as ImageViewerSource
 
-private const val IMAGE_PAGE_SIZE = 2
+private const val IMAGE_PAGE_SIZE = 5
+private const val IMAGE_INITIAL_LOAD_SIZE = IMAGE_PAGE_SIZE * 2
 
 @Suppress("detekt:LongParameterList")
 internal class AreaViewModel(
@@ -66,6 +67,7 @@ internal class AreaViewModel(
 
   private val imagePagingConfig = PagingConfig(
     pageSize = IMAGE_PAGE_SIZE,
+    initialLoadSize = IMAGE_INITIAL_LOAD_SIZE,
   )
   val areaImageFlow = Pager(imagePagingConfig) {
     areaImagePagingSourceFactory.createPagingSource(areaId = args.id)

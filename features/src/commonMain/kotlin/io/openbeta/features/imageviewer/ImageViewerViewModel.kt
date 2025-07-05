@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val IMAGE_PAGE_SIZE = 2
+private const val IMAGE_PAGE_SIZE = 5
 
 internal class ImageViewerViewModel(
   private val args: ImageViewerScreenArgs,

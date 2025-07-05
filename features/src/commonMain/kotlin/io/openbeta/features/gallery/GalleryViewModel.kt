@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import io.openbeta.features.imageviewer.Source as ImageViewerSource
 
 private const val IMAGE_PAGE_SIZE = 10
+private const val IMAGE_INITIAL_LOAD_SIZE = IMAGE_PAGE_SIZE * 2
 
 internal class GalleryViewModel(
   private val args: GalleryScreenArgs,
@@ -25,6 +26,7 @@ internal class GalleryViewModel(
 
   private val imagePagingConfig = PagingConfig(
     pageSize = IMAGE_PAGE_SIZE,
+    initialLoadSize = IMAGE_INITIAL_LOAD_SIZE,
   )
   private val pagingSource: PagingSource<String, Image>
     get() = when (args.source) {
