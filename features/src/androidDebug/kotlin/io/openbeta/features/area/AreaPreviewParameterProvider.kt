@@ -13,12 +13,12 @@ private val metadata = Area.Metadata(
   createdAt = LocalDate(
     year = 2023,
     month = Month.DECEMBER,
-    dayOfMonth = 12,
+    day = 12,
   ),
   updatedAt = LocalDate(
     year = 2024,
     month = Month.JANUARY,
-    dayOfMonth = 1,
+    day = 1,
   ),
   isLeaf = false,
   leftRightIndex = null,

@@ -6,7 +6,7 @@ import io.openbeta.data.climb.Type
 import io.openbeta.data.location.Location
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.LocalDate
-import java.time.Month
+import kotlinx.datetime.Month
 
 internal val fakeClimbs = listOf(
   Climb(
@@ -16,12 +16,12 @@ internal val fakeClimbs = listOf(
       createdAt = LocalDate(
         year = 2023,
         month = Month.DECEMBER,
-        dayOfMonth = 12,
+        day = 12,
       ),
       updatedAt = LocalDate(
         year = 2024,
         month = Month.JANUARY,
-        dayOfMonth = 1,
+        day = 1,
       ),
     ),
     name = "The Totem Pole",
