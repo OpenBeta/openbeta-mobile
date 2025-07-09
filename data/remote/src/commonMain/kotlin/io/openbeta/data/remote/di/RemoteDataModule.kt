@@ -14,6 +14,7 @@ import io.openbeta.data.remote.area.AreaApolloDataSource
 import io.openbeta.data.remote.area.AreaImageApolloDataSource
 import io.openbeta.data.remote.area.AreaImageRemoteDataSource
 import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.data.remote.auth.ApolloAuthInterceptor
 import io.openbeta.data.remote.climb.ClimbApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageRemoteDataSource
@@ -61,8 +62,11 @@ val remoteDataModule = module {
       .chain(get<SqlNormalizedCacheFactory>())
   }
 
+  singleOf(::ApolloAuthInterceptor)
+
   single<ApolloClient> {
     ApolloClient.Builder()
+      .addHttpInterceptor(get<ApolloAuthInterceptor>())
       .normalizedCache(get<NormalizedCacheFactory>())
       .fetchPolicy(FetchPolicy.NetworkFirst)
       .writeToCacheAsynchronously(true)

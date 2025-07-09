@@ -38,6 +38,8 @@ kotlin {
       api(libs.koin.core)
 
       implementation(project(":data:auth"))
+      implementation(project(":data:auth:local"))
+      implementation(project(":data:auth:remote"))
       implementation(libs.apollo.api)
       implementation(libs.apollo.normalizedCache)
       implementation(libs.apollo.normalizedCacheSqlite)
