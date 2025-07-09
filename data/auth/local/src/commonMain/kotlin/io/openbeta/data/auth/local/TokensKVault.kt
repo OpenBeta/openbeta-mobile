@@ -3,7 +3,7 @@ package io.openbeta.data.auth.local
 import com.liftric.kvault.KVault
 
 private const val ACCESS_TOKEN_KEY = "access-token"
-private const val REFRESH_TOKEN_KEY = "access-token"
+private const val REFRESH_TOKEN_KEY = "refresh-token"
 
 /**
  * Implementation of [TokensDataSource] backed by the KVault library. This delegates to Keystore on Android and Keychain
