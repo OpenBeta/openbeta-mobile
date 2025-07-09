@@ -51,5 +51,6 @@ internal class DefaultTokenService(
   private suspend fun saveToken(token: Token) {
     tokensDataSource.setAccessToken(token.accessToken)
     tokensDataSource.setRefreshToken(token.refreshToken)
+    tokensDataSource.setIdToken(token.idToken)
   }
 }
