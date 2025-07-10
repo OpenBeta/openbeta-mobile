@@ -29,7 +29,7 @@ internal class ClimbImagePagingSource(
     return if (response.isSuccess) {
       val mediaConnection = (response as Result.Success).value.mediaConnection
       val hasNextPage = mediaConnection.pageInfo.hasNextPage
-      val cursor = mediaConnection.edges.last().cursor
+      val cursor = mediaConnection.edges.lastOrNull()?.cursor
 
       LoadResult.Page(
         data = mediaConnection.edges.mapNotNull {
