@@ -190,6 +190,7 @@ private fun ImageViewerScreenContent(
             .size(ORIGINAL)
             .crossfade(true)
             .build(),
+          onSuccess = { zoomEnabled = true },
           contentDescription = null,
           contentScale = ContentScale.FillWidth,
         )
