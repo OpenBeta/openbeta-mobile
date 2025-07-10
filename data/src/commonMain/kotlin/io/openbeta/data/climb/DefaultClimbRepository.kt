@@ -2,7 +2,8 @@ package io.openbeta.data.climb
 
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.util.common.result.map
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlin.coroutines.CoroutineContext
 
 internal class DefaultClimbRepository(
@@ -10,8 +11,7 @@ internal class DefaultClimbRepository(
   private val coroutineContext: CoroutineContext,
 ) : ClimbRepository {
 
-  override suspend fun getClimb(id: String) = withContext(coroutineContext) {
-    remoteDataSource.getClimb(id)
-      .map { it.climbFragment.toDomainModel() }
-  }
+  override fun getClimb(id: String) = remoteDataSource.getClimb(id)
+    .map { result -> result.map { it.climbFragment.toDomainModel() } }
+    .flowOn(coroutineContext)
 }

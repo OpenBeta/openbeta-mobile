@@ -1,8 +1,9 @@
 package io.openbeta.data.climb
 
 import io.openbeta.util.common.result.Result
+import kotlinx.coroutines.flow.Flow
 
 interface ClimbRepository {
 
-  suspend fun getClimb(id: String): Result<Climb>
+  fun getClimb(id: String): Flow<Result<Climb>>
 }

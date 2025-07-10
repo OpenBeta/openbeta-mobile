@@ -22,12 +22,15 @@ import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.date.toLong
 import io.openbeta.util.common.date.today
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
@@ -75,27 +78,26 @@ internal class ClimbViewModel(
   }
 
   private fun fetchClimb(climbId: String) = viewModelScope.launch {
-    val isBookmarked = bookmarkRepository.isClimbBookmarked(climbId)
-      .getOrDefault(false)
     climbRepository.getClimb(climbId)
-      .onSuccess { climb ->
-        onFetchClimbSuccess(
-          climb = climb,
-          isBookmarked = isBookmarked,
-        )
-      }
+      .onEach(::onFetchClimbResult)
+      .launchIn(viewModelScope)
+  }
+
+  private suspend fun onFetchClimbResult(result: Result<Climb>) {
+    result.onSuccess { onFetchClimbSuccess(it) }
       .onFailure(::onFetchClimbFailure)
   }
 
-  private fun onFetchClimbSuccess(
-    climb: Climb,
-    isBookmarked: Boolean,
-  ) = _viewState.update {
-    ClimbViewState.Content(
-      climb,
-      isBookmarked = isBookmarked,
-      userLoggedIn = userRepository.currentlyLoggedInUser.value != null,
-    )
+  private suspend fun onFetchClimbSuccess(climb: Climb) {
+    val isBookmarked = bookmarkRepository.isClimbBookmarked(climb.id)
+      .getOrDefault(false)
+    _viewState.update {
+      ClimbViewState.Content(
+        climb,
+        isBookmarked = isBookmarked,
+        userLoggedIn = userRepository.currentlyLoggedInUser.value != null,
+      )
+    }
   }
 
   private fun onFetchClimbFailure(error: Error) = _viewState.update {

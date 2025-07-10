@@ -2,8 +2,9 @@ package io.openbeta.data.remote.climb
 
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.util.common.result.Result
+import kotlinx.coroutines.flow.Flow
 
 interface ClimbRemoteDataSource {
 
-  suspend fun getClimb(id: String): Result<ClimbQuery.Climb>
+  fun getClimb(id: String): Flow<Result<ClimbQuery.Climb>>
 }
