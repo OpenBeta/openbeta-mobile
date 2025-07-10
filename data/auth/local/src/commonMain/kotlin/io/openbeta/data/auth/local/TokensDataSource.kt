@@ -16,6 +16,11 @@ interface TokensDataSource {
   suspend fun setRefreshToken(token: String)
 
   /**
+   * Writes [token] to encrypted storage as the current id token.
+   */
+  suspend fun setIdToken(token: String)
+
+  /**
    * @return the current access token or null if no token has been set.
    */
   suspend fun getAccessToken(): String?
@@ -24,6 +29,11 @@ interface TokensDataSource {
    * @return the current refresh token or null if no token has been set.
    */
   suspend fun getRefreshToken(): String?
+
+  /**
+   * @return the current id token or null if no token has been set.
+   */
+  suspend fun getIdToken(): String?
 
   /**
    * Clears the refresh and access tokens from storage.
