@@ -3,22 +3,23 @@ package io.openbeta
 import android.content.Intent
 import android.content.Intent.ACTION_MAIN
 import android.os.Bundle
-import android.view.Window
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color.Companion.Transparent
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.view.WindowCompat
+import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import dev.icerock.moko.permissions.PermissionsController
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.settings.Theme
+import io.openbeta.data.settings.Theme.Dark
+import io.openbeta.data.settings.Theme.Light
+import io.openbeta.data.settings.Theme.System
 import io.openbeta.deeplink.DeeplinkHandler
 import io.openbeta.deeplink.toDeeplink
 import io.openbeta.shared.App
 import io.openbeta.ui.common.systembar.SystemBarEvent
+import io.openbeta.ui.common.systembar.SystemBarEvent.SetDarkIcons
+import io.openbeta.ui.common.systembar.SystemBarEvent.SetIconColorForTheme
+import io.openbeta.ui.common.systembar.SystemBarEvent.SetLightIcons
 import io.openbeta.ui.common.systembar.SystemBarsController
 import io.openbeta.util.common.log.log
 import io.openbeta.util.configuration
@@ -40,10 +41,7 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     log.i { "onCreate" }
 
-    window.enableEdgeToEdge()
-    actionBar?.hide()
-
-    setSystemBarIconsColor(settingsRepository.theme.value)
+    configureSystemUi()
     observeSystemBarEvents()
 
     permissionsController.bind(this)
@@ -55,14 +53,20 @@ class MainActivity : ComponentActivity() {
     handleDeeplink(intent)
   }
 
+  private fun configureSystemUi() {
+    actionBar?.hide()
+    enableEdgeToEdge()
+    setSystemBarIconsColor(settingsRepository.theme.value)
+  }
+
   private fun observeSystemBarEvents() = systemBarsController.events
     .onEach(::onSystemBarEventReceived)
     .launchIn(lifecycleScope)
 
   private fun onSystemBarEventReceived(event: SystemBarEvent) = when (event) {
-    SystemBarEvent.SetDarkIcons -> setDarkSystemBarIcons()
-    SystemBarEvent.SetLightIcons -> setLightSystemBarIcons()
-    is SystemBarEvent.SetIconColorForTheme -> setSystemBarIconsColor(event.theme)
+    SetDarkIcons -> setDarkSystemBarIcons()
+    SetLightIcons -> setLightSystemBarIcons()
+    is SetIconColorForTheme -> setSystemBarIconsColor(event.theme)
   }
 
   override fun onNewIntent(intent: Intent) {
@@ -116,17 +120,10 @@ class MainActivity : ComponentActivity() {
     log.i { "onLowMemory" }
   }
 
-  private fun Window.enableEdgeToEdge() {
-    statusBarColor = Transparent.toArgb()
-    navigationBarColor = Transparent.toArgb()
-
-    WindowCompat.setDecorFitsSystemWindows(this, false)
-  }
-
   private fun setSystemBarIconsColor(theme: Theme) = when (theme) {
-    Theme.Light -> setDarkSystemBarIcons()
-    Theme.Dark -> setLightSystemBarIcons()
-    Theme.System -> if (configuration.isInDarkMode) setLightSystemBarIcons() else setDarkSystemBarIcons()
+    Light -> setDarkSystemBarIcons()
+    Dark -> setLightSystemBarIcons()
+    System -> if (configuration.isInDarkMode) setLightSystemBarIcons() else setDarkSystemBarIcons()
   }
 
   private fun setLightSystemBarIcons() = with(insetsController) {
@@ -142,10 +139,4 @@ class MainActivity : ComponentActivity() {
     isAppearanceLightStatusBars = true
     isAppearanceLightNavigationBars = true
   }
-}
-
-@Preview
-@Composable
-fun AppAndroidPreview() {
-  App()
 }
