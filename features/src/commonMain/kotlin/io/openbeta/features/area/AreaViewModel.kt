@@ -24,12 +24,15 @@ import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
@@ -77,23 +80,17 @@ internal class AreaViewModel(
     fetchArea(args.id)
   }
 
-  private fun fetchArea(areaId: String) = viewModelScope.launch {
-    val isBookmarked = bookmarkRepository.isAreaBookmarked(areaId)
-      .getOrDefault(false)
-    areaRepository.getArea(areaId)
-      .onSuccess { area ->
-        onFetchAreaSuccess(
-          area = area,
-          isBookmarked = isBookmarked,
-        )
-      }
-      .onFailure(::onFetchAreaFailure)
-  }
+  private fun fetchArea(areaId: String) = areaRepository.getArea(areaId)
+    .onEach(::onFetchAreaResult)
+    .launchIn(viewModelScope)
 
-  private suspend fun onFetchAreaSuccess(
-    area: Area,
-    isBookmarked: Boolean,
-  ) {
+  private suspend fun onFetchAreaResult(result: Result<Area>) = result
+    .onSuccess { onFetchAreaSuccess(it) }
+    .onFailure(::onFetchAreaFailure)
+
+  private suspend fun onFetchAreaSuccess(area: Area) {
+    val isBookmarked = bookmarkRepository.isAreaBookmarked(area.id)
+      .getOrDefault(false)
     _viewState.update {
       AreaViewState.Content(
         area = area,
@@ -116,17 +113,22 @@ internal class AreaViewModel(
       }
   }
 
-  private fun onFetchAreaFailure(error: Error) = _viewState.update {
-    if (error is Error.Network) {
-      AreaViewState.NetworkError(
-        name = it.name,
-        path = it.path,
-      )
-    } else {
-      AreaViewState.UnknownError(
-        name = it.name,
-        path = it.path,
-      )
+  private fun onFetchAreaFailure(error: Error) {
+    // If we already have successfully fetched an area once, just keep showing that instead of an error
+    if (viewState.value is AreaViewState.Content) return
+
+    _viewState.update {
+      if (error is Error.Network) {
+        AreaViewState.NetworkError(
+          name = it.name,
+          path = it.path,
+        )
+      } else {
+        AreaViewState.UnknownError(
+          name = it.name,
+          path = it.path,
+        )
+      }
     }
   }
 
