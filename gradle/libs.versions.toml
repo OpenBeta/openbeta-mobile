@@ -1,5 +1,5 @@
 [versions]
-agp = "8.11.0"
+agp = "8.11.1"
 firebaseBom = "33.15.0"
 kermitCrashlytics = "2.0.6"
 kvault = "1.12.0"
