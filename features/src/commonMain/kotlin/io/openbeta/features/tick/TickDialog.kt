@@ -264,7 +264,7 @@ private fun AttemptTypeField(
     label = { Text(stringResource(Res.string.tick_dialog_attempt_type_label)) },
     enabled = enabled,
     options = attemptTypes.map { stringResource(it.displayName) },
-    selectedIndex = selectedAttemptType?.ordinal,
+    selectedIndex = selectedAttemptType?.let { attemptTypes.indexOf(it) },
     onSelectedIndexChange = { actionHandler.onAttemptTypeChange(AttemptType.entries[it]) },
   )
 }
