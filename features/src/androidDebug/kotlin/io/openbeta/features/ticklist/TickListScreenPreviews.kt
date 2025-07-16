@@ -9,7 +9,8 @@ import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 @PreviewLightDark
 @Composable
@@ -22,6 +23,7 @@ private fun TickListScreenPreview(
 
 private class TickListPreviewParameterProvider : PreviewParameterProvider<TickListViewState> {
 
+  @OptIn(ExperimentalTime::class)
   override val values: Sequence<TickListViewState> = sequenceOf(
     TickListViewState.Loading,
     TickListViewState.Content(ticks = persistentListOf()),

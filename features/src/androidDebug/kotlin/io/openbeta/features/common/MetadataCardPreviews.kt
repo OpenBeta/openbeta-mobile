@@ -25,12 +25,12 @@ private fun MetadataCardPreview() = OpenBetaTheme {
       createdAt = LocalDate(
         year = 2023,
         month = Month.DECEMBER,
-        dayOfMonth = 12,
+        day = 12,
       ).monthYearFormat(),
       updatedAt = LocalDate(
         year = 2024,
         month = Month.JANUARY,
-        dayOfMonth = 1,
+        day = 1,
       ).monthYearFormat(),
       onLocationClick = { },
       firstAscent = "Joe Williams",
@@ -48,12 +48,12 @@ private fun MetadataCardPreviewNoLocation() = OpenBetaTheme {
       createdAt = LocalDate(
         year = 2023,
         month = Month.DECEMBER,
-        dayOfMonth = 12,
+        day = 12,
       ).monthYearFormat(),
       updatedAt = LocalDate(
         year = 2024,
         month = Month.JANUARY,
-        dayOfMonth = 1,
+        day = 1,
       ).monthYearFormat(),
       onLocationClick = { },
       firstAscent = "Joe Williams",
