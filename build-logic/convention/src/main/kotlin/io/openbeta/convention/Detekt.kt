@@ -18,7 +18,7 @@ internal fun Project.configureDetekt() {
       sarif.required.set(true)
       md.required.set(true)
     }
-    jvmTarget = JavaVersion.VERSION_17.toString()
+    jvmTarget = JavaVersion.VERSION_21.toString()
 
     exclude { element ->
       val path = element.file.path
