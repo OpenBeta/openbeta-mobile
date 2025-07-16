@@ -16,6 +16,7 @@ import io.github.koalaplot.core.bar.DefaultVerticalBar
 import io.github.koalaplot.core.bar.DefaultVerticalBarPlotEntry
 import io.github.koalaplot.core.bar.DefaultVerticalBarPosition
 import io.github.koalaplot.core.bar.VerticalBarPlot
+import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.IntLinearAxisModel
@@ -41,8 +42,6 @@ internal fun GradeGraph(
   val yAxisModel = remember(gradeToCountMap) {
     IntLinearAxisModel(
       range = 0..(gradeToCountMap.values.maxOrNull() ?: 0),
-      allowPanning = false,
-      allowZooming = false,
     )
   }
   val xAxisStyle = rememberAxisStyle(
@@ -58,6 +57,16 @@ internal fun GradeGraph(
     minorTickSize = 0.dp,
     lineWidth = 0.dp,
   )
+  val gestureConfig = remember {
+    GestureConfig(
+      panXEnabled = false,
+      panYEnabled = false,
+      panXConsumptionEnabled = false,
+      panYConsumptionEnabled = false,
+      zoomXEnabled = false,
+      zoomYEnabled = false,
+    )
+  }
   val graphEntries = remember(gradeToCountMap) { gradeToCountMap.toGraphEntries() }
 
   XYGraph(
@@ -84,6 +93,7 @@ internal fun GradeGraph(
     horizontalMinorGridLineStyle = null,
     verticalMajorGridLineStyle = null,
     verticalMinorGridLineStyle = null,
+    gestureConfig = gestureConfig,
   ) {
     VerticalBarPlot(
       data = graphEntries,
