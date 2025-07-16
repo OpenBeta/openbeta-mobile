@@ -28,6 +28,7 @@ import dev.sargunv.maplibrecompose.compose.layer.CircleLayer
 import dev.sargunv.maplibrecompose.compose.layer.SymbolLayer
 import dev.sargunv.maplibrecompose.compose.source.rememberGeoJsonSource
 import dev.sargunv.maplibrecompose.compose.source.rememberVectorSource
+import dev.sargunv.maplibrecompose.core.BaseStyle
 import dev.sargunv.maplibrecompose.core.MapOptions
 import dev.sargunv.maplibrecompose.core.OrnamentOptions.Companion.AllDisabled
 import dev.sargunv.maplibrecompose.core.source.GeoJsonData.Features
@@ -73,10 +74,8 @@ private val STYLE_URL_DARK = "https://api.maptiler.com/maps/c3a43774-ad98-490c-9
 private val STYLE_URL_SATELLITE = "https://api.maptiler.com/maps/38310582-6b9c-499e-950d-87ec78e4d7b6/style.json" +
   "?key=${BuildKonfig.MAP_TILER_KEY}"
 
-private const val CRAGS_SOURCE_ID = "crags-source"
 private const val CRAG_LAYER_ID = "crags"
 private const val SELECTED_CRAG_LAYER_ID = "selected-crag"
-private const val SELECTED_CRAG_SOURCE_ID = "selected-crag"
 
 // The bare minimum accuracy we attempt to display is if we can determine location within 100 meters.
 private const val ACCURACY_THRESHOLD = 100
@@ -124,7 +123,7 @@ internal fun CragMap(
   )
   MaplibreMap(
     modifier = Modifier.fillMaxSize(),
-    styleUri = styleUrl,
+    baseStyle = BaseStyle.Uri(styleUrl),
     zoomRange = 3.0f..20.0f,
     cameraState = cameraState,
     options = MapOptions(
@@ -133,17 +132,14 @@ internal fun CragMap(
   ) {
     var selectedFeature: Feature? by remember { mutableStateOf(null) }
 
-    val cragVectorSource = rememberVectorSource(
-      id = CRAGS_SOURCE_ID,
-      uri = Res.getUri("files/crag-tileset.json"),
-    )
+    val cragVectorSource = rememberVectorSource(Res.getUri("files/crag-tileset.json"))
 
     SymbolLayer(
       id = CRAG_LAYER_ID,
       source = cragVectorSource,
       sourceLayer = CRAG_LAYER_ID,
-      filter = feature.get("id").asString().neq(const(selectedFeature?.id ?: "")),
-      textField = feature.get("name").asString(),
+      filter = feature["id"].asString().neq(const(selectedFeature?.id ?: "")),
+      textField = feature["name"].asString(),
       textAllowOverlap = const(false),
       textIgnorePlacement = const(false),
       textAnchor = const(SymbolAnchor.Top),
@@ -180,7 +176,6 @@ internal fun CragMap(
     )
 
     val selectedCragSource = rememberGeoJsonSource(
-      id = SELECTED_CRAG_SOURCE_ID,
       data = Features(geoJson = selectedFeature ?: FeatureCollection()),
       options = GeoJsonOptions(
         minZoom = 0,
@@ -191,7 +186,7 @@ internal fun CragMap(
     SymbolLayer(
       id = SELECTED_CRAG_LAYER_ID,
       source = selectedCragSource,
-      textField = feature.get("name").asString(),
+      textField = feature["name"].asString(),
       textAllowOverlap = const(true),
       textIgnorePlacement = const(false),
       textAnchor = const(SymbolAnchor.Top),
@@ -216,7 +211,6 @@ internal fun CragMap(
 
     if (displayCurrentLocation && deviceLocation != null) {
       val locationSource = rememberGeoJsonSource(
-        id = "location",
         data = Features(
           geoJson = Point(
             coordinates = Position(
