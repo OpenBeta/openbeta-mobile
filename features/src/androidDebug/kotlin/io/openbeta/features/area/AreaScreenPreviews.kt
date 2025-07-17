@@ -3,22 +3,29 @@ package io.openbeta.features.area
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.paging.PagingData
 import app.cash.paging.compose.collectAsLazyPagingItems
+import io.openbeta.data.area.Area
 import io.openbeta.data.media.Image
 import io.openbeta.ui.common.theme.OpenBetaTheme
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
 
 @PreviewLightDark
 @Composable
 private fun LoadingPreview() = OpenBetaTheme {
-  val area = fakeAreas[0]
-
   Surface {
     AreaScreenScaffold(
       scrollable = false,
-      path = area.path,
-      name = area.name,
+      name = "Lower Devil's Canyon",
+      path = persistentListOf(
+        "USA",
+        "Arizona",
+        "Central Arizona",
+        "Queen Creek Canyon",
+        "Lower Devil's Canyon",
+      ),
     ) {
       Loading()
     }
@@ -27,8 +34,9 @@ private fun LoadingPreview() = OpenBetaTheme {
 
 @PreviewLightDark
 @Composable
-private fun AreaWithChildrenPreview() = OpenBetaTheme {
-  val area = fakeAreas[0]
+private fun AreaScreenPreview(
+  @PreviewParameter(AreaPreviewParameterProvider::class) area: Area,
+) = OpenBetaTheme {
   val images = MutableStateFlow(PagingData.empty<Image>())
     .collectAsLazyPagingItems()
   Surface {
@@ -50,59 +58,18 @@ private fun AreaWithChildrenPreview() = OpenBetaTheme {
 
 @PreviewLightDark
 @Composable
-private fun AreaWithClimbsPreview() = OpenBetaTheme {
-  Surface {
-    val area = fakeAreas[1]
-    val images = MutableStateFlow(PagingData.empty<Image>())
-      .collectAsLazyPagingItems()
-    AreaScreenScaffold(
-      scrollable = true,
-      path = area.path,
-      name = area.name,
-    ) {
-      Content(
-        viewState = AreaViewState.Content(
-          area = area,
-          isBookmarked = false,
-        ),
-        images = images,
-      )
-    }
-  }
-}
-
-@PreviewLightDark
-@Composable
-private fun EmptyAreaPreview() = OpenBetaTheme {
-  Surface {
-    val area = fakeAreas[2]
-    val images = MutableStateFlow(PagingData.empty<Image>())
-      .collectAsLazyPagingItems()
-    AreaScreenScaffold(
-      scrollable = true,
-      path = area.path,
-      name = area.name,
-    ) {
-      Content(
-        viewState = AreaViewState.Content(
-          area = area,
-          isBookmarked = false,
-        ),
-        images = images,
-      )
-    }
-  }
-}
-
-@PreviewLightDark
-@Composable
 private fun NetworkErrorPreview() = OpenBetaTheme {
   Surface {
-    val area = fakeAreas[2]
     AreaScreenScaffold(
       scrollable = false,
-      path = area.path,
-      name = area.name,
+      name = "Lower Devil's Canyon",
+      path = persistentListOf(
+        "USA",
+        "Arizona",
+        "Central Arizona",
+        "Queen Creek Canyon",
+        "Lower Devil's Canyon",
+      ),
     ) {
       NetworkError()
     }
@@ -113,11 +80,16 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
 @Composable
 private fun UnknownErrorPreview() = OpenBetaTheme {
   Surface {
-    val area = fakeAreas[2]
     AreaScreenScaffold(
       scrollable = false,
-      path = area.path,
-      name = area.name,
+      name = "Lower Devil's Canyon",
+      path = persistentListOf(
+        "USA",
+        "Arizona",
+        "Central Arizona",
+        "Queen Creek Canyon",
+        "Lower Devil's Canyon",
+      ),
     ) {
       UnknownError()
     }

@@ -3,17 +3,19 @@ package io.openbeta.features.climb
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.paging.PagingData
 import app.cash.paging.compose.collectAsLazyPagingItems
+import io.openbeta.data.climb.Climb
 import io.openbeta.data.media.Image
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
 @PreviewLightDark
 @Composable
-private fun LoadingPreview() = OpenBetaTheme {
-  val climb = fakeClimbs[0]
-
+private fun LoadingPreview(
+  @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
+) = OpenBetaTheme {
   Surface {
     ClimbScreenScaffold(
       scrollable = false,
@@ -27,8 +29,9 @@ private fun LoadingPreview() = OpenBetaTheme {
 
 @PreviewLightDark
 @Composable
-private fun ClimbScreenPreview() = OpenBetaTheme {
-  val climb = fakeClimbs[0]
+private fun ClimbScreenPreview(
+  @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
+) = OpenBetaTheme {
   val images = MutableStateFlow(PagingData.empty<Image>())
     .collectAsLazyPagingItems()
 
@@ -40,7 +43,7 @@ private fun ClimbScreenPreview() = OpenBetaTheme {
     ) {
       Content(
         viewState = ClimbViewState.Content(
-          climb = fakeClimbs[0],
+          climb = climb,
           isBookmarked = false,
           userLoggedIn = true,
         ),

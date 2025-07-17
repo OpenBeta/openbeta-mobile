@@ -63,7 +63,6 @@ import io.openbeta.location.DeviceLocation
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import openbeta.features.generated.resources.Res
-import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.seconds
 
@@ -80,8 +79,6 @@ private const val SELECTED_CRAG_LAYER_ID = "selected-crag"
 // The bare minimum accuracy we attempt to display is if we can determine location within 100 meters.
 private const val ACCURACY_THRESHOLD = 100
 
-@Suppress("detekt:UnusedParameter")
-@OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun CragMap(
   modifier: Modifier,

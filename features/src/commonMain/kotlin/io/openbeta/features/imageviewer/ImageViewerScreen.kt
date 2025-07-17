@@ -90,7 +90,6 @@ data class ImageViewerScreen(
   }
 }
 
-@Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 private fun ImageViewerScreenScaffold(
   viewState: ImageViewerViewState,

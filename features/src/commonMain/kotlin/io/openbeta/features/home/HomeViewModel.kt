@@ -72,7 +72,6 @@ const val SEARCH_EXPANDED_KEY = "search-expanded"
 
 private const val SEARCH_DEBOUNCE_MS = 200L
 
-@OptIn(FlowPreview::class)
 @Suppress("detekt:LongParameterList")
 internal class HomeViewModel(
   val savedStateHandle: SavedStateHandle,
@@ -162,6 +161,7 @@ internal class HomeViewModel(
     it.copy(theme = theme)
   }
 
+  @OptIn(FlowPreview::class)
   private fun observeSearchQuery() = snapshotFlow { searchQuery.text }
     .debounce(SEARCH_DEBOUNCE_MS)
     .map { it.toString() }
