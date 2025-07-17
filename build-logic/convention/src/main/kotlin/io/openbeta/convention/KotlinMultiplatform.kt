@@ -6,6 +6,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 internal fun Project.configureKotlinMultiplatform() {
   kotlin {
+    compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
+
     jvmToolchain(17)
 
     androidTarget()
