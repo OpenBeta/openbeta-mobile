@@ -8,7 +8,7 @@ internal fun Project.configureKotlinMultiplatform() {
   kotlin {
     compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
 
-    jvmToolchain(17)
+    jvmToolchain(21)
 
     androidTarget()
     iosArm64()
