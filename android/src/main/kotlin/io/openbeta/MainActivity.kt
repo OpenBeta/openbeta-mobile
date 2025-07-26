@@ -8,6 +8,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import dev.icerock.moko.permissions.PermissionsController
+import io.github.vinceglb.filekit.FileKit
+import io.github.vinceglb.filekit.dialogs.init
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.settings.Theme
 import io.openbeta.data.settings.Theme.Dark
@@ -44,7 +46,8 @@ class MainActivity : ComponentActivity() {
     configureSystemUi()
     observeSystemBarEvents()
 
-    permissionsController.bind(this)
+    setUpPermissionsController()
+    setUpFileKit()
 
     setContent {
       App()
@@ -68,6 +71,10 @@ class MainActivity : ComponentActivity() {
     SetLightIcons -> setLightSystemBarIcons()
     is SetIconColorForTheme -> setSystemBarIconsColor(event.theme)
   }
+
+  private fun setUpPermissionsController() = permissionsController.bind(this)
+
+  private fun setUpFileKit() = FileKit.init(this)
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)

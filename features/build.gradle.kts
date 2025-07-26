@@ -36,6 +36,7 @@ kotlin {
     commonMain.dependencies {
       api(project(":data"))
       api(project(":location"))
+      api(project(":file"))
       api(project(":navigation"))
       api(project(":ui-common"))
       api(project(":util:common"))
