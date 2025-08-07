@@ -97,6 +97,8 @@
   <string name="crag_map_view_area_button_label">View area</string>
   <string name="crag_map_more_climbs_available_message">And %1$d more climbs...</string>
 
+  <string name="edit_area_description_dialog_title">Edit Description</string>
+
   <string name="logbook_screen_title">Log book</string>
   <string name="logbook_screen_empty_ticks_header">No ticks found</string>
   <string name="logbook_screen_empty_ticks_message">It looks like you haven't ticked any climbs yet! Any climbs you tick will show up here. You can import your ticks from Mountain Project at</string>

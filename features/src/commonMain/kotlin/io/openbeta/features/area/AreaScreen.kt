@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
@@ -335,6 +336,7 @@ internal fun Content(
         end = 16.dp,
       ),
     text = area.description,
+    canEdit = viewState.canEdit,
   )
 
   if (area.organizations.isNotEmpty()) {
@@ -419,10 +421,30 @@ private fun Path(
 private fun Description(
   modifier: Modifier = Modifier,
   text: String,
+  canEdit: Boolean,
 ) = Column(
   modifier = modifier,
 ) {
-  DescriptionHeader()
+  val actionHandler = LocalActionHandler.current
+
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    DescriptionHeader()
+
+    if (canEdit) {
+      IconButton(
+        onClick = { actionHandler.onEditDescriptionClick() },
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Edit,
+          contentDescription = null,
+        )
+      }
+    }
+  }
 
   if (text.isNotBlank()) {
     MarkdownView(text)

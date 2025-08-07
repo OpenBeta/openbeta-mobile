@@ -11,6 +11,8 @@ import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.media.Image
+import io.openbeta.data.user.UserRepository
+import io.openbeta.features.area.edit.EditAreaDescriptionDialog
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
@@ -52,6 +54,7 @@ internal class AreaViewModel(
   private val areaRepository: AreaRepository,
   private val bookmarkRepository: BookmarkRepository,
   private val climbFilterRepository: ClimbFilterRepository,
+  private val userRepository: UserRepository,
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
   private val navigator: Navigator,
@@ -91,10 +94,12 @@ internal class AreaViewModel(
   private suspend fun onFetchAreaSuccess(area: Area) {
     val isBookmarked = bookmarkRepository.isAreaBookmarked(area.id)
       .getOrDefault(false)
+    val canEdit = userRepository.currentlyLoggedInUser.value != null
     _viewState.update {
       AreaViewState.Content(
         area = area,
         isBookmarked = isBookmarked,
+        canEdit = canEdit,
       )
     }
     observeClimbFilters()
@@ -322,6 +327,14 @@ internal class AreaViewModel(
       )
     }
     viewModelScope.launch { navigator.navigate(screen) }
+  }
+
+  override fun onEditDescriptionClick() {
+    val editAreaDescriptionDialog = EditAreaDescriptionDialog(
+      id = args.id,
+      description = (viewState.value as AreaViewState.Content).area.description,
+    )
+    viewModelScope.launch { navigator.navigate(editAreaDescriptionDialog) }
   }
 
   override fun onRetryClick() {
