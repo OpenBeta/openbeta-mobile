@@ -37,22 +37,6 @@ fragment areaFragment on Area {
     }
   }
   totalClimbs
-  climbs {
-    uuid
-    name
-    grades {
-      ...gradesFragment
-    }
-    type {
-      ...typeFragment
-    }
-    pitches {
-      id
-    }
-    metadata {
-      leftRightIndex
-    }
-  }
   media {
     ...mediaFragment
   }
@@ -65,5 +49,13 @@ fragment areaFragment on Area {
     }
     displayName
     orgId
+  }
+  children {
+    uuid
+    areaName
+    totalClimbs
+    children {
+      uuid
+    }
   }
 }

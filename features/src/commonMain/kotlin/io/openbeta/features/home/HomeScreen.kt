@@ -39,6 +39,8 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetScaffoldState
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -131,6 +133,7 @@ class HomeScreen : Screen {
     val systemBarsController = koinInject<SystemBarsController>()
 
     val searchExpanded by viewModel.searchExpanded.collectAsStateWithLifecycle()
+    val isOffline by viewModel.isOffline.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
@@ -183,6 +186,7 @@ class HomeScreen : Screen {
       HomeScreenContent(
         navDrawerState = navDrawerState,
         bottomSheetScaffoldState = bottomSheetScaffoldState,
+        isOffline = isOffline,
         loading = loading,
         searchQuery = viewModel.searchQuery,
         searchExpanded = searchExpanded,
@@ -199,6 +203,7 @@ class HomeScreen : Screen {
 internal fun HomeScreenContent(
   navDrawerState: DrawerState,
   bottomSheetScaffoldState: BottomSheetScaffoldState,
+  isOffline: Boolean,
   loading: Boolean,
   searchQuery: TextFieldState,
   searchExpanded: Boolean,
@@ -259,11 +264,13 @@ internal fun HomeScreenContent(
           when (viewState) {
             is HomeViewState.ShowingHistory -> SearchHistoryList(
               modifier = Modifier.fillMaxSize(),
+              isOffline = isOffline,
               history = viewState.searchHistory,
             )
 
             is HomeViewState.ShowingResults -> ShowingResults(
               modifier = Modifier.fillMaxSize(),
+              isOffline = isOffline,
               viewState = viewState,
             )
 
@@ -438,6 +445,7 @@ private fun ClearButton() {
 @Composable
 private fun ShowingResults(
   modifier: Modifier,
+  isOffline: Boolean,
   viewState: HomeViewState.ShowingResults,
 ) = Box {
   if (viewState.hasNoResults || viewState.allResultsFiltered) {
@@ -445,13 +453,15 @@ private fun ShowingResults(
   }
   SearchResultsList(
     modifier = modifier,
+    isOffline = isOffline,
     viewState = viewState,
   )
 }
 
 @Composable
 private fun SearchResultsList(
-  modifier: Modifier,
+  modifier: Modifier = Modifier,
+  isOffline: Boolean,
   viewState: HomeViewState.ShowingResults,
 ) = LazyColumn(modifier = modifier) {
   item(key = "filters") {
@@ -459,6 +469,13 @@ private fun SearchResultsList(
       areaFilterSelected = viewState.areaFilterSelected,
       climbFilterSelected = viewState.climbFilterSelected,
     )
+  }
+  if (isOffline) {
+    item("offline-card") {
+      OfflineCard(
+        modifier = Modifier.animateItem(),
+      )
+    }
   }
   if (viewState.climbSearchResults.isNotEmpty() && viewState.allFiltersSelected) {
     item(key = "search-header") { ClimbSearchResultsHeader(modifier = Modifier.animateItem()) }
@@ -510,11 +527,45 @@ private fun SearchResultsList(
 }
 
 @Composable
+private fun OfflineCard(
+  modifier: Modifier = Modifier,
+) = Card(
+  modifier = modifier.fillMaxWidth()
+    .wrapContentHeight()
+    .padding(
+      start = 16.dp,
+      end = 16.dp,
+    ),
+  colors = CardDefaults.cardColors(
+    containerColor = MaterialTheme.colorScheme.errorContainer,
+  ),
+) {
+  Text(
+    modifier = Modifier.padding(8.dp),
+    text = "No internet connection. Only downloaded areas will be displayed.",
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onErrorContainer,
+  )
+}
+
+@Composable
 private fun SearchHistoryList(
   modifier: Modifier,
+  isOffline: Boolean,
   history: List<String>,
 ) = LazyColumn(modifier = modifier) {
-  items(history) {
+  if (isOffline) {
+    item("offline-card") {
+      OfflineCard(
+        modifier = Modifier.padding(top = 16.dp)
+          .animateItem(),
+      )
+    }
+  }
+  items(
+    items = history,
+    key = { it },
+  ) {
     SearchHistoryEntry(text = it)
   }
   item("nav-bar-padding") {

@@ -20,7 +20,6 @@ internal class AreaApolloDataSource(
 
     val query = AreaQuery(Optional.present(id))
     val response = apolloClient.query(query)
-      .memoryCacheOnly(true)
       .execute()
       .dataAssertNoErrors
 
@@ -41,8 +40,11 @@ internal class AreaApolloDataSource(
     Result.failure(Error.HttpError.NotFoundError)
   }
 
-  override suspend fun downloadArea(ancestors: List<String>) = try {
-    log.i { "Downloading area with ancestors: $ancestors" }
+  override suspend fun downloadArea(
+    id: String,
+    ancestors: List<String>,
+  ) = try {
+    log.i { "Downloading area with id: $id" }
 
     val query = BulkAreaQuery(ancestors)
     val response = apolloClient.query(query)
@@ -51,21 +53,21 @@ internal class AreaApolloDataSource(
       .dataAssertNoErrors
 
     val areas = response.bulkAreas?.filterNotNull()
-    require(!areas.isNullOrEmpty()) { "No area found with ancestors $ancestors" }
+    require(!areas.isNullOrEmpty()) { "No area found with id: $id" }
 
-    log.i { "Successfully downloaded area with ancestors: $ancestors" }
+    log.i { "Successfully downloaded area with id: $id" }
 
-    Result.success(Unit)
+    Result.success(areas.first { it.areaFragment.uuid == id })
   } catch (e: ApolloNetworkException) {
-    log.e(e) { "Error downloading area with ancestors $ancestors" }
+    log.e(e) { "Error downloading area with id: $id" }
 
     Result.failure(Error.Network)
   } catch (e: ApolloException) {
-    log.e(e) { "Error downloading area with ancestors $ancestors" }
+    log.e(e) { "Error downloading area with id: $id" }
 
     Result.failure(Error.HttpError.UnknownError)
   } catch (e: IllegalArgumentException) {
-    log.e(e) { "Error downloading area with ancestors $ancestors" }
+    log.e(e) { "Error downloading area with id: $id" }
 
     Result.failure(Error.HttpError.NotFoundError)
   }

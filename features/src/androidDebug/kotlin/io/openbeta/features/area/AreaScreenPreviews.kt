@@ -34,6 +34,7 @@ private fun AreaWithChildrenPreview() = OpenBetaTheme {
       Content(
         viewState = AreaViewState.Content(
           area = area,
+          isDownloaded = false,
           isBookmarked = false,
         ),
       )
@@ -54,6 +55,7 @@ private fun AreaWithClimbsPreview() = OpenBetaTheme {
       Content(
         viewState = AreaViewState.Content(
           area = area,
+          isDownloaded = false,
           isBookmarked = false,
         ),
       )
@@ -74,6 +76,7 @@ private fun EmptyAreaPreview() = OpenBetaTheme {
       Content(
         viewState = AreaViewState.Content(
           area = area,
+          isDownloaded = false,
           isBookmarked = false,
         ),
       )

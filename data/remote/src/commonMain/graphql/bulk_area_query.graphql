@@ -1,5 +1,8 @@
 query BulkAreaQuery($ancestors: [String!]!) {
   bulkAreas(ancestors: $ancestors) {
     ...areaFragment
+    climbs {
+      ...climbFragment
+    }
   }
 }

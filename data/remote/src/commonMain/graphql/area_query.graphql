@@ -1,12 +1,18 @@
 query AreaQuery($uuid: ID) {
   area(uuid: $uuid) {
     ...areaFragment
-    children {
+
+    climbs {
       uuid
-      areaName
-      totalClimbs
-      children {
-        uuid
+      name
+      grades {
+        ...gradesFragment
+      }
+      type {
+        ...typeFragment
+      }
+      pitches {
+        id
       }
       metadata {
         leftRightIndex

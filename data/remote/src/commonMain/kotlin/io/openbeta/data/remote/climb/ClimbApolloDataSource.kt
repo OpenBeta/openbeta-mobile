@@ -19,7 +19,6 @@ internal class ClimbApolloDataSource(
 
     val query = ClimbQuery(Optional.present(id))
     val response = apolloClient.query(query)
-      .memoryCacheOnly(true)
       .execute()
       .dataAssertNoErrors
 

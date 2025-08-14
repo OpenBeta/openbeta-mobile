@@ -39,6 +39,8 @@ import io.openbeta.features.signin.SignInScreen
 import io.openbeta.location.DeviceLocation
 import io.openbeta.location.LocationService
 import io.openbeta.navigation.Navigator
+import io.openbeta.network.NetworkMonitor
+import io.openbeta.network.NetworkState
 import io.openbeta.ui.common.appstore.AppStoreLauncher
 import io.openbeta.ui.common.email.EmailLauncher
 import io.openbeta.ui.common.permissions.PermissionsService
@@ -92,6 +94,7 @@ internal class HomeViewModel(
   private val emailLauncher: EmailLauncher,
   private val locationService: LocationService,
   private val imageRepository: ImageRepository,
+  private val networkMonitor: NetworkMonitor,
   versionProvider: VersionProvider,
 ) : ViewModel(), HomeActionHandler {
 
@@ -105,6 +108,9 @@ internal class HomeViewModel(
   val searchQuery = TextFieldState()
 
   val searchExpanded = savedStateHandle.getStateFlow(SEARCH_EXPANDED_KEY, false)
+
+  private val _isOffline = MutableStateFlow(networkMonitor.networkState.value != NetworkState.CONNECTED)
+  val isOffline = _isOffline.asStateFlow()
 
   private val _loading = MutableStateFlow(false)
   val loading = _loading.asStateFlow()
@@ -145,6 +151,7 @@ internal class HomeViewModel(
 
     requestLocationPermission()
 
+    observeNetworkStatus()
     observeTheme()
     observeSearchQuery()
     observeCurrentUser()
@@ -162,6 +169,16 @@ internal class HomeViewModel(
    */
   private fun clearImageCache() = viewModelScope.launch {
     imageRepository.deleteAllImages()
+  }
+
+  private fun observeNetworkStatus() {
+    networkMonitor.networkState
+      .onEach(::onNetworkStateChange)
+      .launchIn(viewModelScope)
+  }
+
+  private fun onNetworkStateChange(networkState: NetworkState) {
+    _isOffline.update { networkState != NetworkState.CONNECTED }
   }
 
   private fun observeTheme() {

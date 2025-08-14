@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Tune
@@ -35,6 +37,9 @@ import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -62,6 +67,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Type
@@ -96,6 +102,8 @@ import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.common_bookmark_button_label
 import openbeta.features.generated.resources.common_bookmarked_button_label
 import openbeta.features.generated.resources.common_download_button_label
+import openbeta.features.generated.resources.common_downloaded_button_label
+import openbeta.features.generated.resources.common_downloading_button_label
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.common_share_button_label
@@ -154,8 +162,8 @@ internal fun AreaScreenScaffold(
     state = topAppBarState,
     canScroll = {
       topAppBarState.collapsedFraction > 0 ||
-        contentScrollState.canScrollBackward ||
-        contentScrollState.canScrollForward
+          contentScrollState.canScrollBackward ||
+          contentScrollState.canScrollForward
     },
   )
 
@@ -188,6 +196,25 @@ internal fun AreaScreenScaffold(
 
       content()
     }
+
+//    BasicAlertDialog(
+//      onDismissRequest = { },
+//      properties = DialogProperties(),
+//    ) {
+//      Text("Remove area from downloads?")
+//      Row {
+//        Button(
+//          onClick = {},
+//        ) {
+//          Text("Confirm")
+//        }
+//        Button(
+//          onClick = {},
+//        ) {
+//          Text("Confirm")
+//        }
+//      }
+//    }
   }
 }
 
@@ -260,6 +287,8 @@ internal fun Content(
 
   ButtonRow(
     modifier = Modifier.wrapContentSize(),
+    isDownloadInProgress = viewState.isDownloadInProgress,
+    isDownloaded = viewState.isDownloaded,
     isBookmarked = viewState.isBookmarked,
   )
 
@@ -475,6 +504,8 @@ private fun Organizations(
 private fun ButtonRow(
   modifier: Modifier = Modifier,
   isBookmarked: Boolean,
+  isDownloadInProgress: Boolean,
+  isDownloaded: Boolean,
 ) {
   val actionHandler = LocalActionHandler.current
   LazyRow(
@@ -486,6 +517,13 @@ private fun ButtonRow(
     ),
     horizontalArrangement = spacedBy(8.dp),
   ) {
+    item {
+      DownloadButton(
+        isDownloadInProgress = isDownloadInProgress,
+        isDownloaded = isDownloaded,
+        onClick = { actionHandler.onDownloadClick() },
+      )
+    }
     item {
       ViewOnMapButton(
         onClick = { actionHandler.onViewOnMapClick() },
@@ -552,17 +590,54 @@ private fun BookmarkButton(
   },
 )
 
-@Suppress("detekt:UnusedPrivateMember")
 @Composable
-private fun DownloadButton(onClick: () -> Unit) = AssistChip(
+private fun DownloadButton(
+  isDownloadInProgress: Boolean,
+  isDownloaded: Boolean,
+  onClick: () -> Unit,
+) = AssistChip(
+  modifier = Modifier.animateContentSize(),
   onClick = { onClick() },
   leadingIcon = {
-    Icon(
-      imageVector = Icons.Default.Download,
-      contentDescription = null,
-    )
+    AnimatedVisibility(
+      visible = isDownloadInProgress,
+      exit = fadeOut(),
+      enter = fadeIn(),
+    ) {
+      CircularProgressIndicator(
+        strokeWidth = 2.dp,
+        modifier = Modifier.size(ButtonDefaults.IconSize),
+      )
+    }
+    AnimatedVisibility(
+      visible = !isDownloadInProgress && isDownloaded,
+      enter = fadeIn(),
+      exit = fadeOut(),
+    ) {
+      Icon(
+        imageVector = Icons.Default.DownloadDone,
+        contentDescription = null,
+      )
+    }
+    AnimatedVisibility(
+      visible = !isDownloadInProgress && !isDownloaded,
+      exit = fadeOut(),
+      enter = fadeIn(),
+    ) {
+      Icon(
+        imageVector = Icons.Default.Download,
+        contentDescription = null,
+      )
+    }
   },
-  label = { Text(stringResource(Res.string.common_download_button_label)) },
+  label = {
+    val label = when {
+      isDownloadInProgress -> Res.string.common_downloading_button_label
+      isDownloaded -> Res.string.common_downloaded_button_label
+      else -> Res.string.common_download_button_label
+    }
+    Text(stringResource(label))
+  },
 )
 
 @Composable

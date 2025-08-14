@@ -37,6 +37,7 @@ kotlin {
       api(project(":data"))
       api(project(":location"))
       api(project(":navigation"))
+      api(project(":network"))
       api(project(":ui-common"))
       api(project(":util:common"))
       api(project(":util:markdown"))

@@ -69,28 +69,24 @@ internal val fakeAreas = listOf(
         name = "Totem-Proto Area",
         totalClimbs = 20,
         numberOfChildren = 0,
-        leftRightIndex = null,
       ),
       Area.Child(
         id = "2",
         name = "Road Area",
         totalClimbs = 13,
         numberOfChildren = 0,
-        leftRightIndex = null,
       ),
       Area.Child(
         id = "3",
         name = "Refuge, The",
         totalClimbs = 120,
         numberOfChildren = 9,
-        leftRightIndex = null,
       ),
       Area.Child(
         id = "4",
         name = "Lion's Den",
         totalClimbs = 2,
         numberOfChildren = 0,
-        leftRightIndex = null,
       ),
     ),
     organizations = persistentListOf(

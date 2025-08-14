@@ -19,6 +19,12 @@ internal interface AreaScreenActionHandler {
 
   fun onDownloadClick() = Unit
 
+  fun onDismissRemoveDownloadDialog() = Unit
+
+  fun onRemoveDownloadConfirmClick() = Unit
+
+  fun onRemoveDownloadCancelClick() = Unit
+
   fun onShareClick() = Unit
 
   fun onOrganizationClick(organization: Area.Organization) = Unit

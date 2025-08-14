@@ -21,7 +21,9 @@ internal sealed interface AreaViewState {
     val area: Area,
     // Climbs remaining after filtering
     val filteredClimbIds: ImmutableList<String> = area.climbs.map { it.id }.toPersistentList(),
+    val isDownloadInProgress: Boolean = false,
     val isBookmarked: Boolean,
+    val isDownloaded: Boolean,
     override val name: String = area.name,
     override val path: ImmutableList<String> = area.path,
   ) : AreaViewState

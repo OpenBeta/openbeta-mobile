@@ -6,3 +6,8 @@ extend type EntityTag @typePolicy(keyFields: "id")
 extend type MediaWithTags @typePolicy(keyFields: "id")
 extend type TickType @typePolicy(keyFields: "_id")
 extend type UserPublicProfile @typePolicy(keyFields: "userUuid")
+
+extend type Query @fieldPolicy(forField: "area", keyArgs: "uuid")
+extend type Query @fieldPolicy(forField: "climb", keyArgs: "uuid")
+extend type Query @fieldPolicy(forField: "media", keyArgs: "id")
+extend type Query @fieldPolicy(forField: "organization", keyArgs: "orgId")

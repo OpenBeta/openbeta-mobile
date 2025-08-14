@@ -52,7 +52,6 @@ data class Area(
     val name: String,
     val totalClimbs: Int,
     val numberOfChildren: Int,
-    val leftRightIndex: Int?,
   )
 
   @Immutable

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.openbeta.data.area.Area
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
+import io.openbeta.data.climbfilter.ClimbFilter
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageRepository
@@ -28,10 +29,15 @@ import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_bookmark_error_message
+import openbeta.features.generated.resources.common_download_error_message
+import openbeta.features.generated.resources.common_download_success_message
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_area
 import org.jetbrains.compose.resources.getString
@@ -63,42 +69,53 @@ internal class AreaViewModel(
   }
 
   private fun fetchArea(areaId: String) = viewModelScope.launch {
-    val isBookmarked = bookmarkRepository.isAreaBookmarked(areaId)
-      .getOrDefault(false)
     areaRepository.getArea(areaId)
-      .onSuccess { area ->
-        onFetchAreaSuccess(
-          area = area,
-          isBookmarked = isBookmarked,
-        )
-      }
+      .onSuccess { onFetchAreaSuccess(it) }
       .onFailure(::onFetchAreaFailure)
   }
 
-  private suspend fun onFetchAreaSuccess(
-    area: Area,
-    isBookmarked: Boolean,
-  ) {
+  private suspend fun onFetchAreaSuccess(area: Area) {
+    val isBookmarked = bookmarkRepository.isAreaBookmarked(area.id)
+      .getOrDefault(false)
+    val isDownloaded = areaRepository.isAreaDownloaded(
+      id = area.id,
+      ancestors = area.ancestorIds,
+    ).getOrDefault(false)
     _viewState.update {
       AreaViewState.Content(
         area = area,
         isBookmarked = isBookmarked,
+        isDownloaded = isDownloaded,
       )
     }
     observeClimbFilters()
+    observeDownloadState(area)
   }
 
-  private suspend fun observeClimbFilters() {
-    climbFilterRepository.climbFilter
-      .collect { filter ->
-        _viewState.update {
-          (it as AreaViewState.Content).copy(
-            filteredClimbIds = filter.filter(it.area.climbs)
-              .map { climb -> climb.id }
-              .toImmutableList(),
-          )
-        }
-      }
+  private fun observeClimbFilters() = climbFilterRepository.climbFilter
+    .onEach { climbFilter -> onClimbFilterChange(climbFilter) }
+    .launchIn(viewModelScope)
+
+  private fun onClimbFilterChange(climbFilter: ClimbFilter) = _viewState.update {
+    (it as AreaViewState.Content).copy(
+      filteredClimbIds = climbFilter.filter(it.area.climbs)
+        .map { climb -> climb.id }
+        .toImmutableList(),
+    )
+  }
+
+  private fun observeDownloadState(area: Area) = areaRepository.isAreaDownloadedFlow(
+    id = area.id,
+    ancestors = area.ancestorIds,
+  ).map { it.getOrDefault(false) }
+    .onEach { onDownloadStateChange(it) }
+    .launchIn(viewModelScope)
+
+  private fun onDownloadStateChange(isDownloaded: Boolean) = _viewState.update {
+    (it as AreaViewState.Content).copy(
+      isDownloadInProgress = false,
+      isDownloaded = isDownloaded,
+    )
   }
 
   private fun onFetchAreaFailure(error: Error) = _viewState.update {
@@ -180,13 +197,26 @@ internal class AreaViewModel(
 
   override fun onDownloadClick() {
     val area = (viewState.value as AreaViewState.Content).area
+
+    _viewState.update {
+      (it as AreaViewState.Content).copy(
+        isDownloadInProgress = true,
+      )
+    }
     viewModelScope.launch {
-      areaRepository.downloadArea(area.ancestorIds)
-        .onFailure {
-          // TODO: Show snackbar
-        }
+      areaRepository.downloadArea(
+        id = area.id,
+        ancestors = area.ancestorIds,
+      ).onSuccess { showDownloadSuccessSnackbar() }
+        .onFailure { showDownloadFailedSnackbar() }
     }
   }
+
+  private suspend fun showDownloadSuccessSnackbar() =
+    snackbarManager.showSnackbar(Res.string.common_download_success_message)
+
+  private suspend fun showDownloadFailedSnackbar() =
+    snackbarManager.showSnackbar(Res.string.common_download_error_message)
 
   override fun onShareClick() {
     viewModelScope.launch {

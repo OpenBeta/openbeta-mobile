@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 5,
-    "identityHash": "146453c2e011419e6f78fc0b17976e55",
+    "identityHash": "973e18e7e914a281fd33fdb1f61ca5eb",
     "entities": [
       {
         "tableName": "bookmarked_areas",
@@ -130,6 +130,42 @@
         }
       },
       {
+        "tableName": "downloaded_areas",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `path` TEXT NOT NULL, `ancestors` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "path",
+            "columnName": "path",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ancestors",
+            "columnName": "ancestors",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
         "tableName": "images",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`url` TEXT NOT NULL, `username` TEXT NOT NULL, PRIMARY KEY(`url`))",
         "fields": [
@@ -245,7 +281,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '146453c2e011419e6f78fc0b17976e55')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '973e18e7e914a281fd33fdb1f61ca5eb')"
     ]
   }
 }

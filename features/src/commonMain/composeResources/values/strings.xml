@@ -64,6 +64,10 @@
   <string name="common_bookmarked_button_label">Bookmarked</string>
   <string name="common_cancel_button_label">Cancel</string>
   <string name="common_download_button_label">Download</string>
+  <string name="common_download_error_message">Download failed! Please try again later</string>
+  <string name="common_download_success_message">Download complete!</string>
+  <string name="common_downloaded_button_label">Downloaded</string>
+  <string name="common_downloading_button_label">Downloading</string>
   <string name="common_feedback_email">mobile@mail.openbeta.io</string>
   <string name="common_feedback_email_subject">Mobile App Feedback</string>
   <string name="common_generic_error_message">Something went wrong</string>

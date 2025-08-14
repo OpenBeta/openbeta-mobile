@@ -1,9 +1,14 @@
 package io.openbeta.data.remote.di
 
 import com.apollographql.apollo.ApolloClient
+import com.apollographql.apollo.api.keyFields
 import com.apollographql.apollo.cache.normalized.FetchPolicy
+import com.apollographql.apollo.cache.normalized.api.CacheKey
+import com.apollographql.apollo.cache.normalized.api.CacheKeyGenerator
+import com.apollographql.apollo.cache.normalized.api.CacheKeyGeneratorContext
 import com.apollographql.apollo.cache.normalized.api.MemoryCacheFactory
 import com.apollographql.apollo.cache.normalized.api.NormalizedCacheFactory
+import com.apollographql.apollo.cache.normalized.api.TypePolicyCacheKeyGenerator
 import com.apollographql.apollo.cache.normalized.fetchPolicy
 import com.apollographql.apollo.cache.normalized.normalizedCache
 import com.apollographql.apollo.cache.normalized.sql.SqlNormalizedCacheFactory
@@ -58,8 +63,28 @@ val remoteDataModule = module {
   }
 
   single<ApolloClient> {
+//    val cacheKeyGenerator = object : CacheKeyGenerator {
+//      override fun cacheKeyForObject(
+//        obj: Map<String, Any?>,
+//        context: CacheKeyGeneratorContext,
+//      ): CacheKey? {
+//        val keyFields = context.field.type.rawType().keyFields()
+//        val typeName = obj["__typename"].toString()
+//        return if (context.field.name == "children" && typeName == "Area") {
+//          CacheKey("AreaChild", keyFields.map { obj[it].toString() })
+//        } else {
+//          TypePolicyCacheKeyGenerator.cacheKeyForObject(
+//            obj = obj,
+//            context = context,
+//          )
+//        }
+//      }
+//    }
     ApolloClient.Builder()
-      .normalizedCache(get<NormalizedCacheFactory>())
+      .normalizedCache(
+        normalizedCacheFactory = get<NormalizedCacheFactory>(),
+        //cacheKeyGenerator = cacheKeyGenerator,
+      )
       .fetchPolicy(FetchPolicy.NetworkFirst)
       .writeToCacheAsynchronously(true)
       .serverUrl(BuildKonfig.API_HOST)
