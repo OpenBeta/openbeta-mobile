@@ -10,7 +10,7 @@ internal fun Project.configureKtlint() {
 
     filter {
       exclude { element ->
-        val path = element.file.path
+        val path = element.file.invariantSeparatorsPath
         path.contains("/generated/") || path.contains("/build/")
       }
     }
