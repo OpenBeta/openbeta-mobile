@@ -1,5 +1,7 @@
 package io.openbeta.features.signin
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.auth.AuthenticationService
@@ -11,6 +13,8 @@ import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
@@ -32,32 +36,28 @@ internal class SignInViewModel(
   private val _viewState = MutableStateFlow(SignInViewState())
   val viewState = _viewState.asStateFlow()
 
+  val emailState = TextFieldState()
+  val passwordState = TextFieldState()
+
+  init {
+    observeEmailAndPassword()
+  }
+
+  private fun observeEmailAndPassword() = combine(
+    snapshotFlow { emailState.text.toString() },
+    snapshotFlow { passwordState.text.toString() },
+  ) { email, password ->
+    _viewState.update {
+      val signInButtonEnabled = isSignInAllowed(email = email, password = password)
+      it.copy(
+        signInButtonEnabled = signInButtonEnabled,
+        error = "",
+      )
+    }
+  }.launchIn(viewModelScope)
+
   override fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
-  }
-
-  override fun onEmailChange(email: String) = _viewState.update {
-    val signInButtonEnabled = isSignInAllowed(
-      email = email,
-      password = it.password,
-    )
-    it.copy(
-      email = email,
-      signInButtonEnabled = signInButtonEnabled,
-      error = "",
-    )
-  }
-
-  override fun onPasswordChange(password: String) = _viewState.update {
-    val signInButtonEnabled = isSignInAllowed(
-      email = it.email,
-      password = password,
-    )
-    it.copy(
-      password = password,
-      signInButtonEnabled = signInButtonEnabled,
-      error = "",
-    )
   }
 
   override fun onPasswordVisibilityClick() = _viewState.update {
@@ -77,8 +77,8 @@ internal class SignInViewModel(
 
   private fun signIn() = viewModelScope.launch {
     authenticationService.signIn(
-      email = viewState.value.email,
-      password = viewState.value.password,
+      email = emailState.text.toString(),
+      password = passwordState.text.toString(),
     ).onSuccess { onSignInSuccess() }
       .onFailure(::onSignInFailure)
 

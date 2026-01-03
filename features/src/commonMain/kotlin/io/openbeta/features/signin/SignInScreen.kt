@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode.Companion.RevealLastTyped
+import androidx.compose.foundation.text.input.TextObfuscationMode.Companion.Visible
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Visibility
@@ -20,6 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,10 +40,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.features.common.TosAndPrivacyPolicyText
@@ -69,13 +68,21 @@ class SignInScreen : Screen {
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      SignInScreenContent(viewState = viewState)
+      SignInScreenContent(
+        viewState = viewState,
+        emailState = viewModel.emailState,
+        passwordState = viewModel.passwordState,
+      )
     }
   }
 }
 
 @Composable
-internal fun SignInScreenContent(viewState: SignInViewState) = Scaffold(
+internal fun SignInScreenContent(
+  viewState: SignInViewState,
+  emailState: TextFieldState,
+  passwordState: TextFieldState,
+) = Scaffold(
   topBar = { TopAppBar() },
 ) { paddingValues ->
   Column(
@@ -93,11 +100,13 @@ internal fun SignInScreenContent(viewState: SignInViewState) = Scaffold(
     EmailField(
       modifier = Modifier.padding(top = 32.dp),
       viewState = viewState,
+      emailState = emailState,
     )
 
     PasswordField(
       modifier = Modifier.padding(top = 8.dp),
       viewState = viewState,
+      passwordState = passwordState,
     )
 
     SignInButton(
@@ -165,56 +174,35 @@ private fun Subtitle(modifier: Modifier = Modifier) = Text(
 @Composable
 private fun EmailField(
   modifier: Modifier = Modifier,
+  emailState: TextFieldState,
   viewState: SignInViewState,
-) {
-  val actionHandler = LocalActionHandler.current
-  OutlinedTextField(
-    modifier = modifier.width(280.dp)
-      .semantics { contentType = ContentType.EmailAddress },
-    value = viewState.email,
-    onValueChange = { actionHandler.onEmailChange(it) },
-    enabled = !viewState.loading,
-    label = { Text(stringResource(Res.string.sign_in_screen_email_label)) },
-    isError = viewState.error.isNotEmpty(),
-    keyboardOptions = KeyboardOptions(
-      keyboardType = KeyboardType.Email,
-      autoCorrectEnabled = true,
-      imeAction = ImeAction.Next,
-    ),
-    singleLine = true,
-  )
-}
+) = OutlinedTextField(
+  modifier = modifier.width(280.dp)
+    .semantics { contentType = ContentType.EmailAddress },
+  state = emailState,
+  enabled = !viewState.loading,
+  lineLimits = TextFieldLineLimits.SingleLine,
+  label = { Text(stringResource(Res.string.sign_in_screen_email_label)) },
+  isError = viewState.error.isNotEmpty(),
+)
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun PasswordField(
   modifier: Modifier = Modifier,
+  passwordState: TextFieldState,
   viewState: SignInViewState,
-) {
-  val actionHandler = LocalActionHandler.current
-  val visualTransformation = if (viewState.showPassword) VisualTransformation.None else PasswordVisualTransformation()
-  OutlinedTextField(
-    modifier = modifier.width(280.dp)
-      .semantics { contentType = ContentType.Password },
-    value = viewState.password,
-    onValueChange = { actionHandler.onPasswordChange(it) },
-    enabled = !viewState.loading,
-    label = { Text(stringResource(Res.string.sign_in_screen_password_label)) },
-    trailingIcon = { PasswordVisibilityButton(showPassword = viewState.showPassword) },
-    supportingText = { Text(viewState.error) },
-    isError = viewState.error.isNotEmpty(),
-    visualTransformation = visualTransformation,
-    keyboardActions = KeyboardActions(
-      onDone = { actionHandler.onSignInClick() },
-    ),
-    keyboardOptions = KeyboardOptions(
-      keyboardType = KeyboardType.Password,
-      autoCorrectEnabled = false,
-      imeAction = ImeAction.Done,
-    ),
-    singleLine = true,
-  )
-}
+) = OutlinedSecureTextField(
+  modifier = modifier.width(280.dp)
+    .semantics { contentType = ContentType.Password },
+  state = passwordState,
+  enabled = !viewState.loading,
+  label = { Text(stringResource(Res.string.sign_in_screen_password_label)) },
+  trailingIcon = { PasswordVisibilityButton(showPassword = viewState.showPassword) },
+  textObfuscationMode = if (viewState.showPassword) Visible else RevealLastTyped,
+  supportingText = { Text(viewState.error) },
+  isError = viewState.error.isNotEmpty(),
+)
 
 @Composable
 private fun PasswordVisibilityButton(showPassword: Boolean) {
