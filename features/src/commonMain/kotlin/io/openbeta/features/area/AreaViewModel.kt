@@ -12,6 +12,8 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilter
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.media.Image
+import io.openbeta.data.user.UserRepository
+import io.openbeta.features.area.edit.EditAreaDescriptionDialog
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
@@ -55,6 +57,7 @@ internal class AreaViewModel(
   private val areaRepository: AreaRepository,
   private val bookmarkRepository: BookmarkRepository,
   private val climbFilterRepository: ClimbFilterRepository,
+  private val userRepository: UserRepository,
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
   private val navigator: Navigator,
@@ -91,8 +94,12 @@ internal class AreaViewModel(
       areaRepository.getArea(areaId),
       climbFilterRepository.climbFilter,
     ) { areaResult, filter -> Pair(areaResult, filter) }
-      .onEach { (result, filter) -> onFetchAreaResult(result, filter) }
-      .launchIn(viewModelScope)
+      .onEach { (areaResult, filter) ->
+        onFetchAreaResult(
+          result = areaResult,
+          filter = filter,
+        )
+      }.launchIn(viewModelScope)
   }
 
   private suspend fun onFetchAreaResult(
@@ -111,17 +118,17 @@ internal class AreaViewModel(
   ) {
     val isBookmarked = bookmarkRepository.isAreaBookmarked(area.id)
       .getOrDefault(false)
+    val canEdit = userRepository.currentlyLoggedInUser.value != null
     val filteredClimbIds = filter.filter(area.climbs)
       .map { climb -> climb.id }
       .toImmutableList()
 
-    _viewState.update {
-      AreaViewState.Content(
-        area = area,
-        isBookmarked = isBookmarked,
-        filteredClimbIds = filteredClimbIds,
-      )
-    }
+    _viewState.value = AreaViewState.Content(
+      area = area,
+      isBookmarked = isBookmarked,
+      canEdit = canEdit,
+      filteredClimbIds = filteredClimbIds,
+    )
   }
 
   private fun onFetchAreaFailure(error: Error) {
