@@ -16,6 +16,7 @@ import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
@@ -31,13 +32,18 @@ internal class BookmarksViewModel(
   private val _viewState = MutableStateFlow<BookmarksViewState>(Loading)
   val viewState = _viewState.asStateFlow()
 
+  private var bookmarksJob: Job? = null
+
   init {
     observeBookmarks()
   }
 
-  private fun observeBookmarks() = bookmarksRepository.bookmarks
-    .onEach(::onBookmarkResults)
-    .launchIn(viewModelScope)
+  private fun observeBookmarks() {
+    bookmarksJob?.cancel()
+    bookmarksJob = bookmarksRepository.bookmarks
+      .onEach(::onBookmarkResults)
+      .launchIn(viewModelScope)
+  }
 
   private fun onBookmarkResults(result: Result<List<Bookmark>>) = result.onSuccess(::onFetchBookmarksSuccess)
     .onFailure { onFetchBookmarksFailure() }
@@ -71,5 +77,10 @@ internal class BookmarksViewModel(
       path = bookmark.path,
     )
     viewModelScope.launch { navigator.navigate(screen) }
+  }
+
+  override fun onRetryClick() {
+    _viewState.update { Loading }
+    observeBookmarks()
   }
 }
