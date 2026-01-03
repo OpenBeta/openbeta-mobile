@@ -19,4 +19,14 @@ internal class DefaultAreaRepository(
   override suspend fun downloadArea(ancestors: List<String>) = withContext(coroutineContext) {
     remoteDataSource.downloadArea(ancestors)
   }
+
+  override suspend fun updateAreaDescription(
+    id: String,
+    description: String,
+  ) = withContext(coroutineContext) {
+    remoteDataSource.updateAreaDescription(
+      id = id,
+      description = description,
+    )
+  }
 }

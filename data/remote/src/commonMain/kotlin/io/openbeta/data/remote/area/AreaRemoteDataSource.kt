@@ -9,4 +9,9 @@ interface AreaRemoteDataSource {
   fun getArea(id: String): Flow<Result<AreaQuery.Area>>
 
   suspend fun downloadArea(ancestors: List<String>): Result<Unit>
+
+  suspend fun updateAreaDescription(
+    id: String,
+    description: String,
+  ): Result<Unit>
 }
