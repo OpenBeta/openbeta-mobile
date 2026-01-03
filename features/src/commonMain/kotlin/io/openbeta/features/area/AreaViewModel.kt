@@ -9,6 +9,7 @@ import io.openbeta.data.area.Area
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
+import io.openbeta.data.climbfilter.ClimbFilter
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.media.Image
 import io.openbeta.features.climb.ClimbScreen
@@ -29,8 +30,10 @@ import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -76,41 +79,49 @@ internal class AreaViewModel(
     areaImagePagingSourceFactory.createPagingSource(areaId = args.id)
   }.flow.cachedIn(viewModelScope)
 
+  private var areaJob: Job? = null
+
   init {
     fetchArea(args.id)
   }
 
-  private fun fetchArea(areaId: String) = areaRepository.getArea(areaId)
-    .onEach(::onFetchAreaResult)
-    .launchIn(viewModelScope)
+  private fun fetchArea(areaId: String) {
+    areaJob?.cancel()
+    areaJob = combine(
+      areaRepository.getArea(areaId),
+      climbFilterRepository.climbFilter,
+    ) { areaResult, filter -> Pair(areaResult, filter) }
+      .onEach { (result, filter) -> onFetchAreaResult(result, filter) }
+      .launchIn(viewModelScope)
+  }
 
-  private suspend fun onFetchAreaResult(result: Result<Area>) = result
-    .onSuccess { onFetchAreaSuccess(it) }
-    .onFailure(::onFetchAreaFailure)
+  private suspend fun onFetchAreaResult(
+    result: Result<Area>,
+    filter: ClimbFilter,
+  ) = result.onSuccess {
+    onFetchAreaSuccess(
+      area = it,
+      filter = filter,
+    )
+  }.onFailure(::onFetchAreaFailure)
 
-  private suspend fun onFetchAreaSuccess(area: Area) {
+  private suspend fun onFetchAreaSuccess(
+    area: Area,
+    filter: ClimbFilter,
+  ) {
     val isBookmarked = bookmarkRepository.isAreaBookmarked(area.id)
       .getOrDefault(false)
+    val filteredClimbIds = filter.filter(area.climbs)
+      .map { climb -> climb.id }
+      .toImmutableList()
+
     _viewState.update {
       AreaViewState.Content(
         area = area,
         isBookmarked = isBookmarked,
+        filteredClimbIds = filteredClimbIds,
       )
     }
-    observeClimbFilters()
-  }
-
-  private suspend fun observeClimbFilters() {
-    climbFilterRepository.climbFilter
-      .collect { filter ->
-        _viewState.update {
-          (it as AreaViewState.Content).copy(
-            filteredClimbIds = filter.filter(it.area.climbs)
-              .map { climb -> climb.id }
-              .toImmutableList(),
-          )
-        }
-      }
   }
 
   private fun onFetchAreaFailure(error: Error) {
