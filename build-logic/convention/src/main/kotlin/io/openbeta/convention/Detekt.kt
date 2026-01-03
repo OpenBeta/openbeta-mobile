@@ -21,7 +21,7 @@ internal fun Project.configureDetekt() {
     jvmTarget = JavaVersion.VERSION_21.toString()
 
     exclude { element ->
-      val path = element.file.path
+      val path = element.file.invariantSeparatorsPath
       path.contains("/generated/") || path.contains("/build/")
     }
   }
