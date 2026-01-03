@@ -342,6 +342,14 @@ internal class AreaViewModel(
     viewModelScope.launch { navigator.navigate(screen) }
   }
 
+  override fun onEditDescriptionClick() {
+    val editAreaDescriptionDialog = EditAreaDescriptionDialog(
+      id = args.id,
+      description = (viewState.value as AreaViewState.Content).area.description,
+    )
+    viewModelScope.launch { navigator.navigate(editAreaDescriptionDialog) }
+  }
+
   override fun onRetryClick() {
     _viewState.update {
       AreaViewState.Loading(
