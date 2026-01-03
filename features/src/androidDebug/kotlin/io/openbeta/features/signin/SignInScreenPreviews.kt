@@ -1,5 +1,6 @@
 package io.openbeta.features.signin
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.openbeta.ui.common.theme.OpenBetaTheme
@@ -10,16 +11,22 @@ import org.jetbrains.compose.resources.stringResource
 @PreviewLightDark
 @Composable
 private fun SignInScreenPreview() = OpenBetaTheme {
-  SignInScreenContent(SignInViewState())
+  val emailState = TextFieldState()
+  val passwordState = TextFieldState()
+  SignInScreenContent(
+    emailState = emailState,
+    passwordState = passwordState,
+    viewState = SignInViewState(),
+  )
 }
 
 @PreviewLightDark
 @Composable
 private fun SignInScreenWithEmailAndPasswordPreview() = OpenBetaTheme {
   SignInScreenContent(
-    SignInViewState(
-      email = "123@gmail.com",
-      password = "password",
+    emailState = TextFieldState("123@gmail.com"),
+    passwordState = TextFieldState("password"),
+    viewState = SignInViewState(
       signInButtonEnabled = true,
     ),
   )
@@ -29,9 +36,9 @@ private fun SignInScreenWithEmailAndPasswordPreview() = OpenBetaTheme {
 @Composable
 private fun SignInScreenWithVisiblePasswordPreview() = OpenBetaTheme {
   SignInScreenContent(
-    SignInViewState(
-      email = "123@gmail.com",
-      password = "password",
+    emailState = TextFieldState("123@gmail.com"),
+    passwordState = TextFieldState("password"),
+    viewState = SignInViewState(
       showPassword = true,
       signInButtonEnabled = true,
     ),
@@ -42,9 +49,9 @@ private fun SignInScreenWithVisiblePasswordPreview() = OpenBetaTheme {
 @Composable
 private fun SignInScreenSigningInPreview() = OpenBetaTheme {
   SignInScreenContent(
-    SignInViewState(
-      email = "123@gmail.com",
-      password = "password",
+    emailState = TextFieldState("123@gmail.com"),
+    passwordState = TextFieldState("password"),
+    viewState = SignInViewState(
       showPassword = true,
       signInButtonEnabled = false,
       loading = true,
@@ -56,12 +63,12 @@ private fun SignInScreenSigningInPreview() = OpenBetaTheme {
 @Composable
 private fun SignInScreenErrorPreview() = OpenBetaTheme {
   SignInScreenContent(
-    SignInViewState(
-      email = "123@gmail.com",
-      password = "password",
+    emailState = TextFieldState("123@gmail.com"),
+    passwordState = TextFieldState("password"),
+    viewState = SignInViewState(
       showPassword = true,
       signInButtonEnabled = true,
-      loading = true,
+      loading = false,
       error = stringResource(Res.string.sign_in_screen_forbidden_error_message),
     ),
   )
