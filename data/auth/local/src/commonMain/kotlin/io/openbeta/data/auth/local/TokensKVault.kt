@@ -42,6 +42,7 @@ internal class TokensKVault(
   override suspend fun getIdToken() = kVault.string(ID_TOKEN_KEY)
 
   override suspend fun clearTokens() {
+    kVault.deleteObject(ID_TOKEN_KEY)
     kVault.deleteObject(ACCESS_TOKEN_KEY)
     kVault.deleteObject(REFRESH_TOKEN_KEY)
   }
