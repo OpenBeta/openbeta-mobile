@@ -15,6 +15,7 @@ import androidx.navigation.toRoute
 import co.touchlab.kermit.Logger
 import io.openbeta.features.about.AboutScreen
 import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.area.edit.EditAreaDescriptionDialog
 import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterSheet
@@ -115,6 +116,13 @@ internal fun MainNavGraph(
     bottomSheet<ClimbFilterSheet> { backStackEntry ->
       val screen = backStackEntry.toRoute<ClimbFilterSheet>()
       screen.Content()
+    }
+    composable<EditAreaDescriptionDialog>(
+      enterTransition = { slideInUp() },
+      exitTransition = { fadeOut() },
+    ) { backStackEntry ->
+      val dialog = backStackEntry.toRoute<EditAreaDescriptionDialog>()
+      dialog.Content()
     }
     composable<ClimbScreen>(
       enterTransition = { scaleAndFadeIn() },

@@ -8,6 +8,7 @@ import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.BulkAreaQuery
+import io.openbeta.data.remote.UpdateAreaDescriptionMutation
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
@@ -70,6 +71,42 @@ internal class AreaApolloDataSource(
     Result.failure(Error.HttpError.UnknownError)
   } catch (e: IllegalArgumentException) {
     log.e(e) { "Error downloading area with ancestors $ancestors" }
+
+    Result.failure(Error.HttpError.NotFoundError)
+  }
+
+  override suspend fun updateAreaDescription(
+    id: String,
+    description: String,
+  ) = try {
+    log.i { "Updating description for area $id" }
+
+    val mutation = UpdateAreaDescriptionMutation(
+      uuid = id,
+      description = Optional.present(description),
+    )
+
+    val result = apolloClient.mutation(mutation)
+      .execute()
+      .dataAssertNoErrors
+
+    requireNotNull(result.updateArea) {
+      "No area found with id $id"
+    }
+
+    log.i { "Successfully updated description of area $id" }
+
+    Result.success(Unit)
+  } catch (e: ApolloNetworkException) {
+    log.e(e) { "Error updating description of area $id" }
+
+    Result.failure(Error.Network)
+  } catch (e: ApolloException) {
+    log.e(e) { "Error updating description of area $id" }
+
+    Result.failure(Error.HttpError.UnknownError)
+  } catch (e: IllegalArgumentException) {
+    log.e(e) { "Error updating description of area $id" }
 
     Result.failure(Error.HttpError.NotFoundError)
   }

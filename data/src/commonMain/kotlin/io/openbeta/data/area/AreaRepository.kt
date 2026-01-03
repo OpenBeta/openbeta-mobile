@@ -8,4 +8,9 @@ interface AreaRepository {
   fun getArea(id: String): Flow<Result<Area>>
 
   suspend fun downloadArea(ancestors: List<String>): Result<Unit>
+
+  suspend fun updateAreaDescription(
+    id: String,
+    description: String,
+  ): Result<Unit>
 }

@@ -1,0 +1,8 @@
+mutation UpdateAreaDescription($uuid: String!, $description: String) {
+  updateArea(input: {uuid: $uuid, description: $description}) {
+    uuid
+    content {
+        description
+    }
+  }
+}
