@@ -27,6 +27,7 @@ import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
@@ -73,12 +74,15 @@ internal class ClimbViewModel(
     imagePagingSourceFactory.createPagingSource(climbId = args.id)
   }.flow.cachedIn(viewModelScope)
 
+  private var climbJob: Job? = null
+
   init {
     fetchClimb(args.id)
   }
 
-  private fun fetchClimb(climbId: String) = viewModelScope.launch {
-    climbRepository.getClimb(climbId)
+  private fun fetchClimb(climbId: String) {
+    climbJob?.cancel()
+    climbJob = climbRepository.getClimb(climbId)
       .onEach(::onFetchClimbResult)
       .launchIn(viewModelScope)
   }
