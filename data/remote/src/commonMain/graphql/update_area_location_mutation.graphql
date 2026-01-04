@@ -1,0 +1,8 @@
+mutation UpdateAreaLocation($uuid: String!, $areaLocation: String) {
+  updateArea(input: {uuid: $uuid, areaLocation: $areaLocation}) {
+    uuid
+    content {
+        areaLocation
+    }
+  }
+}

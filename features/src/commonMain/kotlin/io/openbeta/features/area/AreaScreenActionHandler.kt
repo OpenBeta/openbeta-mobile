@@ -38,4 +38,6 @@ internal interface AreaScreenActionHandler {
   fun onRetryClick() = Unit
 
   fun onEditDescriptionClick() = Unit
+
+  fun onEditLocationClick() = Unit
 }

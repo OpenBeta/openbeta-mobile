@@ -13,7 +13,7 @@ import io.openbeta.data.climbfilter.ClimbFilter
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.media.Image
 import io.openbeta.data.user.UserRepository
-import io.openbeta.features.area.edit.EditAreaDescriptionDialog
+import io.openbeta.features.area.edit.EditAreaContentDialog
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
@@ -343,11 +343,21 @@ internal class AreaViewModel(
   }
 
   override fun onEditDescriptionClick() {
-    val editAreaDescriptionDialog = EditAreaDescriptionDialog(
+    val editAreaContentDialog = EditAreaContentDialog(
       id = args.id,
-      description = (viewState.value as AreaViewState.Content).area.description,
+      content = (viewState.value as AreaViewState.Content).area.description,
+      type = io.openbeta.features.area.edit.EditAreaContentType.Description,
     )
-    viewModelScope.launch { navigator.navigate(editAreaDescriptionDialog) }
+    viewModelScope.launch { navigator.navigate(editAreaContentDialog) }
+  }
+
+  override fun onEditLocationClick() {
+    val editAreaContentDialog = EditAreaContentDialog(
+      id = args.id,
+      content = (viewState.value as AreaViewState.Content).area.areaLocation,
+      type = io.openbeta.features.area.edit.EditAreaContentType.Location,
+    )
+    viewModelScope.launch { navigator.navigate(editAreaContentDialog) }
   }
 
   override fun onRetryClick() {

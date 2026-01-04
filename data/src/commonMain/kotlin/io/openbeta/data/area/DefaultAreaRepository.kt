@@ -29,4 +29,14 @@ internal class DefaultAreaRepository(
       description = description,
     )
   }
+
+  override suspend fun updateAreaLocation(
+    id: String,
+    location: String,
+  ) = withContext(coroutineContext) {
+    remoteDataSource.updateAreaLocation(
+      id = id,
+      location = location,
+    )
+  }
 }
