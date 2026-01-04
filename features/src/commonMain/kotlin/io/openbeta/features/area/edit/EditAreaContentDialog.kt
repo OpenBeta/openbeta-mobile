@@ -9,6 +9,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -23,14 +24,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.navigation.Screen
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -60,23 +59,21 @@ data class EditAreaContentDialog(
       )
       parametersOf(args)
     }
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      EditAreaContentDialogContent(viewState = viewState)
+      EditAreaContentDialogContent(contentState = viewModel.content)
     }
   }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun EditAreaContentDialogContent(viewState: EditAreaContentViewState) = Scaffold(
+internal fun EditAreaContentDialogContent(contentState: TextFieldState) = Scaffold(
   modifier = Modifier
     .fillMaxSize()
     .wrapContentHeight(),
   topBar = { TopAppBar() },
 ) { padding ->
-  val actionHandler = LocalActionHandler.current
   val bringIntoViewRequester = remember { BringIntoViewRequester() }
   val coroutineScope = rememberCoroutineScope()
   BasicTextField(
@@ -86,13 +83,13 @@ internal fun EditAreaContentDialogContent(viewState: EditAreaContentViewState) =
       .imePadding()
       .verticalScroll(rememberScrollState())
       .bringIntoViewRequester(bringIntoViewRequester),
-    onTextLayout = {
-      val cursorRect = it.getCursorRect(viewState.content.selection.start)
-      coroutineScope.launch { bringIntoViewRequester.bringIntoView(cursorRect) }
+    onTextLayout = { layoutResult ->
+      layoutResult()?.getCursorRect(contentState.selection.start)?.let { cursorRect ->
+        coroutineScope.launch { bringIntoViewRequester.bringIntoView(cursorRect) }
+      }
     },
     textStyle = MaterialTheme.typography.bodyMedium,
-    value = viewState.content,
-    onValueChange = { actionHandler.onContentChange(it) },
+    state = contentState,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
   )
 }
