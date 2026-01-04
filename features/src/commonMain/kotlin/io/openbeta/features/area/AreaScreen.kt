@@ -85,11 +85,13 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_description_header
-import openbeta.features.generated.resources.area_screen_description_placeholder
+import openbeta.features.generated.resources.area_screen_description_placeholder_signed_in
+import openbeta.features.generated.resources.area_screen_description_placeholder_signed_out
 import openbeta.features.generated.resources.area_screen_empty_area_header
 import openbeta.features.generated.resources.area_screen_empty_area_placeholder
 import openbeta.features.generated.resources.area_screen_location_header
-import openbeta.features.generated.resources.area_screen_location_placeholder
+import openbeta.features.generated.resources.area_screen_location_placeholder_signed_in
+import openbeta.features.generated.resources.area_screen_location_placeholder_signed_out
 import openbeta.features.generated.resources.area_screen_number_of_areas
 import openbeta.features.generated.resources.area_screen_number_of_climbs
 import openbeta.features.generated.resources.area_screen_number_of_pitches
@@ -150,6 +152,7 @@ data class AreaScreen(
             viewState = currentViewState,
             images = images,
           )
+
           is AreaViewState.Loading -> Loading(modifier = Modifier.fillMaxSize())
           is AreaViewState.NetworkError -> NetworkError()
           is AreaViewState.UnknownError -> UnknownError()
@@ -463,7 +466,7 @@ private fun Description(
   if (text.isNotBlank()) {
     MarkdownView(text)
   } else {
-    DescriptionPlaceholder()
+    DescriptionPlaceholder(canEdit = canEdit)
   }
 }
 
@@ -474,26 +477,14 @@ private fun DescriptionHeader() = Text(
 )
 
 @Composable
-private fun DescriptionPlaceholder() {
-  val descriptionString = buildAnnotatedString {
-    append(stringResource(Res.string.area_screen_description_placeholder))
-
-    append(" ")
-
-    val openBetaUrl = stringResource(Res.string.common_urls_open_beta)
-    val openBetaUrlNoScheme = stringResource(Res.string.common_urls_open_beta_no_scheme)
-    underline {
-      url(openBetaUrl) {
-        append(openBetaUrlNoScheme)
-      }
-      append("!")
-    }
-  }
-  Text(
-    text = descriptionString,
-    style = MaterialTheme.typography.bodyLarge,
-  )
-}
+private fun DescriptionPlaceholder(canEdit: Boolean) = Text(
+  text = if (canEdit) {
+    stringResource(Res.string.area_screen_description_placeholder_signed_in)
+  } else {
+    stringResource(Res.string.area_screen_description_placeholder_signed_out)
+  },
+  style = MaterialTheme.typography.bodyLarge,
+)
 
 @Composable
 private fun Location(
@@ -527,7 +518,7 @@ private fun Location(
   if (text.isNotBlank()) {
     MarkdownView(text)
   } else {
-    LocationPlaceholder()
+    LocationPlaceholder(canEdit = canEdit)
   }
 }
 
@@ -538,26 +529,14 @@ private fun LocationHeader() = Text(
 )
 
 @Composable
-private fun LocationPlaceholder() {
-  val locationString = buildAnnotatedString {
-    append(stringResource(Res.string.area_screen_location_placeholder))
-
-    append(" ")
-
-    val openBetaUrl = stringResource(Res.string.common_urls_open_beta)
-    val openBetaUrlNoScheme = stringResource(Res.string.common_urls_open_beta_no_scheme)
-    underline {
-      url(openBetaUrl) {
-        append(openBetaUrlNoScheme)
-      }
-      append("!")
-    }
-  }
-  Text(
-    text = locationString,
-    style = MaterialTheme.typography.bodyLarge,
-  )
-}
+private fun LocationPlaceholder(canEdit: Boolean) = Text(
+  text = if (canEdit) {
+    stringResource(Res.string.area_screen_location_placeholder_signed_in)
+  } else {
+    stringResource(Res.string.area_screen_location_placeholder_signed_out)
+  },
+  style = MaterialTheme.typography.bodyLarge,
+)
 
 @Composable
 private fun Organizations(
