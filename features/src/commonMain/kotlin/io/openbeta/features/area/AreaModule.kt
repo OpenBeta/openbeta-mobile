@@ -5,8 +5,8 @@ import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.user.UserRepository
-import io.openbeta.features.area.edit.EditAreaDescriptionArgs
-import io.openbeta.features.area.edit.EditAreaDescriptionViewModel
+import io.openbeta.features.area.edit.EditAreaContentArgs
+import io.openbeta.features.area.edit.EditAreaContentViewModel
 import io.openbeta.features.map.MapController
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
@@ -33,9 +33,9 @@ internal val areaModule = module {
     )
   }
 
-  viewModel<EditAreaDescriptionViewModel> { parameters ->
-    EditAreaDescriptionViewModel(
-      args = parameters.get<EditAreaDescriptionArgs>(),
+  viewModel<EditAreaContentViewModel> { parameters ->
+    EditAreaContentViewModel(
+      args = parameters.get<EditAreaContentArgs>(),
       areaRepository = get<AreaRepository>(),
       navigator = get<Navigator>(),
       snackbarManager = get<SnackbarManager>(),

@@ -41,36 +41,36 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-private val LocalActionHandler = compositionLocalOf<EditAreaDescriptionActionHandler> {
-  object : EditAreaDescriptionActionHandler {}
+private val LocalActionHandler = compositionLocalOf<EditAreaContentActionHandler> {
+  object : EditAreaContentActionHandler {}
 }
 
 @Serializable
-data class EditAreaDescriptionDialog(
+data class EditAreaContentDialog(
   val id: String,
-  val description: String,
+  val content: String,
 ) : Screen {
 
   @Composable
   override fun Content() {
-    val viewModel = koinViewModel<EditAreaDescriptionViewModel> {
-      val args = EditAreaDescriptionArgs(
+    val viewModel = koinViewModel<EditAreaContentViewModel> {
+      val args = EditAreaContentArgs(
         id = id,
-        description = description,
+        content = content,
       )
       parametersOf(args)
     }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      EditAreaDescriptionDialogContent(viewState = viewState)
+      EditAreaContentDialogContent(viewState = viewState)
     }
   }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun EditAreaDescriptionDialogContent(viewState: EditAreaDescriptionViewState) = Scaffold(
+internal fun EditAreaContentDialogContent(viewState: EditAreaContentViewState) = Scaffold(
   modifier = Modifier
     .fillMaxSize()
     .wrapContentHeight(),
@@ -87,12 +87,12 @@ internal fun EditAreaDescriptionDialogContent(viewState: EditAreaDescriptionView
       .verticalScroll(rememberScrollState())
       .bringIntoViewRequester(bringIntoViewRequester),
     onTextLayout = {
-      val cursorRect = it.getCursorRect(viewState.description.selection.start)
+      val cursorRect = it.getCursorRect(viewState.content.selection.start)
       coroutineScope.launch { bringIntoViewRequester.bringIntoView(cursorRect) }
     },
     textStyle = MaterialTheme.typography.bodyMedium,
-    value = viewState.description,
-    onValueChange = { actionHandler.onDescriptionChange(it) },
+    value = viewState.content,
+    onValueChange = { actionHandler.onContentChange(it) },
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
   )
 }

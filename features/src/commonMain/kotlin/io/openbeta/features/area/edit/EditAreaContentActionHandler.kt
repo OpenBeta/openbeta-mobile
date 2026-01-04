@@ -2,9 +2,9 @@ package io.openbeta.features.area.edit
 
 import androidx.compose.ui.text.input.TextFieldValue
 
-internal interface EditAreaDescriptionActionHandler {
+internal interface EditAreaContentActionHandler {
 
-  fun onDescriptionChange(description: TextFieldValue) = Unit
+  fun onContentChange(content: TextFieldValue) = Unit
 
   fun onCloseClick() = Unit
 

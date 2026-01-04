@@ -15,24 +15,22 @@ import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 
-internal class EditAreaDescriptionViewModel(
-  private val args: EditAreaDescriptionArgs,
+internal class EditAreaContentViewModel(
+  private val args: EditAreaContentArgs,
   private val areaRepository: AreaRepository,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
-) : ViewModel(), EditAreaDescriptionActionHandler {
+) : ViewModel(), EditAreaContentActionHandler {
 
   private val _viewState = MutableStateFlow(
-    EditAreaDescriptionViewState(
-      description = TextFieldValue(args.description),
+    EditAreaContentViewState(
+      content = TextFieldValue(args.content),
     ),
   )
   val viewState = _viewState.asStateFlow()
 
-  override fun onDescriptionChange(description: TextFieldValue) = _viewState.update {
-    it.copy(
-      description = description,
-    )
+  override fun onContentChange(content: TextFieldValue) = _viewState.update {
+    it.copy(content = content)
   }
 
   override fun onCloseClick() {
@@ -43,7 +41,7 @@ internal class EditAreaDescriptionViewModel(
     viewModelScope.launch {
       areaRepository.updateAreaDescription(
         id = args.id,
-        description = viewState.value.description.text,
+        description = viewState.value.content.text,
       ).onSuccess {
         navigator.popBackStack()
       }.onFailure {
