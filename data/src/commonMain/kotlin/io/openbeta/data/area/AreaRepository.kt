@@ -13,4 +13,9 @@ interface AreaRepository {
     id: String,
     description: String,
   ): Result<Unit>
+
+  suspend fun updateAreaLocation(
+    id: String,
+    location: String,
+  ): Result<Unit>
 }
