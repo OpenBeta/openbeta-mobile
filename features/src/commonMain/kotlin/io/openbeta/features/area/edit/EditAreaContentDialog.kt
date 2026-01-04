@@ -22,8 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -32,6 +30,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.openbeta.features.area.edit.EditAreaContentType.Description
 import io.openbeta.features.area.edit.EditAreaContentType.Location
+import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
+import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
 import io.openbeta.navigation.Screen
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -42,10 +42,6 @@ import openbeta.features.generated.resources.edit_area_location_dialog_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-
-private val LocalActionHandler = compositionLocalOf<EditAreaContentActionHandler> {
-  object : EditAreaContentActionHandler {}
-}
 
 @Serializable
 data class EditAreaContentDialog(
@@ -65,12 +61,11 @@ data class EditAreaContentDialog(
       parametersOf(args)
     }
 
-    CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      EditAreaContentDialogContent(
-        contentState = viewModel.content,
-        type = type,
-      )
-    }
+    EditAreaContentDialogContent(
+      contentState = viewModel.content,
+      type = type,
+      onUiAction = viewModel::onUiAction,
+    )
   }
 }
 
@@ -79,11 +74,17 @@ data class EditAreaContentDialog(
 internal fun EditAreaContentDialogContent(
   contentState: TextFieldState,
   type: EditAreaContentType,
+  onUiAction: (EditAreaContentUiAction) -> Unit,
 ) = Scaffold(
   modifier = Modifier
     .fillMaxSize()
     .wrapContentHeight(),
-  topBar = { TopAppBar(type = type) },
+  topBar = {
+    TopAppBar(
+      type = type,
+      onUiAction = onUiAction,
+    )
+  },
 ) { padding ->
   val bringIntoViewRequester = remember { BringIntoViewRequester() }
   val coroutineScope = rememberCoroutineScope()
@@ -107,7 +108,10 @@ internal fun EditAreaContentDialogContent(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar(type: EditAreaContentType) = TopAppBar(
+private fun TopAppBar(
+  type: EditAreaContentType,
+  onUiAction: (EditAreaContentUiAction) -> Unit,
+) = TopAppBar(
   title = {
     Text(
       text = when (type) {
@@ -116,18 +120,17 @@ private fun TopAppBar(type: EditAreaContentType) = TopAppBar(
       },
     )
   },
-  navigationIcon = { CloseButton() },
-  actions = { SaveButton() },
+  navigationIcon = { CloseButton(onUiAction = onUiAction) },
+  actions = { SaveButton(onUiAction = onUiAction) },
 )
 
 @Composable
-private fun CloseButton() {
+private fun CloseButton(onUiAction: (EditAreaContentUiAction) -> Unit) {
   val keyboardController = LocalSoftwareKeyboardController.current
-  val actionHandler = LocalActionHandler.current
   IconButton(
     onClick = {
       keyboardController?.hide()
-      actionHandler.onCloseClick()
+      onUiAction(CloseClick)
     },
   ) {
     Icon(
@@ -138,13 +141,12 @@ private fun CloseButton() {
 }
 
 @Composable
-private fun SaveButton() {
+private fun SaveButton(onUiAction: (EditAreaContentUiAction) -> Unit) {
   val keyboardController = LocalSoftwareKeyboardController.current
-  val actionHandler = LocalActionHandler.current
   TextButton(
     onClick = {
       keyboardController?.hide()
-      actionHandler.onSaveClick()
+      onUiAction(SaveClick)
     },
   ) {
     Text(stringResource(Res.string.common_save_button_label))
