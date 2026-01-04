@@ -88,6 +88,8 @@ import openbeta.features.generated.resources.area_screen_description_header
 import openbeta.features.generated.resources.area_screen_description_placeholder
 import openbeta.features.generated.resources.area_screen_empty_area_header
 import openbeta.features.generated.resources.area_screen_empty_area_placeholder
+import openbeta.features.generated.resources.area_screen_location_header
+import openbeta.features.generated.resources.area_screen_location_placeholder
 import openbeta.features.generated.resources.area_screen_number_of_areas
 import openbeta.features.generated.resources.area_screen_number_of_climbs
 import openbeta.features.generated.resources.area_screen_number_of_pitches
@@ -339,6 +341,17 @@ internal fun Content(
     canEdit = viewState.canEdit,
   )
 
+  Location(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(
+        top = 8.dp,
+        start = 16.dp,
+        end = 16.dp,
+      ),
+    text = area.areaLocation,
+  )
+
   if (area.organizations.isNotEmpty()) {
     Organizations(
       modifier = Modifier
@@ -477,6 +490,50 @@ private fun DescriptionPlaceholder() {
   }
   Text(
     text = descriptionString,
+    style = MaterialTheme.typography.bodyLarge,
+  )
+}
+
+@Composable
+private fun Location(
+  modifier: Modifier = Modifier,
+  text: String,
+) = Column(
+  modifier = modifier,
+) {
+  LocationHeader()
+
+  if (text.isNotBlank()) {
+    MarkdownView(text)
+  } else {
+    LocationPlaceholder()
+  }
+}
+
+@Composable
+private fun LocationHeader() = Text(
+  text = stringResource(Res.string.area_screen_location_header),
+  style = MaterialTheme.typography.titleLarge,
+)
+
+@Composable
+private fun LocationPlaceholder() {
+  val locationString = buildAnnotatedString {
+    append(stringResource(Res.string.area_screen_location_placeholder))
+
+    append(" ")
+
+    val openBetaUrl = stringResource(Res.string.common_urls_open_beta)
+    val openBetaUrlNoScheme = stringResource(Res.string.common_urls_open_beta_no_scheme)
+    underline {
+      url(openBetaUrl) {
+        append(openBetaUrlNoScheme)
+      }
+      append("!")
+    }
+  }
+  Text(
+    text = locationString,
     style = MaterialTheme.typography.bodyLarge,
   )
 }

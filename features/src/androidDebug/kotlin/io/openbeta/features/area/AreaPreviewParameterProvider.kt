@@ -36,6 +36,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
       metadata = metadata,
       name = "Lower Devil's Canyon",
       description = "",
+      areaLocation = "",
       path = persistentListOf(
         "USA",
         "Arizona",
@@ -134,6 +135,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
         -- "[Redacted]" and "Kitties Dihedral" -- and some photos. It should, realistically, be within the 
         "Glitter Box" area, but it's easiest to have it listed as a new area within Lower Devils.
       """.trimIndent(),
+      areaLocation = "",
       path = persistentListOf(
         "USA",
         "Arizona",
@@ -181,6 +183,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
       metadata = metadata,
       name = "Lower Devil's Canyon",
       description = "",
+      areaLocation = "",
       path = persistentListOf(
         "USA",
         "Arizona",
