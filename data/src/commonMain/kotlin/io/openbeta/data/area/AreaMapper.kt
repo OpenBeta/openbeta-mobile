@@ -12,6 +12,7 @@ internal fun RemoteArea.toDomainModel() = Area(
   metadata = areaFragment.getMetadataDomainModel(),
   name = areaFragment.areaName,
   description = areaFragment.content?.description ?: "",
+  areaLocation = areaFragment.content?.areaLocation ?: "",
   path = areaFragment.pathTokens.filterNotNull().toImmutableList(),
   ancestorIds = areaFragment.ancestors.filterNotNull().toImmutableList(),
   gradeMap = areaFragment.getGradeMap(),
