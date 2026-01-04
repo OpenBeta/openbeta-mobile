@@ -350,6 +350,7 @@ internal fun Content(
         end = 16.dp,
       ),
     text = area.areaLocation,
+    canEdit = viewState.canEdit,
   )
 
   if (area.organizations.isNotEmpty()) {
@@ -498,10 +499,30 @@ private fun DescriptionPlaceholder() {
 private fun Location(
   modifier: Modifier = Modifier,
   text: String,
+  canEdit: Boolean,
 ) = Column(
   modifier = modifier,
 ) {
-  LocationHeader()
+  val actionHandler = LocalActionHandler.current
+
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    LocationHeader()
+
+    if (canEdit) {
+      IconButton(
+        onClick = { actionHandler.onEditLocationClick() },
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Edit,
+          contentDescription = null,
+        )
+      }
+    }
+  }
 
   if (text.isNotBlank()) {
     MarkdownView(text)

@@ -346,6 +346,16 @@ internal class AreaViewModel(
     val editAreaContentDialog = EditAreaContentDialog(
       id = args.id,
       content = (viewState.value as AreaViewState.Content).area.description,
+      type = io.openbeta.features.area.edit.EditAreaContentType.Description,
+    )
+    viewModelScope.launch { navigator.navigate(editAreaContentDialog) }
+  }
+
+  override fun onEditLocationClick() {
+    val editAreaContentDialog = EditAreaContentDialog(
+      id = args.id,
+      content = (viewState.value as AreaViewState.Content).area.areaLocation,
+      type = io.openbeta.features.area.edit.EditAreaContentType.Location,
     )
     viewModelScope.launch { navigator.navigate(editAreaContentDialog) }
   }
