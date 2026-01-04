@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.features.area.edit.EditAreaContentType.Description
 import io.openbeta.features.area.edit.EditAreaContentType.Location
+import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
+import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.result.onFailure
@@ -19,15 +21,20 @@ internal class EditAreaContentViewModel(
   private val areaRepository: AreaRepository,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
-) : ViewModel(), EditAreaContentActionHandler {
+) : ViewModel() {
 
   val content = TextFieldState(args.content)
 
-  override fun onCloseClick() {
+  fun onUiAction(action: EditAreaContentUiAction) = when (action) {
+    CloseClick -> onCloseClick()
+    SaveClick -> onSaveClick()
+  }
+
+  private fun onCloseClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  override fun onSaveClick() {
+  private fun onSaveClick() {
     viewModelScope.launch {
       saveChanges().onSuccess {
         navigator.popBackStack()
