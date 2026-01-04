@@ -13,6 +13,7 @@ data class Area(
   val metadata: Metadata,
   val name: String,
   val description: String,
+  val areaLocation: String,
   val path: ImmutableList<String>,
   val ancestorIds: ImmutableList<String>,
   val gradeMap: ImmutableMap<String, Int>,

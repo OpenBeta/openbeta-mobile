@@ -3,6 +3,7 @@ fragment areaFragment on Area {
   areaName
   content {
     description
+    areaLocation
   }
   pathTokens
   ancestors
