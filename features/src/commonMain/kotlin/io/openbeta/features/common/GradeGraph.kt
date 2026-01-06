@@ -12,9 +12,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import io.github.koalaplot.core.ChartLayout
 import io.github.koalaplot.core.bar.BarScope
-import io.github.koalaplot.core.bar.DefaultVerticalBar
+import io.github.koalaplot.core.bar.DefaultBar
+import io.github.koalaplot.core.bar.DefaultBarPosition
 import io.github.koalaplot.core.bar.DefaultVerticalBarPlotEntry
-import io.github.koalaplot.core.bar.DefaultVerticalBarPosition
 import io.github.koalaplot.core.bar.VerticalBarPlot
 import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -97,13 +97,13 @@ internal fun GradeGraph(
   ) {
     VerticalBarPlot(
       data = graphEntries,
-      bar = { VerticalBar() },
+      bar = { _, _, _ -> VerticalBar() },
     )
   }
 }
 
 @Composable
-private fun BarScope.VerticalBar() = DefaultVerticalBar(
+private fun BarScope.VerticalBar() = DefaultBar(
   modifier = Modifier.fillMaxWidth(),
   brush = SolidColor(MaterialTheme.colorScheme.inversePrimary),
   shape = RoundedCornerShape(
@@ -115,9 +115,9 @@ private fun BarScope.VerticalBar() = DefaultVerticalBar(
 private fun Map<String, Int>.toGraphEntries() = map { (x, y) ->
   DefaultVerticalBarPlotEntry(
     x = x,
-    y = DefaultVerticalBarPosition(
-      yMin = 0,
-      yMax = y,
+    y = DefaultBarPosition(
+      start = 0,
+      end = y,
     ),
   )
 }
