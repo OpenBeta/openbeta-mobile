@@ -1,0 +1,8 @@
+mutation UpdateClimbProtection($id: ID!, $protection: String) {
+  updateClimb(input: {id: $id, protection: $protection}) {
+    uuid
+    content {
+        protection
+    }
+  }
+}

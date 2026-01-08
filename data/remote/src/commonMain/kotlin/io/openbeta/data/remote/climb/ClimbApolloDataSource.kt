@@ -9,6 +9,7 @@ import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
+import io.openbeta.data.remote.UpdateClimbProtectionMutation
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
@@ -114,6 +115,42 @@ internal class ClimbApolloDataSource(
     Result.failure(Error.HttpError.UnknownError)
   } catch (e: IllegalArgumentException) {
     log.e(e) { "Error updating location of climb $id" }
+
+    Result.failure(Error.HttpError.NotFoundError)
+  }
+
+  override suspend fun updateClimbProtection(
+    id: String,
+    protection: String,
+  ) = try {
+    log.i { "Updating protection for climb $id" }
+
+    val mutation = UpdateClimbProtectionMutation(
+      id = id,
+      protection = Optional.present(protection),
+    )
+
+    val result = apolloClient.mutation(mutation)
+      .execute()
+      .dataAssertNoErrors
+
+    requireNotNull(result.updateClimb) {
+      "No climb found with id $id"
+    }
+
+    log.i { "Successfully updated protection of climb $id" }
+
+    Result.success(Unit)
+  } catch (e: ApolloNetworkException) {
+    log.e(e) { "Error updating protection of climb $id" }
+
+    Result.failure(Error.Network)
+  } catch (e: ApolloException) {
+    log.e(e) { "Error updating protection of climb $id" }
+
+    Result.failure(Error.HttpError.UnknownError)
+  } catch (e: IllegalArgumentException) {
+    log.e(e) { "Error updating protection of climb $id" }
 
     Result.failure(Error.HttpError.NotFoundError)
   }

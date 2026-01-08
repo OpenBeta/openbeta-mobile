@@ -30,4 +30,12 @@ internal class DefaultClimbRepository(
     id = id,
     location = location,
   )
+
+  override suspend fun updateClimbProtection(
+    id: String,
+    protection: String,
+  ) = remoteDataSource.updateClimbProtection(
+    id = id,
+    protection = protection,
+  )
 }

@@ -17,4 +17,9 @@ interface ClimbRemoteDataSource {
     id: String,
     location: String,
   ): Result<Unit>
+
+  suspend fun updateClimbProtection(
+    id: String,
+    protection: String,
+  ): Result<Unit>
 }
