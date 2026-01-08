@@ -20,6 +20,7 @@ internal sealed interface ClimbViewState {
     val climb: Climb,
     val isBookmarked: Boolean,
     val userLoggedIn: Boolean,
+    val canEdit: Boolean,
     override val name: String = climb.name,
     override val path: ImmutableList<String> = climb.pathTokens,
   ) : ClimbViewState

@@ -18,6 +18,7 @@ import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.area.edit.EditAreaContentDialog
 import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climb.edit.EditClimbContentDialog
 import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.home.HomeScreen
@@ -122,6 +123,13 @@ internal fun MainNavGraph(
       exitTransition = { fadeOut() },
     ) { backStackEntry ->
       val dialog = backStackEntry.toRoute<EditAreaContentDialog>()
+      dialog.Content()
+    }
+    composable<EditClimbContentDialog>(
+      enterTransition = { slideInUp() },
+      exitTransition = { fadeOut() },
+    ) { backStackEntry ->
+      val dialog = backStackEntry.toRoute<EditClimbContentDialog>()
       dialog.Content()
     }
     composable<ClimbScreen>(

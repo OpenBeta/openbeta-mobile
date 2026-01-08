@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.AssistChip
@@ -63,14 +64,13 @@ import io.openbeta.features.common.MetadataCard
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
-import io.openbeta.ui.common.compose.underline
-import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
-import openbeta.features.generated.resources.climb_screen_description_placeholder
+import openbeta.features.generated.resources.climb_screen_description_placeholder_signed_in
+import openbeta.features.generated.resources.climb_screen_description_placeholder_signed_out
 import openbeta.features.generated.resources.climb_screen_location_header
 import openbeta.features.generated.resources.climb_screen_protection_header
 import openbeta.features.generated.resources.climb_screen_show_all_images_button_label
@@ -80,8 +80,6 @@ import openbeta.features.generated.resources.common_bookmarked_button_label
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.common_share_button_label
-import openbeta.features.generated.resources.common_urls_open_beta
-import openbeta.features.generated.resources.common_urls_open_beta_no_scheme
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -283,6 +281,7 @@ internal fun Content(
         end = 16.dp,
       ),
     text = climb.description.general,
+    canEdit = viewState.canEdit,
   )
 
   if (climb.description.location.isNotEmpty()) {
@@ -485,15 +484,35 @@ private fun ShareButton(onClick: () -> Unit) = AssistChip(
 private fun Description(
   modifier: Modifier = Modifier,
   text: String,
+  canEdit: Boolean,
 ) = Column(
   modifier = modifier,
 ) {
-  DescriptionHeader()
+  val actionHandler = LocalActionHandler.current
+
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    DescriptionHeader()
+
+    if (canEdit) {
+      IconButton(
+        onClick = { actionHandler.onEditDescriptionClick() },
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Edit,
+          contentDescription = null,
+        )
+      }
+    }
+  }
 
   if (text.isNotBlank()) {
     MarkdownView(text)
   } else {
-    DescriptionPlaceholder()
+    DescriptionPlaceholder(canEdit = canEdit)
   }
 }
 
@@ -538,26 +557,14 @@ private fun ProtectionHeader() = Text(
 )
 
 @Composable
-private fun DescriptionPlaceholder() {
-  val descriptionString = buildAnnotatedString {
-    append(stringResource(Res.string.climb_screen_description_placeholder))
-
-    append(" ")
-
-    val openBetaUrl = stringResource(Res.string.common_urls_open_beta)
-    val openBetaUrlNoScheme = stringResource(Res.string.common_urls_open_beta_no_scheme)
-    underline {
-      url(openBetaUrl) {
-        append(openBetaUrlNoScheme)
-      }
-      append("!")
-    }
-  }
-  Text(
-    text = descriptionString,
-    style = MaterialTheme.typography.bodyLarge,
-  )
-}
+private fun DescriptionPlaceholder(canEdit: Boolean) = Text(
+  text = if (canEdit) {
+    stringResource(Res.string.climb_screen_description_placeholder_signed_in)
+  } else {
+    stringResource(Res.string.climb_screen_description_placeholder_signed_out)
+  },
+  style = MaterialTheme.typography.bodyLarge,
+)
 
 @Composable
 private fun NetworkError(modifier: Modifier = Modifier) {
