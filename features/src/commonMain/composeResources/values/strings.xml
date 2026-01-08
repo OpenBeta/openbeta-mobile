@@ -59,6 +59,8 @@
   <string name="climb_screen_description_placeholder_signed_in">Looks like we are missing some beta. Be the first to add a description for this climb.</string>
   <string name="climb_screen_description_placeholder_signed_out">Looks like we are missing some beta. Sign in to edit this climb.</string>
   <string name="climb_screen_location_header">Location</string>
+  <string name="climb_screen_location_placeholder_signed_in">No location information. Be the first to add a location for this climb.</string>
+  <string name="climb_screen_location_placeholder_signed_out">No location information. Sign in to edit this climb.</string>
   <string name="climb_screen_location_title">Lat, Lng:</string>
   <string name="climb_screen_protection_header">Protection</string>
   <string name="climb_screen_show_all_images_button_label">Show All</string>
@@ -105,6 +107,7 @@
   <string name="edit_area_description_dialog_title">Edit Description</string>
   <string name="edit_area_location_dialog_title">Edit Location</string>
   <string name="edit_climb_description_dialog_title">Edit Description</string>
+  <string name="edit_climb_location_dialog_title">Edit Location</string>
 
   <string name="logbook_screen_title">Log book</string>
   <string name="logbook_screen_empty_ticks_header">No ticks found</string>

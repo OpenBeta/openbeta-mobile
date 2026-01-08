@@ -8,11 +8,13 @@ internal interface ClimbScreenActionHandler {
 
   fun onLocationClick() = Unit
 
+  fun onEditDescriptionClick() = Unit
+
+  fun onEditLocationClick() = Unit
+
   fun onShowAllImagesClick() = Unit
 
   fun onTickClick() = Unit
-
-  fun onEditDescriptionClick() = Unit
 
   fun onViewTicksClick() = Unit
 

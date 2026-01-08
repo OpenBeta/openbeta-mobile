@@ -246,6 +246,15 @@ internal class ClimbViewModel(
     viewModelScope.launch { navigator.navigate(editClimbContentDialog) }
   }
 
+  override fun onEditLocationClick() {
+    val editClimbContentDialog = EditClimbContentDialog(
+      id = args.id,
+      content = (viewState.value as ClimbViewState.Content).climb.description.location,
+      type = EditClimbContentType.Location,
+    )
+    viewModelScope.launch { navigator.navigate(editClimbContentDialog) }
+  }
+
   override fun onRetryClick() {
     _viewState.update {
       ClimbViewState.Loading(
