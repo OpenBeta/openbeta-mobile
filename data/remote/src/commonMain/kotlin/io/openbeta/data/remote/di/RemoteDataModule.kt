@@ -22,6 +22,8 @@ import io.openbeta.data.remote.climb.ClimbImageApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.media.DefaultSignedUrlService
+import io.openbeta.data.remote.media.MediaApolloDataSource
+import io.openbeta.data.remote.media.MediaRemoteDataSource
 import io.openbeta.data.remote.media.SignedUrlApi
 import io.openbeta.data.remote.media.SignedUrlService
 import io.openbeta.data.remote.media.createSignedUrlApi
@@ -97,6 +99,8 @@ val remoteDataModule = module {
   singleOf(::AreaImageApolloDataSource) bind AreaImageRemoteDataSource::class
 
   singleOf(::ClimbImageApolloDataSource) bind ClimbImageRemoteDataSource::class
+
+  singleOf(::MediaApolloDataSource) bind MediaRemoteDataSource::class
 
   singleOf(::IdTokenParser)
 

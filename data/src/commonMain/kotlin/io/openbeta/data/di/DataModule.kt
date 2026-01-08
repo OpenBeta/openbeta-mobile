@@ -32,6 +32,7 @@ import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.di.remoteDataModule
+import io.openbeta.data.remote.media.MediaRemoteDataSource
 import io.openbeta.data.remote.media.SignedUrlService
 import io.openbeta.data.remote.search.SearchDataSource
 import io.openbeta.data.remote.tick.TickRemoteDataSource
@@ -159,6 +160,8 @@ val dataModule = module {
   single<ImageUploadService> {
     DefaultImageUploadService(
       signedUrlService = get<SignedUrlService>(),
+      mediaRemoteDataSource = get<MediaRemoteDataSource>(),
+      userRepository = get<UserRepository>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }
