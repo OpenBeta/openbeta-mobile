@@ -7,6 +7,7 @@ import com.apollographql.apollo.cache.normalized.watch
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.ClimbQuery
+import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
@@ -42,5 +43,41 @@ internal class ClimbApolloDataSource(
         }
         emit(Result.failure(error))
       }
+  }
+
+  override suspend fun updateClimbDescription(
+    id: String,
+    description: String,
+  ) = try {
+    log.i { "Updating description for climb $id" }
+
+    val mutation = UpdateClimbDescriptionMutation(
+      id = id,
+      description = Optional.present(description),
+    )
+
+    val result = apolloClient.mutation(mutation)
+      .execute()
+      .dataAssertNoErrors
+
+    requireNotNull(result.updateClimb) {
+      "No climb found with id $id"
+    }
+
+    log.i { "Successfully updated description of climb $id" }
+
+    Result.success(Unit)
+  } catch (e: ApolloNetworkException) {
+    log.e(e) { "Error updating description of climb $id" }
+
+    Result.failure(Error.Network)
+  } catch (e: ApolloException) {
+    log.e(e) { "Error updating description of climb $id" }
+
+    Result.failure(Error.HttpError.UnknownError)
+  } catch (e: IllegalArgumentException) {
+    log.e(e) { "Error updating description of climb $id" }
+
+    Result.failure(Error.HttpError.NotFoundError)
   }
 }

@@ -6,4 +6,9 @@ import kotlinx.coroutines.flow.Flow
 interface ClimbRepository {
 
   fun getClimb(id: String): Flow<Result<Climb>>
+
+  suspend fun updateClimbDescription(
+    id: String,
+    description: String,
+  ): Result<Unit>
 }

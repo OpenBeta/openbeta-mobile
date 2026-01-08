@@ -46,6 +46,7 @@ private fun ClimbScreenPreview(
           climb = climb,
           isBookmarked = false,
           userLoggedIn = true,
+          canEdit = true,
         ),
         images = images,
       )

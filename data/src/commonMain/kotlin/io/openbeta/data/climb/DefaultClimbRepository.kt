@@ -14,4 +14,12 @@ internal class DefaultClimbRepository(
   override fun getClimb(id: String) = remoteDataSource.getClimb(id)
     .map { result -> result.map { it.climbFragment.toDomainModel() } }
     .flowOn(coroutineContext)
+
+  override suspend fun updateClimbDescription(
+    id: String,
+    description: String,
+  ) = remoteDataSource.updateClimbDescription(
+    id = id,
+    description = description,
+  )
 }

@@ -11,6 +11,8 @@ import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.climb.edit.EditClimbContentDialog
+import io.openbeta.features.climb.edit.EditClimbContentType
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.tick.TickDialog
@@ -95,11 +97,13 @@ internal class ClimbViewModel(
   private suspend fun onFetchClimbSuccess(climb: Climb) {
     val isBookmarked = bookmarkRepository.isClimbBookmarked(climb.id)
       .getOrDefault(false)
+    val canEdit = userRepository.currentlyLoggedInUser.value != null
     _viewState.update {
       ClimbViewState.Content(
         climb,
         isBookmarked = isBookmarked,
         userLoggedIn = userRepository.currentlyLoggedInUser.value != null,
+        canEdit = canEdit,
       )
     }
   }
@@ -231,6 +235,15 @@ internal class ClimbViewModel(
       source = GallerySource.Climb,
     )
     viewModelScope.launch { navigator.navigate(galleryScreen) }
+  }
+
+  override fun onEditDescriptionClick() {
+    val editClimbContentDialog = EditClimbContentDialog(
+      id = args.id,
+      content = (viewState.value as ClimbViewState.Content).climb.description.general,
+      type = EditClimbContentType.Description,
+    )
+    viewModelScope.launch { navigator.navigate(editClimbContentDialog) }
   }
 
   override fun onRetryClick() {

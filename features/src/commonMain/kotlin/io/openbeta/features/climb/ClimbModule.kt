@@ -4,6 +4,8 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.user.UserRepository
+import io.openbeta.features.climb.edit.EditClimbContentArgs
+import io.openbeta.features.climb.edit.EditClimbContentViewModel
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -24,6 +26,15 @@ internal val climbModule = module {
       snackbarManager = get<SnackbarManager>(),
       userRepository = get<UserRepository>(),
       imagePagingSourceFactory = get<ClimbImagePagingSourceFactory>(),
+    )
+  }
+
+  viewModel<EditClimbContentViewModel> { parameters ->
+    EditClimbContentViewModel(
+      args = parameters.get<EditClimbContentArgs>(),
+      climbRepository = get<ClimbRepository>(),
+      navigator = get<Navigator>(),
+      snackbarManager = get<SnackbarManager>(),
     )
   }
 }

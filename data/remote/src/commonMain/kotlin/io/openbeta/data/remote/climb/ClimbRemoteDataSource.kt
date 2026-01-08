@@ -7,4 +7,9 @@ import kotlinx.coroutines.flow.Flow
 interface ClimbRemoteDataSource {
 
   fun getClimb(id: String): Flow<Result<ClimbQuery.Climb>>
+
+  suspend fun updateClimbDescription(
+    id: String,
+    description: String,
+  ): Result<Unit>
 }
