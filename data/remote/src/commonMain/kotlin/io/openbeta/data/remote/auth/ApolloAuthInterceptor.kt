@@ -22,7 +22,7 @@ internal class ApolloAuthInterceptor(
     request: HttpRequest,
     chain: HttpInterceptorChain,
   ): HttpResponse {
-    val token = mutex.withLock { tokensDataSource.getIdToken() }
+    val token = mutex.withLock { tokensDataSource.getAccessToken() }
 
     val requestWithAuth = request.newBuilder()
       .apply { token?.let { addHeader("Authorization", "Bearer $it") } }
@@ -32,7 +32,7 @@ internal class ApolloAuthInterceptor(
     return if (response.statusCode == Unauthorized.value) {
       val token = tokenService.refreshToken().getOrNull() ?: return response
       val requestWithAuth = request.newBuilder()
-        .addHeader("Authorization", "Bearer ${token.idToken}")
+        .addHeader("Authorization", "Bearer ${token.accessToken}")
         .build()
 
       chain.proceed(requestWithAuth)
