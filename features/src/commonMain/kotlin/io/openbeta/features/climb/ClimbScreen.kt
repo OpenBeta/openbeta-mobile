@@ -72,6 +72,8 @@ import openbeta.features.generated.resources.climb_screen_description_header
 import openbeta.features.generated.resources.climb_screen_description_placeholder_signed_in
 import openbeta.features.generated.resources.climb_screen_description_placeholder_signed_out
 import openbeta.features.generated.resources.climb_screen_location_header
+import openbeta.features.generated.resources.climb_screen_location_placeholder_signed_in
+import openbeta.features.generated.resources.climb_screen_location_placeholder_signed_out
 import openbeta.features.generated.resources.climb_screen_protection_header
 import openbeta.features.generated.resources.climb_screen_show_all_images_button_label
 import openbeta.features.generated.resources.climb_types
@@ -294,6 +296,19 @@ internal fun Content(
           end = 16.dp,
         ),
       text = climb.description.location,
+      canEdit = viewState.canEdit,
+    )
+  } else if (viewState.canEdit) {
+    Location(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(
+          top = 8.dp,
+          start = 16.dp,
+          end = 16.dp,
+        ),
+      text = climb.description.location,
+      canEdit = viewState.canEdit,
     )
   }
 
@@ -520,11 +535,36 @@ private fun Description(
 private fun Location(
   modifier: Modifier = Modifier,
   text: String,
+  canEdit: Boolean,
 ) = Column(
   modifier = modifier,
 ) {
-  LocationHeader()
-  MarkdownView(text)
+  val actionHandler = LocalActionHandler.current
+
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    LocationHeader()
+
+    if (canEdit) {
+      IconButton(
+        onClick = { actionHandler.onEditLocationClick() },
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Edit,
+          contentDescription = null,
+        )
+      }
+    }
+  }
+
+  if (text.isNotBlank()) {
+    MarkdownView(text)
+  } else {
+    LocationPlaceholder(canEdit = canEdit)
+  }
 }
 
 @Composable
@@ -548,6 +588,16 @@ private fun DescriptionHeader() = Text(
 private fun LocationHeader() = Text(
   text = stringResource(Res.string.climb_screen_location_header),
   style = MaterialTheme.typography.titleLarge,
+)
+
+@Composable
+private fun LocationPlaceholder(canEdit: Boolean) = Text(
+  text = if (canEdit) {
+    stringResource(Res.string.climb_screen_location_placeholder_signed_in)
+  } else {
+    stringResource(Res.string.climb_screen_location_placeholder_signed_out)
+  },
+  style = MaterialTheme.typography.bodyLarge,
 )
 
 @Composable

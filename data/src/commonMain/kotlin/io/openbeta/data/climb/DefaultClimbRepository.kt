@@ -22,4 +22,12 @@ internal class DefaultClimbRepository(
     id = id,
     description = description,
   )
+
+  override suspend fun updateClimbLocation(
+    id: String,
+    location: String,
+  ) = remoteDataSource.updateClimbLocation(
+    id = id,
+    location = location,
+  )
 }
