@@ -13,13 +13,13 @@ type Query {
 
   area(uuid: ID): Area
 
-  areas(filter: Filter, sort: Sort): [Area]
+  areas(filter: Filter, sort: Sort, limit: Int, offset: Int): [Area]
 
   """
   Bulk download an area and its children starting from ancestors paths (inclusive).
   To keep payload at a reasonable size ancestors must have at least 2 elements.
   """
-  bulkAreas(ancestors: [String!]!): [Area]
+  bulkAreas(ancestors: [String!]!, limit: Int, offset: Int): [Area]
 
   stats: Stats
 
@@ -31,7 +31,7 @@ type Query {
 
   organization(muuid: MUUID): Organization
 
-  organizations(filter: OrgFilter, sort: OrgSort, limit: Int): [Organization]
+  organizations(filter: OrgFilter, sort: OrgSort, limit: Int, offset: Int): [Organization]
 
   """
   Get single media object.
@@ -74,13 +74,13 @@ type Query {
   """
   Gets all of the users current ticks by their Auth-0 userId or username
   """
-  userTicks(userId: MUUID, username: String): [TickType]
+  userTicks(userId: MUUID, username: String, limit: Int, offset: Int): [TickType]
 
   """
   Gets all of the users current ticks for a specific climb by their
   Auth-0 userId and Open-Beta ClimbId
   """
-  userTicksByClimbId(userId: String, climbId: String): [TickType]
+  userTicksByClimbId(userId: String, climbId: String, limit: Int, offset: Int): [TickType]
 
   getChangeHistory(filter: AllHistoryFilter): [History]
 
@@ -89,6 +89,10 @@ type Query {
   getOrganizationHistory(filter: OrganizationHistoryFilter): [History]
 
   getTags(input: GetTagInput): GetTagResponse
+
+  user(input: LocateUserBy!): UserPublicProfile!
+
+  userPage(input: LocateUserBy!): UserPublicPage!
 
   """
   Check to see if a username already exists in the database.
@@ -105,8 +109,31 @@ type Query {
   """
   getUserPublicProfileByUuid(input: UserIDInput!): UserPublicProfile
 
+  """
+  A users page is their profile + their media (paginated)
+  """
   getUserPublicPage(input: UsernameInput!): UserPublicPage
 }
+
+"""
+The `ID` scalar type represents a unique identifier, often used to refetch an object or as key for a cache. The ID type appears in a JSON response as a String; however, it is not intended to be human-readable. When expected as an input type, any string (such as `"4"`) or integer (such as `4`) input value will be accepted as an ID.
+"""
+scalar ID
+
+"""
+The `Int` scalar type represents non-fractional signed whole numeric values. Int can represent values between -(2^31) and 2^31 - 1.
+"""
+scalar Int
+
+"""
+The `String` scalar type represents textual data, represented as UTF-8 character sequences. The String type is most often used by GraphQL to represent free-form human-readable text.
+"""
+scalar String
+
+"""
+The `Boolean` scalar type represents `true` or `false`.
+"""
+scalar Boolean
 
 """
 A climbing route or a boulder problem
@@ -250,6 +277,11 @@ type ClimbMetadata {
 
   climbId: ID!
 }
+
+"""
+The `Float` scalar type represents signed double-precision fractional values as specified by [IEEE 754](https://en.wikipedia.org/wiki/IEEE_floating_point).
+"""
+scalar Float
 
 """
 Composable attributes for this climb, these are the bread and butter
@@ -536,6 +568,15 @@ type Area {
   Organizations associated with this area or its parent areas
   """
   organizations: [Organization]
+
+  """
+  If you were to sum all approximate image sizes for this area, you get
+  a kind of picture of what the cost to cache all of the media in a given
+  area might be. You could use this to indicate a recommended compression
+  ratio or maybe know ahead of time if a given cache exercise would exceed
+  current storage capacity.
+  """
+  imageByteSum: Int!
 }
 
 """
@@ -967,6 +1008,11 @@ type Mutation {
   updateClimbs(input: UpdateClimbsInput): [ID]
 
   """
+  Update a single climb by its ID. Unlike updateClimbs, this doesn't require the parent area ID.
+  """
+  updateClimb(input: SingleClimbInput!): Climb
+
+  """
   Delete one or more climbs
   """
   deleteClimbs(input: DeleteManyClimbsInput): Int
@@ -1175,6 +1221,8 @@ type MediaWithTags implements IMediaMetadata {
   id: ID!
 
   username: String
+
+  user: UserPublicProfile
 
   mediaUrl: String!
 
@@ -1910,14 +1958,26 @@ input AllHistoryFilter {
   fromDate: Date
 
   toDate: Date
+
+  limit: Int
+
+  offset: Int
 }
 
 input AreaHistoryFilter {
   areaId: ID
+
+  limit: Int
+
+  offset: Int
 }
 
 input OrganizationHistoryFilter {
   orgId: MUUID
+
+  limit: Int
+
+  offset: Int
 }
 
 type UpdateDescription {
@@ -1996,6 +2056,52 @@ input SingleClimbChangeInput {
   Climb UUID
   """
   id: ID
+
+  name: String
+
+  disciplines: DisciplineType
+
+  grade: String
+
+  leftRightIndex: Int
+
+  description: String
+
+  location: String
+
+  protection: String
+
+  """
+  Legacy FA data
+  """
+  fa: String
+
+  """
+  Length in meters
+  """
+  length: Int
+
+  """
+  Number of fixed anchors
+  """
+  boltsCount: Int
+
+  """
+  List of Pitch objects representing individual pitches of a multi-pitch climb
+  """
+  pitches: [PitchInput]
+
+  experimentalAuthor: ExperimentalAuthorType
+}
+
+"""
+Input for updating a single climb by its ID. The climb must already exist.
+"""
+input SingleClimbInput {
+  """
+  Climb UUID (required)
+  """
+  id: ID!
 
   name: String
 
@@ -2136,6 +2242,18 @@ type Tag {
   destinationId: ID!
 
   destinationType: Int!
+}
+
+"""
+Users can be principally identified either by their username or by their user id.
+There is reason to prefer the latter over the former - usernames can be changed, and
+in any scenario where you might be caching or trying to produce a permanent resource
+reference you will want to prefer the uuid over the username.
+"""
+input LocateUserBy {
+  username: String
+
+  userUuid: ID
 }
 
 input UsernameInput {
