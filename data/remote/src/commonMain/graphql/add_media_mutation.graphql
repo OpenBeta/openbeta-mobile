@@ -1,0 +1,14 @@
+mutation AddMedia($input: [NewMediaObjectInput]) {
+  addMediaObjects(input: $input) {
+    id
+    mediaUrl
+    username
+    entityTags {
+      id
+      targetId
+      type
+      areaName
+      climbName
+    }
+  }
+}
