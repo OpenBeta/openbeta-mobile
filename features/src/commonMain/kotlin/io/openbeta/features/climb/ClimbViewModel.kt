@@ -255,6 +255,15 @@ internal class ClimbViewModel(
     viewModelScope.launch { navigator.navigate(editClimbContentDialog) }
   }
 
+  override fun onEditProtectionClick() {
+    val editClimbContentDialog = EditClimbContentDialog(
+      id = args.id,
+      content = (viewState.value as ClimbViewState.Content).climb.description.protection,
+      type = EditClimbContentType.Protection,
+    )
+    viewModelScope.launch { navigator.navigate(editClimbContentDialog) }
+  }
+
   override fun onRetryClick() {
     _viewState.update {
       ClimbViewState.Loading(

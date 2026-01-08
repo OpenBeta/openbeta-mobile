@@ -75,6 +75,8 @@ import openbeta.features.generated.resources.climb_screen_location_header
 import openbeta.features.generated.resources.climb_screen_location_placeholder_signed_in
 import openbeta.features.generated.resources.climb_screen_location_placeholder_signed_out
 import openbeta.features.generated.resources.climb_screen_protection_header
+import openbeta.features.generated.resources.climb_screen_protection_placeholder_signed_in
+import openbeta.features.generated.resources.climb_screen_protection_placeholder_signed_out
 import openbeta.features.generated.resources.climb_screen_show_all_images_button_label
 import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.common_bookmark_button_label
@@ -286,44 +288,29 @@ internal fun Content(
     canEdit = viewState.canEdit,
   )
 
-  if (climb.description.location.isNotEmpty()) {
-    Location(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(
-          top = 8.dp,
-          start = 16.dp,
-          end = 16.dp,
-        ),
-      text = climb.description.location,
-      canEdit = viewState.canEdit,
-    )
-  } else if (viewState.canEdit) {
-    Location(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(
-          top = 8.dp,
-          start = 16.dp,
-          end = 16.dp,
-        ),
-      text = climb.description.location,
-      canEdit = viewState.canEdit,
-    )
-  }
+  Location(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(
+        top = 8.dp,
+        start = 16.dp,
+        end = 16.dp,
+      ),
+    text = climb.description.location,
+    canEdit = viewState.canEdit,
+  )
 
-  if (climb.description.protection.isNotEmpty()) {
-    Protection(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(
-          top = 8.dp,
-          start = 16.dp,
-          end = 16.dp,
-        ),
-      text = climb.description.protection,
-    )
-  }
+  Protection(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(
+        top = 8.dp,
+        start = 16.dp,
+        end = 16.dp,
+      ),
+    text = climb.description.protection,
+    canEdit = viewState.canEdit,
+  )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -571,11 +558,36 @@ private fun Location(
 private fun Protection(
   modifier: Modifier = Modifier,
   text: String,
+  canEdit: Boolean,
 ) = Column(
   modifier = modifier,
 ) {
-  ProtectionHeader()
-  MarkdownView(text)
+  val actionHandler = LocalActionHandler.current
+
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    ProtectionHeader()
+
+    if (canEdit) {
+      IconButton(
+        onClick = { actionHandler.onEditProtectionClick() },
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Edit,
+          contentDescription = null,
+        )
+      }
+    }
+  }
+
+  if (text.isNotBlank()) {
+    MarkdownView(text)
+  } else {
+    ProtectionPlaceholder(canEdit = canEdit)
+  }
 }
 
 @Composable
@@ -604,6 +616,16 @@ private fun LocationPlaceholder(canEdit: Boolean) = Text(
 private fun ProtectionHeader() = Text(
   text = stringResource(Res.string.climb_screen_protection_header),
   style = MaterialTheme.typography.titleLarge,
+)
+
+@Composable
+private fun ProtectionPlaceholder(canEdit: Boolean) = Text(
+  text = if (canEdit) {
+    stringResource(Res.string.climb_screen_protection_placeholder_signed_in)
+  } else {
+    stringResource(Res.string.climb_screen_protection_placeholder_signed_out)
+  },
+  style = MaterialTheme.typography.bodyLarge,
 )
 
 @Composable

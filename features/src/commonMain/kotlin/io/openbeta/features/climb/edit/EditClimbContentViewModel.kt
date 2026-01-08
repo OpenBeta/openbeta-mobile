@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.features.climb.edit.EditClimbContentType.Description
 import io.openbeta.features.climb.edit.EditClimbContentType.Location
+import io.openbeta.features.climb.edit.EditClimbContentType.Protection
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.SaveClick
 import io.openbeta.navigation.Navigator
@@ -43,6 +44,7 @@ internal class EditClimbContentViewModel(
   private suspend fun saveChanges() = when (args.type) {
     Description -> saveDescription()
     Location -> saveLocation()
+    Protection -> saveProtection()
   }
 
   private suspend fun saveDescription() = climbRepository.updateClimbDescription(
@@ -53,5 +55,10 @@ internal class EditClimbContentViewModel(
   private suspend fun saveLocation() = climbRepository.updateClimbLocation(
     id = args.id,
     location = content.text.toString(),
+  )
+
+  private suspend fun saveProtection() = climbRepository.updateClimbProtection(
+    id = args.id,
+    protection = content.text.toString(),
   )
 }
