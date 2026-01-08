@@ -1,0 +1,8 @@
+mutation UpdateClimbDescription($id: ID!, $description: String) {
+  updateClimb(input: {id: $id, description: $description}) {
+    uuid
+    content {
+        description
+    }
+  }
+}
