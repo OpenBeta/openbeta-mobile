@@ -44,7 +44,6 @@ kotlin {
       export(project(":util"))
       export(project(":util:common"))
       export(project(":util:coroutines"))
-      export(project(":util:file"))
       export(project(":util:markdown"))
       export(project(":util:network"))
     }
@@ -57,7 +56,6 @@ kotlin {
       api(project(":navigation"))
       api(project(":network"))
       api(project(":ui-common"))
-      api(project(":util:file"))
       api(project(":util:coroutines"))
 
       api(project.dependencies.platform(libs.koin.bom))

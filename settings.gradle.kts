@@ -48,7 +48,6 @@ include(
   ":util",
   ":util:common",
   ":util:coroutines",
-  ":util:file",
   ":util:markdown",
   ":util:network",
 )
