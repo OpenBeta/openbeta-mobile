@@ -49,25 +49,4 @@ sealed interface Error {
    * Represents the user denying a system permission.
    */
   data object SystemPermissionDeniedError : Error
-
-  /**
-   * Represents errors when reading or writing files or streams.
-   */
-  sealed interface IoError : Error {
-
-    /**
-     * The file or data format is invalid or unsupported.
-     */
-    data object InvalidFormat : IoError
-
-    /**
-     * There was a problem reading from the source.
-     */
-    data object ReadError : IoError
-
-    /**
-     * There was a problem writing to the destination.
-     */
-    data object WriteError : IoError
-  }
 }
