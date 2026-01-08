@@ -63,6 +63,8 @@
   <string name="climb_screen_location_placeholder_signed_out">No location information. Sign in to edit this climb.</string>
   <string name="climb_screen_location_title">Lat, Lng:</string>
   <string name="climb_screen_protection_header">Protection</string>
+  <string name="climb_screen_protection_placeholder_signed_in">No protection information. Be the first to add protection for this climb.</string>
+  <string name="climb_screen_protection_placeholder_signed_out">No protection information. Sign in to edit this climb.</string>
   <string name="climb_screen_show_all_images_button_label">Show All</string>
   <string name="climb_screen_updated_title">Updated:</string>
 
@@ -108,6 +110,7 @@
   <string name="edit_area_location_dialog_title">Edit Location</string>
   <string name="edit_climb_description_dialog_title">Edit Description</string>
   <string name="edit_climb_location_dialog_title">Edit Location</string>
+  <string name="edit_climb_protection_dialog_title">Edit Protection</string>
 
   <string name="logbook_screen_title">Log book</string>
   <string name="logbook_screen_empty_ticks_header">No ticks found</string>

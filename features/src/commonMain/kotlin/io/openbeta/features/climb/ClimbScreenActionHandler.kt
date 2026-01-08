@@ -12,6 +12,8 @@ internal interface ClimbScreenActionHandler {
 
   fun onEditLocationClick() = Unit
 
+  fun onEditProtectionClick() = Unit
+
   fun onShowAllImagesClick() = Unit
 
   fun onTickClick() = Unit

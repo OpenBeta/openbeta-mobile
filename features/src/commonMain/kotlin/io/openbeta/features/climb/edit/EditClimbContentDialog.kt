@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.openbeta.features.climb.edit.EditClimbContentType.Description
 import io.openbeta.features.climb.edit.EditClimbContentType.Location
+import io.openbeta.features.climb.edit.EditClimbContentType.Protection
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.SaveClick
 import io.openbeta.navigation.Screen
@@ -39,6 +40,7 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_save_button_label
 import openbeta.features.generated.resources.edit_climb_description_dialog_title
 import openbeta.features.generated.resources.edit_climb_location_dialog_title
+import openbeta.features.generated.resources.edit_climb_protection_dialog_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -117,6 +119,7 @@ private fun TopAppBar(
       text = when (type) {
         Description -> stringResource(Res.string.edit_climb_description_dialog_title)
         Location -> stringResource(Res.string.edit_climb_location_dialog_title)
+        Protection -> stringResource(Res.string.edit_climb_protection_dialog_title)
       },
     )
   },
