@@ -40,6 +40,7 @@ include(
   ":data:remote",
   ":deeplink",
   ":features",
+  ":file",
   ":location",
   ":navigation",
   ":network",

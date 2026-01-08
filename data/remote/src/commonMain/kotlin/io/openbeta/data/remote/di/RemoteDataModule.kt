@@ -8,7 +8,9 @@ import com.apollographql.apollo.cache.normalized.fetchPolicy
 import com.apollographql.apollo.cache.normalized.normalizedCache
 import com.apollographql.apollo.cache.normalized.sql.SqlNormalizedCacheFactory
 import com.apollographql.apollo.cache.normalized.writeToCacheAsynchronously
+import de.jensklingenberg.ktorfit.Ktorfit
 import io.openbeta.data.auth.authModule
+import io.openbeta.data.auth.remote.di.Auth0
 import io.openbeta.data.remote.BuildKonfig
 import io.openbeta.data.remote.area.AreaApolloDataSource
 import io.openbeta.data.remote.area.AreaImageApolloDataSource
@@ -19,6 +21,10 @@ import io.openbeta.data.remote.climb.ClimbApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
+import io.openbeta.data.remote.media.DefaultSignedUrlService
+import io.openbeta.data.remote.media.SignedUrlApi
+import io.openbeta.data.remote.media.SignedUrlService
+import io.openbeta.data.remote.media.createSignedUrlApi
 import io.openbeta.data.remote.search.DefaultSearchDataSource
 import io.openbeta.data.remote.search.SearchDataSource
 import io.openbeta.data.remote.tick.TickApolloDataSource
@@ -74,6 +80,10 @@ val remoteDataModule = module {
       .build()
   }
 
+  single<SignedUrlApi> {
+    get<Ktorfit>(Auth0).createSignedUrlApi()
+  }
+
   singleOf(::DefaultSearchDataSource) bind SearchDataSource::class
 
   singleOf(::AreaApolloDataSource) bind AreaRemoteDataSource::class
@@ -89,4 +99,6 @@ val remoteDataModule = module {
   singleOf(::ClimbImageApolloDataSource) bind ClimbImageRemoteDataSource::class
 
   singleOf(::IdTokenParser)
+
+  singleOf(::DefaultSignedUrlService) bind SignedUrlService::class
 }

@@ -27,9 +27,12 @@ import io.openbeta.data.local.user.UserLocalDataSource
 import io.openbeta.data.map.CragMapAreaParser
 import io.openbeta.data.map.DefaultMapSettingsRepository
 import io.openbeta.data.map.MapSettingsRepository
+import io.openbeta.data.media.DefaultImageUploadService
+import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.di.remoteDataModule
+import io.openbeta.data.remote.media.SignedUrlService
 import io.openbeta.data.remote.search.SearchDataSource
 import io.openbeta.data.remote.tick.TickRemoteDataSource
 import io.openbeta.data.remote.user.IdTokenParser
@@ -149,6 +152,13 @@ val dataModule = module {
   ) {
     DefaultMapSettingsRepository(
       dataSource = get<MapSettingsDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  }
+
+  single<ImageUploadService> {
+    DefaultImageUploadService(
+      signedUrlService = get<SignedUrlService>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }

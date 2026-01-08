@@ -37,6 +37,7 @@ kotlin {
       export(project(":data:remote"))
       export(project(":deeplink"))
       export(project(":features"))
+      export(project(":file"))
       export(project(":location"))
       export(project(":navigation"))
       export(project(":ui-common"))

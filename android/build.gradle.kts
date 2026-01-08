@@ -61,6 +61,7 @@ dependencies {
   implementation(libs.androidx.compose.runtime)
   implementation(libs.androidx.compose.preview)
   implementation(libs.androidx.profileInstaller)
+  implementation(libs.filekit.dialogs)
   implementation(libs.firebase.crashlytics)
   implementation(libs.firebase.crashlytics.ndk)
   implementation(libs.firebase.analytics)
