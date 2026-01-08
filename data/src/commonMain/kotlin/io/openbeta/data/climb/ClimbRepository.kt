@@ -11,4 +11,9 @@ interface ClimbRepository {
     id: String,
     description: String,
   ): Result<Unit>
+
+  suspend fun updateClimbLocation(
+    id: String,
+    location: String,
+  ): Result<Unit>
 }

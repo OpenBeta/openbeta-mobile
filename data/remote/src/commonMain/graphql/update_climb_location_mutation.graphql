@@ -1,0 +1,8 @@
+mutation UpdateClimbLocation($id: ID!, $location: String) {
+  updateClimb(input: {id: $id, location: $location}) {
+    uuid
+    content {
+        location
+    }
+  }
+}
