@@ -3,6 +3,7 @@ package io.openbeta.features.area.edit
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -12,21 +13,25 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.features.area.edit.EditAreaContentType.Description
 import io.openbeta.features.area.edit.EditAreaContentType.Location
 import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
@@ -61,9 +66,12 @@ data class EditAreaContentDialog(
       parametersOf(args)
     }
 
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+
     EditAreaContentDialogContent(
       contentState = viewModel.content,
       type = type,
+      viewState = viewState,
       onUiAction = viewModel::onUiAction,
     )
   }
@@ -74,6 +82,7 @@ data class EditAreaContentDialog(
 internal fun EditAreaContentDialogContent(
   contentState: TextFieldState,
   type: EditAreaContentType,
+  viewState: EditAreaContentViewState,
   onUiAction: (EditAreaContentUiAction) -> Unit,
 ) = Scaffold(
   modifier = Modifier
@@ -82,6 +91,7 @@ internal fun EditAreaContentDialogContent(
   topBar = {
     TopAppBar(
       type = type,
+      viewState = viewState,
       onUiAction = onUiAction,
     )
   },
@@ -103,6 +113,7 @@ internal fun EditAreaContentDialogContent(
     },
     textStyle = MaterialTheme.typography.bodyMedium,
     state = contentState,
+    enabled = !viewState.loading,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
   )
 }
@@ -111,6 +122,7 @@ internal fun EditAreaContentDialogContent(
 @Composable
 private fun TopAppBar(
   type: EditAreaContentType,
+  viewState: EditAreaContentViewState,
   onUiAction: (EditAreaContentUiAction) -> Unit,
 ) = TopAppBar(
   title = {
@@ -122,7 +134,7 @@ private fun TopAppBar(
     )
   },
   navigationIcon = { CloseButton(onUiAction = onUiAction) },
-  actions = { SaveButton(onUiAction = onUiAction) },
+  actions = { SaveButton(viewState = viewState, onUiAction = onUiAction) },
 )
 
 @Composable
@@ -142,14 +154,28 @@ private fun CloseButton(onUiAction: (EditAreaContentUiAction) -> Unit) {
 }
 
 @Composable
-private fun SaveButton(onUiAction: (EditAreaContentUiAction) -> Unit) {
+private fun SaveButton(
+  viewState: EditAreaContentViewState,
+  onUiAction: (EditAreaContentUiAction) -> Unit,
+) {
   val keyboardController = LocalSoftwareKeyboardController.current
-  TextButton(
+  Button(
     onClick = {
-      keyboardController?.hide()
-      onUiAction(SaveClick)
+      if (!viewState.loading) {
+        keyboardController?.hide()
+        onUiAction(SaveClick)
+      }
     },
+    enabled = !viewState.loading,
   ) {
-    Text(stringResource(Res.string.common_save_button_label))
+    if (viewState.loading) {
+      CircularProgressIndicator(
+        strokeWidth = 2.dp,
+        color = MaterialTheme.colorScheme.onPrimary,
+        modifier = Modifier.size(ButtonDefaults.IconSize),
+      )
+    } else {
+      Text(stringResource(Res.string.common_save_button_label))
+    }
   }
 }
