@@ -18,9 +18,11 @@ import androidx.compose.ui.unit.dp
 internal fun ImagePlaceholder(
   modifier: Modifier = Modifier,
   icon: ImageVector = Icons.Default.Image,
+  onClick: () -> Unit = { },
 ) = Card(
   modifier = modifier,
   shape = RoundedCornerShape(32.dp),
+  onClick = onClick,
 ) {
   Box(
     modifier = Modifier.fillMaxSize(),

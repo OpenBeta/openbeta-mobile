@@ -12,6 +12,8 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilter
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.media.Image
+import io.openbeta.data.media.ImageUploadService
+import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.edit.EditAreaContentDialog
 import io.openbeta.features.climb.ClimbScreen
@@ -22,6 +24,7 @@ import io.openbeta.features.home.SEARCH_EXPANDED_KEY
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.map.MapController
 import io.openbeta.features.organization.OrganizationDialog
+import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -40,6 +43,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.io.RawSource
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_bookmark_error_message
 import openbeta.features.generated.resources.common_generic_error_message
@@ -63,6 +67,8 @@ internal class AreaViewModel(
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
   private val mapController: MapController,
+  private val imageUploadService: ImageUploadService,
+  private val filePickerController: FilePickerController,
   areaImagePagingSourceFactory: AreaImagePagingSourceFactory,
 ) : ViewModel(), AreaScreenActionHandler {
 
@@ -86,7 +92,12 @@ internal class AreaViewModel(
 
   init {
     fetchArea(args.id)
+    observeLoginStatus()
   }
+
+  private fun observeLoginStatus() = userRepository.currentlyLoggedInUser
+    .onEach { user -> onUserLoginStatusChange(user != null) }
+    .launchIn(viewModelScope)
 
   private fun fetchArea(areaId: String) {
     areaJob?.cancel()
@@ -118,7 +129,7 @@ internal class AreaViewModel(
   ) {
     val isBookmarked = bookmarkRepository.isAreaBookmarked(area.id)
       .getOrDefault(false)
-    val canEdit = userRepository.currentlyLoggedInUser.value != null
+    val isUserLoggedIn = userRepository.currentlyLoggedInUser.value != null
     val filteredClimbIds = filter.filter(area.climbs)
       .map { climb -> climb.id }
       .toImmutableList()
@@ -126,9 +137,17 @@ internal class AreaViewModel(
     _viewState.value = AreaViewState.Content(
       area = area,
       isBookmarked = isBookmarked,
-      canEdit = canEdit,
+      canEdit = isUserLoggedIn,
+      canAddImage = isUserLoggedIn,
       filteredClimbIds = filteredClimbIds,
     )
+  }
+
+  private fun onUserLoginStatusChange(userLoggedIn: Boolean) = _viewState.update { state ->
+    (state as? AreaViewState.Content)?.copy(
+      canEdit = userLoggedIn,
+      canAddImage = userLoggedIn,
+    ) ?: state
   }
 
   private fun onFetchAreaFailure(error: Error) {
@@ -341,6 +360,20 @@ internal class AreaViewModel(
     }
     viewModelScope.launch { navigator.navigate(screen) }
   }
+
+  override fun onAddImageClick() {
+    viewModelScope.launch {
+      filePickerController.pickImage()?.let { source ->
+        uploadImage(source)
+      }
+    }
+  }
+
+  private suspend fun uploadImage(source: RawSource) = imageUploadService.uploadImage(
+    source = source,
+    entityId = args.id,
+    entityType = MediaEntityType.Area,
+  )
 
   override fun onEditDescriptionClick() {
     val editAreaContentDialog = EditAreaContentDialog(

@@ -9,6 +9,8 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.data.media.ImageUploadService
+import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.edit.EditClimbContentDialog
@@ -17,6 +19,7 @@ import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.tick.TickDialog
 import io.openbeta.features.ticklist.TickListScreen
+import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -36,6 +39,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.io.RawSource
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_bookmark_error_message
 import openbeta.features.generated.resources.common_generic_error_message
@@ -57,6 +61,8 @@ internal class ClimbViewModel(
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
   private val snackbarManager: SnackbarManager,
+  private val imageUploadService: ImageUploadService,
+  private val filePickerController: FilePickerController,
   imagePagingSourceFactory: ClimbImagePagingSourceFactory,
 ) : ViewModel(), ClimbScreenActionHandler {
 
@@ -80,7 +86,12 @@ internal class ClimbViewModel(
 
   init {
     fetchClimb(args.id)
+    observeLoginStatus()
   }
+
+  private fun observeLoginStatus() = userRepository.currentlyLoggedInUser
+    .onEach { user -> onUserLoginStatusChange(user != null) }
+    .launchIn(viewModelScope)
 
   private fun fetchClimb(climbId: String) {
     climbJob?.cancel()
@@ -97,15 +108,24 @@ internal class ClimbViewModel(
   private suspend fun onFetchClimbSuccess(climb: Climb) {
     val isBookmarked = bookmarkRepository.isClimbBookmarked(climb.id)
       .getOrDefault(false)
-    val canEdit = userRepository.currentlyLoggedInUser.value != null
+    val isUserLoggedIn = userRepository.currentlyLoggedInUser.value != null
     _viewState.update {
       ClimbViewState.Content(
-        climb,
+        climb = climb,
         isBookmarked = isBookmarked,
-        userLoggedIn = userRepository.currentlyLoggedInUser.value != null,
-        canEdit = canEdit,
+        isUserLoggedIn = isUserLoggedIn,
+        canEdit = isUserLoggedIn,
+        canAddImage = isUserLoggedIn,
       )
     }
+  }
+
+  private fun onUserLoginStatusChange(userLoggedIn: Boolean) = _viewState.update { state ->
+    (state as? ClimbViewState.Content)?.copy(
+      isUserLoggedIn = userLoggedIn,
+      canEdit = userLoggedIn,
+      canAddImage = userLoggedIn,
+    ) ?: state
   }
 
   private fun onFetchClimbFailure(error: Error) = _viewState.update {
@@ -219,6 +239,20 @@ internal class ClimbViewModel(
   override fun onImageClick(index: Int) {
     openImageViewerScreen(index)
   }
+
+  override fun onAddImageClick() {
+    viewModelScope.launch {
+      filePickerController.pickImage()?.let { source ->
+        uploadImage(source)
+      }
+    }
+  }
+
+  private suspend fun uploadImage(source: RawSource) = imageUploadService.uploadImage(
+    source = source,
+    entityId = args.id,
+    entityType = MediaEntityType.Climb,
+  )
 
   private fun openImageViewerScreen(index: Int) {
     val imageViewerScreen = ImageViewerScreen(

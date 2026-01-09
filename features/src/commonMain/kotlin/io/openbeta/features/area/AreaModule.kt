@@ -4,10 +4,12 @@ import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
+import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.edit.EditAreaContentArgs
 import io.openbeta.features.area.edit.EditAreaContentViewModel
 import io.openbeta.features.map.MapController
+import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -29,6 +31,8 @@ internal val areaModule = module {
       navigator = get<Navigator>(),
       snackbarManager = get<SnackbarManager>(),
       mapController = get<MapController>(),
+      imageUploadService = get<ImageUploadService>(),
+      filePickerController = get<FilePickerController>(),
       areaImagePagingSourceFactory = get<AreaImagePagingSourceFactory>(),
     )
   }

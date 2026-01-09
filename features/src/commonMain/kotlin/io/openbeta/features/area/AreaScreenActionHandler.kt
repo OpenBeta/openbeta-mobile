@@ -35,6 +35,8 @@ internal interface AreaScreenActionHandler {
 
   fun onImageTagClick(tag: Image.Tag) = Unit
 
+  fun onAddImageClick() = Unit
+
   fun onRetryClick() = Unit
 
   fun onEditDescriptionClick() = Unit

@@ -45,7 +45,7 @@ private fun ClimbScreenPreview(
         viewState = ClimbViewState.Content(
           climb = climb,
           isBookmarked = false,
-          userLoggedIn = true,
+          isUserLoggedIn = true,
           canEdit = true,
         ),
         images = images,
