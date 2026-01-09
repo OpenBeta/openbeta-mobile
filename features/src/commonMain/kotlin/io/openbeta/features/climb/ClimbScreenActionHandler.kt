@@ -26,5 +26,7 @@ internal interface ClimbScreenActionHandler {
 
   fun onImageClick(index: Int) = Unit
 
+  fun onAddImageClick() = Unit
+
   fun onRetryClick() = Unit
 }

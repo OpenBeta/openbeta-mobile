@@ -231,7 +231,9 @@ internal fun Content(
       ),
     images = images,
     shouldDisplayTags = false,
+    canAddImage = viewState.canAddImage,
     onImageClick = { actionHandler.onImageClick(it) },
+    onAddImageClick = { actionHandler.onAddImageClick() },
   )
 
   Row(
@@ -273,7 +275,7 @@ internal fun Content(
     modifier = Modifier.wrapContentSize()
       .padding(top = 8.dp),
     isBookmarked = viewState.isBookmarked,
-    userLoggedIn = viewState.userLoggedIn,
+    isUserLoggedIn = viewState.isUserLoggedIn,
   )
 
   Description(
@@ -375,7 +377,7 @@ private fun Path(
 private fun ButtonRow(
   modifier: Modifier,
   isBookmarked: Boolean,
-  userLoggedIn: Boolean,
+  isUserLoggedIn: Boolean,
 ) {
   val actionHandler = LocalActionHandler.current
   LazyRow(
@@ -390,7 +392,7 @@ private fun ButtonRow(
         onClick = { actionHandler.onViewTicksClick() },
       )
     }
-    if (userLoggedIn) {
+    if (isUserLoggedIn) {
       item {
         TickButton(
           onClick = { actionHandler.onTickClick() },

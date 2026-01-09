@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
@@ -27,18 +28,27 @@ import io.openbeta.data.media.Image
 /**
  * A composable to show either a carousel of images or a placeholder if no images are present.
  */
+@Suppress("CyclomaticComplexMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ImageCarousel(
   modifier: Modifier = Modifier,
   images: LazyPagingItems<Image>,
   shouldDisplayTags: Boolean,
+  canAddImage: Boolean,
   onImageClick: (Int) -> Unit,
   onTagClick: (Image.Tag) -> Unit = { },
-) = when (images.itemCount) {
-  0 -> ImagePlaceholder(modifier = modifier)
-  // Carousel with one item looks odd, so we use a normal AsyncImage here.
-  1 -> images[0]?.let { image ->
+  onAddImageClick: () -> Unit = { },
+) = when {
+  images.itemCount == 0 && canAddImage -> AddImagePlaceholder(
+    modifier = modifier,
+    onClick = { onAddImageClick() },
+  )
+  images.itemCount == 0 && !canAddImage -> ImagePlaceholder(
+    modifier = modifier,
+  )
+  // Carousel with one item looks odd, so we use an Image composable here.
+  images.itemCount == 1 && !canAddImage -> images[0]?.let { image ->
     Image(
       modifier = modifier
         .fillMaxSize()
@@ -52,9 +62,10 @@ internal fun ImageCarousel(
     modifier = modifier.fillMaxSize(),
   )
   else -> {
+    val itemCount = if (canAddImage) images.itemCount + 1 else images.itemCount
     val carouselState = rememberCarouselState(
       initialItem = 0,
-      itemCount = { images.itemCount },
+      itemCount = { itemCount },
     )
     HorizontalMultiBrowseCarousel(
       modifier = modifier
@@ -63,6 +74,21 @@ internal fun ImageCarousel(
       preferredItemWidth = 300.dp,
       itemSpacing = 8.dp,
     ) { index ->
+      if (index == itemCount - 1 && canAddImage) {
+        AddImagePlaceholder(
+          modifier = Modifier
+            .fillMaxSize()
+            .maskClip(RoundedCornerShape(32.dp)),
+          onClick = { onAddImageClick() },
+        )
+        return@HorizontalMultiBrowseCarousel
+      } else {
+        ImagePlaceholder(
+          modifier = Modifier.fillMaxSize()
+            .maskClip(RoundedCornerShape(32.dp)),
+        )
+      }
+
       images[index]?.let { image ->
         Image(
           modifier = Modifier
@@ -74,7 +100,8 @@ internal fun ImageCarousel(
           onTagClick = { onTagClick(it) },
         )
       } ?: ImagePlaceholder(
-        modifier = modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize()
+          .maskClip(RoundedCornerShape(32.dp)),
       )
     }
   }
@@ -116,6 +143,16 @@ private fun Image(
     )
   }
 }
+
+@Composable
+private fun AddImagePlaceholder(
+  modifier: Modifier = Modifier,
+  onClick: () -> Unit,
+) = ImagePlaceholder(
+  modifier = modifier,
+  icon = Icons.Default.AddAPhoto,
+  onClick = { onClick() },
+)
 
 /*
  * It looks messy to display more than one tag so we need to select which one to display. If there is a single climb tag

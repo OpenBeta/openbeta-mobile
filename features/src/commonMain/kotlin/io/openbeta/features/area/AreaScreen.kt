@@ -245,8 +245,10 @@ internal fun Content(
       .height(250.dp),
     images = images,
     shouldDisplayTags = true,
+    canAddImage = viewState.canAddImage,
     onImageClick = { actionHandler.onImageClick(it) },
     onTagClick = { actionHandler.onImageTagClick(it) },
+    onAddImageClick = { actionHandler.onAddImageClick() },
   )
 
   Row(
