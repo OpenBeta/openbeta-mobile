@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
@@ -33,6 +32,7 @@ import io.openbeta.features.climb.edit.EditClimbContentType.Location
 import io.openbeta.features.climb.edit.EditClimbContentType.Protection
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.SaveClick
+import io.openbeta.features.common.ThemedBasicTextField
 import io.openbeta.navigation.Screen
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -90,7 +90,8 @@ internal fun EditClimbContentDialogContent(
 ) { padding ->
   val bringIntoViewRequester = remember { BringIntoViewRequester() }
   val coroutineScope = rememberCoroutineScope()
-  BasicTextField(
+
+  ThemedBasicTextField(
     modifier = Modifier.fillMaxSize()
       .padding(padding)
       .padding(horizontal = 16.dp)
