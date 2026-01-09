@@ -40,6 +40,11 @@ internal class EditClimbContentViewModel(
   private fun onCloseClick() = viewModelScope.launch { navigator.popBackStack() }
 
   private fun onSaveClick() = viewModelScope.launch {
+    // Early return if no changes were made.
+    if (args.content == content.text.toString().trim()) {
+      viewModelScope.launch { navigator.popBackStack() }
+    }
+
     _viewState.update { it.copy(loading = true) }
     saveChanges().onSuccess {
       navigator.popBackStack()

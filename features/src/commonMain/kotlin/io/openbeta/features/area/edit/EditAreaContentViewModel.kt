@@ -41,6 +41,11 @@ internal class EditAreaContentViewModel(
   }
 
   private fun onSaveClick() {
+    // Early return if no changes were made.
+    if (args.content == content.text.toString().trim()) {
+      viewModelScope.launch { navigator.popBackStack() }
+    }
+
     viewModelScope.launch {
       _viewState.update { it.copy(loading = true) }
       saveChanges().onSuccess {
