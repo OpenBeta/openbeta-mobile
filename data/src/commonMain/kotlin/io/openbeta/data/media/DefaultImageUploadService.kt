@@ -27,14 +27,14 @@ internal class DefaultImageUploadService(
     val userId = userRepository.currentlyLoggedInUser.value?.id ?: return@withContext Result.failure(ForbiddenError)
 
     signedUrlService.getSignedUrl()
-      .flatMap { signedUrl ->
+      .flatMap { response ->
         uploadFile(
-          signedUrl = signedUrl,
+          signedUrl = response.url,
           source = source,
         ).flatMap {
           addImage(
             userId = userId,
-            url = signedUrl,
+            url = response.fullFileName,
             entityId = entityId,
             entityType = entityType,
           )

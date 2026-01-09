@@ -18,7 +18,7 @@ internal class DefaultSignedUrlService(
   ) {
     val fileName = SafeRandomString.generate() + ".jpg"
     signedUrlApi.getSignedUrl(fileName)
-  }.map { it.url }
+  }
 
   override suspend fun uploadFile(
     signedUrl: String,

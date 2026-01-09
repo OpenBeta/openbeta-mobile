@@ -5,7 +5,7 @@ import io.openbeta.util.common.result.Result
 
 interface SignedUrlService {
 
-  suspend fun getSignedUrl(): Result<String>
+  suspend fun getSignedUrl(): Result<SignedUrlResponse>
 
   suspend fun uploadFile(
     signedUrl: String,

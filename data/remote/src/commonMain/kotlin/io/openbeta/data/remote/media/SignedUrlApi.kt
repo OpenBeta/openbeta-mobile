@@ -30,7 +30,7 @@ internal interface SignedUrlApi {
 }
 
 @Serializable
-internal data class SignedUrlResponse(
+data class SignedUrlResponse(
   @SerialName("url") val url: String,
   @SerialName("fullFilename") val fullFileName: String,
 )
