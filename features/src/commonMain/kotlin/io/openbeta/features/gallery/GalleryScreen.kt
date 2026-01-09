@@ -1,15 +1,23 @@
 package io.openbeta.features.gallery
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -18,12 +26,16 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.cash.paging.compose.LazyPagingItems
 import app.cash.paging.compose.collectAsLazyPagingItems
 import coil3.compose.LocalPlatformContext
@@ -33,6 +45,9 @@ import coil3.request.crossfade
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ImagePlaceholder
 import io.openbeta.features.common.ImageRequestLogger
+import io.openbeta.features.gallery.GalleryUiAction.AddImageClick
+import io.openbeta.features.gallery.GalleryUiAction.BackClick
+import io.openbeta.features.gallery.GalleryUiAction.ImageClick
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
@@ -56,12 +71,13 @@ data class GalleryScreen(
         ),
       )
     }
+    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val images = viewModel.images.collectAsLazyPagingItems()
 
     GalleryScreenContent(
+      viewState = viewState,
       images = images,
-      onBackClick = viewModel::onBackClick,
-      onImageClick = viewModel::onImageClick,
+      onUiAction = viewModel::onUiAction,
     )
   }
 }
@@ -69,24 +85,49 @@ data class GalleryScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GalleryScreenContent(
+  viewState: GalleryScreenViewState,
   images: LazyPagingItems<Image>,
-  onBackClick: () -> Unit,
-  onImageClick: (Int) -> Unit,
+  onUiAction: (GalleryUiAction) -> Unit,
 ) {
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+
+  val lazyGridState = rememberLazyGridState()
+  val isAddImageButtonVisible by remember {
+    derivedStateOf {
+      (lazyGridState.lastScrolledBackward || lazyGridState.firstVisibleItemIndex == 0) &&
+        viewState.addImageButtonVisible
+    }
+  }
 
   Scaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       TopAppBar(
-        onBackClick = { onBackClick() },
+        onUiAction = onUiAction,
         scrollBehavior = scrollBehavior,
       )
+    },
+    floatingActionButton = {
+      AnimatedVisibility(
+        visible = isAddImageButtonVisible,
+        enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
+        exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 }),
+      ) {
+        FloatingActionButton(
+          onClick = { onUiAction(AddImageClick) },
+        ) {
+          Icon(
+            imageVector = Icons.Filled.Add,
+            contentDescription = null,
+          )
+        }
+      }
     },
   ) { padding ->
     LazyVerticalGrid(
       columns = GridCells.Fixed(2),
       modifier = Modifier.padding(horizontal = 16.dp),
+      state = lazyGridState,
       contentPadding = padding,
       verticalArrangement = Arrangement.spacedBy(8.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -98,7 +139,7 @@ private fun GalleryScreenContent(
         images[index]?.let {
           Image(
             url = it.url,
-            onClick = { onImageClick(index) },
+            onClick = { onUiAction(ImageClick(index)) },
           )
         } ?: ImagePlaceholder(
           modifier = Modifier.height(200.dp),
@@ -111,21 +152,21 @@ private fun GalleryScreenContent(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
-  onBackClick: () -> Unit,
+  onUiAction: (GalleryUiAction) -> Unit,
   scrollBehavior: TopAppBarScrollBehavior,
 ) = TopAppBar(
   title = { },
   navigationIcon = {
     NavigationButton(
-      onClick = { onBackClick() },
+      onUiAction = onUiAction,
     )
   },
   scrollBehavior = scrollBehavior,
 )
 
 @Composable
-private fun NavigationButton(onClick: () -> Unit) = IconButton(
-  onClick = { onClick() },
+private fun NavigationButton(onUiAction: (GalleryUiAction) -> Unit) = IconButton(
+  onClick = { onUiAction(BackClick) },
 ) {
   Icon(
     imageVector = Icons.AutoMirrored.Default.ArrowBack,
@@ -136,7 +177,7 @@ private fun NavigationButton(onClick: () -> Unit) = IconButton(
 @Composable
 private fun Image(
   url: String,
-  onClick: (String) -> Unit,
+  onClick: () -> Unit,
 ) {
   val requestedImageSize = with(LocalDensity.current) { 200.dp.roundToPx() }
 
@@ -144,7 +185,7 @@ private fun Image(
     modifier = Modifier
       .clip(RoundedCornerShape(32.dp))
       .height(200.dp)
-      .clickable { onClick(url) },
+      .clickable { onClick() },
     loading = {
       ImagePlaceholder(
         modifier = Modifier.height(200.dp),
