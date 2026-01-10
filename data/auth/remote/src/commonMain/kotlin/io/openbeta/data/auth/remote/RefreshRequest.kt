@@ -5,6 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class RefreshRequest(
-  @SerialName("refresh_token")
+  @SerialName("refreshToken")
   val refreshToken: String,
 )
