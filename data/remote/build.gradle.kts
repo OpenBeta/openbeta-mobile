@@ -41,6 +41,7 @@ kotlin {
       implementation(project(":data:auth:local"))
       implementation(project(":data:auth:remote"))
       implementation(libs.apollo.api)
+      implementation(libs.apollo.engine.ktor)
       implementation(libs.apollo.normalizedCache)
       implementation(libs.apollo.normalizedCacheSqlite)
       implementation(libs.apollo.runtime)

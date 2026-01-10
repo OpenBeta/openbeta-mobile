@@ -1,16 +1,35 @@
 package io.openbeta.shared
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.navigation.ModalBottomSheetLayout
 import androidx.compose.material.navigation.rememberBottomSheetNavigator
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
 import io.openbeta.data.settings.SettingsRepository
@@ -40,19 +59,45 @@ fun App() {
     val snackbarHostState = remember { SnackbarHostState() }
     ObserveSnackbarEvents(snackbarHostState = snackbarHostState)
 
-    Scaffold(
-      snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) {
-      val bottomSheetNavigator = rememberBottomSheetNavigator()
-      val navController = rememberNavController(bottomSheetNavigator)
-      ModalBottomSheetLayout(
-        bottomSheetNavigator = bottomSheetNavigator,
-        sheetShape = RoundedCornerShape(
-          topStart = 24.dp,
-          topEnd = 24.dp,
-        ),
+    Column(modifier = Modifier.fillMaxSize()) {
+      Scaffold(
+        modifier = Modifier.weight(1f),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
       ) {
-        MainNavGraph(navController = navController)
+        val bottomSheetNavigator = rememberBottomSheetNavigator()
+        val navController = rememberNavController(bottomSheetNavigator)
+        ModalBottomSheetLayout(
+          bottomSheetNavigator = bottomSheetNavigator,
+          sheetShape = RoundedCornerShape(
+            topStart = 24.dp,
+            topEnd = 24.dp,
+          ),
+        ) {
+          MainNavGraph(navController = navController)
+        }
+      }
+      Row(
+        modifier = Modifier.fillMaxWidth()
+          .wrapContentHeight()
+          .background(MaterialTheme.colorScheme.errorContainer)
+          .navigationBarsPadding(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Text(
+          modifier = Modifier.padding(
+            horizontal = 16.dp,
+            vertical = 8.dp,
+          ),
+          text = "Image upload in progress...",
+          style = MaterialTheme.typography.bodyLarge,
+        )
+        CircularProgressIndicator(
+          strokeWidth = 2.dp,
+          modifier = Modifier.padding(horizontal = 16.dp)
+            .size(ButtonDefaults.IconSize),
+            color = MaterialTheme.colorScheme.onErrorContainer,
+          )
       }
     }
   }
