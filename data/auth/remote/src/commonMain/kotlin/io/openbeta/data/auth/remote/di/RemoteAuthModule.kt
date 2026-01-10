@@ -44,7 +44,7 @@ val remoteAuthModule = module {
         bearer {
           loadTokens {
             val tokensDataSource = get<TokensDataSource>()
-            val accessToken = tokensDataSource.getIdToken()
+            val accessToken = tokensDataSource.getAccessToken()
             val refreshToken = tokensDataSource.getRefreshToken()
 
             if (accessToken.isNullOrEmpty() || refreshToken.isNullOrEmpty()) return@loadTokens null
