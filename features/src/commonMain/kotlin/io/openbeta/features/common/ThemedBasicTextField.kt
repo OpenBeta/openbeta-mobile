@@ -39,7 +39,7 @@ fun ThemedBasicTextField(
   scrollState: ScrollState = rememberScrollState(),
 ) {
   val colors = TextFieldDefaults.colors()
-  val textColor = if (enabled) colors.disabledTextColor else colors.focusedTextColor
+  val textColor = if (enabled) colors.focusedTextColor else colors.focusedTextColor
 
   CompositionLocalProvider(
     LocalTextSelectionColors provides TextSelectionColors(
