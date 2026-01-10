@@ -8,15 +8,15 @@ import com.apollographql.apollo.cache.normalized.fetchPolicy
 import com.apollographql.apollo.cache.normalized.normalizedCache
 import com.apollographql.apollo.cache.normalized.sql.SqlNormalizedCacheFactory
 import com.apollographql.apollo.cache.normalized.writeToCacheAsynchronously
+import com.apollographql.ktor.ktorClient
 import de.jensklingenberg.ktorfit.Ktorfit
+import io.ktor.client.HttpClient
 import io.openbeta.data.auth.authModule
-import io.openbeta.data.auth.remote.di.Auth0
 import io.openbeta.data.remote.BuildKonfig
 import io.openbeta.data.remote.area.AreaApolloDataSource
 import io.openbeta.data.remote.area.AreaImageApolloDataSource
 import io.openbeta.data.remote.area.AreaImageRemoteDataSource
 import io.openbeta.data.remote.area.AreaRemoteDataSource
-import io.openbeta.data.remote.auth.ApolloAuthInterceptor
 import io.openbeta.data.remote.climb.ClimbApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageRemoteDataSource
@@ -70,20 +70,18 @@ val remoteDataModule = module {
       .chain(get<SqlNormalizedCacheFactory>())
   }
 
-  singleOf(::ApolloAuthInterceptor)
-
   single<ApolloClient> {
     ApolloClient.Builder()
-      .addHttpInterceptor(get<ApolloAuthInterceptor>())
+      .serverUrl(BuildKonfig.API_HOST)
+      .ktorClient(get<HttpClient>())
       .normalizedCache(get<NormalizedCacheFactory>())
       .fetchPolicy(FetchPolicy.NetworkFirst)
       .writeToCacheAsynchronously(true)
-      .serverUrl(BuildKonfig.API_HOST)
       .build()
   }
 
   single<SignedUrlApi> {
-    get<Ktorfit>(Auth0).createSignedUrlApi()
+    get<Ktorfit>().createSignedUrlApi()
   }
 
   singleOf(::DefaultSearchDataSource) bind SearchDataSource::class

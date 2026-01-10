@@ -30,7 +30,7 @@ val remoteAuthModule = module {
 
   single<String>(Auth0Host) { BuildKonfig.AUTH_HOST }
 
-  single<HttpClient>(Auth0) {
+  single<HttpClient> {
     HttpClient {
       addDefaultResponseValidation()
       install(Logging) {
@@ -44,7 +44,7 @@ val remoteAuthModule = module {
         bearer {
           loadTokens {
             val tokensDataSource = get<TokensDataSource>()
-            val accessToken = tokensDataSource.getIdToken()
+            val accessToken = tokensDataSource.getAccessToken()
             val refreshToken = tokensDataSource.getRefreshToken()
 
             if (accessToken.isNullOrEmpty() || refreshToken.isNullOrEmpty()) return@loadTokens null
@@ -67,15 +67,15 @@ val remoteAuthModule = module {
     }
   }
 
-  single<Ktorfit>(Auth0) {
+  single<Ktorfit> {
     Ktorfit.Builder()
-      .httpClient(get<HttpClient>(Auth0))
+      .httpClient(get<HttpClient>())
       .baseUrl(get<String>(Auth0Host))
       .build()
   }
 
   single<TokenApi> {
-    get<Ktorfit>(Auth0).createTokenApi()
+    get<Ktorfit>().createTokenApi()
   }
 
   single<DefaultTokenService> {
