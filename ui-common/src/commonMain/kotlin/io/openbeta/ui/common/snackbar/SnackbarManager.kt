@@ -9,7 +9,14 @@ class SnackbarManager {
   private val _snackbarEvents = MutableSharedFlow<SnackbarEvent>()
   val snackbarEvents = _snackbarEvents.asSharedFlow()
 
-  suspend fun showSnackbar(stringResource: StringResource) {
-    _snackbarEvents.emit(SnackbarEvent(stringResource))
+  suspend fun showSnackbar(
+    stringResource: StringResource,
+    action: SnackbarAction? = null,
+  ) {
+    val event = SnackbarEvent(
+      stringResource = stringResource,
+      action = action,
+    )
+    _snackbarEvents.emit(event)
   }
 }

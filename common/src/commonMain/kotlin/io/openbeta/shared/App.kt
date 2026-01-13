@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult.ActionPerformed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -111,6 +112,13 @@ private fun ObserveSnackbarEvents(
   snackbarManager.snackbarEvents
     .onEach { event ->
       val message = getString(event.stringResource)
-      snackbarHostState.showSnackbar(message)
+      val actionLabel = event.action?.let { getString(it.label) }
+      val result = snackbarHostState.showSnackbar(
+        message = message,
+        actionLabel = actionLabel,
+      )
+      if (result == ActionPerformed) {
+        event.action?.onActionClick()
+      }
     }.launchIn(this)
 }
