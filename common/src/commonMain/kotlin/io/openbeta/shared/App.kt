@@ -20,6 +20,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult.ActionPerformed
@@ -155,6 +156,7 @@ private fun ObserveSnackbarEvents(
       val result = snackbarHostState.showSnackbar(
         message = event.message,
         actionLabel = event.action?.label,
+        duration = SnackbarDuration.Short,
       )
       if (result == ActionPerformed) {
         event.action?.onActionClick()
