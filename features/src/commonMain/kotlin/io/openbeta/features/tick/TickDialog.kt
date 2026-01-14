@@ -198,6 +198,7 @@ private fun SaveButton(loading: Boolean) {
       keyboardController?.hide()
       actionHandler.onSaveClick()
     },
+    enabled = !loading,
   ) {
     if (loading) {
       CircularProgressIndicator(
