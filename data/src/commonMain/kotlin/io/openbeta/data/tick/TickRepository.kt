@@ -1,6 +1,7 @@
 package io.openbeta.data.tick
 
 import io.openbeta.util.common.result.Result
+import kotlinx.coroutines.flow.Flow
 
 interface TickRepository {
 
@@ -8,7 +9,7 @@ interface TickRepository {
 
   suspend fun updateTick(tickUpdate: TickUpdate): Result<Unit>
 
-  suspend fun getTicksForUser(userId: String): Result<List<Tick>>
+  fun getTicksForUser(userId: String): Flow<Result<List<Tick>>>
 
   suspend fun getTicksForClimb(climbId: String): Result<List<Tick>>
 }

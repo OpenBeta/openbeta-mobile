@@ -4,6 +4,8 @@ import io.openbeta.data.remote.tick.TickRemoteDataSource
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.util.common.result.map
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
@@ -26,12 +28,9 @@ internal class DefaultTickRepository(
     remoteDataSource.updateTick(tickMutation)
   }
 
-  override suspend fun getTicksForUser(userId: String) = withContext(coroutineContext) {
-    remoteDataSource.getTicksForUser(userId)
-      .map {
-        it.toDomainModels().sortedByDescending { tick -> tick.dateClimbed }
-      }
-  }
+  override fun getTicksForUser(userId: String) = remoteDataSource.getTicksForUser(userId)
+    .map { result -> result.map { it.toDomainModels().sortedByDescending { tick -> tick.dateClimbed } } }
+    .flowOn(coroutineContext)
 
   override suspend fun getTicksForClimb(climbId: String) = withContext(coroutineContext) {
     remoteDataSource.getTicksForClimb(climbId)

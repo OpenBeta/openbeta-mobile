@@ -3,6 +3,7 @@ package io.openbeta.data.remote.tick
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.cache.normalized.memoryCacheOnly
+import com.apollographql.apollo.cache.normalized.watch
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.AddTickMutation
@@ -13,6 +14,8 @@ import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 
 internal class TickApolloDataSource(
   private val apolloClient: ApolloClient,
@@ -48,23 +51,30 @@ internal class TickApolloDataSource(
     Result.failure(Error.HttpError.UnknownError)
   }
 
-  override suspend fun getTicksForUser(userId: String) = try {
+  override fun getTicksForUser(userId: String) = run {
+    log.i { "Fetching ticks for user $userId" }
+
     val query = UserTicksQuery(userId = Optional.present(userId))
-    val result = apolloClient.query(query)
-      .execute()
-      .dataAssertNoErrors
-      .userTicks
-      ?.mapNotNull { it?.tickFragment }
-      ?: emptyList()
-    Result.success(result)
-  } catch (e: ApolloNetworkException) {
-    log.e(e) { "Error fetching ticks for user $userId" }
+    apolloClient.query(query)
+      .memoryCacheOnly(true)
+      .watch()
+      .map { response ->
+        val ticks = response.data?.userTicks
+          ?.mapNotNull { it?.tickFragment }
+          ?: emptyList()
 
-    Result.failure(Error.Network)
-  } catch (e: ApolloException) {
-    log.e(e) { "Error fetching ticks for user $userId" }
+        Result.success(ticks) as Result<List<TickFragment>>
+      }
+      .catch { e ->
+        log.e(e) { "Error fetching ticks for user $userId" }
 
-    Result.failure(Error.HttpError.UnknownError)
+        val error = when (e) {
+          is ApolloNetworkException -> Error.Network
+          is ApolloException -> Error.HttpError.UnknownError
+          else -> throw e
+        }
+        emit(Result.failure(error))
+      }
   }
 
   override suspend fun getTicksForClimb(climbId: String): Result<List<TickFragment>> = try {

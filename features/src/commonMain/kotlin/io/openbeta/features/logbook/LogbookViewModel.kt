@@ -9,11 +9,15 @@ import io.openbeta.features.tick.TickDialog
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
@@ -30,15 +34,22 @@ internal class LogbookViewModel(
   private val _viewState = MutableStateFlow<LogbookViewState>(LogbookViewState.Loading)
   val viewState = _viewState.asStateFlow()
 
+  private var ticksJob: Job? = null
+
   init {
-    fetchTicks()
+    observeTicks()
   }
 
-  private fun fetchTicks() = viewModelScope.launch {
-    tickRepository.getTicksForUser(userId)
-      .onSuccess(::onFetchTicksSuccess)
-      .onFailure(::onFetchTicksFailure)
+  private fun observeTicks() {
+    ticksJob?.cancel()
+    ticksJob = tickRepository.getTicksForUser(userId)
+      .onEach(::onFetchTicksResult)
+      .launchIn(viewModelScope)
   }
+
+  private fun onFetchTicksResult(result: Result<List<Tick>>) = result
+    .onSuccess(::onFetchTicksSuccess)
+    .onFailure(::onFetchTicksFailure)
 
   private fun onFetchTicksSuccess(ticks: List<Tick>) = _viewState.update {
     LogbookViewState.Content(
@@ -87,6 +98,6 @@ internal class LogbookViewModel(
 
   override fun onRetryClick() {
     _viewState.update { LogbookViewState.Loading }
-    fetchTicks()
+    observeTicks()
   }
 }
