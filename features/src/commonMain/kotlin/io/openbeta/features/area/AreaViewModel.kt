@@ -26,9 +26,9 @@ import io.openbeta.features.map.MapController
 import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
-import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.getOrDefault
@@ -217,7 +217,7 @@ internal class AreaViewModel(
     _viewState.update {
       (it as AreaViewState.Content).copy(isBookmarked = false)
     }
-    snackbarManager.showSnackbar(Res.string.area_screen_bookmark_error_message)
+    snackbarManager.showSnackbar(getString(Res.string.area_screen_bookmark_error_message))
   }
 
   private fun removeBookmark() = viewModelScope.launch {
@@ -229,7 +229,7 @@ internal class AreaViewModel(
     _viewState.update {
       (it as AreaViewState.Content).copy(isBookmarked = true)
     }
-    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
   }
 
   override fun onDownloadClick() {

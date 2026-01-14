@@ -38,6 +38,7 @@ kotlin {
       api(project(":location"))
       api(project(":file"))
       api(project(":navigation"))
+      api(project(":notification"))
       api(project(":ui-common"))
       api(project(":util:common"))
       api(project(":util:markdown"))

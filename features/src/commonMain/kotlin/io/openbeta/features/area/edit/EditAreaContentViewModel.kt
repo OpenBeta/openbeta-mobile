@@ -9,7 +9,7 @@ import io.openbeta.features.area.edit.EditAreaContentType.Location
 import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
 import io.openbeta.navigation.Navigator
-import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
+import org.jetbrains.compose.resources.getString
 
 internal class EditAreaContentViewModel(
   private val args: EditAreaContentArgs,
@@ -51,7 +52,7 @@ internal class EditAreaContentViewModel(
       saveChanges().onSuccess {
         navigator.popBackStack()
       }.onFailure {
-        snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+        snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
       }
       _viewState.update { it.copy(loading = false) }
     }

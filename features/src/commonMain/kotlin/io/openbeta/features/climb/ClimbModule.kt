@@ -9,9 +9,9 @@ import io.openbeta.features.climb.edit.EditClimbContentArgs
 import io.openbeta.features.climb.edit.EditClimbContentViewModel
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
-import io.openbeta.ui.common.snackbar.SnackbarManager
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 

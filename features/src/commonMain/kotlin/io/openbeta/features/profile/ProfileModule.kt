@@ -3,7 +3,7 @@ package io.openbeta.features.profile
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.user.UserRepository
 import io.openbeta.navigation.Navigator
-import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 

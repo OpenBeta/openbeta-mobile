@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.navigation.Navigator
-import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.web.WebLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
@@ -103,9 +103,13 @@ internal class SignInViewModel(
     it.copy(error = getString(Res.string.sign_in_screen_forbidden_error_message))
   }
 
-  private suspend fun showGenericErrorSnackbar() = snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+  private suspend fun showGenericErrorSnackbar() {
+    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
+  }
 
-  private suspend fun showNetworkErrorSnackbar() = snackbarManager.showSnackbar(Res.string.common_network_error_message)
+  private suspend fun showNetworkErrorSnackbar() {
+    snackbarManager.showSnackbar(getString(Res.string.common_network_error_message))
+  }
 
   // The sign in button should only be enabled for a valid email and a non-empty password
   private fun isSignInAllowed(

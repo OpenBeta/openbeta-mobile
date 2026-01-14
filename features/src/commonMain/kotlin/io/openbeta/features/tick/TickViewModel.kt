@@ -9,7 +9,7 @@ import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.data.tick.TickUpdate
 import io.openbeta.navigation.Navigator
-import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -23,6 +23,7 @@ import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.tick_dialog_recorded_success_message
 import openbeta.features.generated.resources.tick_dialog_updated_success_message
+import org.jetbrains.compose.resources.getString
 
 internal class TickViewModel(
   private val args: TickArgs,
@@ -111,7 +112,7 @@ internal class TickViewModel(
   }
 
   private fun onRecordTickSuccess() = viewModelScope.launch {
-    snackbarManager.showSnackbar(Res.string.tick_dialog_recorded_success_message)
+    snackbarManager.showSnackbar(getString(Res.string.tick_dialog_recorded_success_message))
     navigator.popBackStack()
   }
 
@@ -139,7 +140,7 @@ internal class TickViewModel(
   }
 
   private fun onUpdateTickSuccess() = viewModelScope.launch {
-    snackbarManager.showSnackbar(Res.string.tick_dialog_updated_success_message)
+    snackbarManager.showSnackbar(getString(Res.string.tick_dialog_updated_success_message))
     navigator.popBackStack()
   }
 
@@ -151,11 +152,12 @@ internal class TickViewModel(
   }
 
   private fun showSnackbarError(error: Error) = viewModelScope.launch {
-    if (error is Error.Network) {
-      snackbarManager.showSnackbar(Res.string.common_network_error_message)
+    val messageRes = if (error is Error.Network) {
+      Res.string.common_network_error_message
     } else {
-      snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+      Res.string.common_generic_error_message
     }
+    snackbarManager.showSnackbar(getString(messageRes))
   }
 
   override fun onCloseClick() {

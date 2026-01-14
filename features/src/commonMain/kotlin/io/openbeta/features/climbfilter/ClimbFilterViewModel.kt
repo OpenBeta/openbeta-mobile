@@ -7,7 +7,7 @@ import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.grade.VScaleGrade
 import io.openbeta.data.grade.YdsGrade
 import io.openbeta.navigation.Navigator
-import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_filter_sheet_apply_error_message
+import org.jetbrains.compose.resources.getString
 
 internal class ClimbFilterViewModel(
   private val climbFilterRepository: ClimbFilterRepository,
@@ -47,7 +48,7 @@ internal class ClimbFilterViewModel(
   private suspend fun onSaveClimbFilterSuccess() = navigator.popBackStack()
 
   private suspend fun onSaveClimbFilterFailure() = snackbarManager.showSnackbar(
-    Res.string.climb_filter_sheet_apply_error_message,
+    getString(Res.string.climb_filter_sheet_apply_error_message),
   )
 
   override fun onTypeSelect(index: Int) = _viewState.update {

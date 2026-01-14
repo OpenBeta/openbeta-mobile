@@ -7,7 +7,7 @@ import io.openbeta.data.tick.TickRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.tick.TickDialog
 import io.openbeta.navigation.Navigator
-import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.logbook_screen_no_climb_found_error_message
+import org.jetbrains.compose.resources.getString
 
 internal class LogbookViewModel(
   private val userId: String,
@@ -65,7 +66,7 @@ internal class LogbookViewModel(
   }
 
   private fun showNoClimbFoundSnackbar() = viewModelScope.launch {
-    snackbarManager.showSnackbar(Res.string.logbook_screen_no_climb_found_error_message)
+    snackbarManager.showSnackbar(getString(Res.string.logbook_screen_no_climb_found_error_message))
   }
 
   override fun onEditTickClick(tick: Tick) {

@@ -6,7 +6,7 @@ import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.navigation.Navigator
-import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
+import org.jetbrains.compose.resources.getString
 
 internal class ProfileViewModel(
   private val userId: String?,
@@ -81,7 +82,7 @@ internal class ProfileViewModel(
   }
 
   private suspend fun onSignOutFailure() {
-    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
   }
 
   override fun onRetryClick() {
