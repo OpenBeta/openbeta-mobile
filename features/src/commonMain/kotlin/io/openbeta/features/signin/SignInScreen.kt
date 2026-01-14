@@ -7,14 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.TextObfuscationMode.Companion.RevealLastTyped
-import androidx.compose.foundation.text.input.TextObfuscationMode.Companion.Visible
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -22,24 +16,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.features.common.TosAndPrivacyPolicyText
@@ -47,10 +33,7 @@ import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.openbeta_logo
-import openbeta.features.generated.resources.sign_in_screen_create_account_button_label
-import openbeta.features.generated.resources.sign_in_screen_email_label
 import openbeta.features.generated.resources.sign_in_screen_header
-import openbeta.features.generated.resources.sign_in_screen_password_label
 import openbeta.features.generated.resources.sign_in_screen_sign_in_button_label
 import openbeta.features.generated.resources.sign_in_screen_subtitle
 import org.jetbrains.compose.resources.stringResource
@@ -68,21 +51,13 @@ class SignInScreen : Screen {
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      SignInScreenContent(
-        viewState = viewState,
-        emailState = viewModel.emailState,
-        passwordState = viewModel.passwordState,
-      )
+      SignInScreenContent(viewState = viewState)
     }
   }
 }
 
 @Composable
-internal fun SignInScreenContent(
-  viewState: SignInViewState,
-  emailState: TextFieldState,
-  passwordState: TextFieldState,
-) = Scaffold(
+internal fun SignInScreenContent(viewState: SignInViewState) = Scaffold(
   topBar = { TopAppBar() },
 ) { paddingValues ->
   Column(
@@ -97,24 +72,10 @@ internal fun SignInScreenContent(
 
     Subtitle(modifier = Modifier.padding(top = 8.dp))
 
-    EmailField(
-      modifier = Modifier.padding(top = 32.dp),
-      viewState = viewState,
-      emailState = emailState,
-    )
-
-    PasswordField(
-      modifier = Modifier.padding(top = 8.dp),
-      viewState = viewState,
-      passwordState = passwordState,
-    )
-
     SignInButton(
-      modifier = Modifier.padding(top = 32.dp),
+      modifier = Modifier.padding(top = 48.dp),
       viewState = viewState,
     )
-
-    CreateAccountButton()
 
     Spacer(modifier = Modifier.weight(1f))
 
@@ -133,13 +94,9 @@ private fun TopAppBar() = TopAppBar(
 
 @Composable
 private fun BackButton() {
-  val keyboardController = LocalSoftwareKeyboardController.current
   val actionHandler = LocalActionHandler.current
   IconButton(
-    onClick = {
-      keyboardController?.hide()
-      actionHandler.onBackClick()
-    },
+    onClick = { actionHandler.onBackClick() },
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -170,53 +127,6 @@ private fun Subtitle(modifier: Modifier = Modifier) = Text(
   style = MaterialTheme.typography.bodyMedium,
 )
 
-@OptIn(ExperimentalComposeUiApi::class)
-@Composable
-private fun EmailField(
-  modifier: Modifier = Modifier,
-  emailState: TextFieldState,
-  viewState: SignInViewState,
-) = OutlinedTextField(
-  modifier = modifier.width(280.dp)
-    .semantics { contentType = ContentType.EmailAddress },
-  state = emailState,
-  enabled = !viewState.loading,
-  lineLimits = TextFieldLineLimits.SingleLine,
-  label = { Text(stringResource(Res.string.sign_in_screen_email_label)) },
-  isError = viewState.error.isNotEmpty(),
-)
-
-@OptIn(ExperimentalComposeUiApi::class)
-@Composable
-private fun PasswordField(
-  modifier: Modifier = Modifier,
-  passwordState: TextFieldState,
-  viewState: SignInViewState,
-) = OutlinedSecureTextField(
-  modifier = modifier.width(280.dp)
-    .semantics { contentType = ContentType.Password },
-  state = passwordState,
-  enabled = !viewState.loading,
-  label = { Text(stringResource(Res.string.sign_in_screen_password_label)) },
-  trailingIcon = { PasswordVisibilityButton(showPassword = viewState.showPassword) },
-  textObfuscationMode = if (viewState.showPassword) Visible else RevealLastTyped,
-  supportingText = { Text(viewState.error) },
-  isError = viewState.error.isNotEmpty(),
-)
-
-@Composable
-private fun PasswordVisibilityButton(showPassword: Boolean) {
-  val actionHandler = LocalActionHandler.current
-  IconButton(
-    onClick = { actionHandler.onPasswordVisibilityClick() },
-  ) {
-    Icon(
-      imageVector = if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-      contentDescription = null,
-    )
-  }
-}
-
 @Composable
 private fun SignInButton(
   modifier: Modifier = Modifier,
@@ -225,12 +135,8 @@ private fun SignInButton(
   val actionHandler = LocalActionHandler.current
   Button(
     modifier = modifier.width(280.dp),
-    enabled = viewState.signInButtonEnabled,
-    onClick = {
-      if (!viewState.loading) {
-        actionHandler.onSignInClick()
-      }
-    },
+    enabled = !viewState.loading,
+    onClick = { actionHandler.onSignInClick() },
   ) {
     if (viewState.loading) {
       CircularProgressIndicator(
@@ -241,15 +147,5 @@ private fun SignInButton(
     } else {
       Text(stringResource(Res.string.sign_in_screen_sign_in_button_label))
     }
-  }
-}
-
-@Composable
-private fun CreateAccountButton() {
-  val actionHandler = LocalActionHandler.current
-  TextButton(
-    onClick = { actionHandler.onCreateAccountClick() },
-  ) {
-    Text(stringResource(Res.string.sign_in_screen_create_account_button_label))
   }
 }

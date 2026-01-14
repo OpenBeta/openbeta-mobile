@@ -39,4 +39,19 @@ interface TokensDataSource {
    * Clears the refresh and access tokens from storage.
    */
   suspend fun clearTokens()
+
+  /**
+   * Writes [codeVerifier] to storage for PKCE flow.
+   */
+  suspend fun setCodeVerifier(codeVerifier: String)
+
+  /**
+   * @return the pending code verifier or null if none is set.
+   */
+  suspend fun getCodeVerifier(): String?
+
+  /**
+   * Clears the code verifier from storage.
+   */
+  suspend fun clearCodeVerifier()
 }

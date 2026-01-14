@@ -19,3 +19,21 @@ fun Intent.toDeeplink(): Deeplink? {
     parameters = uri.pathSegments.drop(1),
   )
 }
+
+/**
+ * Parses an OAuth authorization code from an [Intent].
+ * The expected URL format is: io.openbeta.app://callback?code=xxx
+ *
+ * @return The authorization code or null if the intent is not an auth callback.
+ */
+@Suppress("detekt:ReturnCount")
+fun Intent.toAuthCode(): String? {
+  if (action != ACTION_VIEW) return null
+  val uri: Uri = data ?: return null
+
+  // Check if this is an auth callback
+  if (uri.scheme != "io.openbeta.app") return null
+  if (uri.host != "callback") return null
+
+  return uri.getQueryParameter("code")
+}

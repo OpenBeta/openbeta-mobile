@@ -8,12 +8,16 @@ import io.openbeta.util.common.result.Result
 interface AuthenticationService {
 
   /**
-   * Signs the user in with [email] and [password].
+   * Starts the OAuth PKCE flow and returns the authorization URL to open in a browser.
    */
-  suspend fun signIn(
-    email: String,
-    password: String,
-  ): Result<Unit>
+  suspend fun startSignIn(): String
+
+  /**
+   * Completes the OAuth PKCE flow by exchanging the authorization code for tokens.
+   *
+   * @param code The authorization code received from the OAuth callback
+   */
+  suspend fun completeSignIn(code: String): Result<Unit>
 
   /**
    * Signs the user out and deletes all tokens and user data.

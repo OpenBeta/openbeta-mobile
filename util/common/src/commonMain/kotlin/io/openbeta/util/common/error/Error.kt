@@ -49,4 +49,11 @@ sealed interface Error {
    * Represents the user denying a system permission.
    */
   data object SystemPermissionDeniedError : Error
+
+  /**
+   * Represents authentication-related errors.
+   */
+  sealed interface AuthError : Error {
+    data object InvalidAuthState : AuthError
+  }
 }

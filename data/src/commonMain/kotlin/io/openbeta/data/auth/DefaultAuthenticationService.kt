@@ -18,19 +18,16 @@ internal class DefaultAuthenticationService(
   private val coroutineContext: CoroutineContext,
 ) : AuthenticationService {
 
-  override suspend fun signIn(
-    email: String,
-    password: String,
-  ) = withContext(coroutineContext) {
-    tokenService.getToken(
-      username = email,
-      password = password,
-    ).map { token ->
-      val idToken = token.idToken
-      idTokenParser.parseUserIdFromIdToken(idToken)
-    }.flatMap { userId ->
-      userRepository.setCurrentUser(userId)
-    }
+  override suspend fun startSignIn(): String = tokenService.startAuthFlow()
+
+  override suspend fun completeSignIn(code: String) = withContext(coroutineContext) {
+    tokenService.exchangeCodeForToken(code)
+      .map { token ->
+        val idToken = token.idToken
+        idTokenParser.parseUserIdFromIdToken(idToken)
+      }.flatMap { userId ->
+        userRepository.setCurrentUser(userId)
+      }
   }
 
   override suspend fun signOut() = userRepository.deleteUser()

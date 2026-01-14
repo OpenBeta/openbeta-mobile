@@ -13,11 +13,11 @@ import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.plugins.logging.SIMPLE
 import io.ktor.serialization.kotlinx.json.json
 import io.openbeta.data.auth.local.TokensDataSource
-import io.openbeta.data.auth.remote.BuildKonfig
+import io.openbeta.data.auth.remote.Auth0Api
 import io.openbeta.data.auth.remote.DefaultTokenService
-import io.openbeta.data.auth.remote.TokenApi
+import io.openbeta.data.auth.remote.OAuthConfig
 import io.openbeta.data.auth.remote.TokenService
-import io.openbeta.data.auth.remote.createTokenApi
+import io.openbeta.data.auth.remote.createAuth0Api
 import io.openbeta.data.auth.remote.toBearerTokens
 import io.openbeta.util.common.result.getOrNull
 import io.openbeta.util.coroutines.di.IoContext
@@ -28,8 +28,22 @@ import kotlin.coroutines.CoroutineContext
 
 val remoteAuthModule = module {
 
-  single<String>(Auth0Host) { BuildKonfig.AUTH_HOST }
+  // HttpClient for Auth0 API (no bearer auth needed for token endpoints)
+  single<HttpClient>(Auth0HttpClient) {
+    HttpClient {
+      addDefaultResponseValidation()
+      install(Logging) {
+        logger = Logger.SIMPLE
+        level = LogLevel.ALL
+      }
+      install(ContentNegotiation) {
+        json(get<Json>())
+      }
+      expectSuccess = true
+    }
+  }
 
+  // HttpClient for authenticated API calls (with bearer token)
   single<HttpClient> {
     HttpClient {
       addDefaultResponseValidation()
@@ -67,20 +81,21 @@ val remoteAuthModule = module {
     }
   }
 
-  single<Ktorfit> {
+  // Ktorfit for Auth0 API
+  single<Ktorfit>(Auth0Ktorfit) {
     Ktorfit.Builder()
-      .httpClient(get<HttpClient>())
-      .baseUrl(get<String>(Auth0Host))
+      .httpClient(get<HttpClient>(Auth0HttpClient))
+      .baseUrl("https://${OAuthConfig.AUTH0_DOMAIN}/")
       .build()
   }
 
-  single<TokenApi> {
-    get<Ktorfit>().createTokenApi()
+  single<Auth0Api> {
+    get<Ktorfit>(Auth0Ktorfit).createAuth0Api()
   }
 
   single<DefaultTokenService> {
     DefaultTokenService(
-      tokenApi = get<TokenApi>(),
+      auth0Api = get<Auth0Api>(),
       tokensDataSource = get<TokensDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )

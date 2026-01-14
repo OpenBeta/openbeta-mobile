@@ -5,27 +5,29 @@ import de.jensklingenberg.ktorfit.http.Header
 import de.jensklingenberg.ktorfit.http.POST
 
 /**
- * Api for authentication and refreshing of tokens
+ * API for direct communication with Auth0 for PKCE OAuth flow.
  */
-internal interface TokenApi {
+internal interface Auth0Api {
 
-  @POST("api/mobile/login")
-  suspend fun getToken(
+  /**
+   * Exchange authorization code for tokens using PKCE.
+   */
+  @POST("oauth/token")
+  suspend fun exchangeCode(
     @Header("Content-Type")
     contentType: String = "application/json",
-    @Header("Secret")
-    secret: String = BuildKonfig.AUTH_SECRET,
     @Body
-    body: TokenRequest,
+    body: CodeExchangeRequest,
   ): TokenResponse
 
-  @POST("api/mobile/refreshToken")
+  /**
+   * Refresh tokens using a refresh token.
+   */
+  @POST("oauth/token")
   suspend fun refreshToken(
     @Header("Content-Type")
     contentType: String = "application/json",
-    @Header("Secret")
-    secret: String = BuildKonfig.AUTH_SECRET,
     @Body
-    body: RefreshRequest,
+    body: Auth0RefreshRequest,
   ): TokenResponse
 }

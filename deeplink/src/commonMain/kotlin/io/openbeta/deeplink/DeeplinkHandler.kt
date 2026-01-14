@@ -14,6 +14,13 @@ class DeeplinkHandler(
 ) {
 
   /**
+   * Navigates back to the previous screen.
+   */
+  suspend fun navigateBack() {
+    navigator.popBackStack()
+  }
+
+  /**
    * Navigates to the appropriate screen based on the [deeplink].
    */
   suspend fun handleDeeplink(deeplink: Deeplink) {

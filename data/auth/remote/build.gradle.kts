@@ -1,5 +1,4 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
-import java.util.Properties
 
 plugins {
   id("io.openbeta.androidLibrary")
@@ -45,19 +44,11 @@ buildkonfig {
   packageName = "io.openbeta.data.auth.remote"
   defaultConfigs { }
 
-  val localPropertiesFile = project.rootProject.file("local.properties")
-  val properties = Properties()
-  properties.load(localPropertiesFile.inputStream())
   defaultConfigs("stage") {
     buildConfigField(
       type = STRING,
       name = "AUTH_HOST",
       value = "https://stg.openbeta.io/",
-    )
-    buildConfigField(
-      type = STRING,
-      name = "AUTH_SECRET",
-      value = properties.getProperty("AUTH_STAGE_SECRET"),
     )
   }
   defaultConfigs("prod") {
@@ -65,11 +56,6 @@ buildkonfig {
       type = STRING,
       name = "AUTH_HOST",
       value = "https://openbeta.io/",
-    )
-    buildConfigField(
-      type = STRING,
-      name = "AUTH_SECRET",
-      value = properties.getProperty("AUTH_PROD_SECRET"),
     )
   }
 }

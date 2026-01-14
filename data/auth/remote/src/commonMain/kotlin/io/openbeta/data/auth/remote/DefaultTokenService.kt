@@ -1,6 +1,7 @@
 package io.openbeta.data.auth.remote
 
 import io.openbeta.data.auth.local.TokensDataSource
+import io.openbeta.util.common.error.Error.AuthError
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
 import io.openbeta.util.network.safeApiCall
@@ -8,26 +9,37 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
 internal class DefaultTokenService(
-  private val tokenApi: TokenApi,
+  private val auth0Api: Auth0Api,
   private val tokensDataSource: TokensDataSource,
   private val coroutineContext: CoroutineContext,
 ) : TokenService {
 
   private val logger = log
 
-  override suspend fun getToken(
-    username: String,
-    password: String,
-  ) = withContext(coroutineContext) {
+  override suspend fun startAuthFlow(): String {
+    val pkcePair = Pkce.generatePkcePair()
+    tokensDataSource.setCodeVerifier(pkcePair.codeVerifier)
+    return OAuthConfig.buildAuthorizationUrl(pkcePair.codeChallenge)
+  }
+
+  override suspend fun exchangeCodeForToken(code: String): Result<Token> = withContext(coroutineContext) {
+    val codeVerifier = tokensDataSource.getCodeVerifier()
+      ?: return@withContext Result.failure(AuthError.InvalidAuthState)
+
+    // Clear the pending verifier
+    tokensDataSource.clearCodeVerifier()
+
     safeApiCall(
       logger = logger,
-      name = "Get Token",
+      name = "Exchange Code for Token",
     ) {
-      val request = TokenRequest(
-        username = username,
-        password = password,
+      val request = CodeExchangeRequest(
+        clientId = OAuthConfig.CLIENT_ID,
+        code = code,
+        codeVerifier = codeVerifier,
+        redirectUri = OAuthConfig.REDIRECT_URI,
       )
-      tokenApi.getToken(body = request)
+      auth0Api.exchangeCode(body = request)
         .toToken()
         .also { saveToken(it) }
     }
@@ -41,8 +53,11 @@ internal class DefaultTokenService(
       logger = logger,
       name = "Refresh Token",
     ) {
-      val request = RefreshRequest(refreshToken = refreshToken)
-      tokenApi.refreshToken(body = request)
+      val request = Auth0RefreshRequest(
+        clientId = OAuthConfig.CLIENT_ID,
+        refreshToken = refreshToken,
+      )
+      auth0Api.refreshToken(body = request)
         .toToken()
         .also { saveToken(it) }
     }

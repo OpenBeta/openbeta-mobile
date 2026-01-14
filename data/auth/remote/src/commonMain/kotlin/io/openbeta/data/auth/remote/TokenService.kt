@@ -8,12 +8,19 @@ import io.openbeta.util.common.result.Result
 interface TokenService {
 
   /**
-   * Authenticate with username and password and return the token. This saves the resulting token in storage.
+   * Generates a PKCE pair and returns the authorization URL to open in a browser.
+   * The code verifier is stored internally for later use in [exchangeCodeForToken].
    */
-  suspend fun getToken(
-    username: String,
-    password: String,
-  ): Result<Token>
+  suspend fun startAuthFlow(): String
+
+  /**
+   * Exchanges an authorization code for tokens using PKCE.
+   * Uses the code verifier stored from [startAuthFlow].
+   *
+   * @param code The authorization code received from the OAuth callback
+   * @return a [Result] with the token if successful
+   */
+  suspend fun exchangeCodeForToken(code: String): Result<Token>
 
   /**
    * Refreshes the access token and saves the refreshed token in storage.

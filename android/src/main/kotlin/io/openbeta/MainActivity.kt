@@ -15,7 +15,9 @@ import io.openbeta.data.settings.Theme
 import io.openbeta.data.settings.Theme.Dark
 import io.openbeta.data.settings.Theme.Light
 import io.openbeta.data.settings.Theme.System
+import io.openbeta.deeplink.AuthCallbackHandler
 import io.openbeta.deeplink.DeeplinkHandler
+import io.openbeta.deeplink.toAuthCode
 import io.openbeta.deeplink.toDeeplink
 import io.openbeta.shared.App
 import io.openbeta.ui.common.systembar.SystemBarEvent
@@ -36,6 +38,7 @@ class MainActivity : ComponentActivity() {
 
   private val permissionsController: PermissionsController by inject()
   private val deeplinkHandler: DeeplinkHandler by inject()
+  private val authCallbackHandler: AuthCallbackHandler by inject()
   private val systemBarsController: SystemBarsController by inject()
   private val settingsRepository: SettingsRepository by inject()
 
@@ -84,6 +87,23 @@ class MainActivity : ComponentActivity() {
   }
 
   private fun handleDeeplink(intent: Intent) {
+    // Check for OAuth auth callback first
+    val authCode = intent.toAuthCode()
+    if (authCode != null) {
+      lifecycleScope.launch {
+        val success = authCallbackHandler.handleAuthCode(authCode)
+        if (success) {
+          // Navigate back after successful authentication
+          deeplinkHandler.navigateBack()
+        }
+      }
+      // Reset intent so we don't restore to a previously handled callback
+      intent.data = null
+      intent.action = ACTION_MAIN
+      return
+    }
+
+    // Handle regular deeplinks
     val deeplink = intent.toDeeplink() ?: return
     lifecycleScope.launch { deeplinkHandler.handleDeeplink(deeplink) }
 

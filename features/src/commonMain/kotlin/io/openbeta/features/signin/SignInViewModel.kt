@@ -1,7 +1,5 @@
 package io.openbeta.features.signin
 
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.auth.AuthenticationService
@@ -13,15 +11,11 @@ import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
-import openbeta.features.generated.resources.common_urls_open_beta
-import openbeta.features.generated.resources.sign_in_screen_forbidden_error_message
 import org.jetbrains.compose.resources.getString
 
 internal class SignInViewModel(
@@ -31,59 +25,34 @@ internal class SignInViewModel(
   private val webLauncher: WebLauncher,
 ) : ViewModel(), SignInActionHandler {
 
-  private val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
-
   private val _viewState = MutableStateFlow(SignInViewState())
   val viewState = _viewState.asStateFlow()
-
-  val emailState = TextFieldState()
-  val passwordState = TextFieldState()
-
-  init {
-    observeEmailAndPassword()
-  }
-
-  private fun observeEmailAndPassword() = combine(
-    snapshotFlow { emailState.text.toString() },
-    snapshotFlow { passwordState.text.toString() },
-  ) { email, password ->
-    _viewState.update {
-      val signInButtonEnabled = isSignInAllowed(email = email, password = password)
-      it.copy(
-        signInButtonEnabled = signInButtonEnabled,
-        error = "",
-      )
-    }
-  }.launchIn(viewModelScope)
 
   override fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  override fun onPasswordVisibilityClick() = _viewState.update {
-    it.copy(
-      showPassword = !it.showPassword,
-    )
-  }
-
   override fun onSignInClick() {
-    _viewState.update {
-      it.copy(
-        loading = true,
-      )
+    viewModelScope.launch {
+      // Start OAuth PKCE flow - opens browser to Auth0 login page
+      val authUrl = authenticationService.startSignIn()
+      webLauncher.openUrl(authUrl)
     }
-    signIn()
   }
 
-  private fun signIn() = viewModelScope.launch {
-    authenticationService.signIn(
-      email = emailState.text.toString(),
-      password = passwordState.text.toString(),
-    ).onSuccess { onSignInSuccess() }
-      .onFailure(::onSignInFailure)
+  /**
+   * Called when the OAuth callback is received with an authorization code.
+   * This is triggered by the deep link handler.
+   */
+  fun handleAuthCallback(code: String) {
+    _viewState.update { it.copy(loading = true) }
 
-    _viewState.update {
-      it.copy(loading = false)
+    viewModelScope.launch {
+      authenticationService.completeSignIn(code)
+        .onSuccess { onSignInSuccess() }
+        .onFailure(::onSignInFailure)
+
+      _viewState.update { it.copy(loading = false) }
     }
   }
 
@@ -93,14 +62,9 @@ internal class SignInViewModel(
 
   private fun onSignInFailure(error: Error) = viewModelScope.launch {
     when (error) {
-      is Error.HttpError.ForbiddenError -> showForbiddenError()
       is Error.Network -> showNetworkErrorSnackbar()
       else -> showGenericErrorSnackbar()
     }
-  }
-
-  private suspend fun showForbiddenError() = _viewState.update {
-    it.copy(error = getString(Res.string.sign_in_screen_forbidden_error_message))
   }
 
   private suspend fun showGenericErrorSnackbar() {
@@ -109,18 +73,5 @@ internal class SignInViewModel(
 
   private suspend fun showNetworkErrorSnackbar() {
     snackbarManager.showSnackbar(getString(Res.string.common_network_error_message))
-  }
-
-  // The sign in button should only be enabled for a valid email and a non-empty password
-  private fun isSignInAllowed(
-    email: String,
-    password: String,
-  ) = email.isNotEmpty() && password.isNotEmpty() && emailRegex.matches(email)
-
-  override fun onCreateAccountClick() {
-    viewModelScope.launch {
-      val url = getString(Res.string.common_urls_open_beta)
-      webLauncher.openUrl(url)
-    }
   }
 }
