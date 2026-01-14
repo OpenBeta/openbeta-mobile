@@ -7,6 +7,7 @@ import io.openbeta.data.tick.TickRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.tick.TickDialog
 import io.openbeta.navigation.Navigator
+import io.openbeta.notification.snackbar.SnackbarAction
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.Result
@@ -22,6 +23,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.logbook_screen_no_climb_found_error_message
+import openbeta.features.generated.resources.logbook_screen_tick_deleted_message
+import openbeta.features.generated.resources.logbook_screen_undo_button_label
 import org.jetbrains.compose.resources.getString
 
 internal class LogbookViewModel(
@@ -94,6 +97,20 @@ internal class LogbookViewModel(
       notes = tick.notes,
     )
     viewModelScope.launch { navigator.navigate(tickDialog) }
+  }
+
+  override fun onDeleteTick(tick: Tick) {
+    tickRepository.scheduleDeletion(tickId = tick.id)
+
+    viewModelScope.launch {
+      snackbarManager.showSnackbar(
+        message = getString(Res.string.logbook_screen_tick_deleted_message),
+        action = SnackbarAction(
+          label = getString(Res.string.logbook_screen_undo_button_label),
+          onActionClick = { tickRepository.cancelDeletion(tick.id) },
+        ),
+      )
+    }
   }
 
   override fun onRetryClick() {

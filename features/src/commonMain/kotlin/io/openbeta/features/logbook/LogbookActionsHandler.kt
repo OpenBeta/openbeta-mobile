@@ -10,5 +10,7 @@ internal interface LogbookActionsHandler {
 
   fun onEditTickClick(tick: Tick) = Unit
 
+  fun onDeleteTick(tick: Tick) = Unit
+
   fun onRetryClick() = Unit
 }

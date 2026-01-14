@@ -116,6 +116,8 @@
   <string name="logbook_screen_empty_ticks_header">No ticks found</string>
   <string name="logbook_screen_empty_ticks_message">It looks like you haven't ticked any climbs yet! Any climbs you tick will show up here. You can import your ticks from Mountain Project at</string>
   <string name="logbook_screen_no_climb_found_error_message">No climb found for this tick!</string>
+  <string name="logbook_screen_tick_deleted_message">Tick deleted</string>
+  <string name="logbook_screen_undo_button_label">Undo</string>
 
   <string name="metadata_card_created_title">Created:</string>
   <string name="metadata_card_fa_title">FA:</string>

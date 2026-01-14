@@ -1,5 +1,6 @@
 package io.openbeta.features.logbook
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,12 +12,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.rounded.Warning
@@ -28,6 +31,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -36,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -161,7 +169,10 @@ private fun LogBookContent(
       items = viewState.ticks,
       key = { it.id },
     ) {
-      TickListItem(it)
+      TickListItem(
+        tick = it,
+        modifier = Modifier.animateItem(),
+      )
     }
     item("nav-bar-padding") {
       Spacer(modifier = Modifier.navigationBarsPadding())
@@ -169,15 +180,57 @@ private fun LogBookContent(
   }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TickListItem(tick: Tick) {
+private fun TickListItem(
+  tick: Tick,
+  modifier: Modifier = Modifier,
+) {
   val actionHandler = LocalActionHandler.current
-  ListItem(
-    modifier = Modifier.clickable { actionHandler.onTickClick(tick) },
-    overlineContent = { TickListItemOverlineContent(tick.path) },
-    headlineContent = { Text(tick.name) },
-    supportingContent = { TickListItemSupportingContent(tick) },
-    trailingContent = { EditButton(tick) },
+  val positionalThreshold = SwipeToDismissBoxDefaults.positionalThreshold
+
+  /*
+   * we don't use rememberSwipeToDismissBoxState since that uses rememberSaveable which triggers onDismiss again when
+   * clicking "undo" because the swipe state is restored fully swiped. We want a fresh swipe state when clicking "undo".
+   */
+  val swipeState = remember {
+    SwipeToDismissBoxState(
+      initialValue = SwipeToDismissBoxValue.Settled,
+      positionalThreshold = positionalThreshold,
+    )
+  }
+
+  SwipeToDismissBox(
+    modifier = modifier,
+    state = swipeState,
+    enableDismissFromStartToEnd = false,
+    onDismiss = { actionHandler.onDeleteTick(tick) },
+    backgroundContent = { SwipeToDismissBackground() },
+  ) {
+    ListItem(
+      modifier = Modifier.clickable { actionHandler.onTickClick(tick) },
+      overlineContent = { TickListItemOverlineContent(tick.path) },
+      headlineContent = { Text(tick.name) },
+      supportingContent = { TickListItemSupportingContent(tick) },
+      trailingContent = { EditButton(tick) },
+    )
+  }
+}
+
+@Composable
+private fun SwipeToDismissBackground() = Box(
+  modifier = Modifier
+    .fillMaxSize()
+    .background(MaterialTheme.colorScheme.errorContainer),
+  contentAlignment = Alignment.CenterEnd,
+) {
+  Icon(
+    imageVector = Icons.Default.Delete,
+    contentDescription = null,
+    tint = MaterialTheme.colorScheme.onErrorContainer,
+    modifier = Modifier
+      .wrapContentSize()
+      .padding(end = 32.dp),
   )
 }
 
