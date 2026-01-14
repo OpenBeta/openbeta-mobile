@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_filter_sheet_apply_error_message
+import org.jetbrains.compose.resources.getString
 
 internal class ClimbFilterViewModel(
   private val climbFilterRepository: ClimbFilterRepository,
@@ -47,7 +48,7 @@ internal class ClimbFilterViewModel(
   private suspend fun onSaveClimbFilterSuccess() = navigator.popBackStack()
 
   private suspend fun onSaveClimbFilterFailure() = snackbarManager.showSnackbar(
-    Res.string.climb_filter_sheet_apply_error_message,
+    getString(Res.string.climb_filter_sheet_apply_error_message),
   )
 
   override fun onTypeSelect(index: Int) = _viewState.update {

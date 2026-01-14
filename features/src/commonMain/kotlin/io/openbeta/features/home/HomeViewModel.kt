@@ -376,7 +376,9 @@ internal class HomeViewModel(
     _mapViewState.update {
       it.copy(satelliteEnabled = !it.satelliteEnabled)
     }
-    viewModelScope.launch { snackbarManager.showSnackbar(Res.string.common_generic_error_message) }
+    viewModelScope.launch {
+      snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
+    }
   }
 
   override fun onCompassClick() {

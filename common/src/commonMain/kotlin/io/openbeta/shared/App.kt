@@ -45,7 +45,6 @@ import io.openbeta.ui.common.systembar.SystemBarsController
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 
 @Composable
@@ -153,11 +152,9 @@ private fun ObserveSnackbarEvents(
 ) = LaunchedEffect("snackbar") {
   snackbarManager.snackbarEvents
     .onEach { event ->
-      val message = getString(event.stringResource)
-      val actionLabel = event.action?.let { getString(it.label) }
       val result = snackbarHostState.showSnackbar(
-        message = message,
-        actionLabel = actionLabel,
+        message = event.message,
+        actionLabel = event.action?.label,
       )
       if (result == ActionPerformed) {
         event.action?.onActionClick()

@@ -184,7 +184,7 @@ internal class ClimbViewModel(
     _viewState.update {
       (it as ClimbViewState.Content).copy(isBookmarked = false)
     }
-    snackbarManager.showSnackbar(Res.string.climb_screen_bookmark_error_message)
+    snackbarManager.showSnackbar(getString(Res.string.climb_screen_bookmark_error_message))
   }
 
   private fun removeBookmark() = viewModelScope.launch {
@@ -196,7 +196,7 @@ internal class ClimbViewModel(
     _viewState.update {
       (it as ClimbViewState.Content).copy(isBookmarked = true)
     }
-    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
   }
 
   override fun onShareClick() {

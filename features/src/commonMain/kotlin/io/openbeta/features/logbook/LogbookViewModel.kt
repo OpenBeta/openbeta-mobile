@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.logbook_screen_no_climb_found_error_message
+import org.jetbrains.compose.resources.getString
 
 internal class LogbookViewModel(
   private val userId: String,
@@ -65,7 +66,7 @@ internal class LogbookViewModel(
   }
 
   private fun showNoClimbFoundSnackbar() = viewModelScope.launch {
-    snackbarManager.showSnackbar(Res.string.logbook_screen_no_climb_found_error_message)
+    snackbarManager.showSnackbar(getString(Res.string.logbook_screen_no_climb_found_error_message))
   }
 
   override fun onEditTickClick(tick: Tick) {

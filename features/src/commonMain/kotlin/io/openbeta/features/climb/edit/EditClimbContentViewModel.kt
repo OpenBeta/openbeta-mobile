@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
+import org.jetbrains.compose.resources.getString
 
 internal class EditClimbContentViewModel(
   private val args: EditClimbContentArgs,
@@ -49,7 +50,7 @@ internal class EditClimbContentViewModel(
     saveChanges().onSuccess {
       navigator.popBackStack()
     }.onFailure {
-      snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+      snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
     }
     _viewState.update { it.copy(loading = false) }
   }

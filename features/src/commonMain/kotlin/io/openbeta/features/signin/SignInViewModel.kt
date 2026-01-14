@@ -103,9 +103,13 @@ internal class SignInViewModel(
     it.copy(error = getString(Res.string.sign_in_screen_forbidden_error_message))
   }
 
-  private suspend fun showGenericErrorSnackbar() = snackbarManager.showSnackbar(Res.string.common_generic_error_message)
+  private suspend fun showGenericErrorSnackbar() {
+    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
+  }
 
-  private suspend fun showNetworkErrorSnackbar() = snackbarManager.showSnackbar(Res.string.common_network_error_message)
+  private suspend fun showNetworkErrorSnackbar() {
+    snackbarManager.showSnackbar(getString(Res.string.common_network_error_message))
+  }
 
   // The sign in button should only be enabled for a valid email and a non-empty password
   private fun isSignInAllowed(
