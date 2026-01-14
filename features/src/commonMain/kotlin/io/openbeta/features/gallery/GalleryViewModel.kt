@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.io.RawSource
 import io.openbeta.features.imageviewer.Source as ImageViewerSource
 
 private const val IMAGE_PAGE_SIZE = 10
@@ -99,16 +98,14 @@ internal class GalleryViewModel(
   private fun onAddImageClick() {
     viewModelScope.launch {
       filePickerController.pickImage()?.let { source ->
-        uploadImage(source)
+        imageUploadService.uploadImage(
+          source = source,
+          entityId = args.id,
+          entityType = args.source.toMediaEntityType(),
+        )
       }
     }
   }
-
-  private suspend fun uploadImage(source: RawSource) = imageUploadService.uploadImage(
-    source = source,
-    entityId = args.id,
-    entityType = args.source.toMediaEntityType(),
-  )
 }
 
 private fun Source.toImageViewerSource() = when (this) {
