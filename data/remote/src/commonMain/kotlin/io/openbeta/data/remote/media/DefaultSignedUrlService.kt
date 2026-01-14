@@ -3,7 +3,6 @@ package io.openbeta.data.remote.media
 import io.ktor.utils.io.ByteReadChannel
 import io.openbeta.util.common.id.SafeRandomString
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.map
 import io.openbeta.util.network.safeApiCall
 
 internal class DefaultSignedUrlService(
