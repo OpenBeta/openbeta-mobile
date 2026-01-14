@@ -49,6 +49,8 @@ import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.user.DefaultUserRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.data.user.UserUpdater
+import io.openbeta.notification.banner.BannerManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.coroutines.di.IoContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -162,6 +164,8 @@ val dataModule = module {
       signedUrlService = get<SignedUrlService>(),
       mediaRemoteDataSource = get<MediaRemoteDataSource>(),
       userRepository = get<UserRepository>(),
+      bannerManager = get<BannerManager>(),
+      snackbarManager = get<SnackbarManager>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }

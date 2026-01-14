@@ -43,7 +43,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.io.RawSource
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_bookmark_error_message
 import openbeta.features.generated.resources.common_generic_error_message
@@ -364,16 +363,14 @@ internal class AreaViewModel(
   override fun onAddImageClick() {
     viewModelScope.launch {
       filePickerController.pickImage()?.let { source ->
-        uploadImage(source)
+        imageUploadService.uploadImage(
+          source = source,
+          entityId = args.id,
+          entityType = MediaEntityType.Area,
+        )
       }
     }
   }
-
-  private suspend fun uploadImage(source: RawSource) = imageUploadService.uploadImage(
-    source = source,
-    entityId = args.id,
-    entityType = MediaEntityType.Area,
-  )
 
   override fun onEditDescriptionClick() {
     val editAreaContentDialog = EditAreaContentDialog(

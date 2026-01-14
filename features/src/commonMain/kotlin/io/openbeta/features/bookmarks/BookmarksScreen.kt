@@ -155,7 +155,7 @@ private fun BookmarksScreenContent(
   }
   itemsIndexed(
     items = viewState.climbBookmarks,
-    key = { index, item -> item.id },
+    key = { _, item -> item.id },
   ) { index, bookmark ->
     ClimbBookmark(bookmark = bookmark)
 
@@ -168,7 +168,7 @@ private fun BookmarksScreenContent(
   }
   itemsIndexed(
     items = viewState.areaBookmarks,
-    key = { index, item -> item.id },
+    key = { _, item -> item.id },
   ) { index, bookmark ->
     AreaBookmark(bookmark = bookmark)
 
