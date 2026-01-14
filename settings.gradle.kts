@@ -44,6 +44,7 @@ include(
   ":location",
   ":navigation",
   ":network",
+  ":notification",
   ":ui-common",
   ":util",
   ":util:common",

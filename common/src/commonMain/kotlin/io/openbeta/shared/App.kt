@@ -1,17 +1,17 @@
 package io.openbeta.shared
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.navigation.ModalBottomSheetLayout
@@ -34,6 +34,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
 import io.openbeta.data.settings.SettingsRepository
+import io.openbeta.notification.banner.BannerManager
+import io.openbeta.notification.banner.BannerState
+import io.openbeta.notification.banner.BannerType
+import io.openbeta.notification.banner.BannerType.Error
+import io.openbeta.notification.banner.BannerType.Info
+import io.openbeta.notification.banner.BannerType.Warning
 import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.ui.common.systembar.SystemBarsController
 import io.openbeta.ui.common.theme.OpenBetaTheme
@@ -46,8 +52,10 @@ import org.koin.compose.koinInject
 fun App() {
   val settingsRepository = koinInject<SettingsRepository>()
   val systemBarsController = koinInject<SystemBarsController>()
+  val bannerManager = koinInject<BannerManager>()
   val theme by settingsRepository.theme.collectAsState()
   val dynamicColorSchemeEnabled by settingsRepository.dynamicColorSchemeEnabled.collectAsState()
+  val bannerState by bannerManager.bannerState.collectAsState()
 
   LaunchedEffect(theme) {
     systemBarsController.setIconColor(theme)
@@ -77,32 +85,66 @@ fun App() {
           MainNavGraph(navController = navController)
         }
       }
-      Row(
-        modifier = Modifier.fillMaxWidth()
-          .wrapContentHeight()
-          .background(MaterialTheme.colorScheme.errorContainer)
-          .navigationBarsPadding(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+
+      AnimatedVisibility(
+        visible = bannerState is BannerState.Visible,
+        enter = slideInVertically(initialOffsetY = { it }),
+        exit = slideOutVertically(targetOffsetY = { it }),
       ) {
-        Text(
-          modifier = Modifier.padding(
-            horizontal = 16.dp,
-            vertical = 8.dp,
-          ),
-          text = "Image upload in progress...",
-          style = MaterialTheme.typography.bodyLarge,
-        )
-        CircularProgressIndicator(
-          strokeWidth = 2.dp,
-          modifier = Modifier.padding(horizontal = 16.dp)
-            .size(ButtonDefaults.IconSize),
-            color = MaterialTheme.colorScheme.onErrorContainer,
-          )
+        if (bannerState is BannerState.Visible) {
+          Banner(bannerState = bannerState as BannerState.Visible)
+        }
       }
     }
   }
 }
+
+@Composable
+private fun Banner(bannerState: BannerState.Visible) = Row(
+  modifier = Modifier
+    .fillMaxWidth()
+    .wrapContentHeight()
+    .background(bannerState.type.backgroundColor)
+    .navigationBarsPadding(),
+  verticalAlignment = Alignment.CenterVertically,
+  horizontalArrangement = Arrangement.SpaceBetween,
+) {
+  Text(
+    modifier = Modifier.padding(
+      horizontal = 16.dp,
+      vertical = 8.dp,
+    ),
+    text = bannerState.message,
+    style = MaterialTheme.typography.bodyLarge,
+    color = bannerState.type.contentColor,
+  )
+
+  if (bannerState.showProgress) {
+    CircularProgressIndicator(
+      strokeWidth = 2.dp,
+      modifier = Modifier
+        .padding(horizontal = 16.dp)
+        .size(ButtonDefaults.IconSize),
+      color = bannerState.type.contentColor,
+    )
+  }
+}
+
+@get:Composable
+private val BannerType.backgroundColor
+  get() = when (this) {
+    Info -> MaterialTheme.colorScheme.primaryContainer
+    Warning -> MaterialTheme.colorScheme.tertiaryContainer
+    Error -> MaterialTheme.colorScheme.errorContainer
+  }
+
+@get:Composable
+private val BannerType.contentColor
+  get() = when (this) {
+    Info -> MaterialTheme.colorScheme.onPrimaryContainer
+    Warning -> MaterialTheme.colorScheme.onTertiaryContainer
+    Error -> MaterialTheme.colorScheme.onErrorContainer
+  }
 
 @Composable
 private fun ObserveSnackbarEvents(

@@ -40,6 +40,7 @@ kotlin {
       export(project(":file"))
       export(project(":location"))
       export(project(":navigation"))
+      export(project(":notification"))
       export(project(":ui-common"))
       export(project(":util"))
       export(project(":util:common"))
@@ -55,6 +56,7 @@ kotlin {
       api(project(":features"))
       api(project(":navigation"))
       api(project(":network"))
+      api(project(":notification"))
       api(project(":ui-common"))
       api(project(":util:coroutines"))
 

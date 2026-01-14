@@ -33,6 +33,7 @@ kotlin {
       implementation(project(":data:remote"))
       implementation(project(":data:auth:local"))
       implementation(project(":data:auth:remote"))
+      implementation(project(":notification"))
       implementation(project(":util:coroutines"))
       implementation(libs.apollo.api)
       implementation(compose.components.resources)
