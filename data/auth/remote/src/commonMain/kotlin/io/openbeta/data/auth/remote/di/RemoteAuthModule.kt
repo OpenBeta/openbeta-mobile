@@ -67,9 +67,23 @@ val remoteAuthModule = module {
     }
   }
 
+  single<HttpClient>(Unauthenticated) {
+    HttpClient {
+      addDefaultResponseValidation()
+      install(Logging) {
+        logger = Logger.SIMPLE
+        level = LogLevel.ALL
+      }
+      install(ContentNegotiation) {
+        json(get<Json>())
+      }
+      expectSuccess = true
+    }
+  }
+
   single<Ktorfit> {
     Ktorfit.Builder()
-      .httpClient(get<HttpClient>())
+      .httpClient(get<HttpClient>(Unauthenticated))
       .baseUrl(get<String>(Auth0Host))
       .build()
   }
