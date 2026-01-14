@@ -11,9 +11,9 @@ import io.openbeta.features.area.edit.EditAreaContentViewModel
 import io.openbeta.features.map.MapController
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
-import io.openbeta.ui.common.snackbar.SnackbarManager
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 

@@ -9,7 +9,7 @@ import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.data.tick.TickUpdate
 import io.openbeta.navigation.Navigator
-import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess

@@ -7,7 +7,7 @@ import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.grade.VScaleGrade
 import io.openbeta.data.grade.YdsGrade
 import io.openbeta.navigation.Navigator
-import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow

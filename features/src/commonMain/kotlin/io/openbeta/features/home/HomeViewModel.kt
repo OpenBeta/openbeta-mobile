@@ -38,10 +38,10 @@ import io.openbeta.features.signin.SignInScreen
 import io.openbeta.location.DeviceLocation
 import io.openbeta.location.LocationService
 import io.openbeta.navigation.Navigator
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.appstore.AppStoreLauncher
 import io.openbeta.ui.common.email.EmailLauncher
 import io.openbeta.ui.common.permissions.PermissionsService
-import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.ui.common.web.WebLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure

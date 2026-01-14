@@ -1,4 +1,4 @@
-package io.openbeta.ui.common.snackbar
+package io.openbeta.notification.snackbar
 
 data class SnackbarEvent(
   val message: String,

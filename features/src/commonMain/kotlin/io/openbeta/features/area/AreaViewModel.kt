@@ -26,9 +26,9 @@ import io.openbeta.features.map.MapController
 import io.openbeta.features.organization.OrganizationDialog
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
-import io.openbeta.ui.common.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.getOrDefault

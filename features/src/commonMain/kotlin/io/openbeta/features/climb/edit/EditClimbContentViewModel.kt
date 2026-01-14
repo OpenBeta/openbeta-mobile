@@ -10,7 +10,7 @@ import io.openbeta.features.climb.edit.EditClimbContentType.Protection
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.SaveClick
 import io.openbeta.navigation.Navigator
-import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow

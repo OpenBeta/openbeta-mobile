@@ -40,7 +40,7 @@ import io.openbeta.notification.banner.BannerType
 import io.openbeta.notification.banner.BannerType.Error
 import io.openbeta.notification.banner.BannerType.Info
 import io.openbeta.notification.banner.BannerType.Warning
-import io.openbeta.ui.common.snackbar.SnackbarManager
+import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.systembar.SystemBarsController
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.coroutines.flow.launchIn

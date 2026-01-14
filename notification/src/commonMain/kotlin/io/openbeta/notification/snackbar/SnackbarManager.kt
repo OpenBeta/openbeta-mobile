@@ -1,4 +1,4 @@
-package io.openbeta.ui.common.snackbar
+package io.openbeta.notification.snackbar
 
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
