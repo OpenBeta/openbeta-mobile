@@ -1,0 +1,6 @@
+mutation DeleteTickMutation($_id: ID!) {
+  deleteTick(_id: $_id) {
+    _id
+    removed
+  }
+}

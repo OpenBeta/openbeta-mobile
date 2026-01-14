@@ -1,9 +1,11 @@
 package io.openbeta.data.remote.di
 
 import com.apollographql.apollo.ApolloClient
+import com.apollographql.apollo.cache.normalized.ApolloStore
 import com.apollographql.apollo.cache.normalized.FetchPolicy
 import com.apollographql.apollo.cache.normalized.api.MemoryCacheFactory
 import com.apollographql.apollo.cache.normalized.api.NormalizedCacheFactory
+import com.apollographql.apollo.cache.normalized.apolloStore
 import com.apollographql.apollo.cache.normalized.fetchPolicy
 import com.apollographql.apollo.cache.normalized.normalizedCache
 import com.apollographql.apollo.cache.normalized.sql.SqlNormalizedCacheFactory
@@ -78,6 +80,10 @@ val remoteDataModule = module {
       .fetchPolicy(FetchPolicy.NetworkFirst)
       .writeToCacheAsynchronously(true)
       .build()
+  }
+
+  single<ApolloStore> {
+    get<ApolloClient>().apolloStore
   }
 
   single<SignedUrlApi> {
