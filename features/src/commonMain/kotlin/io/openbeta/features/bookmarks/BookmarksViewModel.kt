@@ -7,6 +7,12 @@ import io.openbeta.data.bookmark.Bookmark.AreaBookmark
 import io.openbeta.data.bookmark.Bookmark.ClimbBookmark
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.bookmarks.BookmarksUiAction.AreaBookmarkClick
+import io.openbeta.features.bookmarks.BookmarksUiAction.BackClick
+import io.openbeta.features.bookmarks.BookmarksUiAction.ClimbBookmarkClick
+import io.openbeta.features.bookmarks.BookmarksUiAction.DeleteAreaBookmark
+import io.openbeta.features.bookmarks.BookmarksUiAction.DeleteClimbBookmark
+import io.openbeta.features.bookmarks.BookmarksUiAction.RetryClick
 import io.openbeta.features.bookmarks.BookmarksViewState.Content
 import io.openbeta.features.bookmarks.BookmarksViewState.Error
 import io.openbeta.features.bookmarks.BookmarksViewState.Loading
@@ -27,7 +33,7 @@ import kotlinx.coroutines.launch
 internal class BookmarksViewModel(
   private val bookmarksRepository: BookmarkRepository,
   private val navigator: Navigator,
-) : ViewModel(), BookmarksActionHandler {
+) : ViewModel() {
 
   private val _viewState = MutableStateFlow<BookmarksViewState>(Loading)
   val viewState = _viewState.asStateFlow()
@@ -57,11 +63,20 @@ internal class BookmarksViewModel(
 
   private fun onFetchBookmarksFailure() = _viewState.update { Error }
 
-  override fun onBackClick() {
+  fun onUiAction(action: BookmarksUiAction) = when (action) {
+    BackClick -> onBackClick()
+    is AreaBookmarkClick -> onAreaBookmarkClick(action.bookmark)
+    is ClimbBookmarkClick -> onClimbBookmarkClick(action.bookmark)
+    is DeleteAreaBookmark -> onDeleteAreaBookmark(action.id)
+    is DeleteClimbBookmark -> onDeleteClimbBookmark(action.id)
+    RetryClick -> onRetryClick()
+  }
+
+  private fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  override fun onAreaBookmarkClick(bookmark: AreaBookmark) {
+  private fun onAreaBookmarkClick(bookmark: AreaBookmark) {
     val screen = AreaScreen(
       id = bookmark.id,
       name = bookmark.name,
@@ -70,7 +85,7 @@ internal class BookmarksViewModel(
     viewModelScope.launch { navigator.navigate(screen) }
   }
 
-  override fun onClimbBookmarkClick(bookmark: ClimbBookmark) {
+  private fun onClimbBookmarkClick(bookmark: ClimbBookmark) {
     val screen = ClimbScreen(
       id = bookmark.id,
       name = bookmark.name,
@@ -79,7 +94,15 @@ internal class BookmarksViewModel(
     viewModelScope.launch { navigator.navigate(screen) }
   }
 
-  override fun onRetryClick() {
+  private fun onDeleteAreaBookmark(id: String) = viewModelScope.launch {
+    bookmarksRepository.removeAreaBookmark(id)
+  }
+
+  private fun onDeleteClimbBookmark(id: String) = viewModelScope.launch {
+    bookmarksRepository.removeClimbBookmark(id)
+  }
+
+  private fun onRetryClick() {
     _viewState.update { Loading }
     observeBookmarks()
   }
