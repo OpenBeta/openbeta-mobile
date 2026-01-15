@@ -8,7 +8,7 @@ internal interface ImageViewerActionHandler {
 
   fun onTagClick(tag: Image.Tag) = Unit
 
-  fun onUsernameClick(username: String) = Unit
+  fun onUsernameClick(userId: String) = Unit
 
   fun onScreenClick() = Unit
 }

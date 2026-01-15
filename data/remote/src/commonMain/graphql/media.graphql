@@ -1,6 +1,9 @@
 fragment mediaFragment on MediaWithTags {
   mediaUrl
-  username
+  user {
+    userUuid
+    username
+  }
   entityTags {
     id
     targetId

@@ -55,17 +55,12 @@ private val LocalActionHandler = compositionLocalOf<ProfileActionHandler> { obje
 
 @Serializable
 data class ProfileScreen(
-  val userId: String? = null,
-  val username: String? = null,
+  val userId: String,
 ) : Screen {
-
-  init {
-    check(userId != null || username != null) { "userId and username cannot both be null" }
-  }
 
   @Composable
   override fun Content() {
-    val viewModel = koinViewModel<ProfileViewModel> { parametersOf(userId, username) }
+    val viewModel = koinViewModel<ProfileViewModel> { parametersOf(userId) }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
       ProfileScreenScaffold(viewState)

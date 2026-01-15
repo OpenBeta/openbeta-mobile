@@ -73,8 +73,8 @@ internal class ImageViewerViewModel(
     viewModelScope.launch { navigator.navigate(screen) }
   }
 
-  override fun onUsernameClick(username: String) {
-    val screen = ProfileScreen(username = username)
+  override fun onUsernameClick(userId: String) {
+    val screen = ProfileScreen(userId = userId)
     viewModelScope.launch { navigator.navigate(screen) }
   }
 

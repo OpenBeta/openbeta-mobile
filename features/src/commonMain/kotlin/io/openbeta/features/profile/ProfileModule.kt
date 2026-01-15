@@ -11,8 +11,7 @@ internal val profileModule = module {
 
   viewModel<ProfileViewModel> { parameters ->
     ProfileViewModel(
-      userId = parameters.get<String>(0),
-      username = parameters.get<String>(1),
+      userId = parameters.get<String>(),
       userRepository = get<UserRepository>(),
       authenticationService = get<AuthenticationService>(),
       navigator = get<Navigator>(),

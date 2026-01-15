@@ -7,6 +7,7 @@ import kotlinx.collections.immutable.ImmutableList
 class Image(
   val url: String,
   val username: String,
+  val userId: String,
   val tags: ImmutableList<Tag>,
 ) {
 

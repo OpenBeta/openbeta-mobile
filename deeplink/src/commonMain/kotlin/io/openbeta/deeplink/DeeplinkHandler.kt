@@ -27,23 +27,17 @@ class DeeplinkHandler(
   }
 
   private suspend fun handleAreaDeeplink(deeplink: Deeplink) {
-    val areaScreen = AreaScreen(
-      id = deeplink.parameters.first(),
-    )
+    val areaScreen = AreaScreen(id = deeplink.parameters.first())
     navigator.navigate(areaScreen)
   }
 
   private suspend fun handleClimbDeeplink(deeplink: Deeplink) {
-    val areaScreen = ClimbScreen(
-      id = deeplink.parameters.first(),
-    )
+    val areaScreen = ClimbScreen(id = deeplink.parameters.first())
     navigator.navigate(areaScreen)
   }
 
   private suspend fun handleProfileDeeplink(deeplink: Deeplink) {
-    val areaScreen = ProfileScreen(
-      username = deeplink.parameters.first(),
-    )
+    val areaScreen = ProfileScreen(userId = deeplink.parameters.first())
     navigator.navigate(areaScreen)
   }
 }

@@ -19,8 +19,7 @@ import openbeta.features.generated.resources.common_generic_error_message
 import org.jetbrains.compose.resources.getString
 
 internal class ProfileViewModel(
-  private val userId: String?,
-  private val username: String?,
+  private val userId: String,
   private val userRepository: UserRepository,
   private val authenticationService: AuthenticationService,
   private val navigator: Navigator,
@@ -34,19 +33,13 @@ internal class ProfileViewModel(
     get() = userRepository.currentlyLoggedInUser.value
 
   init {
+    check(userId.isNotEmpty()) { "User ID cannot be empty" }
+
     fetchUser()
   }
 
-  private fun fetchUser() = if (userId != null) fetchUserById() else fetchUserByUsername()
-
-  private fun fetchUserById() = viewModelScope.launch {
-    userRepository.getUserWithId(checkNotNull(userId))
-      .onSuccess(::onFetchUserSuccess)
-      .onFailure(::onFetchUserFailure)
-  }
-
-  private fun fetchUserByUsername() = viewModelScope.launch {
-    userRepository.getUserWithUsername(checkNotNull(username))
+  private fun fetchUser() = viewModelScope.launch {
+    userRepository.getUserWithId(userId)
       .onSuccess(::onFetchUserSuccess)
       .onFailure(::onFetchUserFailure)
   }
