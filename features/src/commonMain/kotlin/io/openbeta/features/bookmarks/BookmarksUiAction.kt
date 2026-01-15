@@ -10,5 +10,9 @@ internal sealed interface BookmarksUiAction {
 
   data class ClimbBookmarkClick(val bookmark: Bookmark.ClimbBookmark) : BookmarksUiAction
 
+  data class DeleteAreaBookmark(val id: String) : BookmarksUiAction
+
+  data class DeleteClimbBookmark(val id: String) : BookmarksUiAction
+
   data object RetryClick : BookmarksUiAction
 }

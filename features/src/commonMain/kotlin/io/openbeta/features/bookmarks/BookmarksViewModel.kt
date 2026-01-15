@@ -10,6 +10,8 @@ import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksUiAction.AreaBookmarkClick
 import io.openbeta.features.bookmarks.BookmarksUiAction.BackClick
 import io.openbeta.features.bookmarks.BookmarksUiAction.ClimbBookmarkClick
+import io.openbeta.features.bookmarks.BookmarksUiAction.DeleteAreaBookmark
+import io.openbeta.features.bookmarks.BookmarksUiAction.DeleteClimbBookmark
 import io.openbeta.features.bookmarks.BookmarksUiAction.RetryClick
 import io.openbeta.features.bookmarks.BookmarksViewState.Content
 import io.openbeta.features.bookmarks.BookmarksViewState.Error
@@ -65,6 +67,8 @@ internal class BookmarksViewModel(
     BackClick -> onBackClick()
     is AreaBookmarkClick -> onAreaBookmarkClick(action.bookmark)
     is ClimbBookmarkClick -> onClimbBookmarkClick(action.bookmark)
+    is DeleteAreaBookmark -> onDeleteAreaBookmark(action.id)
+    is DeleteClimbBookmark -> onDeleteClimbBookmark(action.id)
     RetryClick -> onRetryClick()
   }
 
@@ -88,6 +92,14 @@ internal class BookmarksViewModel(
       path = bookmark.path,
     )
     viewModelScope.launch { navigator.navigate(screen) }
+  }
+
+  private fun onDeleteAreaBookmark(id: String) = viewModelScope.launch {
+    bookmarksRepository.removeAreaBookmark(id)
+  }
+
+  private fun onDeleteClimbBookmark(id: String) = viewModelScope.launch {
+    bookmarksRepository.removeClimbBookmark(id)
   }
 
   private fun onRetryClick() {

@@ -1,5 +1,6 @@
 package io.openbeta.features.bookmarks
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,12 +12,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,19 +28,19 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -50,6 +53,8 @@ import io.openbeta.data.bookmark.Bookmark
 import io.openbeta.features.bookmarks.BookmarksUiAction.AreaBookmarkClick
 import io.openbeta.features.bookmarks.BookmarksUiAction.BackClick
 import io.openbeta.features.bookmarks.BookmarksUiAction.ClimbBookmarkClick
+import io.openbeta.features.bookmarks.BookmarksUiAction.DeleteAreaBookmark
+import io.openbeta.features.bookmarks.BookmarksUiAction.DeleteClimbBookmark
 import io.openbeta.features.bookmarks.BookmarksUiAction.RetryClick
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.navigation.Screen
@@ -167,6 +172,7 @@ private fun BookmarksScreenContent(
     key = { _, item -> item.id },
   ) { index, bookmark ->
     ClimbBookmark(
+      modifier = Modifier.animateItem(),
       bookmark = bookmark,
       onUiAction = onUiAction,
     )
@@ -183,6 +189,7 @@ private fun BookmarksScreenContent(
     key = { _, item -> item.id },
   ) { index, bookmark ->
     AreaBookmark(
+      modifier = Modifier.animateItem(),
       bookmark = bookmark,
       onUiAction = onUiAction,
     )
@@ -235,15 +242,22 @@ private fun AreaBookmarksHeader() = Text(
   color = MaterialTheme.colorScheme.primary,
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AreaBookmark(
+  modifier: Modifier = Modifier,
   bookmark: Bookmark.AreaBookmark,
   onUiAction: (BookmarksUiAction) -> Unit,
+) = SwipeToDismissBox(
+  modifier = modifier,
+  state = rememberSwipeToDismissBoxState(),
+  enableDismissFromStartToEnd = false,
+  onDismiss = { onUiAction(DeleteAreaBookmark(bookmark.id)) },
+  backgroundContent = { SwipeToDismissBackground() },
 ) {
   ListItem(
     modifier = Modifier.clickable { onUiAction(AreaBookmarkClick(bookmark)) },
     headlineContent = { AreaBookmarkTitle(bookmark) },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
   )
 }
 
@@ -283,10 +297,18 @@ private fun ClimbBookmarksHeader() = Text(
   color = MaterialTheme.colorScheme.primary,
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ClimbBookmark(
+  modifier: Modifier = Modifier,
   bookmark: Bookmark.ClimbBookmark,
   onUiAction: (BookmarksUiAction) -> Unit,
+) = SwipeToDismissBox(
+  modifier = modifier,
+  state = rememberSwipeToDismissBoxState(),
+  enableDismissFromStartToEnd = false,
+  onDismiss = { onUiAction(DeleteClimbBookmark(bookmark.id)) },
+  backgroundContent = { SwipeToDismissBackground() },
 ) {
   ListItem(
     modifier = Modifier.clickable { onUiAction(ClimbBookmarkClick(bookmark)) },
@@ -299,7 +321,6 @@ private fun ClimbBookmark(
     },
     headlineContent = { Text(bookmark.name) },
     supportingContent = { ClimbBookmarkSubtitle(bookmark) },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
   )
 }
 
@@ -332,5 +353,22 @@ internal fun Error(
     message = stringResource(Res.string.common_generic_error_message),
     showRetry = true,
     onRetryClick = { onUiAction(RetryClick) },
+  )
+}
+
+@Composable
+private fun SwipeToDismissBackground() = Box(
+  modifier = Modifier
+    .fillMaxSize()
+    .background(MaterialTheme.colorScheme.errorContainer),
+  contentAlignment = Alignment.CenterEnd,
+) {
+  Icon(
+    imageVector = Icons.Default.Delete,
+    contentDescription = null,
+    tint = MaterialTheme.colorScheme.onErrorContainer,
+    modifier = Modifier
+      .wrapContentSize()
+      .padding(end = 32.dp),
   )
 }

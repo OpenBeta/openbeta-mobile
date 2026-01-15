@@ -16,6 +16,7 @@ private fun BookmarksPreview(
 ) = OpenBetaTheme {
   BookmarksScaffold(
     viewState = viewState,
+    onUiAction = { },
   )
 }
 
