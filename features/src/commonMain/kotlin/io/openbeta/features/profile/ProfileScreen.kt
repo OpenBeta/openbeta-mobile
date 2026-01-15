@@ -24,8 +24,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +39,9 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.features.common.ErrorPlaceholder
+import io.openbeta.features.profile.ProfileUiAction.BackClick
+import io.openbeta.features.profile.ProfileUiAction.RetryClick
+import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
@@ -51,31 +52,29 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-private val LocalActionHandler = compositionLocalOf<ProfileActionHandler> { object : ProfileActionHandler {} }
-
 @Serializable
 data class ProfileScreen(
-  val userId: String? = null,
-  val username: String? = null,
+  val userId: String,
 ) : Screen {
-
-  init {
-    check(userId != null || username != null) { "userId and username cannot both be null" }
-  }
 
   @Composable
   override fun Content() {
-    val viewModel = koinViewModel<ProfileViewModel> { parametersOf(userId, username) }
+    val viewModel = koinViewModel<ProfileViewModel> { parametersOf(userId) }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      ProfileScreenScaffold(viewState)
-    }
+
+    ProfileScreenScaffold(
+      viewState = viewState,
+      onUiAction = viewModel::onUiAction,
+    )
   }
 }
 
 @Composable
-internal fun ProfileScreenScaffold(viewState: ProfileViewState) = Scaffold(
-  topBar = { TopAppBar() },
+internal fun ProfileScreenScaffold(
+  viewState: ProfileViewState,
+  onUiAction: (ProfileUiAction) -> Unit,
+) = Scaffold(
+  topBar = { TopAppBar(onUiAction = onUiAction) },
   modifier = Modifier.fillMaxSize(),
 ) { paddingValues ->
   when (viewState) {
@@ -83,31 +82,29 @@ internal fun ProfileScreenScaffold(viewState: ProfileViewState) = Scaffold(
     is ProfileViewState.Content -> ProfileScreenContent(
       modifier = Modifier.padding(paddingValues),
       viewState = viewState,
+      onUiAction = onUiAction,
     )
 
-    is ProfileViewState.NetworkError -> NetworkError()
-    is ProfileViewState.UnknownError -> UnknownError()
+    is ProfileViewState.NetworkError -> NetworkError(onUiAction = onUiAction)
+    is ProfileViewState.UnknownError -> UnknownError(onUiAction = onUiAction)
   }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar() = TopAppBar(
+private fun TopAppBar(onUiAction: (ProfileUiAction) -> Unit) = TopAppBar(
   title = { },
-  navigationIcon = { BackButton() },
+  navigationIcon = { BackButton(onUiAction = onUiAction) },
 )
 
 @Composable
-private fun BackButton() {
-  val actionHandler = LocalActionHandler.current
-  IconButton(
-    onClick = { actionHandler.onBackClick() },
-  ) {
-    Icon(
-      imageVector = Icons.AutoMirrored.Default.ArrowBack,
-      contentDescription = null,
-    )
-  }
+private fun BackButton(onUiAction: (ProfileUiAction) -> Unit) = IconButton(
+  onClick = { onUiAction(BackClick) },
+) {
+  Icon(
+    imageVector = Icons.AutoMirrored.Default.ArrowBack,
+    contentDescription = null,
+  )
 }
 
 @Composable
@@ -122,6 +119,7 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 private fun ProfileScreenContent(
   modifier: Modifier = Modifier,
   viewState: ProfileViewState.Content,
+  onUiAction: (ProfileUiAction) -> Unit,
 ) = Column(
   modifier = modifier.fillMaxSize()
     .padding(16.dp),
@@ -158,7 +156,7 @@ private fun ProfileScreenContent(
   Spacer(modifier = Modifier.weight(1f))
 
   if (viewState.isCurrentUser) {
-    SignOutButton()
+    SignOutButton(onUiAction = onUiAction)
   }
 }
 
@@ -197,44 +195,41 @@ private fun ProfileImage(
 }
 
 @Composable
-private fun SignOutButton() {
-  val actionHandler = LocalActionHandler.current
-  Button(
-    modifier = Modifier.width(280.dp),
-    onClick = { actionHandler.onSignOutClick() },
-  ) {
-    Icon(
-      imageVector = Icons.AutoMirrored.Outlined.Logout,
-      contentDescription = null,
-    )
-    Spacer(modifier = Modifier.width(8.dp))
-    Text(text = stringResource(Res.string.profile_screen_sign_out_button_label))
-  }
+private fun SignOutButton(onUiAction: (ProfileUiAction) -> Unit) = Button(
+  modifier = Modifier.width(280.dp),
+  onClick = { onUiAction(SignOutClick) },
+) {
+  Icon(
+    imageVector = Icons.AutoMirrored.Outlined.Logout,
+    contentDescription = null,
+  )
+  Spacer(modifier = Modifier.width(8.dp))
+  Text(text = stringResource(Res.string.profile_screen_sign_out_button_label))
 }
 
 @Composable
-private fun NetworkError(modifier: Modifier = Modifier) {
-  val actionHandler = LocalActionHandler.current
-  ErrorPlaceholder(
-    modifier = modifier.fillMaxSize(),
-    image = Icons.Rounded.WifiOff,
-    message = stringResource(Res.string.common_network_error_message),
-    showRetry = true,
-    onRetryClick = { actionHandler.onRetryClick() },
-  )
-}
+private fun NetworkError(
+  modifier: Modifier = Modifier,
+  onUiAction: (ProfileUiAction) -> Unit,
+) = ErrorPlaceholder(
+  modifier = modifier.fillMaxSize(),
+  image = Icons.Rounded.WifiOff,
+  message = stringResource(Res.string.common_network_error_message),
+  showRetry = true,
+  onRetryClick = { onUiAction(RetryClick) },
+)
 
 @Composable
-private fun UnknownError(modifier: Modifier = Modifier) {
-  val actionHandler = LocalActionHandler.current
-  ErrorPlaceholder(
-    modifier = modifier.fillMaxSize(),
-    image = Icons.Rounded.Warning,
-    message = stringResource(Res.string.common_generic_error_message),
-    showRetry = true,
-    onRetryClick = { actionHandler.onRetryClick() },
-  )
-}
+private fun UnknownError(
+  modifier: Modifier = Modifier,
+  onUiAction: (ProfileUiAction) -> Unit,
+) = ErrorPlaceholder(
+  modifier = modifier.fillMaxSize(),
+  image = Icons.Rounded.Warning,
+  message = stringResource(Res.string.common_generic_error_message),
+  showRetry = true,
+  onRetryClick = { onUiAction(RetryClick) },
+)
 
 private val imageLogger = Logger.withTag("Profile Image")
 

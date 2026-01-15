@@ -201,6 +201,7 @@ private fun ImageViewerScreenContent(
         ) {
           Tags(
             username = image.username,
+            userId = image.userId,
             tags = image.tags,
           )
         }
@@ -212,6 +213,7 @@ private fun ImageViewerScreenContent(
 @Composable
 private fun Tags(
   modifier: Modifier = Modifier,
+  userId: String,
   username: String,
   tags: List<Image.Tag>,
 ) = Column(
@@ -223,7 +225,7 @@ private fun Tags(
   ImageTag(
     name = username,
     icon = Icons.Outlined.Person,
-    onClick = { actionHandler.onUsernameClick(username) },
+    onClick = { actionHandler.onUsernameClick(userId = userId) },
   )
   for (tag in tags) {
     ImageTag(
