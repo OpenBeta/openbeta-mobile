@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
+import io.openbeta.features.profile.ProfileUiAction.BackClick
+import io.openbeta.features.profile.ProfileUiAction.RetryClick
+import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
@@ -24,7 +27,7 @@ internal class ProfileViewModel(
   private val authenticationService: AuthenticationService,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
-) : ViewModel(), ProfileActionHandler {
+) : ViewModel() {
 
   private val _viewState = MutableStateFlow<ProfileViewState>(ProfileViewState.Loading)
   val viewState = _viewState.asStateFlow()
@@ -56,15 +59,17 @@ internal class ProfileViewModel(
     if (error is Error.Network) ProfileViewState.NetworkError else ProfileViewState.UnknownError
   }
 
-  override fun onBackClick() {
-    viewModelScope.launch { navigator.popBackStack() }
+  fun onUiAction(action: ProfileUiAction) = when (action) {
+    BackClick -> onBackClick()
+    SignOutClick -> onSignOutClick()
+    RetryClick -> onRetryClick()
   }
 
-  override fun onSignOutClick() {
-    signOut()
+  private fun onBackClick() = viewModelScope.launch {
+    navigator.popBackStack()
   }
 
-  private fun signOut() = viewModelScope.launch {
+  private fun onSignOutClick() = viewModelScope.launch {
     authenticationService.signOut()
       .onSuccess { onSignOutSuccess() }
       .onFailure { onSignOutFailure() }
@@ -78,7 +83,7 @@ internal class ProfileViewModel(
     snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
   }
 
-  override fun onRetryClick() {
+  private fun onRetryClick() {
     _viewState.update { ProfileViewState.Loading }
     fetchUser()
   }
