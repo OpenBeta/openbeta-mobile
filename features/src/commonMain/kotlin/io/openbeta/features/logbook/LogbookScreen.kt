@@ -1,5 +1,8 @@
 package io.openbeta.features.logbook
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,18 +35,16 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxDefaults
-import androidx.compose.material3.SwipeToDismissBoxState
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -68,7 +69,11 @@ import openbeta.features.generated.resources.common_urls_open_beta
 import openbeta.features.generated.resources.common_urls_open_beta_no_scheme
 import openbeta.features.generated.resources.logbook_screen_empty_ticks_header
 import openbeta.features.generated.resources.logbook_screen_empty_ticks_message
+import openbeta.features.generated.resources.logbook_screen_subtitle_last_tick
+import openbeta.features.generated.resources.logbook_screen_subtitle_tick_count
 import openbeta.features.generated.resources.logbook_screen_title
+import openbeta.features.generated.resources.logbook_screen_user_title
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -78,11 +83,12 @@ private val LocalActionHandler = compositionLocalOf<LogbookActionsHandler> { obj
 @Serializable
 data class LogbookScreen(
   private val userId: String,
+  private val username: String? = null,
 ) : Screen {
 
   @Composable
   override fun Content() {
-    val viewModel = koinViewModel<LogbookViewModel> { parametersOf(userId) }
+    val viewModel = koinViewModel<LogbookViewModel> { parametersOf(userId, username) }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(LocalActionHandler provides viewModel) {
@@ -107,29 +113,92 @@ internal fun LogbookScaffold(viewState: LogbookViewState) {
 
   Scaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-    topBar = { TopAppBar(scrollBehavior = scrollBehavior) },
+    topBar = {
+      TopAppBar(
+        scrollBehavior = scrollBehavior,
+        viewState = viewState,
+      )
+    },
   ) { padding ->
     when (viewState) {
-      LogbookViewState.Loading -> Loading()
+      is LogbookViewState.Loading -> Loading()
       is LogbookViewState.Content -> LogBookContent(
         modifier = Modifier.padding(top = padding.calculateTopPadding()),
         lazyListState = lazyListState,
         viewState = viewState,
       )
 
-      LogbookViewState.NetworkError -> NetworkError()
-      LogbookViewState.UnknownError -> UnknownError()
+      is LogbookViewState.NetworkError -> NetworkError()
+      is LogbookViewState.UnknownError -> UnknownError()
     }
   }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar(scrollBehavior: TopAppBarScrollBehavior) = androidx.compose.material3.TopAppBar(
-  title = { Text(stringResource(Res.string.logbook_screen_title)) },
+private fun TopAppBar(
+  scrollBehavior: TopAppBarScrollBehavior,
+  viewState: LogbookViewState,
+) = TopAppBar(
+  title = {
+    Column(
+      modifier = Modifier.animateContentSize(
+        animationSpec = spring(),
+      ),
+    ) {
+      Title(username = viewState.username)
+
+      AnimatedVisibility(
+        visible = viewState is LogbookViewState.Content && viewState.ticks.isNotEmpty(),
+      ) {
+        (viewState as? LogbookViewState.Content)?.let { Subtitle(viewState = viewState) }
+      }
+    }
+  },
   navigationIcon = { BackButton() },
   scrollBehavior = scrollBehavior,
 )
+
+@Composable
+private fun Title(username: String?) {
+  val title = if (username != null) {
+    stringResource(
+      resource = Res.string.logbook_screen_user_title,
+      formatArgs = arrayOf(username),
+    )
+  } else {
+    stringResource(Res.string.logbook_screen_title)
+  }
+  Text(title)
+}
+
+@Composable
+private fun Subtitle(viewState: LogbookViewState.Content) {
+  val subtitleText = buildString {
+    append(
+      pluralStringResource(
+        resource = Res.plurals.logbook_screen_subtitle_tick_count,
+        quantity = viewState.totalTicks,
+        formatArgs = arrayOf(viewState.totalTicks),
+      ),
+    )
+
+    viewState.lastTickDate?.let { date ->
+      append(" • ")
+      append(
+        stringResource(
+          resource = Res.string.logbook_screen_subtitle_last_tick,
+          formatArgs = arrayOf(date.toLocalDate().monthDayYearFormat()),
+        ),
+      )
+    }
+  }
+  Text(
+    text = subtitleText,
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+}
 
 @Composable
 private fun BackButton() {
@@ -189,22 +258,10 @@ private fun TickListItem(
   modifier: Modifier = Modifier,
 ) {
   val actionHandler = LocalActionHandler.current
-  val positionalThreshold = SwipeToDismissBoxDefaults.positionalThreshold
-
-  /*
-   * we don't use rememberSwipeToDismissBoxState since that uses rememberSaveable which triggers onDismiss again when
-   * clicking "undo" because the swipe state is restored fully swiped. We want a fresh swipe state when clicking "undo".
-   */
-  val swipeState = remember {
-    SwipeToDismissBoxState(
-      initialValue = SwipeToDismissBoxValue.Settled,
-      positionalThreshold = positionalThreshold,
-    )
-  }
 
   SwipeToDismissBox(
     modifier = modifier,
-    state = swipeState,
+    state = rememberSwipeToDismissBoxState(),
     enableDismissFromStartToEnd = false,
     enableDismissFromEndToStart = isCurrentUser,
     onDismiss = { actionHandler.onDeleteTick(tick) },

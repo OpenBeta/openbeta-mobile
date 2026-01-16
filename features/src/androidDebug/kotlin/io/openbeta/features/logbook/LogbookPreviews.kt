@@ -25,12 +25,18 @@ private class LogbookPreviewParameterProvider : PreviewParameterProvider<Logbook
 
   @OptIn(ExperimentalTime::class)
   override val values: Sequence<LogbookViewState> = sequenceOf(
-    LogbookViewState.Loading,
+    LogbookViewState.Loading(username = null),
+    LogbookViewState.Loading(username = "madam honda"),
     LogbookViewState.Content(
-      ticks = persistentListOf(),
+      username = null,
       isCurrentUser = true,
+      ticks = persistentListOf(),
+      totalTicks = 0,
+      lastTickDate = null,
     ),
     LogbookViewState.Content(
+      username = "madam honda",
+      isCurrentUser = true,
       ticks = persistentListOf(
         Tick(
           id = "1",
@@ -78,9 +84,10 @@ private class LogbookPreviewParameterProvider : PreviewParameterProvider<Logbook
           notes = "Sent this boulder.",
         ),
       ),
-      isCurrentUser = true,
+      totalTicks = 3,
+      lastTickDate = Clock.System.now().toEpochMilliseconds(),
     ),
-    LogbookViewState.NetworkError,
-    LogbookViewState.UnknownError,
+    LogbookViewState.NetworkError(username = null),
+    LogbookViewState.UnknownError(username = "madam honda"),
   )
 }

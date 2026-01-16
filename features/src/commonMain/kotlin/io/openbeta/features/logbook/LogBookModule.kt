@@ -11,7 +11,8 @@ internal val logbookModule = module {
 
   viewModel<LogbookViewModel> { parameters ->
     LogbookViewModel(
-      userId = parameters.get<String>(),
+      userId = parameters.get<String>(0),
+      username = parameters.get<String?>(1),
       tickRepository = get<TickRepository>(),
       userRepository = get<UserRepository>(),
       navigator = get<Navigator>(),

@@ -114,6 +114,12 @@
   <string name="edit_climb_protection_dialog_title">Edit Protection</string>
 
   <string name="logbook_screen_title">Log book</string>
+  <string name="logbook_screen_user_title">%1$s\'s log book</string>
+  <plurals name="logbook_screen_subtitle_tick_count">
+    <item quantity="one">%1$d tick</item>
+    <item quantity="other">%1$d ticks</item>
+  </plurals>
+  <string name="logbook_screen_subtitle_last_tick">last tick %1$s</string>
   <string name="logbook_screen_empty_ticks_header">No ticks found</string>
   <string name="logbook_screen_empty_ticks_message">It looks like you haven't ticked any climbs yet! Any climbs you tick will show up here. You can import your ticks from Mountain Project at</string>
   <string name="logbook_screen_no_climb_found_error_message">No climb found for this tick!</string>
