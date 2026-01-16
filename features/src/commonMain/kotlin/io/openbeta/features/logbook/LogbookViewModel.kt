@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
+import io.openbeta.data.user.UserRepository
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.tick.TickDialog
 import io.openbeta.navigation.Navigator
@@ -30,9 +31,13 @@ import org.jetbrains.compose.resources.getString
 internal class LogbookViewModel(
   private val userId: String,
   private val tickRepository: TickRepository,
+  private val userRepository: UserRepository,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
 ) : ViewModel(), LogbookActionsHandler {
+
+  private val currentlyLoggedInUser
+    get() = userRepository.currentlyLoggedInUser.value
 
   private val _viewState = MutableStateFlow<LogbookViewState>(LogbookViewState.Loading)
   val viewState = _viewState.asStateFlow()
@@ -57,6 +62,7 @@ internal class LogbookViewModel(
   private fun onFetchTicksSuccess(ticks: List<Tick>) = _viewState.update {
     LogbookViewState.Content(
       ticks = ticks.toImmutableList(),
+      isCurrentUser = userId == currentlyLoggedInUser?.id,
     )
   }
 

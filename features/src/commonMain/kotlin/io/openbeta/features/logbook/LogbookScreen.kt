@@ -171,6 +171,7 @@ private fun LogBookContent(
     ) {
       TickListItem(
         tick = it,
+        isCurrentUser = viewState.isCurrentUser,
         modifier = Modifier.animateItem(),
       )
     }
@@ -184,6 +185,7 @@ private fun LogBookContent(
 @Composable
 private fun TickListItem(
   tick: Tick,
+  isCurrentUser: Boolean,
   modifier: Modifier = Modifier,
 ) {
   val actionHandler = LocalActionHandler.current
@@ -204,6 +206,7 @@ private fun TickListItem(
     modifier = modifier,
     state = swipeState,
     enableDismissFromStartToEnd = false,
+    enableDismissFromEndToStart = isCurrentUser,
     onDismiss = { actionHandler.onDeleteTick(tick) },
     backgroundContent = { SwipeToDismissBackground() },
   ) {
@@ -212,7 +215,11 @@ private fun TickListItem(
       overlineContent = { TickListItemOverlineContent(tick.path) },
       headlineContent = { Text(tick.name) },
       supportingContent = { TickListItemSupportingContent(tick) },
-      trailingContent = { EditButton(tick) },
+      trailingContent = {
+        if (isCurrentUser) {
+          EditButton(tick)
+        }
+      },
     )
   }
 }

@@ -11,6 +11,7 @@ import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.logbook.LogbookScreen
 import io.openbeta.features.profile.ProfileUiAction.BackClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
@@ -18,6 +19,7 @@ import io.openbeta.features.profile.ProfileUiAction.RetryClick
 import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
+import io.openbeta.features.profile.ProfileUiAction.ViewLogbookClick
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.share.ShareLauncher
@@ -83,6 +85,7 @@ internal class ProfileViewModel(
     is ImageClick -> onImageClick(action.index)
     is ImageTagClick -> onImageTagClick(action.tag)
     ShowAllImagesClick -> onShowAllImagesClick()
+    ViewLogbookClick -> onViewLogbookClick()
     SignOutClick -> onSignOutClick()
     RetryClick -> onRetryClick()
   }
@@ -129,6 +132,12 @@ internal class ProfileViewModel(
       )
     }
     viewModelScope.launch { navigator.navigate(screen) }
+  }
+
+  private fun onViewLogbookClick() {
+    val user = (viewState.value as? ProfileViewState.Content)?.user ?: return
+    val logbookScreen = LogbookScreen(userId = user.id)
+    viewModelScope.launch { navigator.navigate(logbookScreen) }
   }
 
   private fun onShowAllImagesClick() {
