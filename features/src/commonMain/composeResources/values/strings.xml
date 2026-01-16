@@ -148,6 +148,7 @@
 
   <string name="profile_screen_show_all_images_button_label">Show All</string>
   <string name="profile_screen_sign_out_button_label">Sign out</string>
+  <string name="profile_screen_view_logbook_button_label">View log book</string>
 
   <string name="search_screen_climb_filter_text">Climbs</string>
   <string name="search_screen_climbs_header">Climbs</string>

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Button
@@ -29,6 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,6 +62,7 @@ import io.openbeta.features.profile.ProfileUiAction.RetryClick
 import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
+import io.openbeta.features.profile.ProfileUiAction.ViewLogbookClick
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
@@ -67,6 +70,7 @@ import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.profile_screen_show_all_images_button_label
 import openbeta.features.generated.resources.profile_screen_sign_out_button_label
+import openbeta.features.generated.resources.profile_screen_view_logbook_button_label
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -191,6 +195,22 @@ private fun ProfileScreenContent(
       text = viewState.user.bio,
       style = MaterialTheme.typography.bodyLarge,
     )
+  }
+
+  if (!viewState.isCurrentUser) {
+    OutlinedButton(
+      onClick = { onUiAction(ViewLogbookClick) },
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(top = 16.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.Book,
+        contentDescription = null,
+      )
+      Spacer(modifier = Modifier.width(8.dp))
+      Text(stringResource(Res.string.profile_screen_view_logbook_button_label))
+    }
   }
 
   AnimatedVisibility(

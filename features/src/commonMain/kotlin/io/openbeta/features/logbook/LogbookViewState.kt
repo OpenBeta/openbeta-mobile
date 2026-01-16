@@ -8,6 +8,7 @@ internal sealed interface LogbookViewState {
   data object Loading : LogbookViewState
 
   data class Content(
+    val isCurrentUser: Boolean,
     val ticks: ImmutableList<Tick>,
   ) : LogbookViewState
 
