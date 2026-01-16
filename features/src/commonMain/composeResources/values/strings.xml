@@ -89,6 +89,7 @@
   <string name="common_urls_open_beta_get_involved">https://collective.openbeta.io/get-involved</string>
   <string name="common_urls_open_beta_area">https://openbeta.io/area/%1$s</string>
   <string name="common_urls_open_beta_climb">https://openbeta.io/climbs/%1$s</string>
+  <string name="common_urls_open_beta_user">https://openbeta.io/u/%1$s</string>
   <string name="common_urls_open_beta_discord">https://discord.com/invite/a6vuuTQxS8</string>
   <string name="common_urls_open_beta_donate">https://opencollective.com/openbeta</string>
   <string name="common_urls_open_beta_github">https://github.com/OpenBeta</string>
