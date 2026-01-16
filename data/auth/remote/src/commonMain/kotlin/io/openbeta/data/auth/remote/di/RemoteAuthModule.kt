@@ -81,15 +81,22 @@ val remoteAuthModule = module {
     }
   }
 
-  single<Ktorfit> {
+  single<Ktorfit>(Unauthenticated) {
     Ktorfit.Builder()
       .httpClient(get<HttpClient>(Unauthenticated))
       .baseUrl(get<String>(Auth0Host))
       .build()
   }
 
+  single<Ktorfit> {
+    Ktorfit.Builder()
+      .httpClient(get<HttpClient>())
+      .baseUrl(get<String>(Auth0Host))
+      .build()
+  }
+
   single<TokenApi> {
-    get<Ktorfit>().createTokenApi()
+    get<Ktorfit>(Unauthenticated).createTokenApi()
   }
 
   single<DefaultTokenService> {
