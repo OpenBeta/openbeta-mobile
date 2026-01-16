@@ -15,10 +15,12 @@ import io.openbeta.features.profile.ProfileUiAction.BackClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
 import io.openbeta.features.profile.ProfileUiAction.RetryClick
+import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
+import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
+import openbeta.features.generated.resources.common_urls_open_beta_user
 import org.jetbrains.compose.resources.getString
 import io.openbeta.features.gallery.Source as GallerySource
 import io.openbeta.features.imageviewer.Source as ImageViewerSource
@@ -38,6 +41,7 @@ internal class ProfileViewModel(
   private val authenticationService: AuthenticationService,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
+  private val shareLauncher: ShareLauncher,
 ) : ViewModel() {
 
   private val _viewState = MutableStateFlow<ProfileViewState>(ProfileViewState.Loading)
@@ -75,6 +79,7 @@ internal class ProfileViewModel(
 
   fun onUiAction(action: ProfileUiAction) = when (action) {
     BackClick -> onBackClick()
+    ShareClick -> onShareClick()
     is ImageClick -> onImageClick(action.index)
     is ImageTagClick -> onImageTagClick(action.tag)
     ShowAllImagesClick -> onShowAllImagesClick()
@@ -84,6 +89,17 @@ internal class ProfileViewModel(
 
   private fun onBackClick() = viewModelScope.launch {
     navigator.popBackStack()
+  }
+
+  private fun onShareClick() {
+    val user = (viewState.value as? ProfileViewState.Content)?.user ?: return
+    viewModelScope.launch {
+      val url = getString(
+        resource = Res.string.common_urls_open_beta_user,
+        formatArgs = arrayOf(user.id),
+      )
+      shareLauncher.launchShareMenu(url)
+    }
   }
 
   private fun onImageClick(index: Int) {

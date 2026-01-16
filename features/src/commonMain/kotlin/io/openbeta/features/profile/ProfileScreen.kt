@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Button
@@ -56,6 +57,7 @@ import io.openbeta.features.profile.ProfileUiAction.BackClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
 import io.openbeta.features.profile.ProfileUiAction.RetryClick
+import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.navigation.Screen
@@ -118,6 +120,7 @@ internal fun ProfileScreenScaffold(
 private fun TopAppBar(onUiAction: (ProfileUiAction) -> Unit) = TopAppBar(
   title = { },
   navigationIcon = { BackButton(onUiAction = onUiAction) },
+  actions = { ShareButton(onUiAction = onUiAction) },
 )
 
 @Composable
@@ -128,6 +131,18 @@ private fun BackButton(onUiAction: (ProfileUiAction) -> Unit) = IconButton(
     imageVector = Icons.AutoMirrored.Default.ArrowBack,
     contentDescription = null,
   )
+}
+
+@Composable
+private fun ShareButton(onUiAction: (ProfileUiAction) -> Unit) {
+  IconButton(
+    onClick = { onUiAction(ShareClick) },
+  ) {
+    Icon(
+      imageVector = Icons.Default.Share,
+      contentDescription = null,
+    )
+  }
 }
 
 @Composable

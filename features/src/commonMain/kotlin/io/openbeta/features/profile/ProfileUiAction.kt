@@ -6,6 +6,8 @@ internal sealed interface ProfileUiAction {
 
   data object BackClick : ProfileUiAction
 
+  data object ShareClick : ProfileUiAction
+
   data class ImageClick(val index: Int) : ProfileUiAction
 
   data class ImageTagClick(val tag: Image.Tag) : ProfileUiAction
