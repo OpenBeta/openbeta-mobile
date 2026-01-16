@@ -30,6 +30,7 @@ import org.jetbrains.compose.resources.getString
 
 internal class LogbookViewModel(
   private val userId: String,
+  private val username: String?,
   private val tickRepository: TickRepository,
   private val userRepository: UserRepository,
   private val navigator: Navigator,
@@ -39,7 +40,7 @@ internal class LogbookViewModel(
   private val currentlyLoggedInUser
     get() = userRepository.currentlyLoggedInUser.value
 
-  private val _viewState = MutableStateFlow<LogbookViewState>(LogbookViewState.Loading)
+  private val _viewState = MutableStateFlow<LogbookViewState>(LogbookViewState.Loading(username = username))
   val viewState = _viewState.asStateFlow()
 
   private var ticksJob: Job? = null
@@ -61,13 +62,20 @@ internal class LogbookViewModel(
 
   private fun onFetchTicksSuccess(ticks: List<Tick>) = _viewState.update {
     LogbookViewState.Content(
-      ticks = ticks.toImmutableList(),
+      username = username,
       isCurrentUser = userId == currentlyLoggedInUser?.id,
+      ticks = ticks.toImmutableList(),
+      totalTicks = ticks.size,
+      lastTickDate = ticks.maxOfOrNull { it.dateClimbed },
     )
   }
 
   private fun onFetchTicksFailure(error: Error) = _viewState.update {
-    if (error is Error.Network) LogbookViewState.NetworkError else LogbookViewState.UnknownError
+    if (error is Error.Network) {
+      LogbookViewState.NetworkError(username)
+    } else {
+      LogbookViewState.UnknownError(username)
+    }
   }
 
   override fun onBackClick() {
@@ -120,7 +128,7 @@ internal class LogbookViewModel(
   }
 
   override fun onRetryClick() {
-    _viewState.update { LogbookViewState.Loading }
+    _viewState.update { LogbookViewState.Loading(username) }
     observeTicks()
   }
 }
