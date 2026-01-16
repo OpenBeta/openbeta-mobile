@@ -447,11 +447,12 @@ private fun Description(
   val actionHandler = LocalActionHandler.current
 
   Row(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth()
+      .wrapContentHeight(),
     horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically,
+    verticalAlignment = Alignment.Bottom,
   ) {
-    DescriptionHeader()
+    DescriptionHeader(modifier = Modifier.padding(vertical = 8.dp))
 
     if (canEdit) {
       IconButton(
@@ -473,7 +474,8 @@ private fun Description(
 }
 
 @Composable
-private fun DescriptionHeader() = Text(
+private fun DescriptionHeader(modifier: Modifier) = Text(
+  modifier = modifier,
   text = stringResource(Res.string.area_screen_description_header),
   style = MaterialTheme.typography.titleLarge,
 )
@@ -485,7 +487,7 @@ private fun DescriptionPlaceholder(canEdit: Boolean) = Text(
   } else {
     stringResource(Res.string.area_screen_description_placeholder_signed_out)
   },
-  style = MaterialTheme.typography.bodyLarge,
+  style = MaterialTheme.typography.bodyMedium,
 )
 
 @Composable
@@ -499,11 +501,12 @@ private fun Location(
   val actionHandler = LocalActionHandler.current
 
   Row(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth()
+      .wrapContentHeight(),
     horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically,
+    verticalAlignment = Alignment.Bottom,
   ) {
-    LocationHeader()
+    LocationHeader(modifier = Modifier.padding(vertical = 8.dp))
 
     if (canEdit) {
       IconButton(
@@ -525,7 +528,8 @@ private fun Location(
 }
 
 @Composable
-private fun LocationHeader() = Text(
+private fun LocationHeader(modifier: Modifier) = Text(
+  modifier = modifier,
   text = stringResource(Res.string.area_screen_location_header),
   style = MaterialTheme.typography.titleLarge,
 )
@@ -537,7 +541,7 @@ private fun LocationPlaceholder(canEdit: Boolean) = Text(
   } else {
     stringResource(Res.string.area_screen_location_placeholder_signed_out)
   },
-  style = MaterialTheme.typography.bodyLarge,
+  style = MaterialTheme.typography.bodyMedium,
 )
 
 @Composable
