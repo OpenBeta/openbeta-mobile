@@ -3,8 +3,10 @@ package io.openbeta.features.profile
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Button
@@ -29,6 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,17 +53,23 @@ import io.openbeta.data.media.Image
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.profile.ProfileUiAction.BackClick
+import io.openbeta.features.profile.ProfileUiAction.ImageClick
+import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
 import io.openbeta.features.profile.ProfileUiAction.RetryClick
+import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
+import openbeta.features.generated.resources.profile_screen_show_all_images_button_label
 import openbeta.features.generated.resources.profile_screen_sign_out_button_label
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+
+private const val MIN_GALLERY_IMAGE = 6
 
 @Serializable
 data class ProfileScreen(
@@ -153,7 +161,8 @@ private fun ProfileScreenContent(
   )
 
   Text(
-    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .5f),
+    color = MaterialTheme.colorScheme.onSurface
+      .copy(alpha = .5f),
     text = viewState.user.username,
     style = MaterialTheme.typography.headlineSmall,
     maxLines = 1,
@@ -179,6 +188,7 @@ private fun ProfileScreenContent(
     UserImages(
       modifier = Modifier.fillMaxWidth(),
       images = images,
+      onUiAction = onUiAction,
     )
   }
 
@@ -227,6 +237,7 @@ private fun ProfileImage(
 private fun UserImages(
   modifier: Modifier = Modifier,
   images: LazyPagingItems<Image>,
+  onUiAction: (ProfileUiAction) -> Unit,
 ) = Column(modifier = modifier) {
   ImageCarousel(
     modifier = Modifier
@@ -235,8 +246,24 @@ private fun UserImages(
     images = images,
     shouldDisplayTags = true,
     canAddImage = false,
-    onImageClick = { },
+    onImageClick = { index -> onUiAction(ImageClick(index)) },
+    onTagClick = { tag -> onUiAction(ImageTagClick(tag)) },
   )
+
+  if (images.itemCount < MIN_GALLERY_IMAGE) return@Column
+
+  Row(
+    modifier = Modifier.fillMaxWidth()
+      .wrapContentHeight()
+      .padding(end = 8.dp),
+    horizontalArrangement = Arrangement.End,
+  ) {
+    TextButton(
+      onClick = { onUiAction(ShowAllImagesClick) },
+    ) {
+      Text(stringResource(Res.string.profile_screen_show_all_images_button_label))
+    }
+  }
 }
 
 @Composable

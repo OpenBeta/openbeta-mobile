@@ -108,7 +108,7 @@ internal fun ImageCarousel(
 }
 
 @Composable
-private fun Image(
+fun Image(
   modifier: Modifier = Modifier,
   image: Image,
   tagVisible: Boolean,

@@ -9,6 +9,7 @@ import androidx.paging.cachedIn
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.media.Image
+import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.profile.ProfileScreen
@@ -25,6 +26,7 @@ internal class ImageViewerViewModel(
   private val navigator: Navigator,
   private val areaImagePagingSourceFactory: AreaImagePagingSourceFactory,
   private val climbImagePagingSourceFactory: ClimbImagePagingSourceFactory,
+  private val userImagePagingSourceFactory: UserImagePagingSourceFactory,
 ) : ViewModel(), ImageViewerActionHandler {
 
   private val _viewState = MutableStateFlow(
@@ -43,6 +45,7 @@ internal class ImageViewerViewModel(
     get() = when (args.source) {
       Source.Area -> areaImagePagingSourceFactory.createPagingSource(areaId = args.id)
       Source.Climb -> climbImagePagingSourceFactory.createPagingSource(climbId = args.id)
+      Source.User -> userImagePagingSourceFactory.createPagingSource(userId = args.id)
     }
 
   val images = Pager(

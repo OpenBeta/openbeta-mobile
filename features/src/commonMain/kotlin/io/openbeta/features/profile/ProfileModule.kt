@@ -4,6 +4,7 @@ import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.user.UserRepository
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
+import io.openbeta.ui.common.share.ShareLauncher
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -16,6 +17,7 @@ internal val profileModule = module {
       authenticationService = get<AuthenticationService>(),
       navigator = get<Navigator>(),
       snackbarManager = get<SnackbarManager>(),
+      shareLauncher = get<ShareLauncher>(),
     )
   }
 }

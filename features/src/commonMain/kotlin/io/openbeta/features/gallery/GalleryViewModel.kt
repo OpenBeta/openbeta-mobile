@@ -11,12 +11,14 @@ import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
+import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.gallery.GalleryUiAction.AddImageClick
 import io.openbeta.features.gallery.GalleryUiAction.BackClick
 import io.openbeta.features.gallery.GalleryUiAction.ImageClick
 import io.openbeta.features.gallery.Source.Area
 import io.openbeta.features.gallery.Source.Climb
+import io.openbeta.features.gallery.Source.User
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
@@ -38,6 +40,7 @@ internal class GalleryViewModel(
   private val userRepository: UserRepository,
   private val areaImagePagingSourceFactory: AreaImagePagingSourceFactory,
   private val climbImagePagingSourceFactory: ClimbImagePagingSourceFactory,
+  private val userImagePagingSourceFactory: UserImagePagingSourceFactory,
   private val imageUploadService: ImageUploadService,
   private val navigator: Navigator,
   private val filePickerController: FilePickerController,
@@ -45,7 +48,7 @@ internal class GalleryViewModel(
 
   private val _viewState = MutableStateFlow(
     GalleryScreenViewState(
-      addImageButtonVisible = userRepository.currentlyLoggedInUser.value != null,
+      addImageButtonVisible = args.source != User && userRepository.currentlyLoggedInUser.value != null,
     ),
   )
   val viewState = _viewState.asStateFlow()
@@ -58,6 +61,7 @@ internal class GalleryViewModel(
     get() = when (args.source) {
       Area -> areaImagePagingSourceFactory.createPagingSource(areaId = args.id)
       Climb -> climbImagePagingSourceFactory.createPagingSource(climbId = args.id)
+      User -> userImagePagingSourceFactory.createPagingSource(userId = args.id)
     }
 
   val images = Pager(imagePagingConfig) { pagingSource }
@@ -73,7 +77,7 @@ internal class GalleryViewModel(
     .launchIn(viewModelScope)
 
   private fun onUserLoginStatusChange(userLoggedIn: Boolean) = _viewState.update {
-    it.copy(addImageButtonVisible = userLoggedIn)
+    it.copy(addImageButtonVisible = args.source != User && userLoggedIn)
   }
 
   fun onUiAction(action: GalleryUiAction) = when (action) {
@@ -111,9 +115,11 @@ internal class GalleryViewModel(
 private fun Source.toImageViewerSource() = when (this) {
   Area -> ImageViewerSource.Area
   Climb -> ImageViewerSource.Climb
+  User -> ImageViewerSource.User
 }
 
 private fun Source.toMediaEntityType() = when (this) {
   Area -> MediaEntityType.Area
   Climb -> MediaEntityType.Climb
+  User -> error("Cannot upload images to a user profile")
 }
