@@ -1,0 +1,15 @@
+query UserMediaQuery($userId: ID!, $after: ID, $first: Int!) {
+  getUserMediaPagination(input: { userUuid: $userId, after: $after, first: $first }) {
+    mediaConnection {
+      edges {
+        cursor
+        node {
+          ...mediaFragment
+        }
+      }
+      pageInfo {
+        hasNextPage
+      }
+    }
+  }
+}

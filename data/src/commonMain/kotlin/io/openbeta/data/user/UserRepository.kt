@@ -1,6 +1,9 @@
 package io.openbeta.data.user
 
+import androidx.paging.PagingData
+import io.openbeta.data.media.Image
 import io.openbeta.util.common.result.Result
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -39,4 +42,6 @@ interface UserRepository {
    * Deletes the currently signed in user from local storage.
    */
   suspend fun deleteUser(): Result<Unit>
+
+  fun getUserImagesPaginated(userId: String): Flow<PagingData<Image>>
 }

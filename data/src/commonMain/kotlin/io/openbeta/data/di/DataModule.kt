@@ -46,7 +46,9 @@ import io.openbeta.data.settings.DefaultSettingsRepository
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.tick.DefaultTickRepository
 import io.openbeta.data.tick.TickRepository
+import io.openbeta.data.user.DefaultUserImagePagingSourceFactory
 import io.openbeta.data.user.DefaultUserRepository
+import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.data.user.UserRepository
 import io.openbeta.data.user.UserUpdater
 import io.openbeta.notification.banner.BannerManager
@@ -110,6 +112,7 @@ val dataModule = module {
     DefaultUserRepository(
       localDataSource = get<UserLocalDataSource>(),
       remoteDataSource = get<UserRemoteDataSource>(),
+      userImagePagingSourceFactory = get<UserImagePagingSourceFactory>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind UserRepository::class
@@ -173,6 +176,8 @@ val dataModule = module {
   singleOf(::DefaultAreaImagePagingSourceFactory) bind AreaImagePagingSourceFactory::class
 
   singleOf(::DefaultClimbImagePagingSourceFactory) bind ClimbImagePagingSourceFactory::class
+
+  singleOf(::DefaultUserImagePagingSourceFactory) bind UserImagePagingSourceFactory::class
 
   singleOf(::CragMapAreaParser)
 }

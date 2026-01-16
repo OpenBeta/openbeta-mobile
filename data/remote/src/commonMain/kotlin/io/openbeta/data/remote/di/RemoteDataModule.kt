@@ -35,6 +35,8 @@ import io.openbeta.data.remote.tick.TickApolloDataSource
 import io.openbeta.data.remote.tick.TickRemoteDataSource
 import io.openbeta.data.remote.user.IdTokenParser
 import io.openbeta.data.remote.user.UserApolloDataSource
+import io.openbeta.data.remote.user.UserImageApolloDataSource
+import io.openbeta.data.remote.user.UserImageRemoteDataSource
 import io.openbeta.data.remote.user.UserRemoteDataSource
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.singleOf
@@ -97,6 +99,8 @@ val remoteDataModule = module {
   singleOf(::ClimbApolloDataSource) bind ClimbRemoteDataSource::class
 
   singleOf(::UserApolloDataSource) bind UserRemoteDataSource::class
+
+  singleOf(::UserImageApolloDataSource) bind UserImageRemoteDataSource::class
 
   singleOf(::TickApolloDataSource) bind TickRemoteDataSource::class
 
