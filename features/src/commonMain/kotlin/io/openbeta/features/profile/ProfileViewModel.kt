@@ -2,11 +2,20 @@ package io.openbeta.features.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.cachedIn
 import io.openbeta.data.auth.AuthenticationService
+import io.openbeta.data.media.Image
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
+import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.gallery.GalleryScreen
+import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.profile.ProfileUiAction.BackClick
+import io.openbeta.features.profile.ProfileUiAction.ImageClick
+import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
 import io.openbeta.features.profile.ProfileUiAction.RetryClick
+import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
@@ -20,6 +29,8 @@ import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import org.jetbrains.compose.resources.getString
+import io.openbeta.features.gallery.Source as GallerySource
+import io.openbeta.features.imageviewer.Source as ImageViewerSource
 
 internal class ProfileViewModel(
   private val userId: String,
@@ -34,6 +45,9 @@ internal class ProfileViewModel(
 
   private val currentUser: User?
     get() = userRepository.currentlyLoggedInUser.value
+
+  val images = userRepository.getUserImagesPaginated(userId)
+    .cachedIn(viewModelScope)
 
   init {
     check(userId.isNotEmpty()) { "User ID cannot be empty" }
@@ -61,12 +75,53 @@ internal class ProfileViewModel(
 
   fun onUiAction(action: ProfileUiAction) = when (action) {
     BackClick -> onBackClick()
+    is ImageClick -> onImageClick(action.index)
+    is ImageTagClick -> onImageTagClick(action.tag)
+    ShowAllImagesClick -> onShowAllImagesClick()
     SignOutClick -> onSignOutClick()
     RetryClick -> onRetryClick()
   }
 
   private fun onBackClick() = viewModelScope.launch {
     navigator.popBackStack()
+  }
+
+  private fun onImageClick(index: Int) {
+    val user = (viewState.value as? ProfileViewState.Content)?.user ?: return
+    val screen = ImageViewerScreen(
+      id = user.id,
+      source = ImageViewerSource.User,
+      index = index,
+    )
+    viewModelScope.launch { navigator.navigate(screen) }
+  }
+
+  private fun onImageTagClick(tag: Image.Tag) {
+    val screen = if (tag.type == Image.Tag.Type.Area) {
+      AreaScreen(
+        id = tag.targetId,
+        name = tag.name,
+        // Tags do not have path data right now
+        path = emptyList(),
+      )
+    } else {
+      ClimbScreen(
+        id = tag.targetId,
+        name = tag.name,
+        // Tags do not have path data right now
+        path = emptyList(),
+      )
+    }
+    viewModelScope.launch { navigator.navigate(screen) }
+  }
+
+  private fun onShowAllImagesClick() {
+    val user = (viewState.value as? ProfileViewState.Content)?.user ?: return
+    val galleryScreen = GalleryScreen(
+      id = user.id,
+      source = GallerySource.User,
+    )
+    viewModelScope.launch { navigator.navigate(galleryScreen) }
   }
 
   private fun onSignOutClick() = viewModelScope.launch {

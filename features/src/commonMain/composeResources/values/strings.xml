@@ -145,6 +145,7 @@
   <string name="organization_dialog_facebook_button_title">Facebook</string>
   <string name="organization_dialog_instagram_button_title">Instagram</string>
 
+  <string name="profile_screen_show_all_images_button_label">Show All</string>
   <string name="profile_screen_sign_out_button_label">Sign out</string>
 
   <string name="search_screen_climb_filter_text">Climbs</string>
