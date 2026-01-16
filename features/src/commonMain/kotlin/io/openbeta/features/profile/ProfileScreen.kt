@@ -1,17 +1,24 @@
 package io.openbeta.features.profile
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Button
@@ -33,12 +40,16 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.cash.paging.compose.LazyPagingItems
+import app.cash.paging.compose.collectAsLazyPagingItems
 import co.touchlab.kermit.Logger
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import io.openbeta.data.media.Image
 import io.openbeta.features.common.ErrorPlaceholder
+import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.profile.ProfileUiAction.BackClick
 import io.openbeta.features.profile.ProfileUiAction.RetryClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
@@ -61,9 +72,11 @@ data class ProfileScreen(
   override fun Content() {
     val viewModel = koinViewModel<ProfileViewModel> { parametersOf(userId) }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+    val images = viewModel.images.collectAsLazyPagingItems()
 
     ProfileScreenScaffold(
       viewState = viewState,
+      images = images,
       onUiAction = viewModel::onUiAction,
     )
   }
@@ -72,6 +85,7 @@ data class ProfileScreen(
 @Composable
 internal fun ProfileScreenScaffold(
   viewState: ProfileViewState,
+  images: LazyPagingItems<Image>,
   onUiAction: (ProfileUiAction) -> Unit,
 ) = Scaffold(
   topBar = { TopAppBar(onUiAction = onUiAction) },
@@ -82,6 +96,7 @@ internal fun ProfileScreenScaffold(
     is ProfileViewState.Content -> ProfileScreenContent(
       modifier = Modifier.padding(paddingValues),
       viewState = viewState,
+      images = images,
       onUiAction = onUiAction,
     )
 
@@ -115,19 +130,19 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
   CircularProgressIndicator()
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProfileScreenContent(
   modifier: Modifier = Modifier,
   viewState: ProfileViewState.Content,
+  images: LazyPagingItems<Image>,
   onUiAction: (ProfileUiAction) -> Unit,
 ) = Column(
   modifier = modifier.fillMaxSize()
     .padding(16.dp),
   horizontalAlignment = Alignment.CenterHorizontally,
 ) {
-  ProfileImage(
-    url = viewState.user.profileImage,
-  )
+  ProfileImage(url = viewState.user.profileImage)
 
   Text(
     modifier = Modifier.padding(top = 16.dp),
@@ -138,20 +153,34 @@ private fun ProfileScreenContent(
   )
 
   Text(
-    color = MaterialTheme.colorScheme.onSurface
-      .copy(alpha = .5f),
+    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .5f),
     text = viewState.user.username,
     style = MaterialTheme.typography.headlineSmall,
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
   )
 
-  Text(
-    modifier = Modifier.padding(top = 16.dp),
-    color = MaterialTheme.colorScheme.onSurface,
-    text = viewState.user.bio,
-    style = MaterialTheme.typography.bodyLarge,
-  )
+  if (viewState.user.bio.isNotBlank()) {
+    Text(
+      modifier = Modifier.padding(top = 16.dp),
+      color = MaterialTheme.colorScheme.onSurface,
+      text = viewState.user.bio,
+      style = MaterialTheme.typography.bodyLarge,
+    )
+  }
+
+  AnimatedVisibility(
+    modifier = Modifier.fillMaxWidth()
+      .padding(top = 16.dp),
+    enter = fadeIn(),
+    exit = fadeOut(),
+    visible = images.itemCount > 0,
+  ) {
+    UserImages(
+      modifier = Modifier.fillMaxWidth(),
+      images = images,
+    )
+  }
 
   Spacer(modifier = Modifier.weight(1f))
 
@@ -191,6 +220,22 @@ private fun ProfileImage(
     placeholder = defaultProfileImagePainter,
     fallback = defaultProfileImagePainter,
     error = defaultProfileImagePainter,
+  )
+}
+
+@Composable
+private fun UserImages(
+  modifier: Modifier = Modifier,
+  images: LazyPagingItems<Image>,
+) = Column(modifier = modifier) {
+  ImageCarousel(
+    modifier = Modifier
+      .fillMaxWidth()
+      .height(250.dp),
+    images = images,
+    shouldDisplayTags = true,
+    canAddImage = false,
+    onImageClick = { },
   )
 }
 

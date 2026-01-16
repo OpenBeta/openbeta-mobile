@@ -2,6 +2,7 @@ package io.openbeta.features.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.cachedIn
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
@@ -34,6 +35,9 @@ internal class ProfileViewModel(
 
   private val currentUser: User?
     get() = userRepository.currentlyLoggedInUser.value
+
+  val images = userRepository.getUserImagesPaginated(userId)
+    .cachedIn(viewModelScope)
 
   init {
     check(userId.isNotEmpty()) { "User ID cannot be empty" }
