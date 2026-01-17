@@ -43,7 +43,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
-private const val MEMORY_CACHE_SIZE_BYTES = 10 * 1024 * 1024 // 10MB
+private const val MEMORY_CACHE_SIZE_BYTES = 30 * 1024 * 1024 // 30MB
 
 val remoteDataModule = module {
 
