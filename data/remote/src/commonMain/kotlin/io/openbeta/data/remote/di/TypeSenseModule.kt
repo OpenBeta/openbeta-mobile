@@ -9,8 +9,10 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.plugins.logging.SIMPLE
+import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import io.openbeta.data.remote.BuildKonfig
+import io.openbeta.data.remote.auth.TYPE_SENSE_AUTH_HEADER
 import io.openbeta.data.remote.auth.TypeSenseAuthProvider
 import io.openbeta.data.remote.search.SearchApi
 import io.openbeta.data.remote.search.createSearchApi
@@ -32,7 +34,8 @@ internal val typeSenseModule = module {
       addDefaultResponseValidation()
       install(Logging) {
         logger = Logger.SIMPLE
-        level = LogLevel.ALL
+        level = LogLevel.INFO
+        sanitizeHeader { it == TYPE_SENSE_AUTH_HEADER }
       }
       install(ContentNegotiation) {
         json(get<Json>())

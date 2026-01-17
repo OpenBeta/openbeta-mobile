@@ -11,6 +11,7 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.plugins.logging.SIMPLE
+import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import io.openbeta.data.auth.local.TokensDataSource
 import io.openbeta.data.auth.remote.BuildKonfig
@@ -35,7 +36,8 @@ val remoteAuthModule = module {
       addDefaultResponseValidation()
       install(Logging) {
         logger = Logger.SIMPLE
-        level = LogLevel.ALL
+        level = LogLevel.INFO
+        sanitizeHeader { it == HttpHeaders.Authorization }
       }
       install(ContentNegotiation) {
         json(get<Json>())
@@ -72,7 +74,8 @@ val remoteAuthModule = module {
       addDefaultResponseValidation()
       install(Logging) {
         logger = Logger.SIMPLE
-        level = LogLevel.ALL
+        level = LogLevel.INFO
+        sanitizeHeader { it == "Secret" }
       }
       install(ContentNegotiation) {
         json(get<Json>())
