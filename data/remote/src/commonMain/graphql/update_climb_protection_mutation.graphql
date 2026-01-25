@@ -4,5 +4,8 @@ mutation UpdateClimbProtection($id: ID!, $protection: String) {
     content {
         protection
     }
+    authorMetadata {
+      updatedAt
+    }
   }
 }
