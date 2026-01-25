@@ -84,7 +84,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.sargunv.maplibrecompose.compose.rememberCameraState
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.CragMap
@@ -110,6 +109,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.maplibre.compose.camera.rememberCameraState
 import kotlin.math.min
 import kotlin.math.roundToInt
 

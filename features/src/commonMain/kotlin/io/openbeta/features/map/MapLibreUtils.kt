@@ -1,12 +1,12 @@
 package io.openbeta.features.map
 
 import androidx.compose.foundation.layout.PaddingValues
-import dev.sargunv.maplibrecompose.compose.CameraState
-import dev.sargunv.maplibrecompose.core.CameraPosition
-import io.github.dellisd.spatialk.geojson.Feature
-import io.github.dellisd.spatialk.geojson.Point
-import io.github.dellisd.spatialk.geojson.Position
 import io.openbeta.data.location.Location
+import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.camera.CameraState
+import org.maplibre.spatialk.geojson.Feature
+import org.maplibre.spatialk.geojson.Point
+import org.maplibre.spatialk.geojson.Position
 import kotlin.math.max
 import kotlin.time.Duration.Companion.seconds
 
@@ -57,5 +57,5 @@ private fun Location.toPosition() = Position(
   latitude = latitude,
 )
 
-internal val Feature.position
+internal val Feature<*, *>.position
   get() = (geometry as Point).coordinates
