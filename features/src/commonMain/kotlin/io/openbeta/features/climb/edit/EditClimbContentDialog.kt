@@ -54,7 +54,7 @@ import org.koin.core.parameter.parametersOf
 data class EditClimbContentDialog(
   val id: String,
   val content: String,
-  val type: EditClimbContentType,
+  val type: String,
 ) : Screen {
 
   @Composable
@@ -63,7 +63,7 @@ data class EditClimbContentDialog(
       val args = EditClimbContentArgs(
         id = id,
         content = content,
-        type = type,
+        type = EditClimbContentType.valueOf(type),
       )
       parametersOf(args)
     }
@@ -72,7 +72,7 @@ data class EditClimbContentDialog(
 
     EditClimbContentDialogContent(
       contentState = viewModel.content,
-      type = type,
+      type = EditClimbContentType.valueOf(type),
       viewState = viewState,
       onUiAction = viewModel::onUiAction,
     )

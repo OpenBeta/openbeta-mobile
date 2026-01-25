@@ -106,8 +106,8 @@ internal class LogbookViewModel(
       climbName = tick.name,
       climbGrade = tick.grade,
       isBoulder = tick.isBoulder,
-      style = tick.style,
-      attemptType = tick.attemptType,
+      style = tick.style?.name,
+      attemptType = tick.attemptType?.name,
       notes = tick.notes,
     )
     viewModelScope.launch { navigator.navigate(tickDialog) }

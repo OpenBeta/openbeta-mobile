@@ -68,8 +68,8 @@ data class TickDialog(
   val climbName: String,
   val climbGrade: String?,
   val isBoulder: Boolean,
-  val style: TickStyle? = null,
-  val attemptType: AttemptType? = null,
+  val style: String? = null,
+  val attemptType: String? = null,
   val notes: String = "",
 ) : Screen {
 
@@ -83,8 +83,8 @@ data class TickDialog(
         climbId = climbId,
         climbName = climbName,
         climbGrade = climbGrade,
-        style = style,
-        attemptType = attemptType,
+        style = style?.let { TickStyle.valueOf(it) },
+        attemptType = attemptType?.let { AttemptType.valueOf(it) },
         isBoulder = isBoulder,
         notes = notes,
       )

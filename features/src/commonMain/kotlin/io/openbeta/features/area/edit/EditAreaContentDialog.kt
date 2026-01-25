@@ -52,7 +52,7 @@ import org.koin.core.parameter.parametersOf
 data class EditAreaContentDialog(
   val id: String,
   val content: String,
-  val type: EditAreaContentType,
+  val type: String,
 ) : Screen {
 
   @Composable
@@ -61,7 +61,7 @@ data class EditAreaContentDialog(
       val args = EditAreaContentArgs(
         id = id,
         content = content,
-        type = type,
+        type = EditAreaContentType.valueOf(type),
       )
       parametersOf(args)
     }
@@ -70,7 +70,7 @@ data class EditAreaContentDialog(
 
     EditAreaContentDialogContent(
       contentState = viewModel.content,
-      type = type,
+      type = EditAreaContentType.valueOf(type),
       viewState = viewState,
       onUiAction = viewModel::onUiAction,
     )
