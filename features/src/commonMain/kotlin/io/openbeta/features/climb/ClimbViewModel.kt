@@ -254,7 +254,7 @@ internal class ClimbViewModel(
   private fun openImageViewerScreen(index: Int) {
     val imageViewerScreen = ImageViewerScreen(
       id = args.id,
-      source = ImageViewerSource.Climb,
+      source = ImageViewerSource.Climb.name,
       index = index,
     )
     viewModelScope.launch { navigator.navigate(imageViewerScreen) }
@@ -263,7 +263,7 @@ internal class ClimbViewModel(
   private fun openGalleryScreen() {
     val galleryScreen = GalleryScreen(
       id = args.id,
-      source = GallerySource.Climb,
+      source = GallerySource.Climb.name,
     )
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }
@@ -272,7 +272,7 @@ internal class ClimbViewModel(
     val editClimbContentDialog = EditClimbContentDialog(
       id = args.id,
       content = (viewState.value as ClimbViewState.Content).climb.description.general,
-      type = EditClimbContentType.Description,
+      type = EditClimbContentType.Description.name,
     )
     viewModelScope.launch { navigator.navigate(editClimbContentDialog) }
   }
@@ -281,7 +281,7 @@ internal class ClimbViewModel(
     val editClimbContentDialog = EditClimbContentDialog(
       id = args.id,
       content = (viewState.value as ClimbViewState.Content).climb.description.location,
-      type = EditClimbContentType.Location,
+      type = EditClimbContentType.Location.name,
     )
     viewModelScope.launch { navigator.navigate(editClimbContentDialog) }
   }
@@ -290,7 +290,7 @@ internal class ClimbViewModel(
     val editClimbContentDialog = EditClimbContentDialog(
       id = args.id,
       content = (viewState.value as ClimbViewState.Content).climb.description.protection,
-      type = EditClimbContentType.Protection,
+      type = EditClimbContentType.Protection.name,
     )
     viewModelScope.launch { navigator.navigate(editClimbContentDialog) }
   }

@@ -109,7 +109,7 @@ internal class ProfileViewModel(
     val user = (viewState.value as? ProfileViewState.Content)?.user ?: return
     val screen = ImageViewerScreen(
       id = user.id,
-      source = ImageViewerSource.User,
+      source = ImageViewerSource.User.name,
       index = index,
     )
     viewModelScope.launch { navigator.navigate(screen) }
@@ -144,7 +144,7 @@ internal class ProfileViewModel(
     val user = (viewState.value as? ProfileViewState.Content)?.user ?: return
     val galleryScreen = GalleryScreen(
       id = user.id,
-      source = GallerySource.User,
+      source = GallerySource.User.name,
     )
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }

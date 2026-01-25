@@ -93,7 +93,7 @@ internal class GalleryViewModel(
   private fun onImageClick(index: Int) {
     val imageViewerScreen = ImageViewerScreen(
       id = args.id,
-      source = args.source.toImageViewerSource(),
+      source = args.source.toImageViewerSource().name,
       index = index,
     )
     viewModelScope.launch { navigator.navigate(imageViewerScreen) }

@@ -58,7 +58,7 @@ private const val CROSS_FADE_DURATION_MS = 200
 @Serializable
 data class GalleryScreen(
   private val id: String,
-  private val source: Source,
+  private val source: String,
 ) : Screen {
 
   @Composable
@@ -67,7 +67,7 @@ data class GalleryScreen(
       parametersOf(
         GalleryScreenArgs(
           id = id,
-          source = source,
+          source = Source.valueOf(source),
         ),
       )
     }
