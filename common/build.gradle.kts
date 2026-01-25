@@ -91,8 +91,14 @@ swiftPackageConfig {
     dependency {
       remotePackageVersion(
         url = URI("https://github.com/maplibre/maplibre-gl-native-distribution.git"),
-        products = { add("MapLibre") },
-        version = "6.15.0",
+        products = {
+          add(
+            names = arrayOf("MapLibre"),
+            exportToKotlin = true,
+          )
+        },
+        packageName = "maplibre-gl-native-distribution",
+        version = "6.17.1",
       )
     }
   }
