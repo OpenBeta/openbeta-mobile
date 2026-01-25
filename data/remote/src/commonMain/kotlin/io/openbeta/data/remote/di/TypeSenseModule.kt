@@ -2,6 +2,7 @@ package io.openbeta.data.remote.di
 
 import de.jensklingenberg.ktorfit.Ktorfit
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.addDefaultResponseValidation
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -17,6 +18,10 @@ import io.openbeta.util.network.KermitKtorLogger
 import kotlinx.serialization.json.Json
 import org.koin.dsl.module
 
+private const val REQUEST_TIMEOUT_MS = 15_000L // 15 seconds
+private const val CONNECT_TIMEOUT_MS = 10_000L // 10 seconds
+private const val SOCKET_TIMEOUT_MS = 15_000L // 15 seconds
+
 internal val typeSenseModule = module {
 
   single<String>(TypeSenseApiKey) { BuildKonfig.TYPE_SENSE_API_KEY }
@@ -30,6 +35,11 @@ internal val typeSenseModule = module {
   single<HttpClient>(TypeSense) {
     HttpClient {
       addDefaultResponseValidation()
+      install(HttpTimeout) {
+        requestTimeoutMillis = REQUEST_TIMEOUT_MS
+        connectTimeoutMillis = CONNECT_TIMEOUT_MS
+        socketTimeoutMillis = SOCKET_TIMEOUT_MS
+      }
       install(Logging) {
         logger = get<KermitKtorLogger>()
         level = LogLevel.INFO
