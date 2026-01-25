@@ -4,5 +4,8 @@ mutation UpdateAreaLocation($uuid: String!, $areaLocation: String) {
     content {
         areaLocation
     }
+    authorMetadata {
+      updatedAt
+    }
   }
 }

@@ -4,5 +4,8 @@ mutation UpdateClimbDescription($id: ID!, $description: String) {
     content {
         description
     }
+    authorMetadata {
+      updatedAt
+    }
   }
 }

@@ -4,5 +4,8 @@ mutation UpdateAreaDescription($uuid: String!, $description: String) {
     content {
         description
     }
+    authorMetadata {
+      updatedAt
+    }
   }
 }

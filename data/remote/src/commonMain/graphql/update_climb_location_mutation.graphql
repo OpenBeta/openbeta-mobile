@@ -4,5 +4,8 @@ mutation UpdateClimbLocation($id: ID!, $location: String) {
     content {
         location
     }
+    authorMetadata {
+      updatedAt
+    }
   }
 }
