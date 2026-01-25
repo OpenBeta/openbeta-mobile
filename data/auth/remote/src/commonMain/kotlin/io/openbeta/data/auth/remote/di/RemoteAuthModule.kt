@@ -2,6 +2,7 @@ package io.openbeta.data.auth.remote.di
 
 import de.jensklingenberg.ktorfit.Ktorfit
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.addDefaultResponseValidation
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.providers.BearerTokens
@@ -26,6 +27,10 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 import kotlin.coroutines.CoroutineContext
 
+private const val REQUEST_TIMEOUT_MS = 30_000L // 30 seconds
+private const val CONNECT_TIMEOUT_MS = 10_000L // 10 seconds
+private const val SOCKET_TIMEOUT_MS = 30_000L // 30 seconds
+
 val remoteAuthModule = module {
 
   single<String>(Auth0Host) { BuildKonfig.AUTH_HOST }
@@ -33,6 +38,11 @@ val remoteAuthModule = module {
   single<HttpClient> {
     HttpClient {
       addDefaultResponseValidation()
+      install(HttpTimeout) {
+        requestTimeoutMillis = REQUEST_TIMEOUT_MS
+        connectTimeoutMillis = CONNECT_TIMEOUT_MS
+        socketTimeoutMillis = SOCKET_TIMEOUT_MS
+      }
       install(Logging) {
         logger = get<KermitKtorLogger>()
         level = LogLevel.INFO
@@ -71,6 +81,11 @@ val remoteAuthModule = module {
   single<HttpClient>(Unauthenticated) {
     HttpClient {
       addDefaultResponseValidation()
+      install(HttpTimeout) {
+        requestTimeoutMillis = REQUEST_TIMEOUT_MS
+        connectTimeoutMillis = CONNECT_TIMEOUT_MS
+        socketTimeoutMillis = SOCKET_TIMEOUT_MS
+      }
       install(Logging) {
         logger = get<KermitKtorLogger>()
         level = LogLevel.INFO
