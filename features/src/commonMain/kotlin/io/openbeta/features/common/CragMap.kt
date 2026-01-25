@@ -21,31 +21,31 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import dev.sargunv.maplibrecompose.compose.CameraState
-import dev.sargunv.maplibrecompose.compose.ClickResult
-import dev.sargunv.maplibrecompose.compose.MaplibreMap
-import dev.sargunv.maplibrecompose.compose.layer.CircleLayer
-import dev.sargunv.maplibrecompose.compose.layer.SymbolLayer
-import dev.sargunv.maplibrecompose.compose.source.rememberGeoJsonSource
-import dev.sargunv.maplibrecompose.compose.source.rememberVectorSource
-import dev.sargunv.maplibrecompose.core.BaseStyle
-import dev.sargunv.maplibrecompose.core.MapOptions
-import dev.sargunv.maplibrecompose.core.OrnamentOptions.Companion.AllDisabled
-import dev.sargunv.maplibrecompose.core.source.GeoJsonData.Features
-import dev.sargunv.maplibrecompose.core.source.GeoJsonOptions
-import dev.sargunv.maplibrecompose.core.source.Source
-import dev.sargunv.maplibrecompose.expressions.dsl.asString
-import dev.sargunv.maplibrecompose.expressions.dsl.const
-import dev.sargunv.maplibrecompose.expressions.dsl.feature
-import dev.sargunv.maplibrecompose.expressions.dsl.image
-import dev.sargunv.maplibrecompose.expressions.dsl.neq
-import dev.sargunv.maplibrecompose.expressions.dsl.offset
-import dev.sargunv.maplibrecompose.expressions.value.SymbolAnchor
-import dev.sargunv.maplibrecompose.material3.controls.DisappearingScaleBar
-import io.github.dellisd.spatialk.geojson.Feature
-import io.github.dellisd.spatialk.geojson.FeatureCollection
-import io.github.dellisd.spatialk.geojson.Point
-import io.github.dellisd.spatialk.geojson.Position
+import org.maplibre.compose.camera.CameraState
+import org.maplibre.compose.util.ClickResult
+import org.maplibre.compose.map.MaplibreMap
+import org.maplibre.compose.layers.CircleLayer
+import org.maplibre.compose.layers.SymbolLayer
+import org.maplibre.compose.sources.rememberGeoJsonSource
+import org.maplibre.compose.sources.rememberVectorSource
+import org.maplibre.compose.style.BaseStyle
+import org.maplibre.compose.sources.GeoJsonData
+import org.maplibre.compose.sources.GeoJsonOptions
+import org.maplibre.compose.sources.Source
+import org.maplibre.compose.expressions.dsl.asString
+import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.expressions.dsl.feature
+import org.maplibre.compose.expressions.dsl.image
+import org.maplibre.compose.expressions.dsl.neq
+import org.maplibre.compose.expressions.dsl.offset
+import org.maplibre.compose.expressions.value.SymbolAnchor
+import org.maplibre.compose.material3.DisappearingScaleBar
+import org.maplibre.spatialk.geojson.Feature
+import org.maplibre.spatialk.geojson.FeatureCollection
+import org.maplibre.spatialk.geojson.Point
+import org.maplibre.spatialk.geojson.Position
+import org.maplibre.spatialk.geojson.Geometry
+import kotlinx.serialization.json.JsonElement
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.BuildKonfig
 import io.openbeta.features.map.MapController
@@ -67,11 +67,11 @@ import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.seconds
 
 private val STYLE_URL_LIGHT = "https://api.maptiler.com/maps/3997c0df-f765-45fa-ae47-f3988aca8cd0/style.json" +
-  "?key=${BuildKonfig.MAP_TILER_KEY}"
+    "?key=${BuildKonfig.MAP_TILER_KEY}"
 private val STYLE_URL_DARK = "https://api.maptiler.com/maps/c3a43774-ad98-490c-9668-2f93edc39a53/style.json" +
-  "?key=${BuildKonfig.MAP_TILER_KEY}"
+    "?key=${BuildKonfig.MAP_TILER_KEY}"
 private val STYLE_URL_SATELLITE = "https://api.maptiler.com/maps/38310582-6b9c-499e-950d-87ec78e4d7b6/style.json" +
-  "?key=${BuildKonfig.MAP_TILER_KEY}"
+    "?key=${BuildKonfig.MAP_TILER_KEY}"
 
 private const val CRAG_LAYER_ID = "crags"
 private const val SELECTED_CRAG_LAYER_ID = "selected-crag"
@@ -123,11 +123,8 @@ internal fun CragMap(
     baseStyle = BaseStyle.Uri(styleUrl),
     zoomRange = 3.0f..20.0f,
     cameraState = cameraState,
-    options = MapOptions(
-      ornamentOptions = AllDisabled,
-    ),
   ) {
-    var selectedFeature: Feature? by remember { mutableStateOf(null) }
+    var selectedFeature: Feature<Geometry?, Map<String, JsonElement>?>? by remember { mutableStateOf(null) }
 
     val cragVectorSource = rememberVectorSource(Res.getUri("files/crag-tileset.json"))
 
@@ -135,7 +132,7 @@ internal fun CragMap(
       id = CRAG_LAYER_ID,
       source = cragVectorSource,
       sourceLayer = CRAG_LAYER_ID,
-      filter = feature["id"].asString().neq(const(selectedFeature?.id ?: "")),
+      filter = feature["id"].asString().neq(const(selectedFeature?.id?.toString() ?: "")),
       textField = feature["name"].asString(),
       textAllowOverlap = const(false),
       textIgnorePlacement = const(false),
@@ -157,7 +154,7 @@ internal fun CragMap(
       iconOptional = const(false),
       onClick = { features ->
         val feature = features.first()
-        val areaJson = JsonObject(feature.properties)
+        val areaJson = feature.properties?.let { JsonObject(it) } ?: JsonObject(emptyMap())
         selectedFeature = feature
 
         coroutineScope.launch {
@@ -173,7 +170,9 @@ internal fun CragMap(
     )
 
     val selectedCragSource = rememberGeoJsonSource(
-      data = Features(geoJson = selectedFeature ?: FeatureCollection()),
+      data = GeoJsonData.Features(
+        selectedFeature ?: FeatureCollection<Geometry?, Map<String, JsonElement>?>(emptyList()),
+      ),
       options = GeoJsonOptions(
         minZoom = 0,
         maxZoom = 24,
@@ -208,8 +207,8 @@ internal fun CragMap(
 
     if (displayCurrentLocation && deviceLocation != null) {
       val locationSource = rememberGeoJsonSource(
-        data = Features(
-          geoJson = Point(
+        data = GeoJsonData.Features(
+          Point(
             coordinates = Position(
               latitude = deviceLocation.latitude,
               longitude = deviceLocation.longitude,

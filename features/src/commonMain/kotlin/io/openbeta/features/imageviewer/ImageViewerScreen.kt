@@ -62,7 +62,7 @@ private val LocalActionHandler = compositionLocalOf<ImageViewerActionHandler> { 
 @Serializable
 data class ImageViewerScreen(
   val id: String,
-  val source: Source,
+  val source: String,
   val index: Int,
 ) : Screen {
 
@@ -72,7 +72,7 @@ data class ImageViewerScreen(
       parametersOf(
         ImageViewerScreenArgs(
           id = id,
-          source = source,
+          source = Source.valueOf(source),
           index = index,
         ),
       )

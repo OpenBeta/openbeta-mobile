@@ -327,7 +327,7 @@ internal class AreaViewModel(
   private fun openImageViewerScreen(index: Int) = viewModelScope.launch {
     val imageViewerScreen = ImageViewerScreen(
       id = args.id,
-      source = ImageViewerSource.Area,
+      source = ImageViewerSource.Area.name,
       index = index,
     )
     viewModelScope.launch { navigator.navigate(imageViewerScreen) }
@@ -336,7 +336,7 @@ internal class AreaViewModel(
   private fun openGalleryScreen() {
     val galleryScreen = GalleryScreen(
       id = args.id,
-      source = GallerySource.Area,
+      source = GallerySource.Area.name,
     )
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }
@@ -376,7 +376,7 @@ internal class AreaViewModel(
     val editAreaContentDialog = EditAreaContentDialog(
       id = args.id,
       content = (viewState.value as AreaViewState.Content).area.description,
-      type = io.openbeta.features.area.edit.EditAreaContentType.Description,
+      type = io.openbeta.features.area.edit.EditAreaContentType.Description.name,
     )
     viewModelScope.launch { navigator.navigate(editAreaContentDialog) }
   }
@@ -385,7 +385,7 @@ internal class AreaViewModel(
     val editAreaContentDialog = EditAreaContentDialog(
       id = args.id,
       content = (viewState.value as AreaViewState.Content).area.areaLocation,
-      type = io.openbeta.features.area.edit.EditAreaContentType.Location,
+      type = io.openbeta.features.area.edit.EditAreaContentType.Location.name,
     )
     viewModelScope.launch { navigator.navigate(editAreaContentDialog) }
   }
