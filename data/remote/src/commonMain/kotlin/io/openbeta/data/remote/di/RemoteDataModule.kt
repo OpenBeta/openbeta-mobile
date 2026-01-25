@@ -38,6 +38,7 @@ import io.openbeta.data.remote.user.UserApolloDataSource
 import io.openbeta.data.remote.user.UserImageApolloDataSource
 import io.openbeta.data.remote.user.UserImageRemoteDataSource
 import io.openbeta.data.remote.user.UserRemoteDataSource
+import io.openbeta.util.network.di.networkUtilModule
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -48,6 +49,7 @@ private const val MEMORY_CACHE_SIZE_BYTES = 30 * 1024 * 1024 // 30MB
 val remoteDataModule = module {
 
   includes(
+    networkUtilModule,
     typeSenseModule,
     authModule,
     networkMonitorModule,

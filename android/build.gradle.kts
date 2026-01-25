@@ -35,6 +35,10 @@ android {
       isDebuggable = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 
+      ndk {
+        debugSymbolLevel = "FULL"
+      }
+
       configure<CrashlyticsExtension> {
         nativeSymbolUploadEnabled = true
       }
@@ -45,6 +49,10 @@ android {
       isMinifyEnabled = false
       isDebuggable = true
       applicationIdSuffix = ".debug"
+
+      ndk {
+        debugSymbolLevel = "FULL"
+      }
     }
   }
 }
