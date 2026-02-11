@@ -6,9 +6,12 @@ inputs:
   map_tiler_key:
     required: false
   auth_stage_secret:
-    required: false,
+    required: false
   auth_prod_secret:
     required: false
+  cache_encryption_key:
+    required: false
+    description: 'Optional key to encrypt Gradle cache for security'
 
 runs:
   using: "composite"
@@ -23,10 +26,10 @@ runs:
         if [ -n "${{ inputs.map_tiler_key }}" ]; then
           echo MAP_TILER_KEY=${{ inputs.map_tiler_key }} >> ./local.properties
         fi
-         if [ -n "${{ inputs.map_tiler_key }}" ]; then
+        if [ -n "${{ inputs.auth_stage_secret }}" ]; then
           echo AUTH_STAGE_SECRET=${{ inputs.auth_stage_secret }} >> ./local.properties
         fi
-         if [ -n "${{ inputs.map_tiler_key }}" ]; then
+        if [ -n "${{ inputs.auth_prod_secret }}" ]; then
           echo AUTH_PROD_SECRET=${{ inputs.auth_prod_secret }} >> ./local.properties
         fi
 
@@ -38,3 +41,8 @@ runs:
 
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v5
+      with:
+        cache-read-only: false
+        cache-encryption-key: ${{ inputs.cache_encryption_key }}
+        gradle-home-cache-cleanup: true
+        dependency-graph: generate-and-submit
