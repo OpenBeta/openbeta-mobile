@@ -266,7 +266,7 @@ private fun AttemptTypeField(
     enabled = enabled,
     options = attemptTypes.map { stringResource(it.displayName) },
     selectedIndex = selectedAttemptType?.let { attemptTypes.indexOf(it) },
-    onSelectedIndexChange = { actionHandler.onAttemptTypeChange(AttemptType.entries[it]) },
+    onSelectedIndexChange = { actionHandler.onAttemptTypeChange(attemptTypes[it]) },
   )
 }
 
