@@ -9,3 +9,14 @@
 -keep enum io.openbeta.features.gallery.Source { *; }
 -keep enum io.openbeta.features.area.edit.EditAreaContentType { *; }
 -keep enum io.openbeta.features.climb.edit.EditClimbContentType { *; }
+
+# MapLibre Native rules - keep JNI methods and native classes
+-keep class org.maplibre.android.** { *; }
+-keepclassmembers class org.maplibre.android.** { *; }
+-keep class com.mapbox.mapboxsdk.** { *; }
+-keepclassmembers class com.mapbox.mapboxsdk.** { *; }
+
+# Keep native methods
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
