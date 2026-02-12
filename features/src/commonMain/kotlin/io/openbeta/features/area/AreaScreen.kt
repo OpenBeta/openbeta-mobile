@@ -23,18 +23,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
@@ -75,6 +63,18 @@ import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
 import io.openbeta.features.common.VScaleGradeGraph
 import io.openbeta.features.common.YdsGradeGraph
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
+import io.openbeta.features.common.icons.filled.Bookmark
+import io.openbeta.features.common.icons.filled.BookmarkBorder
+import io.openbeta.features.common.icons.filled.Download
+import io.openbeta.features.common.icons.filled.Edit
+import io.openbeta.features.common.icons.filled.Home
+import io.openbeta.features.common.icons.filled.Share
+import io.openbeta.features.common.icons.filled.Tune
+import io.openbeta.features.common.icons.outlined.Map
+import io.openbeta.features.common.icons.rounded.Warning
+import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
@@ -392,7 +392,7 @@ private fun TopAppBar(scrollBehavior: TopAppBarScrollBehavior) = TopAppBar(
       onClick = { actionHandler.onHomeClick() },
     ) {
       Icon(
-        imageVector = Icons.Default.Home,
+        imageVector = Icons.Filled.Home,
         contentDescription = null,
       )
     }
@@ -405,7 +405,7 @@ private fun NavigationButton(onClick: () -> Unit) = IconButton(
   onClick = { onClick() },
 ) {
   Icon(
-    imageVector = Icons.AutoMirrored.Default.ArrowBack,
+    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
     contentDescription = null,
   )
 }
@@ -459,7 +459,7 @@ private fun Description(
         onClick = { actionHandler.onEditDescriptionClick() },
       ) {
         Icon(
-          imageVector = Icons.Outlined.Edit,
+          imageVector = Icons.Default.Edit,
           contentDescription = null,
         )
       }
@@ -513,7 +513,7 @@ private fun Location(
         onClick = { actionHandler.onEditLocationClick() },
       ) {
         Icon(
-          imageVector = Icons.Outlined.Edit,
+          imageVector = Icons.Default.Edit,
           contentDescription = null,
         )
       }
@@ -633,7 +633,7 @@ private fun BookmarkButton(
       exit = fadeOut(),
     ) {
       Icon(
-        imageVector = Icons.Default.Bookmark,
+        imageVector = Icons.Filled.Bookmark,
         contentDescription = null,
       )
     }
@@ -643,7 +643,7 @@ private fun BookmarkButton(
       enter = fadeIn(),
     ) {
       Icon(
-        imageVector = Icons.Default.BookmarkBorder,
+        imageVector = Icons.Filled.BookmarkBorder,
         contentDescription = null,
       )
     }
@@ -660,7 +660,7 @@ private fun DownloadButton(onClick: () -> Unit) = AssistChip(
   onClick = { onClick() },
   leadingIcon = {
     Icon(
-      imageVector = Icons.Default.Download,
+      imageVector = Icons.Filled.Download,
       contentDescription = null,
     )
   },
@@ -672,7 +672,7 @@ private fun ShareButton(onClick: () -> Unit) = AssistChip(
   onClick = { onClick() },
   leadingIcon = {
     Icon(
-      imageVector = Icons.Default.Share,
+      imageVector = Icons.Filled.Share,
       contentDescription = null,
     )
   },
@@ -860,7 +860,7 @@ private fun ClimbListHeader(
     onClick = { actionHandler.onFilterClimbsClick() },
   ) {
     Icon(
-      imageVector = Icons.Default.Tune,
+      imageVector = Icons.Filled.Tune,
       contentDescription = null,
     )
   }

@@ -6,12 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.EditCalendar
-import androidx.compose.material.icons.filled.Height
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +18,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.openbeta.data.location.Location
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.filled.CalendarMonth
+import io.openbeta.features.common.icons.filled.EditCalendar
+import io.openbeta.features.common.icons.filled.Height
+import io.openbeta.features.common.icons.filled.LocationOn
+import io.openbeta.features.common.icons.filled.Person
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
 import io.openbeta.ui.common.compose.underline

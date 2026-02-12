@@ -10,15 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Login
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.outlined.Book
-import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -44,6 +35,15 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.data.user.User
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.automirrored.outlined.Login
+import io.openbeta.features.common.icons.filled.AccountCircle
+import io.openbeta.features.common.icons.outlined.Book
+import io.openbeta.features.common.icons.outlined.Bookmarks
+import io.openbeta.features.common.icons.outlined.Forum
+import io.openbeta.features.common.icons.outlined.Info
+import io.openbeta.features.common.icons.outlined.Person
+import io.openbeta.features.common.icons.outlined.Settings
 import io.openbeta.ui.common.compose.color
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_app_title
@@ -169,7 +169,7 @@ private fun UserHeader(
   verticalAlignment = CenterVertically,
   horizontalArrangement = spacedBy(16.dp),
 ) {
-  val defaultProfileImagePainter = rememberVectorPainter(Icons.Default.AccountCircle)
+  val defaultProfileImagePainter = rememberVectorPainter(Icons.Filled.AccountCircle)
   val profileImageRequest = ImageRequest.Builder(LocalPlatformContext.current)
     .data(user.profileImage)
     .crossfade(true)

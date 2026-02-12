@@ -17,11 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -57,6 +52,11 @@ import io.openbeta.features.bookmarks.BookmarksUiAction.DeleteAreaBookmark
 import io.openbeta.features.bookmarks.BookmarksUiAction.DeleteClimbBookmark
 import io.openbeta.features.bookmarks.BookmarksUiAction.RetryClick
 import io.openbeta.features.common.ErrorPlaceholder
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
+import io.openbeta.features.common.icons.filled.Delete
+import io.openbeta.features.common.icons.outlined.Bookmarks
+import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
@@ -143,7 +143,7 @@ private fun BackButton(onUiAction: (BookmarksUiAction) -> Unit) {
     onClick = { onUiAction(BackClick) },
   ) {
     Icon(
-      imageVector = Icons.AutoMirrored.Default.ArrowBack,
+      imageVector = Icons.AutoMirrored.Filled.ArrowBack,
       contentDescription = null,
     )
   }
@@ -364,7 +364,7 @@ private fun SwipeToDismissBackground() = Box(
   contentAlignment = Alignment.CenterEnd,
 ) {
   Icon(
-    imageVector = Icons.Default.Delete,
+    imageVector = Icons.Filled.Delete,
     contentDescription = null,
     tint = MaterialTheme.colorScheme.onErrorContainer,
     modifier = Modifier

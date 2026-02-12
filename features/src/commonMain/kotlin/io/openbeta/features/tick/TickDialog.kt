@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,6 +35,8 @@ import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.features.common.DatePickerDialog
 import io.openbeta.features.common.MenuTextField
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.outlined.Close
 import io.openbeta.navigation.Screen
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate

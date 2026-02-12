@@ -16,14 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.outlined.Book
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,6 +47,14 @@ import coil3.request.crossfade
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.ImageCarousel
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
+import io.openbeta.features.common.icons.automirrored.outlined.Logout
+import io.openbeta.features.common.icons.filled.AccountCircle
+import io.openbeta.features.common.icons.filled.Share
+import io.openbeta.features.common.icons.outlined.Book
+import io.openbeta.features.common.icons.rounded.Warning
+import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.features.profile.ProfileUiAction.BackClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
@@ -132,7 +132,7 @@ private fun BackButton(onUiAction: (ProfileUiAction) -> Unit) = IconButton(
   onClick = { onUiAction(BackClick) },
 ) {
   Icon(
-    imageVector = Icons.AutoMirrored.Default.ArrowBack,
+    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
     contentDescription = null,
   )
 }
@@ -143,7 +143,7 @@ private fun ShareButton(onUiAction: (ProfileUiAction) -> Unit) {
     onClick = { onUiAction(ShareClick) },
   ) {
     Icon(
-      imageVector = Icons.Default.Share,
+      imageVector = Icons.Filled.Share,
       contentDescription = null,
     )
   }
@@ -239,7 +239,7 @@ private fun ProfileImage(
   modifier: Modifier = Modifier,
   url: String?,
 ) {
-  val defaultProfileImagePainter = rememberVectorPainter(Icons.Default.AccountCircle)
+  val defaultProfileImagePainter = rememberVectorPainter(Icons.Filled.AccountCircle)
   val profileImageRequest = ImageRequest.Builder(LocalPlatformContext.current)
     .data(url)
     .crossfade(true)
