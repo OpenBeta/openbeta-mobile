@@ -18,7 +18,7 @@ private fun TickListScreenPreview(
   @PreviewParameter(TickListPreviewParameterProvider::class)
   viewState: TickListViewState,
 ) = OpenBetaTheme {
-  TickListScaffold(viewState = viewState)
+  TickListScaffold(viewState = viewState, onUiAction = {})
 }
 
 private class TickListPreviewParameterProvider : PreviewParameterProvider<TickListViewState> {
