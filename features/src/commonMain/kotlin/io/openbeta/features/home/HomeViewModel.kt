@@ -23,6 +23,22 @@ import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.home.BottomSheetEvent.Hide
 import io.openbeta.features.home.BottomSheetEvent.Show
+import io.openbeta.features.home.HomeUiAction.AreaFilterClick
+import io.openbeta.features.home.HomeUiAction.AreaSearchResultClick
+import io.openbeta.features.home.HomeUiAction.BackClick
+import io.openbeta.features.home.HomeUiAction.BottomSheetAreaClick
+import io.openbeta.features.home.HomeUiAction.ClearClick
+import io.openbeta.features.home.HomeUiAction.ClimbFilterClick
+import io.openbeta.features.home.HomeUiAction.ClimbSearchResultClick
+import io.openbeta.features.home.HomeUiAction.CompassClick
+import io.openbeta.features.home.HomeUiAction.CragMapAreaClick
+import io.openbeta.features.home.HomeUiAction.MenuClick
+import io.openbeta.features.home.HomeUiAction.RetryClick
+import io.openbeta.features.home.HomeUiAction.SatelliteButtonClick
+import io.openbeta.features.home.HomeUiAction.Search
+import io.openbeta.features.home.HomeUiAction.SearchExpandedChange
+import io.openbeta.features.home.HomeUiAction.SearchHistoryEntryClick
+import io.openbeta.features.home.HomeUiAction.UserLocationClick
 import io.openbeta.features.home.HomeViewState.NetworkError
 import io.openbeta.features.home.HomeViewState.ShowingHistory
 import io.openbeta.features.home.HomeViewState.ShowingResults
@@ -31,6 +47,7 @@ import io.openbeta.features.home.NavDrawerEvent.Close
 import io.openbeta.features.home.NavDrawerEvent.Open
 import io.openbeta.features.logbook.LogbookScreen
 import io.openbeta.features.map.MapController
+import io.openbeta.features.navdrawer.NavDrawerUiAction
 import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.features.settings.SettingsScreen
@@ -90,7 +107,7 @@ internal class HomeViewModel(
   private val emailLauncher: EmailLauncher,
   private val locationService: LocationService,
   versionProvider: VersionProvider,
-) : ViewModel(), HomeActionHandler {
+) : ViewModel() {
 
   private val currentUser: User?
     get() = userRepository.currentlyLoggedInUser.value
@@ -149,6 +166,38 @@ internal class HomeViewModel(
     searchExpanded
       .onEach { searchQuery.clearText() }
       .launchIn(viewModelScope)
+  }
+
+  @Suppress("detekt:CyclomaticComplexMethod")
+  fun onHomeUiAction(action: HomeUiAction) = when (action) {
+    AreaFilterClick -> onAreaFilterClick()
+    is AreaSearchResultClick -> onAreaSearchResultClick(action.id)
+    BackClick -> onBackClick()
+    is BottomSheetAreaClick -> onBottomSheetAreaClick(action.id)
+    ClearClick -> onClearClick()
+    ClimbFilterClick -> onClimbFilterClick()
+    is ClimbSearchResultClick -> onClimbSearchResultClick(action.id)
+    CompassClick -> onCompassClick()
+    is CragMapAreaClick -> onCragMapAreaClick(action.json)
+    MenuClick -> onMenuClick()
+    RetryClick -> onRetryClick()
+    SatelliteButtonClick -> onSatelliteButtonClick()
+    is Search -> onSearch(action.query)
+    is SearchExpandedChange -> onSearchExpandedChange(action.expanded)
+    is SearchHistoryEntryClick -> onSearchHistoryEntryClick(action.entry)
+    UserLocationClick -> onUserLocationClick()
+  }
+
+  fun onNavDrawerUiAction(action: NavDrawerUiAction) = when (action) {
+    NavDrawerUiAction.AboutClick -> onAboutClicked()
+    NavDrawerUiAction.BookmarksClick -> onBookmarksClick()
+    NavDrawerUiAction.FeedbackClick -> onFeedbackClick()
+    NavDrawerUiAction.ForumsClick -> onForumsClick()
+    NavDrawerUiAction.LogBookClick -> onLogBookClick()
+    NavDrawerUiAction.ProfileClick -> onProfileClick()
+    NavDrawerUiAction.RateAppClick -> onRateAppClick()
+    NavDrawerUiAction.SettingsClick -> onSettingsClicked()
+    NavDrawerUiAction.SignInClick -> onSignInClicked()
   }
 
   private fun observeTheme() {
@@ -222,7 +271,7 @@ internal class HomeViewModel(
     it.copy(user = user)
   }
 
-  override fun onSearch(query: String) {
+  private fun onSearch(query: String) {
     search(query)
     saveSearchQuery()
   }
@@ -270,7 +319,7 @@ internal class HomeViewModel(
     }
   }
 
-  override fun onSearchExpandedChange(expanded: Boolean) {
+  private fun onSearchExpandedChange(expanded: Boolean) {
     savedStateHandle[SEARCH_EXPANDED_KEY] = expanded
 
     if (expanded) {
@@ -278,11 +327,11 @@ internal class HomeViewModel(
     }
   }
 
-  override fun onMenuClick() {
+  private fun onMenuClick() {
     openNavDrawer()
   }
 
-  override fun onBackClick() {
+  private fun onBackClick() {
     searchQuery.clearText()
     _loading.value = false
     savedStateHandle[SEARCH_EXPANDED_KEY] = false
@@ -291,24 +340,24 @@ internal class HomeViewModel(
     }
   }
 
-  override fun onClearClick() {
+  private fun onClearClick() {
     searchQuery.clearText()
     clearSearchResults()
   }
 
-  override fun onAreaFilterClick() = _viewState.update {
+  private fun onAreaFilterClick() = _viewState.update {
     (it as ShowingResults).copy(
       areaFilterSelected = !it.areaFilterSelected,
     )
   }
 
-  override fun onClimbFilterClick() = _viewState.update {
+  private fun onClimbFilterClick() = _viewState.update {
     (it as ShowingResults).copy(
       climbFilterSelected = !it.climbFilterSelected,
     )
   }
 
-  override fun onAreaSearchResultClick(id: String) {
+  private fun onAreaSearchResultClick(id: String) {
     saveSearchQuery()
 
     val result = (viewState.value as ShowingResults).areaSearchResults
@@ -321,7 +370,7 @@ internal class HomeViewModel(
     viewModelScope.launch { navigator.navigate(areaScreen) }
   }
 
-  override fun onClimbSearchResultClick(id: String) {
+  private fun onClimbSearchResultClick(id: String) {
     saveSearchQuery()
 
     val result = (viewState.value as ShowingResults).climbSearchResults
@@ -334,15 +383,15 @@ internal class HomeViewModel(
     viewModelScope.launch { navigator.navigate(climbScreen) }
   }
 
-  override fun onSearchHistoryEntryClick(entry: String) {
+  private fun onSearchHistoryEntryClick(entry: String) {
     searchQuery.setTextAndPlaceCursorAtEnd(entry)
   }
 
-  override fun onRetryClick() {
+  private fun onRetryClick() {
     search(query = searchQuery.text.toString())
   }
 
-  override fun onCragMapAreaClick(json: JsonObject) {
+  private fun onCragMapAreaClick(json: JsonObject) {
     val cragMapArea = cragMapAreaParser.parseCragMapArea(json)
     _mapViewState.update {
       it.copy(
@@ -352,7 +401,7 @@ internal class HomeViewModel(
     showBottomSheet()
   }
 
-  override fun onBottomSheetAreaClicked(id: String) {
+  private fun onBottomSheetAreaClick(id: String) {
     val selectedArea = checkNotNull(mapViewState.value.selectedArea)
     val areaScreen = AreaScreen(
       id = id,
@@ -362,7 +411,7 @@ internal class HomeViewModel(
     viewModelScope.launch { navigator.navigate(areaScreen) }
   }
 
-  override fun onSatelliteButtonClick() {
+  private fun onSatelliteButtonClick() {
     _mapViewState.update {
       it.copy(satelliteEnabled = !it.satelliteEnabled)
     }
@@ -381,11 +430,11 @@ internal class HomeViewModel(
     }
   }
 
-  override fun onCompassClick() {
+  private fun onCompassClick() {
     viewModelScope.launch { mapController.resetBearing() }
   }
 
-  override fun onUserLocationClick() {
+  private fun onUserLocationClick() {
     viewModelScope.launch { centerMapOnDeviceLocation() }
   }
 
@@ -394,49 +443,49 @@ internal class HomeViewModel(
     mapController.centerOnLocation(lastKnownLocation)
   }
 
-  override fun onLogBookClick() {
+  private fun onLogBookClick() {
     val userId = checkNotNull(currentUser?.id)
     val logbookScreen = LogbookScreen(userId = userId)
     viewModelScope.launch { navigator.navigate(logbookScreen) }
   }
 
-  override fun onBookmarksClick() {
+  private fun onBookmarksClick() {
     viewModelScope.launch { navigator.navigate(BookmarksScreen()) }
   }
 
-  override fun onForumsClick() {
+  private fun onForumsClick() {
     viewModelScope.launch {
       val forumsUrl = getString(Res.string.common_urls_open_beta_forums)
       webLauncher.openUrl(forumsUrl)
     }
   }
 
-  override fun onSettingsClicked() {
+  private fun onSettingsClicked() {
     viewModelScope.launch { navigator.navigate(SettingsScreen()) }
   }
 
-  override fun onSignInClicked() {
+  private fun onSignInClicked() {
     viewModelScope.launch { navigator.navigate(SignInScreen()) }
   }
 
-  override fun onAboutClicked() {
+  private fun onAboutClicked() {
     viewModelScope.launch { navigator.navigate(AboutScreen()) }
   }
 
-  override fun onProfileClick() {
+  private fun onProfileClick() {
     viewModelScope.launch {
       val profileScreen = ProfileScreen(userId = checkNotNull(currentUser).id)
       navigator.navigate(profileScreen)
     }
   }
 
-  override fun onRateAppClick() {
+  private fun onRateAppClick() {
     viewModelScope.launch {
       appStoreLauncher.launchAppStore()
     }
   }
 
-  override fun onFeedbackClick() {
+  private fun onFeedbackClick() {
     viewModelScope.launch {
       emailLauncher.launchEmailClient(
         recipient = getString(Res.string.common_feedback_email),

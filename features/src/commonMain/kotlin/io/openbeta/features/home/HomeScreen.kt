@@ -49,9 +49,7 @@ import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,8 +86,25 @@ import io.openbeta.features.common.icons.outlined.Landscape
 import io.openbeta.features.common.icons.rounded.Search
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.features.common.icons.rounded.WifiOff
+import io.openbeta.features.home.HomeUiAction.AreaFilterClick
+import io.openbeta.features.home.HomeUiAction.AreaSearchResultClick
+import io.openbeta.features.home.HomeUiAction.BackClick
+import io.openbeta.features.home.HomeUiAction.BottomSheetAreaClick
+import io.openbeta.features.home.HomeUiAction.ClearClick
+import io.openbeta.features.home.HomeUiAction.ClimbFilterClick
+import io.openbeta.features.home.HomeUiAction.ClimbSearchResultClick
+import io.openbeta.features.home.HomeUiAction.CompassClick
+import io.openbeta.features.home.HomeUiAction.CragMapAreaClick
+import io.openbeta.features.home.HomeUiAction.MenuClick
+import io.openbeta.features.home.HomeUiAction.RetryClick
+import io.openbeta.features.home.HomeUiAction.SatelliteButtonClick
+import io.openbeta.features.home.HomeUiAction.Search
+import io.openbeta.features.home.HomeUiAction.SearchExpandedChange
+import io.openbeta.features.home.HomeUiAction.SearchHistoryEntryClick
+import io.openbeta.features.home.HomeUiAction.UserLocationClick
 import io.openbeta.features.map.defaultMapCameraPosition
 import io.openbeta.features.navdrawer.NavDrawer
+import io.openbeta.features.navdrawer.NavDrawerUiAction
 import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.animation.fadeIn
@@ -112,9 +127,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.maplibre.compose.camera.rememberCameraState
 import kotlin.math.min
 import kotlin.math.roundToInt
-
-// This allows us to call functions on the viewmodel without adding lambda parameters to every Composable function
-private val LocalActionHandler = compositionLocalOf<HomeActionHandler> { object : HomeActionHandler {} }
 
 @Serializable
 class HomeScreen : Screen {
@@ -179,18 +191,18 @@ class HomeScreen : Screen {
       }
     }
 
-    CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      HomeScreenContent(
-        navDrawerState = navDrawerState,
-        bottomSheetScaffoldState = bottomSheetScaffoldState,
-        loading = loading,
-        searchQuery = viewModel.searchQuery,
-        searchExpanded = searchExpanded,
-        viewState = viewState,
-        mapViewState = mapViewState,
-        navDrawerViewState = navDrawerViewState,
-      )
-    }
+    HomeScreenContent(
+      navDrawerState = navDrawerState,
+      bottomSheetScaffoldState = bottomSheetScaffoldState,
+      loading = loading,
+      searchQuery = viewModel.searchQuery,
+      searchExpanded = searchExpanded,
+      viewState = viewState,
+      mapViewState = mapViewState,
+      navDrawerViewState = navDrawerViewState,
+      onHomeUiAction = viewModel::onHomeUiAction,
+      onNavDrawerUiAction = viewModel::onNavDrawerUiAction,
+    )
   }
 }
 
@@ -205,18 +217,18 @@ internal fun HomeScreenContent(
   viewState: HomeViewState,
   mapViewState: MapViewState,
   navDrawerViewState: NavDrawerViewState,
+  onHomeUiAction: (HomeUiAction) -> Unit,
+  onNavDrawerUiAction: (NavDrawerUiAction) -> Unit,
 ) = ModalNavigationDrawer(
   drawerState = navDrawerState,
   drawerContent = {
     NavDrawer(
-      actionHandler = LocalActionHandler.current,
+      onUiAction = onNavDrawerUiAction,
       viewState = navDrawerViewState,
     )
   },
   gesturesEnabled = navDrawerState.isOpen,
 ) {
-  val actionHandler = LocalActionHandler.current
-
   BottomSheetScaffold(
     scaffoldState = bottomSheetScaffoldState,
     sheetPeekHeight = 0.dp,
@@ -225,7 +237,7 @@ internal fun HomeScreenContent(
         CragMapBottomSheet(
           modifier = Modifier.animateContentSize(),
           area = area,
-          onViewAreaClick = { actionHandler.onBottomSheetAreaClicked(it) },
+          onViewAreaClick = { onHomeUiAction(BottomSheetAreaClick(it)) },
         )
       }
     },
@@ -241,7 +253,7 @@ internal fun HomeScreenContent(
         theme = mapViewState.theme,
         satelliteEnabled = mapViewState.satelliteEnabled,
         deviceLocation = mapViewState.deviceLocation,
-        onAreaClick = { actionHandler.onCragMapAreaClick(it) },
+        onAreaClick = { onHomeUiAction(CragMapAreaClick(it)) },
       )
 
       Column(
@@ -252,6 +264,7 @@ internal fun HomeScreenContent(
         SearchBar(
           queryState = searchQuery,
           expanded = searchExpanded,
+          onHomeUiAction = onHomeUiAction,
         ) {
           AnimatedVisibility(loading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -260,16 +273,24 @@ internal fun HomeScreenContent(
             is HomeViewState.ShowingHistory -> SearchHistoryList(
               modifier = Modifier.fillMaxSize(),
               history = viewState.searchHistory,
+              onHomeUiAction = onHomeUiAction,
             )
 
             is HomeViewState.ShowingResults -> ShowingResults(
               modifier = Modifier.fillMaxSize(),
               viewState = viewState,
+              onHomeUiAction = onHomeUiAction,
             )
 
-            is HomeViewState.NetworkError -> NetworkError(loading = loading)
+            is HomeViewState.NetworkError -> NetworkError(
+              loading = loading,
+              onHomeUiAction = onHomeUiAction,
+            )
 
-            is HomeViewState.UnknownError -> UnknownError(loading = loading)
+            is HomeViewState.UnknownError -> UnknownError(
+              loading = loading,
+              onHomeUiAction = onHomeUiAction,
+            )
           }
         }
 
@@ -280,6 +301,7 @@ internal fun HomeScreenContent(
           SatelliteButton(
             modifier = Modifier.padding(top = 16.dp),
             enabled = mapViewState.satelliteEnabled,
+            onHomeUiAction = onHomeUiAction,
           )
         }
 
@@ -290,6 +312,7 @@ internal fun HomeScreenContent(
           Compass(
             modifier = Modifier.padding(top = 8.dp),
             mapBearing = mapCameraState.position.bearing,
+            onHomeUiAction = onHomeUiAction,
           )
         }
       }
@@ -314,6 +337,7 @@ internal fun HomeScreenContent(
               )
             }
             .padding(16.dp),
+          onHomeUiAction = onHomeUiAction,
         )
       }
     }
@@ -326,18 +350,19 @@ private fun SearchBar(
   modifier: Modifier = Modifier,
   queryState: TextFieldState,
   expanded: Boolean,
+  onHomeUiAction: (HomeUiAction) -> Unit,
   content: @Composable ColumnScope.() -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   SearchBar(
     inputField = {
       SearchBarInputField(
         state = queryState,
         expanded = expanded,
+        onHomeUiAction = onHomeUiAction,
       )
     },
     expanded = expanded,
-    onExpandedChange = { actionHandler.onSearchExpandedChange(it) },
+    onExpandedChange = { onHomeUiAction(SearchExpandedChange(it)) },
     modifier = modifier,
     shadowElevation = 4.dp,
     content = content,
@@ -350,19 +375,19 @@ private fun SearchBarInputField(
   modifier: Modifier = Modifier,
   state: TextFieldState,
   expanded: Boolean,
+  onHomeUiAction: (HomeUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   InputField(
     modifier = modifier,
     state = state,
     onSearch = {
-      actionHandler.onSearch(it)
+      onHomeUiAction(Search(it))
       keyboardController?.hide()
     },
     expanded = expanded,
-    onExpandedChange = { actionHandler.onSearchExpandedChange(it) },
+    onExpandedChange = { onHomeUiAction(SearchExpandedChange(it)) },
     enabled = true,
     placeholder = { SearchPlaceholder() },
     leadingIcon = {
@@ -371,14 +396,14 @@ private fun SearchBarInputField(
         enter = fadeIn(),
         exit = fadeOut(),
       ) {
-        BackButton()
+        BackButton(onHomeUiAction = onHomeUiAction)
       }
       AnimatedVisibility(
         visible = !expanded,
         enter = fadeIn(),
         exit = fadeOut(),
       ) {
-        MenuButton()
+        MenuButton(onHomeUiAction = onHomeUiAction)
       }
     },
     trailingIcon = {
@@ -387,7 +412,7 @@ private fun SearchBarInputField(
         enter = fadeIn(),
         exit = fadeOut(),
       ) {
-        ClearButton()
+        ClearButton(onHomeUiAction = onHomeUiAction)
       }
     },
   )
@@ -397,10 +422,9 @@ private fun SearchBarInputField(
 private fun SearchPlaceholder() = Text(stringResource(Res.string.search_screen_search_placeholder))
 
 @Composable
-private fun BackButton() {
-  val actionHandler = LocalActionHandler.current
+private fun BackButton(onHomeUiAction: (HomeUiAction) -> Unit) {
   IconButton(
-    onClick = { actionHandler.onBackClick() },
+    onClick = { onHomeUiAction(BackClick) },
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -410,10 +434,9 @@ private fun BackButton() {
 }
 
 @Composable
-private fun MenuButton() {
-  val actionHandler = LocalActionHandler.current
+private fun MenuButton(onHomeUiAction: (HomeUiAction) -> Unit) {
   IconButton(
-    onClick = { actionHandler.onMenuClick() },
+    onClick = { onHomeUiAction(MenuClick) },
   ) {
     Icon(
       imageVector = Icons.Filled.Menu,
@@ -423,10 +446,9 @@ private fun MenuButton() {
 }
 
 @Composable
-private fun ClearButton() {
-  val actionHandler = LocalActionHandler.current
+private fun ClearButton(onHomeUiAction: (HomeUiAction) -> Unit) {
   IconButton(
-    onClick = { actionHandler.onClearClick() },
+    onClick = { onHomeUiAction(ClearClick) },
   ) {
     Icon(
       imageVector = Icons.Filled.Clear,
@@ -439,6 +461,7 @@ private fun ClearButton() {
 private fun ShowingResults(
   modifier: Modifier,
   viewState: HomeViewState.ShowingResults,
+  onHomeUiAction: (HomeUiAction) -> Unit,
 ) = Box {
   if (viewState.hasNoResults || viewState.allResultsFiltered) {
     NoResultsError()
@@ -446,6 +469,7 @@ private fun ShowingResults(
   SearchResultsList(
     modifier = modifier,
     viewState = viewState,
+    onHomeUiAction = onHomeUiAction,
   )
 }
 
@@ -453,11 +477,13 @@ private fun ShowingResults(
 private fun SearchResultsList(
   modifier: Modifier,
   viewState: HomeViewState.ShowingResults,
+  onHomeUiAction: (HomeUiAction) -> Unit,
 ) = LazyColumn(modifier = modifier) {
   item(key = "filters") {
     FilterRow(
       areaFilterSelected = viewState.areaFilterSelected,
       climbFilterSelected = viewState.climbFilterSelected,
+      onHomeUiAction = onHomeUiAction,
     )
   }
   if (viewState.climbSearchResults.isNotEmpty() && viewState.allFiltersSelected) {
@@ -471,6 +497,7 @@ private fun SearchResultsList(
       ClimbSearchResult(
         modifier = Modifier.animateItem(),
         result = searchResult,
+        onHomeUiAction = onHomeUiAction,
       )
 
       if (index < viewState.climbSearchResults.size - 1) {
@@ -492,6 +519,7 @@ private fun SearchResultsList(
       AreaSearchResult(
         modifier = Modifier.animateItem(),
         result = areaSearchResult,
+        onHomeUiAction = onHomeUiAction,
       )
       if (index < viewState.areaSearchResults.size - 1) {
         HorizontalDivider(
@@ -513,9 +541,10 @@ private fun SearchResultsList(
 private fun SearchHistoryList(
   modifier: Modifier,
   history: List<String>,
+  onHomeUiAction: (HomeUiAction) -> Unit,
 ) = LazyColumn(modifier = modifier) {
   items(history) {
-    SearchHistoryEntry(text = it)
+    SearchHistoryEntry(text = it, onHomeUiAction = onHomeUiAction)
   }
   item("nav-bar-padding") {
     Spacer(
@@ -529,15 +558,15 @@ private fun SearchHistoryList(
 private fun SearchHistoryEntry(
   modifier: Modifier = Modifier,
   text: String,
+  onHomeUiAction: (HomeUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   ListItem(
     modifier = modifier
       .clickable {
         keyboardController?.hide()
-        actionHandler.onSearchHistoryEntryClick(text)
+        onHomeUiAction(SearchHistoryEntryClick(text))
       },
     leadingContent = {
       Icon(
@@ -556,6 +585,7 @@ private fun SearchHistoryEntry(
 private fun FilterRow(
   areaFilterSelected: Boolean,
   climbFilterSelected: Boolean,
+  onHomeUiAction: (HomeUiAction) -> Unit,
 ) = Row(
   modifier = Modifier
     .fillMaxWidth()
@@ -565,12 +595,10 @@ private fun FilterRow(
     )
     .wrapContentHeight(),
 ) {
-  val actionHandler = LocalActionHandler.current
-
   FilterChip(
     modifier = Modifier.animateContentSize(),
     selected = areaFilterSelected,
-    onClick = { actionHandler.onAreaFilterClick() },
+    onClick = { onHomeUiAction(AreaFilterClick) },
     label = { Text(stringResource(Res.string.search_screen_area_filter_text)) },
     leadingIcon = {
       AnimatedVisibility(
@@ -590,7 +618,7 @@ private fun FilterRow(
   FilterChip(
     modifier = Modifier.animateContentSize(),
     selected = climbFilterSelected,
-    onClick = { actionHandler.onClimbFilterClick() },
+    onClick = { onHomeUiAction(ClimbFilterClick) },
     label = { Text(stringResource(Res.string.search_screen_climb_filter_text)) },
     leadingIcon = {
       AnimatedVisibility(
@@ -621,14 +649,14 @@ private fun AreaSearchResultsHeader(modifier: Modifier = Modifier) = Text(
 private fun AreaSearchResult(
   modifier: Modifier,
   result: AreaSearchResult,
+  onHomeUiAction: (HomeUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   ListItem(
     modifier = modifier.clickable {
       keyboardController?.hide()
-      actionHandler.onAreaSearchResultClick(result.id)
+      onHomeUiAction(AreaSearchResultClick(result.id))
     },
     headlineContent = { AreaSearchResultTitle(result) },
     colors = ListItemDefaults.colors(
@@ -676,14 +704,14 @@ private fun ClimbSearchResultsHeader(modifier: Modifier = Modifier) = Text(
 private fun ClimbSearchResult(
   modifier: Modifier,
   result: ClimbSearchResult,
+  onHomeUiAction: (HomeUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   val keyboardController = LocalSoftwareKeyboardController.current
 
   ListItem(
     modifier = modifier.clickable {
       keyboardController?.hide()
-      actionHandler.onClimbSearchResultClick(result.id)
+      onHomeUiAction(ClimbSearchResultClick(result.id))
     },
     overlineContent = {
       Text(
@@ -704,12 +732,12 @@ private fun ClimbSearchResult(
 private fun SatelliteButton(
   modifier: Modifier = Modifier,
   enabled: Boolean,
+  onHomeUiAction: (HomeUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   SmallFloatingActionButton(
     modifier = modifier,
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    onClick = { actionHandler.onSatelliteButtonClick() },
+    onClick = { onHomeUiAction(SatelliteButtonClick) },
   ) {
     Icon(
       imageVector = if (enabled) Icons.Filled.Landscape else Icons.Outlined.Landscape,
@@ -722,13 +750,13 @@ private fun SatelliteButton(
 private fun Compass(
   modifier: Modifier = Modifier,
   mapBearing: Double,
+  onHomeUiAction: (HomeUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   SmallFloatingActionButton(
     modifier = modifier,
     shape = CircleShape,
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    onClick = { actionHandler.onCompassClick() },
+    onClick = { onHomeUiAction(CompassClick) },
   ) {
     Icon(
       modifier = Modifier.rotate(-mapBearing.toFloat()),
@@ -739,12 +767,14 @@ private fun Compass(
 }
 
 @Composable
-private fun UserLocationButton(modifier: Modifier = Modifier) = Box(modifier = modifier) {
-  val actionHandler = LocalActionHandler.current
+private fun UserLocationButton(
+  modifier: Modifier = Modifier,
+  onHomeUiAction: (HomeUiAction) -> Unit,
+) = Box(modifier = modifier) {
   FloatingActionButton(
     modifier = Modifier.align(Alignment.CenterEnd),
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    onClick = { actionHandler.onUserLocationClick() },
+    onClick = { onHomeUiAction(UserLocationClick) },
   ) {
     Icon(
       imageVector = Icons.Filled.MyLocation,
@@ -764,8 +794,10 @@ private fun NoResultsError() = Box(modifier = Modifier.fillMaxSize()) {
 }
 
 @Composable
-private fun NetworkError(loading: Boolean) = Box(modifier = Modifier.fillMaxSize()) {
-  val actionHandler = LocalActionHandler.current
+private fun NetworkError(
+  loading: Boolean,
+  onHomeUiAction: (HomeUiAction) -> Unit,
+) = Box(modifier = Modifier.fillMaxSize()) {
   ErrorPlaceholder(
     modifier = Modifier.align(Alignment.Center)
       .imePadding(),
@@ -773,13 +805,15 @@ private fun NetworkError(loading: Boolean) = Box(modifier = Modifier.fillMaxSize
     message = stringResource(Res.string.common_network_error_message),
     enabled = !loading,
     showRetry = true,
-    onRetryClick = { actionHandler.onRetryClick() },
+    onRetryClick = { onHomeUiAction(RetryClick) },
   )
 }
 
 @Composable
-private fun UnknownError(loading: Boolean) = Box(modifier = Modifier.fillMaxSize()) {
-  val actionHandler = LocalActionHandler.current
+private fun UnknownError(
+  loading: Boolean,
+  onHomeUiAction: (HomeUiAction) -> Unit,
+) = Box(modifier = Modifier.fillMaxSize()) {
   ErrorPlaceholder(
     modifier = Modifier.align(Alignment.Center)
       .imePadding(),
@@ -787,6 +821,6 @@ private fun UnknownError(loading: Boolean) = Box(modifier = Modifier.fillMaxSize
     message = stringResource(Res.string.common_generic_error_message),
     enabled = !loading,
     showRetry = true,
-    onRetryClick = { actionHandler.onRetryClick() },
+    onRetryClick = { onHomeUiAction(RetryClick) },
   )
 }
