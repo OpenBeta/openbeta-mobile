@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+# Automatically cancel in-progress workflows on the same PR when a new commit is pushed
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ktlint:
+    name: Ktlint Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+
+      - name: Run Ktlint
+        run: ./gradlew ktlintcheck
+
+  detekt:
+    name: Detekt Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+
+      - name: Run Detekt
+        run: ./gradlew detektMetadataCommonMain detektMetadataIosMain detektAndroidRelease detektAndroidDebug --continue
+
+  build:
+    name: Build Android Debug
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+
+      - name: Build
+        run: ./gradlew :android:assembleDebug
