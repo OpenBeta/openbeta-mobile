@@ -11,8 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,6 +35,8 @@ import io.openbeta.features.area.edit.EditAreaContentType.Location
 import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
 import io.openbeta.features.common.ThemedBasicTextField
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.outlined.Close
 import io.openbeta.navigation.Screen
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable

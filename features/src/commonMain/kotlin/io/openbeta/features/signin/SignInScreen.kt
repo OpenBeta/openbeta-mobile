@@ -11,10 +11,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode.Companion.RevealLastTyped
 import androidx.compose.foundation.text.input.TextObfuscationMode.Companion.Visible
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,6 +39,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.features.common.TosAndPrivacyPolicyText
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
+import io.openbeta.features.common.icons.filled.Visibility
+import io.openbeta.features.common.icons.filled.VisibilityOff
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
@@ -211,7 +211,7 @@ private fun PasswordVisibilityButton(showPassword: Boolean) {
     onClick = { actionHandler.onPasswordVisibilityClick() },
   ) {
     Icon(
-      imageVector = if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+      imageVector = if (showPassword) Icons.Filled.VisibilityOff else Icons.Default.Visibility,
       contentDescription = null,
     )
   }

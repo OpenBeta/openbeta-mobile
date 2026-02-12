@@ -12,10 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.BrokenImage
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -48,6 +44,10 @@ import io.openbeta.data.media.Image
 import io.openbeta.features.common.ImagePlaceholder
 import io.openbeta.features.common.ImageRequestLogger
 import io.openbeta.features.common.ImageTag
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
+import io.openbeta.features.common.icons.filled.BrokenImage
+import io.openbeta.features.common.icons.outlined.Person
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
 import me.saket.telephoto.zoomable.ZoomableContentLocation.Companion.scaledInsideAndCenterAligned
@@ -130,7 +130,7 @@ private fun BackButton() {
     onClick = { actionHandler.onBackClick() },
   ) {
     Icon(
-      imageVector = Icons.AutoMirrored.Default.ArrowBack,
+      imageVector = Icons.AutoMirrored.Filled.ArrowBack,
       contentDescription = null,
     )
   }
@@ -182,7 +182,7 @@ private fun ImageViewerScreenContent(
               onClick = { actionHandler.onScreenClick() },
             ),
           loading = { Loading() },
-          error = { ImagePlaceholder(icon = Icons.Default.BrokenImage) },
+          error = { ImagePlaceholder(icon = Icons.Filled.BrokenImage) },
           model = ImageRequest.Builder(LocalPlatformContext.current)
             .data(image.url)
             .listener(ImageRequestLogger(image.url))

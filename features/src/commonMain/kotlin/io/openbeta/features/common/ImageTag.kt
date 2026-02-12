@@ -1,7 +1,5 @@
 package io.openbeta.features.common
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -11,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.outlined.Sell
 
 @Composable
 internal fun ImageTag(

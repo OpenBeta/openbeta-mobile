@@ -20,16 +20,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ListAlt
-import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,6 +51,16 @@ import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
+import io.openbeta.features.common.icons.automirrored.filled.ListAlt
+import io.openbeta.features.common.icons.automirrored.filled.PlaylistAddCheck
+import io.openbeta.features.common.icons.filled.Bookmark
+import io.openbeta.features.common.icons.filled.BookmarkBorder
+import io.openbeta.features.common.icons.filled.Edit
+import io.openbeta.features.common.icons.filled.Share
+import io.openbeta.features.common.icons.rounded.Warning
+import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
@@ -334,7 +334,7 @@ private fun NavigationButton(onClick: () -> Unit) = IconButton(
   onClick = onClick,
 ) {
   Icon(
-    imageVector = Icons.AutoMirrored.Default.ArrowBack,
+    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
     contentDescription = null,
   )
 }
@@ -419,7 +419,7 @@ private fun TickButton(onClick: () -> Unit) = AssistChip(
   onClick = { onClick() },
   leadingIcon = {
     Icon(
-      imageVector = Icons.AutoMirrored.Default.PlaylistAddCheck,
+      imageVector = Icons.AutoMirrored.Filled.PlaylistAddCheck,
       contentDescription = null,
     )
   },
@@ -431,7 +431,7 @@ private fun ViewTicksButton(onClick: () -> Unit) = AssistChip(
   onClick = { onClick() },
   leadingIcon = {
     Icon(
-      imageVector = Icons.AutoMirrored.Default.ListAlt,
+      imageVector = Icons.AutoMirrored.Filled.ListAlt,
       contentDescription = null,
     )
   },
@@ -452,7 +452,7 @@ private fun BookmarkButton(
       exit = fadeOut(),
     ) {
       Icon(
-        imageVector = Icons.Default.Bookmark,
+        imageVector = Icons.Filled.Bookmark,
         contentDescription = null,
       )
     }
@@ -462,7 +462,7 @@ private fun BookmarkButton(
       enter = fadeIn(),
     ) {
       Icon(
-        imageVector = Icons.Default.BookmarkBorder,
+        imageVector = Icons.Filled.BookmarkBorder,
         contentDescription = null,
       )
     }
@@ -478,7 +478,7 @@ private fun ShareButton(onClick: () -> Unit) = AssistChip(
   onClick = { onClick() },
   leadingIcon = {
     Icon(
-      imageVector = Icons.Default.Share,
+      imageVector = Icons.Filled.Share,
       contentDescription = null,
     )
   },
@@ -508,7 +508,7 @@ private fun Description(
         onClick = { actionHandler.onEditDescriptionClick() },
       ) {
         Icon(
-          imageVector = Icons.Outlined.Edit,
+          imageVector = Icons.Default.Edit,
           contentDescription = null,
         )
       }
@@ -545,7 +545,7 @@ private fun Location(
         onClick = { actionHandler.onEditLocationClick() },
       ) {
         Icon(
-          imageVector = Icons.Outlined.Edit,
+          imageVector = Icons.Default.Edit,
           contentDescription = null,
         )
       }
@@ -582,7 +582,7 @@ private fun Protection(
         onClick = { actionHandler.onEditProtectionClick() },
       ) {
         Icon(
-          imageVector = Icons.Outlined.Edit,
+          imageVector = Icons.Default.Edit,
           contentDescription = null,
         )
       }

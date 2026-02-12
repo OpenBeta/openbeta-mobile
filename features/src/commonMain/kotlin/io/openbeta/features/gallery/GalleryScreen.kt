@@ -13,9 +13,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -45,6 +42,9 @@ import coil3.request.crossfade
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ImagePlaceholder
 import io.openbeta.features.common.ImageRequestLogger
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
+import io.openbeta.features.common.icons.filled.Add
 import io.openbeta.features.gallery.GalleryUiAction.AddImageClick
 import io.openbeta.features.gallery.GalleryUiAction.BackClick
 import io.openbeta.features.gallery.GalleryUiAction.ImageClick
@@ -169,7 +169,7 @@ private fun NavigationButton(onUiAction: (GalleryUiAction) -> Unit) = IconButton
   onClick = { onUiAction(BackClick) },
 ) {
   Icon(
-    imageVector = Icons.AutoMirrored.Default.ArrowBack,
+    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
     contentDescription = null,
   )
 }

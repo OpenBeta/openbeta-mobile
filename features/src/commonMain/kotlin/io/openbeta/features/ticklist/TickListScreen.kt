@@ -16,12 +16,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ListAlt
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -54,6 +48,12 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.data.tick.Tick
 import io.openbeta.features.common.ErrorPlaceholder
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
+import io.openbeta.features.common.icons.automirrored.filled.ListAlt
+import io.openbeta.features.common.icons.filled.AccountCircle
+import io.openbeta.features.common.icons.rounded.Warning
+import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.util.common.date.monthDayYearFormat
@@ -136,7 +136,7 @@ private fun BackButton() {
     onClick = { actionHandler.onBackClick() },
   ) {
     Icon(
-      imageVector = Icons.AutoMirrored.Default.ArrowBack,
+      imageVector = Icons.AutoMirrored.Filled.ArrowBack,
       contentDescription = null,
     )
   }
@@ -194,7 +194,7 @@ private fun ProfileImage(
   url: String?,
 ) {
   val actionHandler = LocalActionHandler.current
-  val defaultProfileImagePainter = rememberVectorPainter(Icons.Default.AccountCircle)
+  val defaultProfileImagePainter = rememberVectorPainter(Icons.Filled.AccountCircle)
   val profileImageRequest = ImageRequest.Builder(LocalPlatformContext.current)
     .data(url)
     .crossfade(true)
@@ -250,7 +250,7 @@ private fun EmptyContent(modifier: Modifier = Modifier) = Column(
   Icon(
     modifier = Modifier.size(64.dp)
       .padding(bottom = 16.dp),
-    imageVector = Icons.AutoMirrored.Default.ListAlt,
+    imageVector = Icons.AutoMirrored.Filled.ListAlt,
     contentDescription = null,
   )
   Text(

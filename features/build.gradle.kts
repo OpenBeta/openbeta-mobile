@@ -55,7 +55,6 @@ kotlin {
 
       api(compose.components.resources)
       api(compose.material3)
-      api(compose.materialIconsExtended)
       api(compose.ui)
       api(libs.androidx.lifecycle.runtime.compose)
       api(libs.coil.compose)

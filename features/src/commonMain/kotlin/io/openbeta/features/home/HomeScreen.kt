@@ -25,18 +25,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Landscape
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.outlined.Landscape
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetScaffoldState
 import androidx.compose.material3.DrawerState
@@ -88,6 +76,18 @@ import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.CragMap
 import io.openbeta.features.common.ErrorPlaceholder
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
+import io.openbeta.features.common.icons.filled.Check
+import io.openbeta.features.common.icons.filled.Clear
+import io.openbeta.features.common.icons.filled.History
+import io.openbeta.features.common.icons.filled.Landscape
+import io.openbeta.features.common.icons.filled.Menu
+import io.openbeta.features.common.icons.filled.MyLocation
+import io.openbeta.features.common.icons.outlined.Landscape
+import io.openbeta.features.common.icons.rounded.Search
+import io.openbeta.features.common.icons.rounded.Warning
+import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.features.map.defaultMapCameraPosition
 import io.openbeta.features.navdrawer.NavDrawer
 import io.openbeta.features.navdrawer.NavDrawerViewState
@@ -403,7 +403,7 @@ private fun BackButton() {
     onClick = { actionHandler.onBackClick() },
   ) {
     Icon(
-      imageVector = Icons.AutoMirrored.Default.ArrowBack,
+      imageVector = Icons.AutoMirrored.Filled.ArrowBack,
       contentDescription = null,
     )
   }
@@ -416,7 +416,7 @@ private fun MenuButton() {
     onClick = { actionHandler.onMenuClick() },
   ) {
     Icon(
-      imageVector = Icons.Default.Menu,
+      imageVector = Icons.Filled.Menu,
       contentDescription = null,
     )
   }
@@ -429,7 +429,7 @@ private fun ClearButton() {
     onClick = { actionHandler.onClearClick() },
   ) {
     Icon(
-      imageVector = Icons.Default.Clear,
+      imageVector = Icons.Filled.Clear,
       contentDescription = null,
     )
   }
@@ -541,7 +541,7 @@ private fun SearchHistoryEntry(
       },
     leadingContent = {
       Icon(
-        imageVector = Icons.Default.History,
+        imageVector = Icons.Filled.History,
         contentDescription = null,
       )
     },
@@ -577,7 +577,7 @@ private fun FilterRow(
         visible = areaFilterSelected,
       ) {
         Icon(
-          imageVector = Icons.Default.Check,
+          imageVector = Icons.Filled.Check,
           contentDescription = null,
           tint = MaterialTheme.colorScheme.onSecondaryContainer,
         )
@@ -597,7 +597,7 @@ private fun FilterRow(
         visible = climbFilterSelected,
       ) {
         Icon(
-          imageVector = Icons.Default.Check,
+          imageVector = Icons.Filled.Check,
           contentDescription = null,
           tint = MaterialTheme.colorScheme.onSecondaryContainer,
         )
@@ -747,7 +747,7 @@ private fun UserLocationButton(modifier: Modifier = Modifier) = Box(modifier = m
     onClick = { actionHandler.onUserLocationClick() },
   ) {
     Icon(
-      imageVector = Icons.Default.MyLocation,
+      imageVector = Icons.Filled.MyLocation,
       contentDescription = null,
     )
   }
