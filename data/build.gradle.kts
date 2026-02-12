@@ -21,22 +21,22 @@ kotlin {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
 
+      api(libs.compose.runtime)
       api(libs.koin.core)
       api(libs.kotlinx.collections.immutable)
       api(libs.kotlinx.coroutines.core)
       api(libs.kotlinx.datetime)
       api(libs.kotlinx.serialization)
       api(libs.paging.common)
-      api(compose.runtime)
 
-      implementation(project(":data:local"))
-      implementation(project(":data:remote"))
       implementation(project(":data:auth:local"))
       implementation(project(":data:auth:remote"))
+      implementation(project(":data:local"))
+      implementation(project(":data:remote"))
       implementation(project(":notification"))
       implementation(project(":util:coroutines"))
       implementation(libs.apollo.api)
-      implementation(compose.components.resources)
+      implementation(libs.compose.components.resources)
     }
   }
 }

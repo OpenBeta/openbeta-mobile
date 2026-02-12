@@ -21,15 +21,14 @@ kotlin {
 
         api(project(":util:common"))
 
-        api(compose.runtime)
-        api(compose.runtimeSaveable)
-
         api(libs.androidx.compose.viewmodel)
         api(libs.androidx.material.navigation)
         api(libs.androidx.navigation.compose)
+        api(libs.compose.runtime)
+        api(libs.compose.runtime.saveable)
+        api(libs.koin.core)
         api(libs.kotlin.stdlib)
         api(libs.kotlinx.coroutines.core)
-        api(libs.koin.core)
       }
     }
   }
