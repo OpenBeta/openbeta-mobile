@@ -32,6 +32,13 @@ internal fun Project.configureDetekt() {
     allRules = true
     parallel = true
   }
+
+  // Ensure Detekt runs after KSP when both are present. This prevents task ordering issues with parallel execution.
+  pluginManager.withPlugin("com.google.devtools.ksp") {
+    tasks.withType<Detekt>().configureEach {
+      mustRunAfter(tasks.matching { it.name.startsWith("ksp") })
+    }
+  }
 }
 
 private fun Project.detekt(action: Detekt.() -> Unit) = tasks.withType<Detekt>().configureEach(action)
