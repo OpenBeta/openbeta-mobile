@@ -15,6 +15,7 @@ import io.openbeta.features.climbfilter.ClimbFilterUiAction.MinBoulderGradeSelec
 import io.openbeta.features.climbfilter.ClimbFilterUiAction.MinRopeGradeSelect
 import io.openbeta.features.climbfilter.ClimbFilterUiAction.PitchSelect
 import io.openbeta.features.climbfilter.ClimbFilterUiAction.TypeSelect
+import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.result.onFailure
@@ -44,16 +45,19 @@ internal class ClimbFilterViewModel(
 
   val viewState = _viewState.asStateFlow()
 
-  fun onUiAction(action: ClimbFilterUiAction) = when (action) {
-    ApplyClick -> onApplyClick()
-    is TypeSelect -> onTypeSelect(action.index)
-    is PitchSelect -> onPitchSelect(action.index)
-    is MinRopeGradeSelect -> onMinRopeGradeSelect(action.minRopeGrade)
-    is MaxRopeGradeSelect -> onMaxRopeGradeSelect(action.maxRopeGrade)
-    is MinBoulderGradeSelect -> onMinBoulderGradeSelect(action.minBoulderGrade)
-    is MaxBoulderGradeSelect -> onMaxBoulderGradeSelect(action.maxBoulderGrade)
-    ClearClick -> onClearClick()
-    CancelClick -> onCancelClick()
+  fun onUiAction(action: ClimbFilterUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      ApplyClick -> onApplyClick()
+      is TypeSelect -> onTypeSelect(action.index)
+      is PitchSelect -> onPitchSelect(action.index)
+      is MinRopeGradeSelect -> onMinRopeGradeSelect(action.minRopeGrade)
+      is MaxRopeGradeSelect -> onMaxRopeGradeSelect(action.maxRopeGrade)
+      is MinBoulderGradeSelect -> onMinBoulderGradeSelect(action.minBoulderGrade)
+      is MaxBoulderGradeSelect -> onMaxBoulderGradeSelect(action.maxBoulderGrade)
+      ClearClick -> onClearClick()
+      CancelClick -> onCancelClick()
+    }
   }
 
   private fun onApplyClick() {

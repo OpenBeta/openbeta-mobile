@@ -49,6 +49,7 @@ import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
@@ -188,26 +189,29 @@ internal class AreaViewModel(
   }
 
   @Suppress("detekt:CyclomaticComplexMethod")
-  fun onUiAction(action: AreaUiAction) = when (action) {
-    is AddImageClick -> onAddImageClick()
-    is AreaClick -> onAreaClick(action.id)
-    BackClick -> onBackClick()
-    BookmarkClick -> onBookmarkClick()
-    is ClimbClick -> onClimbClick(action.id)
-    DownloadClick -> onDownloadClick()
-    EditDescriptionClick -> onEditDescriptionClick()
-    EditLocationClick -> onEditLocationClick()
-    FilterClimbsClick -> onFilterClimbsClick()
-    HomeClick -> onHomeClick()
-    is ImageClick -> onImageClick(action.index)
-    is ImageTagClick -> onImageTagClick(action.tag)
-    LocationClick -> onLocationClick()
-    is OrganizationClick -> onOrganizationClick(action.organization)
-    is PathSectionClick -> onPathSectionClick(action.pathSection)
-    RetryClick -> onRetryClick()
-    ShareClick -> onShareClick()
-    ShowAllImagesClick -> onShowAllImagesClick()
-    ViewOnMapClick -> onViewOnMapClick()
+  fun onUiAction(action: AreaUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      is AddImageClick -> onAddImageClick()
+      is AreaClick -> onAreaClick(action.id)
+      BackClick -> onBackClick()
+      BookmarkClick -> onBookmarkClick()
+      is ClimbClick -> onClimbClick(action.id)
+      DownloadClick -> onDownloadClick()
+      EditDescriptionClick -> onEditDescriptionClick()
+      EditLocationClick -> onEditLocationClick()
+      FilterClimbsClick -> onFilterClimbsClick()
+      HomeClick -> onHomeClick()
+      is ImageClick -> onImageClick(action.index)
+      is ImageTagClick -> onImageTagClick(action.tag)
+      LocationClick -> onLocationClick()
+      is OrganizationClick -> onOrganizationClick(action.organization)
+      is PathSectionClick -> onPathSectionClick(action.pathSection)
+      RetryClick -> onRetryClick()
+      ShareClick -> onShareClick()
+      ShowAllImagesClick -> onShowAllImagesClick()
+      ViewOnMapClick -> onViewOnMapClick()
+    }
   }
 
   private fun onBackClick() {

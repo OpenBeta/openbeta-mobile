@@ -2,6 +2,7 @@ package io.openbeta.features.tick
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.openbeta.util.common.log.log
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.BoulderingAttemptTypes
 import io.openbeta.data.tick.RopedAttemptTypes
@@ -54,15 +55,18 @@ internal class TickViewModel(
   )
   val viewState = _viewState.asStateFlow()
 
-  fun onUiAction(action: TickUiAction) = when (action) {
-    is StyleChange -> onStyleChange(action.style)
-    is AttemptTypeChange -> onAttemptTypeChange(action.type)
-    is NotesChange -> onNotesChange(action.notes)
-    DateClick -> onDateClick()
-    is DateSelected -> onDateSelected(action.date)
-    DatePickerDismiss -> onDatePickerDismiss()
-    CloseClick -> onCloseClick()
-    SaveClick -> onSaveClick()
+  fun onUiAction(action: TickUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      is StyleChange -> onStyleChange(action.style)
+      is AttemptTypeChange -> onAttemptTypeChange(action.type)
+      is NotesChange -> onNotesChange(action.notes)
+      DateClick -> onDateClick()
+      is DateSelected -> onDateSelected(action.date)
+      DatePickerDismiss -> onDatePickerDismiss()
+      CloseClick -> onCloseClick()
+      SaveClick -> onSaveClick()
+    }
   }
 
   private fun onStyleChange(style: TickStyle) = _viewState.update {

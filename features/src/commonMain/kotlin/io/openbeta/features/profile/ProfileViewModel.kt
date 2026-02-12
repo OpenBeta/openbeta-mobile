@@ -20,6 +20,7 @@ import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.features.profile.ProfileUiAction.ViewLogbookClick
+import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.share.ShareLauncher
@@ -79,15 +80,18 @@ internal class ProfileViewModel(
     if (error is Error.Network) ProfileViewState.NetworkError else ProfileViewState.UnknownError
   }
 
-  fun onUiAction(action: ProfileUiAction) = when (action) {
-    BackClick -> onBackClick()
-    ShareClick -> onShareClick()
-    is ImageClick -> onImageClick(action.index)
-    is ImageTagClick -> onImageTagClick(action.tag)
-    ShowAllImagesClick -> onShowAllImagesClick()
-    ViewLogbookClick -> onViewLogbookClick()
-    SignOutClick -> onSignOutClick()
-    RetryClick -> onRetryClick()
+  fun onUiAction(action: ProfileUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      BackClick -> onBackClick()
+      ShareClick -> onShareClick()
+      is ImageClick -> onImageClick(action.index)
+      is ImageTagClick -> onImageTagClick(action.tag)
+      ShowAllImagesClick -> onShowAllImagesClick()
+      ViewLogbookClick -> onViewLogbookClick()
+      SignOutClick -> onSignOutClick()
+      RetryClick -> onRetryClick()
+    }
   }
 
   private fun onBackClick() = viewModelScope.launch {

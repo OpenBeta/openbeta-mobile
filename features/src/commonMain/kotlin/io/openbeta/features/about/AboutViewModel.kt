@@ -7,6 +7,7 @@ import io.openbeta.features.about.AboutUiAction.DiscordClick
 import io.openbeta.features.about.AboutUiAction.DonateClick
 import io.openbeta.features.about.AboutUiAction.GithubClick
 import io.openbeta.features.about.AboutUiAction.InstagramClick
+import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import io.openbeta.ui.common.web.WebLauncher
 import kotlinx.coroutines.launch
@@ -22,12 +23,15 @@ internal class AboutViewModel(
   private val navigator: Navigator,
 ) : ViewModel() {
 
-  fun onUiAction(action: AboutUiAction) = when (action) {
-    BackClick -> onBackClick()
-    InstagramClick -> onInstagramClick()
-    DiscordClick -> onDiscordClick()
-    GithubClick -> onGithubClick()
-    DonateClick -> onDonateClick()
+  fun onUiAction(action: AboutUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      BackClick -> onBackClick()
+      InstagramClick -> onInstagramClick()
+      DiscordClick -> onDiscordClick()
+      GithubClick -> onGithubClick()
+      DonateClick -> onDonateClick()
+    }
   }
 
   private fun onBackClick() {

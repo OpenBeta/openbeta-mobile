@@ -12,6 +12,7 @@ import io.openbeta.features.logbook.LogbookUiAction.EditTickClick
 import io.openbeta.features.logbook.LogbookUiAction.RetryClick
 import io.openbeta.features.logbook.LogbookUiAction.TickClick
 import io.openbeta.features.tick.TickDialog
+import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarAction
 import io.openbeta.notification.snackbar.SnackbarManager
@@ -54,12 +55,15 @@ internal class LogbookViewModel(
     observeTicks()
   }
 
-  fun onUiAction(action: LogbookUiAction) = when (action) {
-    BackClick -> onBackClick()
-    is TickClick -> onTickClick(action.tick)
-    is EditTickClick -> onEditTickClick(action.tick)
-    is DeleteTick -> onDeleteTick(action.tick)
-    RetryClick -> onRetryClick()
+  fun onUiAction(action: LogbookUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      BackClick -> onBackClick()
+      is TickClick -> onTickClick(action.tick)
+      is EditTickClick -> onEditTickClick(action.tick)
+      is DeleteTick -> onDeleteTick(action.tick)
+      RetryClick -> onRetryClick()
+    }
   }
 
   private fun observeTicks() {

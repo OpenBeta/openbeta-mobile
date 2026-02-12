@@ -7,6 +7,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.openbeta.util.common.log.log
 import io.openbeta.data.location.Location
 import io.openbeta.data.map.CragMapAreaParser
 import io.openbeta.data.map.MapSettingsRepository
@@ -169,35 +170,41 @@ internal class HomeViewModel(
   }
 
   @Suppress("detekt:CyclomaticComplexMethod")
-  fun onHomeUiAction(action: HomeUiAction) = when (action) {
-    AreaFilterClick -> onAreaFilterClick()
-    is AreaSearchResultClick -> onAreaSearchResultClick(action.id)
-    BackClick -> onBackClick()
-    is BottomSheetAreaClick -> onBottomSheetAreaClick(action.id)
-    ClearClick -> onClearClick()
-    ClimbFilterClick -> onClimbFilterClick()
-    is ClimbSearchResultClick -> onClimbSearchResultClick(action.id)
-    CompassClick -> onCompassClick()
-    is CragMapAreaClick -> onCragMapAreaClick(action.json)
-    MenuClick -> onMenuClick()
-    RetryClick -> onRetryClick()
-    SatelliteButtonClick -> onSatelliteButtonClick()
-    is Search -> onSearch(action.query)
-    is SearchExpandedChange -> onSearchExpandedChange(action.expanded)
-    is SearchHistoryEntryClick -> onSearchHistoryEntryClick(action.entry)
-    UserLocationClick -> onUserLocationClick()
+  fun onHomeUiAction(action: HomeUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      AreaFilterClick -> onAreaFilterClick()
+      is AreaSearchResultClick -> onAreaSearchResultClick(action.id)
+      BackClick -> onBackClick()
+      is BottomSheetAreaClick -> onBottomSheetAreaClick(action.id)
+      ClearClick -> onClearClick()
+      ClimbFilterClick -> onClimbFilterClick()
+      is ClimbSearchResultClick -> onClimbSearchResultClick(action.id)
+      CompassClick -> onCompassClick()
+      is CragMapAreaClick -> onCragMapAreaClick(action.json)
+      MenuClick -> onMenuClick()
+      RetryClick -> onRetryClick()
+      SatelliteButtonClick -> onSatelliteButtonClick()
+      is Search -> onSearch(action.query)
+      is SearchExpandedChange -> onSearchExpandedChange(action.expanded)
+      is SearchHistoryEntryClick -> onSearchHistoryEntryClick(action.entry)
+      UserLocationClick -> onUserLocationClick()
+    }
   }
 
-  fun onNavDrawerUiAction(action: NavDrawerUiAction) = when (action) {
-    NavDrawerUiAction.AboutClick -> onAboutClicked()
-    NavDrawerUiAction.BookmarksClick -> onBookmarksClick()
-    NavDrawerUiAction.FeedbackClick -> onFeedbackClick()
-    NavDrawerUiAction.ForumsClick -> onForumsClick()
-    NavDrawerUiAction.LogBookClick -> onLogBookClick()
-    NavDrawerUiAction.ProfileClick -> onProfileClick()
-    NavDrawerUiAction.RateAppClick -> onRateAppClick()
-    NavDrawerUiAction.SettingsClick -> onSettingsClicked()
-    NavDrawerUiAction.SignInClick -> onSignInClicked()
+  fun onNavDrawerUiAction(action: NavDrawerUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      NavDrawerUiAction.AboutClick -> onAboutClicked()
+      NavDrawerUiAction.BookmarksClick -> onBookmarksClick()
+      NavDrawerUiAction.FeedbackClick -> onFeedbackClick()
+      NavDrawerUiAction.ForumsClick -> onForumsClick()
+      NavDrawerUiAction.LogBookClick -> onLogBookClick()
+      NavDrawerUiAction.ProfileClick -> onProfileClick()
+      NavDrawerUiAction.RateAppClick -> onRateAppClick()
+      NavDrawerUiAction.SettingsClick -> onSettingsClicked()
+      NavDrawerUiAction.SignInClick -> onSignInClicked()
+    }
   }
 
   private fun observeTheme() {

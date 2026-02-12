@@ -8,6 +8,7 @@ import io.openbeta.features.area.edit.EditAreaContentType.Description
 import io.openbeta.features.area.edit.EditAreaContentType.Location
 import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
+import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.result.onFailure
@@ -32,9 +33,12 @@ internal class EditAreaContentViewModel(
   private val _viewState = MutableStateFlow(EditAreaContentViewState())
   val viewState = _viewState.asStateFlow()
 
-  fun onUiAction(action: EditAreaContentUiAction) = when (action) {
-    CloseClick -> onCloseClick()
-    SaveClick -> onSaveClick()
+  fun onUiAction(action: EditAreaContentUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      CloseClick -> onCloseClick()
+      SaveClick -> onSaveClick()
+    }
   }
 
   private fun onCloseClick() {

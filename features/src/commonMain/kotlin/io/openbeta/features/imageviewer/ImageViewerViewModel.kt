@@ -17,6 +17,7 @@ import io.openbeta.features.imageviewer.ImageViewerUiAction.ScreenClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.TagClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.UsernameClick
 import io.openbeta.features.profile.ProfileScreen
+import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,11 +58,14 @@ internal class ImageViewerViewModel(
   ) { pagingSource }
     .flow.cachedIn(viewModelScope)
 
-  fun onUiAction(action: ImageViewerUiAction) = when (action) {
-    BackClick -> onBackClick()
-    ScreenClick -> onScreenClick()
-    is TagClick -> onTagClick(action.tag)
-    is UsernameClick -> onUsernameClick(action.userId)
+  fun onUiAction(action: ImageViewerUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      BackClick -> onBackClick()
+      ScreenClick -> onScreenClick()
+      is TagClick -> onTagClick(action.tag)
+      is UsernameClick -> onUsernameClick(action.userId)
+    }
   }
 
   private fun onBackClick() {

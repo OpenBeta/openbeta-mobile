@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import io.openbeta.util.common.log.log
 
 internal class BookmarksViewModel(
   private val bookmarksRepository: BookmarkRepository,
@@ -63,13 +64,16 @@ internal class BookmarksViewModel(
 
   private fun onFetchBookmarksFailure() = _viewState.update { Error }
 
-  fun onUiAction(action: BookmarksUiAction) = when (action) {
-    BackClick -> onBackClick()
-    is AreaBookmarkClick -> onAreaBookmarkClick(action.bookmark)
-    is ClimbBookmarkClick -> onClimbBookmarkClick(action.bookmark)
-    is DeleteAreaBookmark -> onDeleteAreaBookmark(action.id)
-    is DeleteClimbBookmark -> onDeleteClimbBookmark(action.id)
-    RetryClick -> onRetryClick()
+  fun onUiAction(action: BookmarksUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      BackClick -> onBackClick()
+      is AreaBookmarkClick -> onAreaBookmarkClick(action.bookmark)
+      is ClimbBookmarkClick -> onClimbBookmarkClick(action.bookmark)
+      is DeleteAreaBookmark -> onDeleteAreaBookmark(action.id)
+      is DeleteClimbBookmark -> onDeleteClimbBookmark(action.id)
+      RetryClick -> onRetryClick()
+    }
   }
 
   private fun onBackClick() {

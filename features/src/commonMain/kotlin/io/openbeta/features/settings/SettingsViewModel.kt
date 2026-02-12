@@ -2,6 +2,7 @@ package io.openbeta.features.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.openbeta.util.common.log.log
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.settings.SettingsUiAction.BackClick
@@ -27,10 +28,13 @@ internal class SettingsViewModel(
   )
   val viewState = _viewState.asStateFlow()
 
-  fun onUiAction(action: SettingsUiAction) = when (action) {
-    BackClick -> onBackClicked()
-    is ThemeSelected -> onThemeSelected(action.theme)
-    is DynamicColorSchemeCheckChange -> onDynamicColorSchemeCheckChange(action.enabled)
+  fun onUiAction(action: SettingsUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      BackClick -> onBackClicked()
+      is ThemeSelected -> onThemeSelected(action.theme)
+      is DynamicColorSchemeCheckChange -> onDynamicColorSchemeCheckChange(action.enabled)
+    }
   }
 
   private fun onBackClicked() {

@@ -41,6 +41,7 @@ import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.util.common.date.toLong
 import io.openbeta.util.common.date.today
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
@@ -156,21 +157,24 @@ internal class ClimbViewModel(
   }
 
   @Suppress("detekt:CyclomaticComplexMethod")
-  fun onUiAction(action: ClimbUiAction) = when (action) {
-    AddImageClick -> onAddImageClick()
-    BackClick -> onBackClick()
-    BookmarkClick -> onBookmarkClick()
-    EditDescriptionClick -> onEditDescriptionClick()
-    EditLocationClick -> onEditLocationClick()
-    EditProtectionClick -> onEditProtectionClick()
-    is ImageClick -> onImageClick(action.index)
-    LocationClick -> onLocationClick()
-    is PathSectionClick -> onPathSectionClick(action.pathSection)
-    RetryClick -> onRetryClick()
-    ShareClick -> onShareClick()
-    ShowAllImagesClick -> onShowAllImagesClick()
-    TickClick -> onTickClick()
-    ViewTicksClick -> onViewTicksClick()
+  fun onUiAction(action: ClimbUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      AddImageClick -> onAddImageClick()
+      BackClick -> onBackClick()
+      BookmarkClick -> onBookmarkClick()
+      EditDescriptionClick -> onEditDescriptionClick()
+      EditLocationClick -> onEditLocationClick()
+      EditProtectionClick -> onEditProtectionClick()
+      is ImageClick -> onImageClick(action.index)
+      LocationClick -> onLocationClick()
+      is PathSectionClick -> onPathSectionClick(action.pathSection)
+      RetryClick -> onRetryClick()
+      ShareClick -> onShareClick()
+      ShowAllImagesClick -> onShowAllImagesClick()
+      TickClick -> onTickClick()
+      ViewTicksClick -> onViewTicksClick()
+    }
   }
 
   private fun onBackClick() {

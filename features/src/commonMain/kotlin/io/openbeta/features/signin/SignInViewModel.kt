@@ -4,6 +4,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.openbeta.util.common.log.log
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.features.signin.SignInUiAction.BackClick
 import io.openbeta.features.signin.SignInUiAction.CreateAccountClick
@@ -47,11 +48,14 @@ internal class SignInViewModel(
     observeEmailAndPassword()
   }
 
-  fun onUiAction(action: SignInUiAction) = when (action) {
-    BackClick -> onBackClick()
-    PasswordVisibilityClick -> onPasswordVisibilityClick()
-    SignInClick -> onSignInClick()
-    CreateAccountClick -> onCreateAccountClick()
+  fun onUiAction(action: SignInUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      BackClick -> onBackClick()
+      PasswordVisibilityClick -> onPasswordVisibilityClick()
+      SignInClick -> onSignInClick()
+      CreateAccountClick -> onCreateAccountClick()
+    }
   }
 
   private fun observeEmailAndPassword() = combine(
