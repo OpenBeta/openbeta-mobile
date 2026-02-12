@@ -41,8 +41,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +55,24 @@ import app.cash.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Type
 import io.openbeta.data.media.Image
+import io.openbeta.features.area.AreaUiAction.AddImageClick
+import io.openbeta.features.area.AreaUiAction.AreaClick
+import io.openbeta.features.area.AreaUiAction.BackClick
+import io.openbeta.features.area.AreaUiAction.BookmarkClick
+import io.openbeta.features.area.AreaUiAction.ClimbClick
+import io.openbeta.features.area.AreaUiAction.EditDescriptionClick
+import io.openbeta.features.area.AreaUiAction.EditLocationClick
+import io.openbeta.features.area.AreaUiAction.FilterClimbsClick
+import io.openbeta.features.area.AreaUiAction.HomeClick
+import io.openbeta.features.area.AreaUiAction.ImageClick
+import io.openbeta.features.area.AreaUiAction.ImageTagClick
+import io.openbeta.features.area.AreaUiAction.LocationClick
+import io.openbeta.features.area.AreaUiAction.OrganizationClick
+import io.openbeta.features.area.AreaUiAction.PathSectionClick
+import io.openbeta.features.area.AreaUiAction.RetryClick
+import io.openbeta.features.area.AreaUiAction.ShareClick
+import io.openbeta.features.area.AreaUiAction.ShowAllImagesClick
+import io.openbeta.features.area.AreaUiAction.ViewOnMapClick
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.common.MarkdownView
@@ -117,8 +133,6 @@ import org.koin.core.parameter.parametersOf
 
 private const val MIN_GALLERY_IMAGE = 6
 
-private val LocalActionHandler = compositionLocalOf<AreaScreenActionHandler> { object : AreaScreenActionHandler {} }
-
 @Serializable
 data class AreaScreen(
   private val id: String,
@@ -141,22 +155,25 @@ data class AreaScreen(
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val images = viewModel.images.collectAsLazyPagingItems()
 
-    CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      AreaScreenScaffold(
-        scrollable = viewState is AreaViewState.Content,
-        path = viewState.path,
-        name = viewState.name,
-      ) {
-        when (val currentViewState = viewState) {
-          is AreaViewState.Content -> Content(
-            viewState = currentViewState,
-            images = images,
-          )
+    val onUiAction = viewModel::onUiAction
+    AreaScreenScaffold(
+      scrollable = viewState is AreaViewState.Content,
+      path = viewState.path,
+      name = viewState.name,
+      onBackClick = { onUiAction(BackClick) },
+      onHomeClick = { onUiAction(HomeClick) },
+      onPathSectionClick = { onUiAction(PathSectionClick(it)) },
+    ) {
+      when (val currentViewState = viewState) {
+        is AreaViewState.Content -> Content(
+          viewState = currentViewState,
+          images = images,
+          onUiAction = onUiAction,
+        )
 
-          is AreaViewState.Loading -> Loading(modifier = Modifier.fillMaxSize())
-          is AreaViewState.NetworkError -> NetworkError()
-          is AreaViewState.UnknownError -> UnknownError()
-        }
+        is AreaViewState.Loading -> Loading(modifier = Modifier.fillMaxSize())
+        is AreaViewState.NetworkError -> NetworkError(onUiAction = onUiAction)
+        is AreaViewState.UnknownError -> UnknownError(onUiAction = onUiAction)
       }
     }
   }
@@ -168,6 +185,9 @@ internal fun AreaScreenScaffold(
   scrollable: Boolean,
   path: ImmutableList<String>,
   name: String,
+  onBackClick: () -> Unit,
+  onHomeClick: () -> Unit,
+  onPathSectionClick: (String) -> Unit,
   content: @Composable () -> Unit,
 ) {
   val contentScrollState = rememberScrollState()
@@ -186,7 +206,11 @@ internal fun AreaScreenScaffold(
       .fillMaxSize()
       .nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
-      TopAppBar(scrollBehavior = scrollBehavior)
+      TopAppBar(
+        scrollBehavior = scrollBehavior,
+        onBackClick = onBackClick,
+        onHomeClick = onHomeClick,
+      )
     },
   ) { padding ->
     Column(modifier = if (scrollable) Modifier.verticalScroll(contentScrollState) else Modifier) {
@@ -199,6 +223,7 @@ internal fun AreaScreenScaffold(
             end = 16.dp,
           ),
         path = path,
+        onPathSectionClick = onPathSectionClick,
       )
 
       Text(
@@ -227,13 +252,13 @@ internal fun Content(
   modifier: Modifier = Modifier,
   viewState: AreaViewState.Content,
   images: LazyPagingItems<Image>,
+  onUiAction: (AreaUiAction) -> Unit,
 ) = Column(
   modifier = modifier
     .padding(top = 16.dp)
     .fillMaxWidth()
     .navigationBarsPadding(),
 ) {
-  val actionHandler = LocalActionHandler.current
   val area = viewState.area
   ImageCarousel(
     modifier = Modifier
@@ -246,9 +271,9 @@ internal fun Content(
     images = images,
     shouldDisplayTags = true,
     canAddImage = viewState.canAddImage,
-    onImageClick = { actionHandler.onImageClick(it) },
-    onTagClick = { actionHandler.onImageTagClick(it) },
-    onAddImageClick = { actionHandler.onAddImageClick() },
+    onImageClick = { onUiAction(ImageClick(it)) },
+    onTagClick = { onUiAction(ImageTagClick(it)) },
+    onAddImageClick = { onUiAction(AddImageClick) },
   )
 
   Row(
@@ -268,14 +293,14 @@ internal fun Content(
       location = area.location,
       createdAt = area.metadata.createdAt.monthYearFormat(),
       updatedAt = area.metadata.updatedAt.monthYearFormat(),
-      onLocationClick = { actionHandler.onLocationClick() },
+      onLocationClick = { onUiAction(LocationClick) },
       firstAscent = null,
     )
 
     if (images.itemCount < MIN_GALLERY_IMAGE) return@Row
 
     TextButton(
-      onClick = { actionHandler.onShowAllImagesClick() },
+      onClick = { onUiAction(ShowAllImagesClick) },
     ) {
       Text(
         text = stringResource(Res.string.area_screen_show_all_images_button_label),
@@ -286,6 +311,7 @@ internal fun Content(
   ButtonRow(
     modifier = Modifier.wrapContentSize(),
     isBookmarked = viewState.isBookmarked,
+    onUiAction = onUiAction,
   )
 
   if (area.climbCount.roped >= 10) {
@@ -344,6 +370,7 @@ internal fun Content(
       ),
     text = area.description,
     canEdit = viewState.canEdit,
+    onUiAction = onUiAction,
   )
 
   Location(
@@ -356,6 +383,7 @@ internal fun Content(
       ),
     text = area.areaLocation,
     canEdit = viewState.canEdit,
+    onUiAction = onUiAction,
   )
 
   if (area.organizations.isNotEmpty()) {
@@ -364,6 +392,7 @@ internal fun Content(
         .fillMaxWidth()
         .padding(top = 8.dp),
       organizations = area.organizations,
+      onUiAction = onUiAction,
     )
   }
 
@@ -373,23 +402,26 @@ internal fun Content(
       .padding(top = 16.dp),
     area = area,
     filteredClimbIds = viewState.filteredClimbIds,
+    onUiAction = onUiAction,
   )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar(scrollBehavior: TopAppBarScrollBehavior) = TopAppBar(
+private fun TopAppBar(
+  scrollBehavior: TopAppBarScrollBehavior,
+  onBackClick: () -> Unit,
+  onHomeClick: () -> Unit,
+) = TopAppBar(
   title = { },
   navigationIcon = {
-    val actionHandler = LocalActionHandler.current
     NavigationButton(
-      onClick = { actionHandler.onBackClick() },
+      onClick = { onBackClick() },
     )
   },
   actions = {
-    val actionHandler = LocalActionHandler.current
     IconButton(
-      onClick = { actionHandler.onHomeClick() },
+      onClick = { onHomeClick() },
     ) {
       Icon(
         imageVector = Icons.Filled.Home,
@@ -414,16 +446,16 @@ private fun NavigationButton(onClick: () -> Unit) = IconButton(
 private fun Path(
   modifier: Modifier = Modifier,
   path: ImmutableList<String>,
+  onPathSectionClick: (String) -> Unit,
 ) {
   // The path should never be empty except when clicking an image tag. Tags don't yet have a path.
   if (path.isEmpty()) return
 
-  val actionHandler = LocalActionHandler.current
   val pathString = buildAnnotatedString {
     path.dropLast(1).forEach {
       clickable(
         tag = it,
-        onClick = { actionHandler.onPathSectionClick(it) },
+        onClick = { onPathSectionClick(it) },
       ) { append(it) }
       append(" / ")
     }
@@ -441,11 +473,10 @@ private fun Description(
   modifier: Modifier = Modifier,
   text: String,
   canEdit: Boolean,
+  onUiAction: (AreaUiAction) -> Unit,
 ) = Column(
   modifier = modifier,
 ) {
-  val actionHandler = LocalActionHandler.current
-
   Row(
     modifier = Modifier.fillMaxWidth()
       .wrapContentHeight(),
@@ -456,7 +487,7 @@ private fun Description(
 
     if (canEdit) {
       IconButton(
-        onClick = { actionHandler.onEditDescriptionClick() },
+        onClick = { onUiAction(EditDescriptionClick) },
       ) {
         Icon(
           imageVector = Icons.Default.Edit,
@@ -495,11 +526,10 @@ private fun Location(
   modifier: Modifier = Modifier,
   text: String,
   canEdit: Boolean,
+  onUiAction: (AreaUiAction) -> Unit,
 ) = Column(
   modifier = modifier,
 ) {
-  val actionHandler = LocalActionHandler.current
-
   Row(
     modifier = Modifier.fillMaxWidth()
       .wrapContentHeight(),
@@ -510,7 +540,7 @@ private fun Location(
 
     if (canEdit) {
       IconButton(
-        onClick = { actionHandler.onEditLocationClick() },
+        onClick = { onUiAction(EditLocationClick) },
       ) {
         Icon(
           imageVector = Icons.Default.Edit,
@@ -548,6 +578,7 @@ private fun LocationPlaceholder(canEdit: Boolean) = Text(
 private fun Organizations(
   modifier: Modifier = Modifier,
   organizations: ImmutableList<Area.Organization>,
+  onUiAction: (AreaUiAction) -> Unit,
 ) = Column(modifier = modifier) {
   OrganizationsHeader(
     modifier = Modifier.padding(
@@ -568,7 +599,7 @@ private fun Organizations(
       items = organizations,
       key = { it.id },
     ) {
-      OrganizationCard(organization = it)
+      OrganizationCard(organization = it, onUiAction = onUiAction)
     }
   }
 }
@@ -577,8 +608,8 @@ private fun Organizations(
 private fun ButtonRow(
   modifier: Modifier = Modifier,
   isBookmarked: Boolean,
+  onUiAction: (AreaUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   LazyRow(
     modifier = modifier.padding(
       top = 8.dp,
@@ -590,18 +621,18 @@ private fun ButtonRow(
   ) {
     item {
       ViewOnMapButton(
-        onClick = { actionHandler.onViewOnMapClick() },
+        onClick = { onUiAction(ViewOnMapClick) },
       )
     }
     item {
       BookmarkButton(
         isBookmarked = isBookmarked,
-        onClick = { actionHandler.onBookmarkClick() },
+        onClick = { onUiAction(BookmarkClick) },
       )
     }
     item {
       ShareButton(
-        onClick = { actionHandler.onShareClick() },
+        onClick = { onUiAction(ShareClick) },
       )
     }
   }
@@ -690,13 +721,13 @@ private fun OrganizationsHeader(modifier: Modifier = Modifier) = Text(
 private fun OrganizationCard(
   modifier: Modifier = Modifier,
   organization: Area.Organization,
+  onUiAction: (AreaUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   ElevatedCard(
     modifier = modifier.widthIn(
       max = 200.dp,
     ),
-    onClick = { actionHandler.onOrganizationClick(organization) },
+    onClick = { onUiAction(OrganizationClick(organization)) },
   ) {
     ListItem(
       colors = ListItemDefaults.colors(
@@ -727,16 +758,19 @@ private fun ListContent(
   modifier: Modifier = Modifier,
   area: Area,
   filteredClimbIds: ImmutableList<String>,
+  onUiAction: (AreaUiAction) -> Unit,
 ) = if (area.children.isEmpty() && area.climbs.isNotEmpty()) {
   ClimbList(
     modifier = modifier,
     area = area,
     filteredClimbIds = filteredClimbIds,
+    onUiAction = onUiAction,
   )
 } else if (area.climbs.isEmpty() && area.children.isNotEmpty()) {
   AreaList(
     modifier = modifier,
     area = area,
+    onUiAction = onUiAction,
   )
 } else {
   EmptyAreaPlaceholder(
@@ -748,6 +782,7 @@ private fun ListContent(
 private fun AreaList(
   modifier: Modifier = Modifier,
   area: Area,
+  onUiAction: (AreaUiAction) -> Unit,
 ) = Column(
   modifier = modifier,
 ) {
@@ -765,7 +800,7 @@ private fun AreaList(
   )
   HorizontalDivider()
   area.children.forEachIndexed { index, child ->
-    AreaListItem(areaChild = child)
+    AreaListItem(areaChild = child, onUiAction = onUiAction)
     if (index < area.children.size - 1) {
       HorizontalDivider(
         modifier = Modifier.padding(
@@ -777,10 +812,12 @@ private fun AreaList(
 }
 
 @Composable
-private fun AreaListItem(areaChild: Area.Child) {
-  val actionHandler = LocalActionHandler.current
+private fun AreaListItem(
+  areaChild: Area.Child,
+  onUiAction: (AreaUiAction) -> Unit,
+) {
   ListItem(
-    modifier = Modifier.clickable { actionHandler.onAreaClick(areaChild.id) },
+    modifier = Modifier.clickable { onUiAction(AreaClick(areaChild.id)) },
     headlineContent = { Text(areaChild.name) },
     supportingContent = { AreaListItemSubtitle(areaChild) },
   )
@@ -814,16 +851,18 @@ private fun ClimbList(
   modifier: Modifier = Modifier,
   area: Area,
   filteredClimbIds: ImmutableList<String>,
+  onUiAction: (AreaUiAction) -> Unit,
 ) = Column(
   modifier = modifier,
 ) {
-  ClimbListHeader(area = area)
+  ClimbListHeader(area = area, onUiAction = onUiAction)
   HorizontalDivider()
   area.climbs.forEachIndexed { index, climb ->
     val isFilteredOut = !filteredClimbIds.contains(climb.id)
     ClimbListItem(
       climb = climb,
       isFilteredOut = isFilteredOut,
+      onUiAction = onUiAction,
     )
     if (index < area.climbs.size - 1) {
       HorizontalDivider(
@@ -839,11 +878,11 @@ private fun ClimbList(
 private fun ClimbListHeader(
   modifier: Modifier = Modifier,
   area: Area,
+  onUiAction: (AreaUiAction) -> Unit,
 ) = Row(
   modifier = modifier.fillMaxWidth(),
   horizontalArrangement = Arrangement.SpaceBetween,
 ) {
-  val actionHandler = LocalActionHandler.current
   Text(
     modifier = Modifier.padding(
       vertical = 8.dp,
@@ -857,7 +896,7 @@ private fun ClimbListHeader(
     style = MaterialTheme.typography.titleLarge,
   )
   IconButton(
-    onClick = { actionHandler.onFilterClimbsClick() },
+    onClick = { onUiAction(FilterClimbsClick) },
   ) {
     Icon(
       imageVector = Icons.Filled.Tune,
@@ -870,15 +909,15 @@ private fun ClimbListHeader(
 private fun ClimbListItem(
   climb: Area.Climb,
   isFilteredOut: Boolean,
+  onUiAction: (AreaUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   val textColor = if (isFilteredOut) {
     MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
   } else {
     MaterialTheme.colorScheme.onBackground
   }
   ListItem(
-    modifier = Modifier.clickable { actionHandler.onClimbClick(climb.id) },
+    modifier = Modifier.clickable { onUiAction(ClimbClick(climb.id)) },
     headlineContent = {
       Text(
         text = climb.name,
@@ -959,25 +998,29 @@ internal fun EmptyAreaPlaceholder(modifier: Modifier = Modifier) = Column(
 }
 
 @Composable
-internal fun NetworkError(modifier: Modifier = Modifier) {
-  val actionHandler = LocalActionHandler.current
+internal fun NetworkError(
+  modifier: Modifier = Modifier,
+  onUiAction: (AreaUiAction) -> Unit,
+) {
   ErrorPlaceholder(
     modifier = modifier.fillMaxSize(),
     image = Icons.Rounded.WifiOff,
     message = stringResource(Res.string.common_network_error_message),
     showRetry = true,
-    onRetryClick = { actionHandler.onRetryClick() },
+    onRetryClick = { onUiAction(RetryClick) },
   )
 }
 
 @Composable
-internal fun UnknownError(modifier: Modifier = Modifier) {
-  val actionHandler = LocalActionHandler.current
+internal fun UnknownError(
+  modifier: Modifier = Modifier,
+  onUiAction: (AreaUiAction) -> Unit,
+) {
   ErrorPlaceholder(
     modifier = modifier.fillMaxSize(),
     image = Icons.Rounded.Warning,
     message = stringResource(Res.string.common_generic_error_message),
     showRetry = true,
-    onRetryClick = { actionHandler.onRetryClick() },
+    onRetryClick = { onUiAction(RetryClick) },
   )
 }

@@ -15,6 +15,25 @@ import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.user.UserRepository
+import io.openbeta.features.area.AreaUiAction.AddImageClick
+import io.openbeta.features.area.AreaUiAction.AreaClick
+import io.openbeta.features.area.AreaUiAction.BackClick
+import io.openbeta.features.area.AreaUiAction.BookmarkClick
+import io.openbeta.features.area.AreaUiAction.ClimbClick
+import io.openbeta.features.area.AreaUiAction.DownloadClick
+import io.openbeta.features.area.AreaUiAction.EditDescriptionClick
+import io.openbeta.features.area.AreaUiAction.EditLocationClick
+import io.openbeta.features.area.AreaUiAction.FilterClimbsClick
+import io.openbeta.features.area.AreaUiAction.HomeClick
+import io.openbeta.features.area.AreaUiAction.ImageClick
+import io.openbeta.features.area.AreaUiAction.ImageTagClick
+import io.openbeta.features.area.AreaUiAction.LocationClick
+import io.openbeta.features.area.AreaUiAction.OrganizationClick
+import io.openbeta.features.area.AreaUiAction.PathSectionClick
+import io.openbeta.features.area.AreaUiAction.RetryClick
+import io.openbeta.features.area.AreaUiAction.ShareClick
+import io.openbeta.features.area.AreaUiAction.ShowAllImagesClick
+import io.openbeta.features.area.AreaUiAction.ViewOnMapClick
 import io.openbeta.features.area.edit.EditAreaContentDialog
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterSheet
@@ -69,7 +88,7 @@ internal class AreaViewModel(
   private val imageUploadService: ImageUploadService,
   private val filePickerController: FilePickerController,
   areaImagePagingSourceFactory: AreaImagePagingSourceFactory,
-) : ViewModel(), AreaScreenActionHandler {
+) : ViewModel() {
 
   private val _viewState = MutableStateFlow<AreaViewState>(
     AreaViewState.Loading(
@@ -168,11 +187,34 @@ internal class AreaViewModel(
     }
   }
 
-  override fun onBackClick() {
+  @Suppress("detekt:CyclomaticComplexMethod")
+  fun onUiAction(action: AreaUiAction) = when (action) {
+    is AddImageClick -> onAddImageClick()
+    is AreaClick -> onAreaClick(action.id)
+    BackClick -> onBackClick()
+    BookmarkClick -> onBookmarkClick()
+    is ClimbClick -> onClimbClick(action.id)
+    DownloadClick -> onDownloadClick()
+    EditDescriptionClick -> onEditDescriptionClick()
+    EditLocationClick -> onEditLocationClick()
+    FilterClimbsClick -> onFilterClimbsClick()
+    HomeClick -> onHomeClick()
+    is ImageClick -> onImageClick(action.index)
+    is ImageTagClick -> onImageTagClick(action.tag)
+    LocationClick -> onLocationClick()
+    is OrganizationClick -> onOrganizationClick(action.organization)
+    is PathSectionClick -> onPathSectionClick(action.pathSection)
+    RetryClick -> onRetryClick()
+    ShareClick -> onShareClick()
+    ShowAllImagesClick -> onShowAllImagesClick()
+    ViewOnMapClick -> onViewOnMapClick()
+  }
+
+  private fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  override fun onHomeClick() {
+  private fun onHomeClick() {
     viewModelScope.launch {
       navigator.popBackStack(
         popUpTo = HomeScreen(),
@@ -183,7 +225,7 @@ internal class AreaViewModel(
     }
   }
 
-  override fun onViewOnMapClick() {
+  private fun onViewOnMapClick() {
     val location = (viewState.value as AreaViewState.Content).area.location
     viewModelScope.launch {
       mapController.centerOnLocation(location)
@@ -196,7 +238,7 @@ internal class AreaViewModel(
     }
   }
 
-  override fun onBookmarkClick() {
+  private fun onBookmarkClick() {
     val isBookmarked = (viewState.value as AreaViewState.Content).isBookmarked
     _viewState.update {
       (it as AreaViewState.Content).copy(
@@ -231,7 +273,7 @@ internal class AreaViewModel(
     snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
   }
 
-  override fun onDownloadClick() {
+  private fun onDownloadClick() {
     val area = (viewState.value as AreaViewState.Content).area
     viewModelScope.launch {
       areaRepository.downloadArea(area.ancestorIds)
@@ -241,7 +283,7 @@ internal class AreaViewModel(
     }
   }
 
-  override fun onShareClick() {
+  private fun onShareClick() {
     viewModelScope.launch {
       val url = getString(
         resource = Res.string.common_urls_open_beta_area,
@@ -251,7 +293,7 @@ internal class AreaViewModel(
     }
   }
 
-  override fun onPathSectionClick(pathSection: String) {
+  private fun onPathSectionClick(pathSection: String) {
     val area = (viewState.value as? AreaViewState.Content)?.area ?: return
     val pathIndex = area.path.indexOf(pathSection)
     val ancestorId = area.ancestorIds[pathIndex]
@@ -265,14 +307,14 @@ internal class AreaViewModel(
     viewModelScope.launch { navigator.navigate(areaScreen) }
   }
 
-  override fun onLocationClick() = (viewState.value as? AreaViewState.Content)?.run {
+  private fun onLocationClick() = (viewState.value as? AreaViewState.Content)?.run {
     mapLauncher.openMap(
       location = area.location,
       name = area.name,
     )
   } ?: Unit
 
-  override fun onOrganizationClick(organization: Area.Organization) {
+  private fun onOrganizationClick(organization: Area.Organization) {
     val organizationDialog = OrganizationDialog(
       name = organization.name,
       websiteUrl = organization.website,
@@ -283,14 +325,14 @@ internal class AreaViewModel(
     viewModelScope.launch { navigator.showDialog(organizationDialog) }
   }
 
-  override fun onFilterClimbsClick() {
+  private fun onFilterClimbsClick() {
     viewModelScope.launch {
       val isBoulderingArea = (viewState.value as AreaViewState.Content).area.isBoulderingArea
       navigator.showBottomSheet(ClimbFilterSheet(isBoulderingArea))
     }
   }
 
-  override fun onClimbClick(id: String) {
+  private fun onClimbClick(id: String) {
     val area = (viewState.value as? AreaViewState.Content)?.area ?: return
     val climb = area.climbs
       .first { it.id == id }
@@ -303,7 +345,7 @@ internal class AreaViewModel(
     viewModelScope.launch { navigator.navigate(climbScreen) }
   }
 
-  override fun onAreaClick(id: String) {
+  private fun onAreaClick(id: String) {
     val area = (viewState.value as? AreaViewState.Content)?.area ?: return
     val child = area.children
       .first { it.id == id }
@@ -316,11 +358,11 @@ internal class AreaViewModel(
     viewModelScope.launch { navigator.navigate(areaScreen) }
   }
 
-  override fun onShowAllImagesClick() {
+  private fun onShowAllImagesClick() {
     openGalleryScreen()
   }
 
-  override fun onImageClick(index: Int) {
+  private fun onImageClick(index: Int) {
     openImageViewerScreen(index)
   }
 
@@ -341,7 +383,7 @@ internal class AreaViewModel(
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }
 
-  override fun onImageTagClick(tag: Image.Tag) {
+  private fun onImageTagClick(tag: Image.Tag) {
     val screen = if (tag.type == Image.Tag.Type.Area) {
       AreaScreen(
         id = tag.targetId,
@@ -360,7 +402,7 @@ internal class AreaViewModel(
     viewModelScope.launch { navigator.navigate(screen) }
   }
 
-  override fun onAddImageClick() {
+  private fun onAddImageClick() {
     viewModelScope.launch {
       filePickerController.pickImage()?.let { source ->
         imageUploadService.uploadImage(
@@ -372,7 +414,7 @@ internal class AreaViewModel(
     }
   }
 
-  override fun onEditDescriptionClick() {
+  private fun onEditDescriptionClick() {
     val editAreaContentDialog = EditAreaContentDialog(
       id = args.id,
       content = (viewState.value as AreaViewState.Content).area.description,
@@ -381,7 +423,7 @@ internal class AreaViewModel(
     viewModelScope.launch { navigator.navigate(editAreaContentDialog) }
   }
 
-  override fun onEditLocationClick() {
+  private fun onEditLocationClick() {
     val editAreaContentDialog = EditAreaContentDialog(
       id = args.id,
       content = (viewState.value as AreaViewState.Content).area.areaLocation,
@@ -390,7 +432,7 @@ internal class AreaViewModel(
     viewModelScope.launch { navigator.navigate(editAreaContentDialog) }
   }
 
-  override fun onRetryClick() {
+  private fun onRetryClick() {
     _viewState.update {
       AreaViewState.Loading(
         name = it.name,
