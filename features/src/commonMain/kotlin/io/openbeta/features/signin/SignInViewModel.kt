@@ -5,6 +5,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.auth.AuthenticationService
+import io.openbeta.features.signin.SignInUiAction.BackClick
+import io.openbeta.features.signin.SignInUiAction.CreateAccountClick
+import io.openbeta.features.signin.SignInUiAction.PasswordVisibilityClick
+import io.openbeta.features.signin.SignInUiAction.SignInClick
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.web.WebLauncher
@@ -29,7 +33,7 @@ internal class SignInViewModel(
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
   private val webLauncher: WebLauncher,
-) : ViewModel(), SignInActionHandler {
+) : ViewModel() {
 
   private val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
@@ -41,6 +45,13 @@ internal class SignInViewModel(
 
   init {
     observeEmailAndPassword()
+  }
+
+  fun onUiAction(action: SignInUiAction) = when (action) {
+    BackClick -> onBackClick()
+    PasswordVisibilityClick -> onPasswordVisibilityClick()
+    SignInClick -> onSignInClick()
+    CreateAccountClick -> onCreateAccountClick()
   }
 
   private fun observeEmailAndPassword() = combine(
@@ -56,17 +67,17 @@ internal class SignInViewModel(
     }
   }.launchIn(viewModelScope)
 
-  override fun onBackClick() {
+  private fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  override fun onPasswordVisibilityClick() = _viewState.update {
+  private fun onPasswordVisibilityClick() = _viewState.update {
     it.copy(
       showPassword = !it.showPassword,
     )
   }
 
-  override fun onSignInClick() {
+  private fun onSignInClick() {
     _viewState.update {
       it.copy(
         loading = true,
@@ -117,7 +128,7 @@ internal class SignInViewModel(
     password: String,
   ) = email.isNotEmpty() && password.isNotEmpty() && emailRegex.matches(email)
 
-  override fun onCreateAccountClick() {
+  private fun onCreateAccountClick() {
     viewModelScope.launch {
       val url = getString(Res.string.common_urls_open_beta)
       webLauncher.openUrl(url)

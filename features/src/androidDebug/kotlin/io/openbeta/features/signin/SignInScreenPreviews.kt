@@ -17,6 +17,7 @@ private fun SignInScreenPreview() = OpenBetaTheme {
     emailState = emailState,
     passwordState = passwordState,
     viewState = SignInViewState(),
+    onUiAction = {},
   )
 }
 
@@ -29,6 +30,7 @@ private fun SignInScreenWithEmailAndPasswordPreview() = OpenBetaTheme {
     viewState = SignInViewState(
       signInButtonEnabled = true,
     ),
+    onUiAction = {},
   )
 }
 
@@ -42,6 +44,7 @@ private fun SignInScreenWithVisiblePasswordPreview() = OpenBetaTheme {
       showPassword = true,
       signInButtonEnabled = true,
     ),
+    onUiAction = {},
   )
 }
 
@@ -56,6 +59,7 @@ private fun SignInScreenSigningInPreview() = OpenBetaTheme {
       signInButtonEnabled = false,
       loading = true,
     ),
+    onUiAction = {},
   )
 }
 
@@ -71,5 +75,6 @@ private fun SignInScreenErrorPreview() = OpenBetaTheme {
       loading = false,
       error = stringResource(Res.string.sign_in_screen_forbidden_error_message),
     ),
+    onUiAction = {},
   )
 }
