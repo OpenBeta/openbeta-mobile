@@ -22,6 +22,7 @@ private fun ClimbFilterSheetClimbingPreview() = OpenBetaTheme {
         pitches = ClimbFilter.Pitch.TWO,
       ),
       isBoulderingArea = false,
+      onUiAction = {},
     )
   }
 }
@@ -36,6 +37,7 @@ private fun ClimbFilterSheetBoulderPreview() = OpenBetaTheme {
         maxBoulderGrade = VScaleGrade.V_ELEVEN,
       ),
       isBoulderingArea = true,
+      onUiAction = {},
     )
   }
 }

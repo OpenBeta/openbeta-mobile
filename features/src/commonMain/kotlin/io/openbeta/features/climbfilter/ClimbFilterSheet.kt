@@ -19,8 +19,6 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +32,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.climbfilter.ClimbFilter
 import io.openbeta.data.grade.VScaleGrade
 import io.openbeta.data.grade.YdsGrade
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.ApplyClick
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.CancelClick
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.ClearClick
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.MaxBoulderGradeSelect
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.MaxRopeGradeSelect
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.MinBoulderGradeSelect
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.MinRopeGradeSelect
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.PitchSelect
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.TypeSelect
 import io.openbeta.features.common.MenuTextField
 import io.openbeta.navigation.BottomSheet
 import kotlinx.serialization.Serializable
@@ -53,10 +60,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
 
-private val LocalActionHandler = compositionLocalOf<ClimbFilterSheetActionHandler> {
-  object : ClimbFilterSheetActionHandler {}
-}
-
 @Serializable
 data class ClimbFilterSheet(
   private val isBoulderingArea: Boolean,
@@ -67,12 +70,11 @@ data class ClimbFilterSheet(
     val viewModel = koinViewModel<ClimbFilterViewModel>()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      ClimbFilterSheetContent(
-        climbFilter = viewState.climbFilter,
-        isBoulderingArea = isBoulderingArea,
-      )
-    }
+    ClimbFilterSheetContent(
+      climbFilter = viewState.climbFilter,
+      isBoulderingArea = isBoulderingArea,
+      onUiAction = viewModel::onUiAction,
+    )
   }
 }
 
@@ -81,6 +83,7 @@ data class ClimbFilterSheet(
 internal fun ClimbFilterSheetContent(
   climbFilter: ClimbFilter,
   isBoulderingArea: Boolean,
+  onUiAction: (ClimbFilterUiAction) -> Unit,
 ) = Column(
   modifier = Modifier
     .wrapContentSize()
@@ -88,8 +91,6 @@ internal fun ClimbFilterSheetContent(
     .padding(bottom = 32.dp)
     .navigationBarsPadding(),
 ) {
-  val actionHandler = LocalActionHandler.current
-
   DragHandle(
     modifier = Modifier.align(Alignment.CenterHorizontally),
   )
@@ -109,7 +110,7 @@ internal fun ClimbFilterSheetContent(
     )
 
     TextButton(
-      onClick = { actionHandler.onClearClick() },
+      onClick = { onUiAction(ClearClick) },
     ) {
       Text(
         text = stringResource(Res.string.climb_filter_sheet_clear_button_label),
@@ -127,7 +128,7 @@ internal fun ClimbFilterSheetContent(
         label = { Text(stringResource(Res.string.climb_filter_sheet_type_label)) },
         options = stringArrayResource(Res.array.climb_filter_types),
         selectedIndex = climbFilter.type.ordinal,
-        onSelectedIndexChange = { actionHandler.onTypeSelect(it) },
+        onSelectedIndexChange = { onUiAction(TypeSelect(it)) },
       )
 
       MenuTextField(
@@ -135,7 +136,7 @@ internal fun ClimbFilterSheetContent(
         label = { Text(stringResource(Res.string.climb_filter_sheet_pitch_label)) },
         options = stringArrayResource(Res.array.climb_filter_pitches),
         selectedIndex = climbFilter.pitches.ordinal,
-        onSelectedIndexChange = { actionHandler.onPitchSelect(it) },
+        onSelectedIndexChange = { onUiAction(PitchSelect(it)) },
       )
     }
   }
@@ -154,6 +155,7 @@ internal fun ClimbFilterSheetContent(
       filterId = climbFilter.id,
       minBoulderGrade = climbFilter.minBoulderGrade,
       maxBoulderGrade = climbFilter.maxBoulderGrade,
+      onUiAction = onUiAction,
     )
   } else {
     YdsGradeSlider(
@@ -163,6 +165,7 @@ internal fun ClimbFilterSheetContent(
       filterId = climbFilter.id,
       minRopeGrade = climbFilter.minRopeGrade,
       maxRopeGrade = climbFilter.maxRopeGrade,
+      onUiAction = onUiAction,
     )
   }
 
@@ -173,7 +176,7 @@ internal fun ClimbFilterSheetContent(
   ) {
     OutlinedButton(
       modifier = Modifier.weight(.5f),
-      onClick = { actionHandler.onCancelClick() },
+      onClick = { onUiAction(CancelClick) },
     ) {
       Text(
         text = stringResource(Res.string.climb_filter_sheet_cancel_button_label),
@@ -182,7 +185,7 @@ internal fun ClimbFilterSheetContent(
     }
     Button(
       modifier = Modifier.weight(.5f),
-      onClick = { actionHandler.onApplyClick() },
+      onClick = { onUiAction(ApplyClick) },
     ) {
       Text(
         text = stringResource(Res.string.climb_filter_sheet_apply_button_label),
@@ -198,12 +201,12 @@ private fun YdsGradeSlider(
   filterId: String,
   minRopeGrade: YdsGrade,
   maxRopeGrade: YdsGrade,
+  onUiAction: (ClimbFilterUiAction) -> Unit,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,
   horizontalArrangement = spacedBy(8.dp),
 ) {
-  val actionHandler = LocalActionHandler.current
   val rangeValues = remember { YdsGrade.entries.filterNot { it.displayName.contains(Regex("[+\\-/]")) } }
   var sliderPosition by remember(filterId) {
     mutableStateOf(
@@ -225,8 +228,8 @@ private fun YdsGradeSlider(
     valueRange = 0f..rangeValues.lastIndex.toFloat(),
     steps = rangeValues.size,
     onValueChangeFinished = {
-      actionHandler.onMinRopeGradeSelect(rangeValues[sliderPosition.start.roundToInt()])
-      actionHandler.onMaxRopeGradeSelect(rangeValues[sliderPosition.endInclusive.roundToInt()])
+      onUiAction(MinRopeGradeSelect(rangeValues[sliderPosition.start.roundToInt()]))
+      onUiAction(MaxRopeGradeSelect(rangeValues[sliderPosition.endInclusive.roundToInt()]))
     },
     track = { rangeSliderState ->
       SliderDefaults.Track(
@@ -255,12 +258,12 @@ private fun VScaleGradeSlider(
   filterId: String,
   minBoulderGrade: VScaleGrade,
   maxBoulderGrade: VScaleGrade,
+  onUiAction: (ClimbFilterUiAction) -> Unit,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,
   horizontalArrangement = spacedBy(8.dp),
 ) {
-  val actionHandler = LocalActionHandler.current
   val rangeValues = remember { VScaleGrade.entries.filterNot { it.displayName.contains(Regex("[+\\-B]")) } }
 
   var sliderPosition by remember(filterId) {
@@ -291,8 +294,8 @@ private fun VScaleGradeSlider(
       )
     },
     onValueChangeFinished = {
-      actionHandler.onMinBoulderGradeSelect(rangeValues[sliderPosition.start.roundToInt()])
-      actionHandler.onMaxBoulderGradeSelect(rangeValues[sliderPosition.endInclusive.roundToInt()])
+      onUiAction(MinBoulderGradeSelect(rangeValues[sliderPosition.start.roundToInt()]))
+      onUiAction(MaxBoulderGradeSelect(rangeValues[sliderPosition.endInclusive.roundToInt()]))
     },
   )
 
