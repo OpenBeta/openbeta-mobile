@@ -7,5 +7,5 @@ import io.openbeta.ui.common.theme.OpenBetaTheme
 @PreviewLightDark
 @Composable
 private fun SettingsScreenPreview() = OpenBetaTheme {
-  SettingsScreenContent(viewState = SettingsViewState())
+  SettingsScreenContent(viewState = SettingsViewState(), onUiAction = {})
 }
