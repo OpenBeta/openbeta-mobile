@@ -22,8 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -37,6 +35,12 @@ import io.openbeta.features.common.DatePickerDialog
 import io.openbeta.features.common.MenuTextField
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.outlined.Close
+import io.openbeta.features.tick.TickUiAction.AttemptTypeChange
+import io.openbeta.features.tick.TickUiAction.CloseClick
+import io.openbeta.features.tick.TickUiAction.DateClick
+import io.openbeta.features.tick.TickUiAction.NotesChange
+import io.openbeta.features.tick.TickUiAction.SaveClick
+import io.openbeta.features.tick.TickUiAction.StyleChange
 import io.openbeta.navigation.Screen
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
@@ -54,10 +58,6 @@ import openbeta.features.generated.resources.tick_dialog_title_editing
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-
-private val LocalActionHandler = compositionLocalOf<TickActionHandler> {
-  object : TickActionHandler {}
-}
 
 @Serializable
 data class TickDialog(
@@ -92,28 +92,33 @@ data class TickDialog(
     }
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      TickDialogContent(viewState = viewState)
+    TickDialogContent(
+      viewState = viewState,
+      onUiAction = viewModel::onUiAction,
+    )
 
-      if (viewState.showingDatePicker) {
-        DatePickerDialog(
-          initialSelectedDate = date,
-          onDateSelected = viewModel::onDateSelected,
-          onDismiss = viewModel::onDatePickerDismiss,
-        )
-      }
+    if (viewState.showingDatePicker) {
+      DatePickerDialog(
+        initialSelectedDate = date,
+        onDateSelected = viewModel::onDateSelected,
+        onDismiss = viewModel::onDatePickerDismiss,
+      )
     }
   }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TickDialogContent(viewState: TickViewState) = Scaffold(
+internal fun TickDialogContent(
+  viewState: TickViewState,
+  onUiAction: (TickUiAction) -> Unit,
+) = Scaffold(
   modifier = Modifier.fillMaxSize(),
   topBar = {
     TopAppBar(
       editing = viewState.editing,
       loading = viewState.loading,
+      onUiAction = onUiAction,
     )
   },
 ) { padding ->
@@ -125,6 +130,7 @@ internal fun TickDialogContent(viewState: TickViewState) = Scaffold(
     DateField(
       date = viewState.date,
       enabled = !viewState.loading,
+      onUiAction = onUiAction,
     )
 
     AnimatedVisibility(
@@ -137,6 +143,7 @@ internal fun TickDialogContent(viewState: TickViewState) = Scaffold(
         styles = (TickStyle.entries - TickStyle.Boulder).toImmutableList(),
         selectedStyle = viewState.selectedStyle,
         enabled = !viewState.loading,
+        onUiAction = onUiAction,
       )
     }
 
@@ -150,6 +157,7 @@ internal fun TickDialogContent(viewState: TickViewState) = Scaffold(
         attemptTypes = viewState.attemptTypes,
         selectedAttemptType = viewState.attemptType,
         enabled = !viewState.loading,
+        onUiAction = onUiAction,
       )
     }
 
@@ -157,6 +165,7 @@ internal fun TickDialogContent(viewState: TickViewState) = Scaffold(
       modifier = Modifier.padding(top = 16.dp),
       notes = viewState.notes,
       enabled = !viewState.loading,
+      onUiAction = onUiAction,
     )
   }
 }
@@ -166,20 +175,20 @@ internal fun TickDialogContent(viewState: TickViewState) = Scaffold(
 private fun TopAppBar(
   editing: Boolean,
   loading: Boolean,
+  onUiAction: (TickUiAction) -> Unit,
 ) = TopAppBar(
   title = { Text(stringResource(if (editing) Res.string.tick_dialog_title_editing else Res.string.tick_dialog_title)) },
-  navigationIcon = { CloseButton() },
-  actions = { SaveButton(loading = loading) },
+  navigationIcon = { CloseButton(onUiAction = onUiAction) },
+  actions = { SaveButton(loading = loading, onUiAction = onUiAction) },
 )
 
 @Composable
-private fun CloseButton() {
+private fun CloseButton(onUiAction: (TickUiAction) -> Unit) {
   val keyboardController = LocalSoftwareKeyboardController.current
-  val actionHandler = LocalActionHandler.current
   IconButton(
     onClick = {
       keyboardController?.hide()
-      actionHandler.onCloseClick()
+      onUiAction(CloseClick)
     },
   ) {
     Icon(
@@ -190,13 +199,15 @@ private fun CloseButton() {
 }
 
 @Composable
-private fun SaveButton(loading: Boolean) {
+private fun SaveButton(
+  loading: Boolean,
+  onUiAction: (TickUiAction) -> Unit,
+) {
   val keyboardController = LocalSoftwareKeyboardController.current
-  val actionHandler = LocalActionHandler.current
   TextButton(
     onClick = {
       keyboardController?.hide()
-      actionHandler.onSaveClick()
+      onUiAction(SaveClick)
     },
     enabled = !loading,
   ) {
@@ -215,15 +226,15 @@ private fun SaveButton(loading: Boolean) {
 private fun DateField(
   date: Long,
   enabled: Boolean,
+  onUiAction: (TickUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   val focusManager = LocalFocusManager.current
   OutlinedTextField(
     modifier = Modifier.fillMaxWidth()
       .onFocusChanged {
         if (!it.isFocused) return@onFocusChanged
 
-        actionHandler.onDateClick()
+        onUiAction(DateClick)
         focusManager.clearFocus()
       },
     enabled = enabled,
@@ -240,15 +251,15 @@ private fun StyleField(
   styles: ImmutableList<TickStyle>,
   selectedStyle: TickStyle?,
   enabled: Boolean,
+  onUiAction: (TickUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   MenuTextField(
     modifier = modifier.fillMaxWidth(),
     label = { Text(stringResource(Res.string.tick_dialog_style_label)) },
     enabled = enabled,
     options = styles.map { stringResource(it.displayName) },
     selectedIndex = selectedStyle?.let { styles.indexOf(it) },
-    onSelectedIndexChange = { actionHandler.onStyleChange(styles[it]) },
+    onSelectedIndexChange = { onUiAction(StyleChange(styles[it])) },
   )
 }
 
@@ -258,15 +269,15 @@ private fun AttemptTypeField(
   attemptTypes: ImmutableList<AttemptType>,
   selectedAttemptType: AttemptType?,
   enabled: Boolean,
+  onUiAction: (TickUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
   MenuTextField(
     modifier = modifier.fillMaxWidth(),
     label = { Text(stringResource(Res.string.tick_dialog_attempt_type_label)) },
     enabled = enabled,
     options = attemptTypes.map { stringResource(it.displayName) },
     selectedIndex = selectedAttemptType?.let { attemptTypes.indexOf(it) },
-    onSelectedIndexChange = { actionHandler.onAttemptTypeChange(attemptTypes[it]) },
+    onSelectedIndexChange = { onUiAction(AttemptTypeChange(attemptTypes[it])) },
   )
 }
 
@@ -275,15 +286,14 @@ private fun NotesField(
   modifier: Modifier = Modifier,
   notes: String,
   enabled: Boolean,
+  onUiAction: (TickUiAction) -> Unit,
 ) {
-  val actionHandler = LocalActionHandler.current
-
   OutlinedTextField(
     modifier = modifier.fillMaxWidth()
       .height(250.dp),
     enabled = enabled,
     value = notes,
-    onValueChange = { actionHandler.onNotesChange(it) },
+    onValueChange = { onUiAction(NotesChange(it)) },
     label = { Text(stringResource(Res.string.tick_dialog_notes_label)) },
   )
 }
