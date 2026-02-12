@@ -2,8 +2,12 @@ package io.openbeta.features.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.openbeta.util.common.log.log
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.settings.Theme
+import io.openbeta.features.settings.SettingsUiAction.BackClick
+import io.openbeta.features.settings.SettingsUiAction.DynamicColorSchemeCheckChange
+import io.openbeta.features.settings.SettingsUiAction.ThemeSelected
 import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.result.onFailure
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +18,7 @@ import kotlinx.coroutines.launch
 internal class SettingsViewModel(
   private val settingsRepository: SettingsRepository,
   private val navigator: Navigator,
-) : ViewModel(), SettingsActionHandler {
+) : ViewModel() {
 
   private val _viewState = MutableStateFlow(
     SettingsViewState(
@@ -24,11 +28,20 @@ internal class SettingsViewModel(
   )
   val viewState = _viewState.asStateFlow()
 
-  override fun onBackClicked() {
+  fun onUiAction(action: SettingsUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      BackClick -> onBackClicked()
+      is ThemeSelected -> onThemeSelected(action.theme)
+      is DynamicColorSchemeCheckChange -> onDynamicColorSchemeCheckChange(action.enabled)
+    }
+  }
+
+  private fun onBackClicked() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  override fun onThemeSelected(theme: Theme) {
+  private fun onThemeSelected(theme: Theme) {
     _viewState.update {
       it.copy(
         theme = theme,
@@ -44,7 +57,7 @@ internal class SettingsViewModel(
     // TODO: rollback and show snackbar
   }
 
-  override fun onDynamicColorSchemeCheckChange(enabled: Boolean) {
+  private fun onDynamicColorSchemeCheckChange(enabled: Boolean) {
     _viewState.update {
       it.copy(
         dynamicColorSchemeEnabled = enabled,

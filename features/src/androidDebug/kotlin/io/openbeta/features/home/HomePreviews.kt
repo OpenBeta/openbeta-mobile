@@ -30,6 +30,8 @@ private fun InactivePreview() = OpenBetaTheme {
     viewState = HomeViewState.ShowingHistory(),
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
   )
 }
 
@@ -48,6 +50,8 @@ private fun NoResultsPreview() = OpenBetaTheme {
     viewState = HomeViewState.ShowingResults(),
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
   )
 }
 
@@ -96,6 +100,8 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
     ),
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
   )
 }
 
@@ -120,6 +126,8 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
     ),
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
   )
 }
 
@@ -144,6 +152,8 @@ private fun ShowingBottomSheetPreview() = OpenBetaTheme {
       selectedArea = fakeCragMapAreas.first(),
     ),
     navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
   )
 }
 
@@ -162,6 +172,8 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
     viewState = HomeViewState.NetworkError,
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
   )
 }
 
@@ -180,5 +192,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
     viewState = HomeViewState.UnknownError,
     mapViewState = MapViewState(),
     navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
   )
 }

@@ -1,0 +1,31 @@
+package io.openbeta.features.climb
+
+internal sealed interface ClimbUiAction {
+  data object BackClick : ClimbUiAction
+
+  data class PathSectionClick(val pathSection: String) : ClimbUiAction
+
+  data object LocationClick : ClimbUiAction
+
+  data object EditDescriptionClick : ClimbUiAction
+
+  data object EditLocationClick : ClimbUiAction
+
+  data object EditProtectionClick : ClimbUiAction
+
+  data object ShowAllImagesClick : ClimbUiAction
+
+  data object TickClick : ClimbUiAction
+
+  data object ViewTicksClick : ClimbUiAction
+
+  data object BookmarkClick : ClimbUiAction
+
+  data object ShareClick : ClimbUiAction
+
+  data class ImageClick(val index: Int) : ClimbUiAction
+
+  data object AddImageClick : ClimbUiAction
+
+  data object RetryClick : ClimbUiAction
+}

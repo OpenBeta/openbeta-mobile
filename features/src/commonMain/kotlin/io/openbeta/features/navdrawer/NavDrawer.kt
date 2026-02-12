@@ -19,8 +19,6 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
@@ -44,6 +42,15 @@ import io.openbeta.features.common.icons.outlined.Forum
 import io.openbeta.features.common.icons.outlined.Info
 import io.openbeta.features.common.icons.outlined.Person
 import io.openbeta.features.common.icons.outlined.Settings
+import io.openbeta.features.navdrawer.NavDrawerUiAction.AboutClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.BookmarksClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.FeedbackClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.ForumsClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.LogBookClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.ProfileClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.RateAppClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.SettingsClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.SignInClick
 import io.openbeta.ui.common.compose.color
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_app_title
@@ -61,22 +68,22 @@ import openbeta.features.generated.resources.openbeta_logo
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-private val LocalActionHandler = compositionLocalOf<NavDrawerActionHandler> {
-  object : NavDrawerActionHandler {}
-}
-
 @Composable
 internal fun NavDrawer(
-  actionHandler: NavDrawerActionHandler,
+  onUiAction: (NavDrawerUiAction) -> Unit,
   viewState: NavDrawerViewState,
-) = CompositionLocalProvider(LocalActionHandler provides actionHandler) {
-  NavDrawerContent(viewState = viewState)
+) {
+  NavDrawerContent(
+    viewState = viewState,
+    onUiAction = onUiAction,
+  )
 }
 
 @Composable
-private fun NavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
-  val actionHandler = LocalActionHandler.current
-
+private fun NavDrawerContent(
+  viewState: NavDrawerViewState,
+  onUiAction: (NavDrawerUiAction) -> Unit,
+) = ModalDrawerSheet {
   if (viewState.user == null) {
     Header(modifier = Modifier.padding(16.dp))
   } else {
@@ -93,28 +100,28 @@ private fun NavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
 
   if (viewState.user != null) {
     ProfileDrawerItem(
-      onClick = { actionHandler.onProfileClick() },
+      onClick = { onUiAction(ProfileClick) },
     )
 
     LogBookDrawerItem(
-      onClick = { actionHandler.onLogBookClick() },
+      onClick = { onUiAction(LogBookClick) },
     )
   }
 
   BookmarksDrawerItem(
-    onClick = { actionHandler.onBookmarksClick() },
+    onClick = { onUiAction(BookmarksClick) },
   )
 
   ForumsDrawerItem(
-    onClick = { actionHandler.onForumsClick() },
+    onClick = { onUiAction(ForumsClick) },
   )
 
   SettingsDrawerItem(
-    onClick = { actionHandler.onSettingsClicked() },
+    onClick = { onUiAction(SettingsClick) },
   )
 
   AboutDrawerItem(
-    onClick = { actionHandler.onAboutClicked() },
+    onClick = { onUiAction(AboutClick) },
   )
 
   if (viewState.user == null) {
@@ -124,7 +131,7 @@ private fun NavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
         start = 16.dp,
         end = 16.dp,
       ).fillMaxWidth(),
-      onClick = { actionHandler.onSignInClicked() },
+      onClick = { onUiAction(SignInClick) },
     )
   }
 
@@ -139,6 +146,7 @@ private fun NavDrawerContent(viewState: NavDrawerViewState) = ModalDrawerSheet {
   RateAndFeedbackRow(
     modifier = Modifier.align(CenterHorizontally)
       .padding(bottom = 8.dp),
+    onUiAction = onUiAction,
   )
 }
 
@@ -351,13 +359,15 @@ private fun VersionText(
 )
 
 @Composable
-private fun RateAndFeedbackRow(modifier: Modifier = Modifier) = Row(
+private fun RateAndFeedbackRow(
+  modifier: Modifier = Modifier,
+  onUiAction: (NavDrawerUiAction) -> Unit,
+) = Row(
   modifier = modifier,
   verticalAlignment = CenterVertically,
 ) {
-  val actionHandler = LocalActionHandler.current
   TextButton(
-    onClick = { actionHandler.onRateAppClick() },
+    onClick = { onUiAction(RateAppClick) },
   ) {
     Text(stringResource(Res.string.nav_drawer_rate_app_button_label))
   }
@@ -367,7 +377,7 @@ private fun RateAndFeedbackRow(modifier: Modifier = Modifier) = Row(
     color = MaterialTheme.colorScheme.primary,
   )
   TextButton(
-    onClick = { actionHandler.onFeedbackClick() },
+    onClick = { onUiAction(FeedbackClick) },
   ) {
     Text(stringResource(Res.string.nav_drawer_feedback_button_label))
   }

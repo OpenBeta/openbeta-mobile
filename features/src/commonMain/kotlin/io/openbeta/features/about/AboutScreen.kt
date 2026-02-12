@@ -23,13 +23,16 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
+import io.openbeta.features.about.AboutUiAction.BackClick
+import io.openbeta.features.about.AboutUiAction.DiscordClick
+import io.openbeta.features.about.AboutUiAction.DonateClick
+import io.openbeta.features.about.AboutUiAction.GithubClick
+import io.openbeta.features.about.AboutUiAction.InstagramClick
 import io.openbeta.features.common.TosAndPrivacyPolicyText
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
@@ -54,8 +57,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private val LocalActionHandler = compositionLocalOf<AboutActionHandler> { object : AboutActionHandler {} }
-
 @Serializable
 class AboutScreen : Screen {
 
@@ -63,15 +64,13 @@ class AboutScreen : Screen {
   override fun Content() {
     val viewModel = koinViewModel<AboutViewModel>()
 
-    CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      AboutScreenScaffold()
-    }
+    AboutScreenScaffold(onUiAction = viewModel::onUiAction)
   }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AboutScreenScaffold() {
+internal fun AboutScreenScaffold(onUiAction: (AboutUiAction) -> Unit) {
   val scrollState = rememberScrollState()
   val topAppBarState = rememberTopAppBarState()
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
@@ -89,6 +88,7 @@ internal fun AboutScreenScaffold() {
     topBar = {
       TopAppBar(
         scrollBehavior = scrollBehavior,
+        onUiAction = onUiAction,
       )
     },
   ) { paddingValues ->
@@ -97,23 +97,26 @@ internal fun AboutScreenScaffold() {
         .padding(paddingValues)
         .fillMaxSize(),
       scrollState = scrollState,
+      onUiAction = onUiAction,
     )
   }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar(scrollBehavior: TopAppBarScrollBehavior) = TopAppBar(
+private fun TopAppBar(
+  scrollBehavior: TopAppBarScrollBehavior,
+  onUiAction: (AboutUiAction) -> Unit,
+) = TopAppBar(
   title = { Text(stringResource(Res.string.about_screen_title)) },
-  navigationIcon = { BackButton() },
+  navigationIcon = { BackButton(onUiAction = onUiAction) },
   scrollBehavior = scrollBehavior,
 )
 
 @Composable
-private fun BackButton() {
-  val actionHandler = LocalActionHandler.current
+private fun BackButton(onUiAction: (AboutUiAction) -> Unit) {
   IconButton(
-    onClick = { actionHandler.onBackClick() },
+    onClick = { onUiAction(BackClick) },
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -126,6 +129,7 @@ private fun BackButton() {
 private fun AboutScreenContent(
   modifier: Modifier = Modifier,
   scrollState: ScrollState,
+  onUiAction: (AboutUiAction) -> Unit,
 ) = Column(
   modifier = modifier
     .padding(horizontal = 16.dp)
@@ -136,7 +140,7 @@ private fun AboutScreenContent(
   GetInvolvedHeader(modifier = Modifier.padding(top = 16.dp))
   GetInvolvedBody()
 
-  SocialButtonRow()
+  SocialButtonRow(onUiAction = onUiAction)
 
   DonateHeader(
     modifier = Modifier.padding(top = 16.dp),
@@ -145,6 +149,7 @@ private fun AboutScreenContent(
   DonateButton(
     modifier = Modifier.align(CenterHorizontally)
       .padding(top = 16.dp),
+    onUiAction = onUiAction,
   )
 
   Spacer(modifier = Modifier.weight(1f))
@@ -163,19 +168,21 @@ private fun Body() = Text(
 )
 
 @Composable
-private fun SocialButtonRow(modifier: Modifier = Modifier) = Row(
+private fun SocialButtonRow(
+  modifier: Modifier = Modifier,
+  onUiAction: (AboutUiAction) -> Unit,
+) = Row(
   modifier = modifier,
 ) {
-  InstagramButton()
-  DiscordButton()
-  GithubButton()
+  InstagramButton(onUiAction = onUiAction)
+  DiscordButton(onUiAction = onUiAction)
+  GithubButton(onUiAction = onUiAction)
 }
 
 @Composable
-private fun InstagramButton() {
-  val actionHandler = LocalActionHandler.current
+private fun InstagramButton(onUiAction: (AboutUiAction) -> Unit) {
   IconButton(
-    onClick = { actionHandler.onInstagramClick() },
+    onClick = { onUiAction(InstagramClick) },
   ) {
     Icon(
       modifier = Modifier.size(24.dp),
@@ -186,10 +193,9 @@ private fun InstagramButton() {
 }
 
 @Composable
-private fun DiscordButton() {
-  val actionHandler = LocalActionHandler.current
+private fun DiscordButton(onUiAction: (AboutUiAction) -> Unit) {
   IconButton(
-    onClick = { actionHandler.onDiscordClick() },
+    onClick = { onUiAction(DiscordClick) },
   ) {
     Icon(
       modifier = Modifier.size(24.dp),
@@ -200,10 +206,9 @@ private fun DiscordButton() {
 }
 
 @Composable
-private fun GithubButton() {
-  val actionHandler = LocalActionHandler.current
+private fun GithubButton(onUiAction: (AboutUiAction) -> Unit) {
   IconButton(
-    onClick = { actionHandler.onGithubClick() },
+    onClick = { onUiAction(GithubClick) },
   ) {
     Icon(
       modifier = Modifier.size(24.dp),
@@ -253,11 +258,13 @@ private fun DonateBody() = Text(
 )
 
 @Composable
-private fun DonateButton(modifier: Modifier = Modifier) {
-  val actionHandler = LocalActionHandler.current
+private fun DonateButton(
+  modifier: Modifier = Modifier,
+  onUiAction: (AboutUiAction) -> Unit,
+) {
   FilledTonalButton(
     modifier = modifier.width(280.dp),
-    onClick = { actionHandler.onDonateClick() },
+    onClick = { onUiAction(DonateClick) },
   ) {
     Text(stringResource(Res.string.about_screen_donate_button_label))
   }

@@ -2,12 +2,21 @@ package io.openbeta.features.tick
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.openbeta.util.common.log.log
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.BoulderingAttemptTypes
 import io.openbeta.data.tick.RopedAttemptTypes
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.data.tick.TickUpdate
+import io.openbeta.features.tick.TickUiAction.AttemptTypeChange
+import io.openbeta.features.tick.TickUiAction.CloseClick
+import io.openbeta.features.tick.TickUiAction.DateClick
+import io.openbeta.features.tick.TickUiAction.DatePickerDismiss
+import io.openbeta.features.tick.TickUiAction.DateSelected
+import io.openbeta.features.tick.TickUiAction.NotesChange
+import io.openbeta.features.tick.TickUiAction.SaveClick
+import io.openbeta.features.tick.TickUiAction.StyleChange
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
@@ -30,7 +39,7 @@ internal class TickViewModel(
   private val navigator: Navigator,
   private val tickRepository: TickRepository,
   private val snackbarManager: SnackbarManager,
-) : ViewModel(), TickActionHandler {
+) : ViewModel() {
 
   private val _viewState = MutableStateFlow(
     TickViewState(
@@ -46,7 +55,21 @@ internal class TickViewModel(
   )
   val viewState = _viewState.asStateFlow()
 
-  override fun onStyleChange(style: TickStyle) = _viewState.update {
+  fun onUiAction(action: TickUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      is StyleChange -> onStyleChange(action.style)
+      is AttemptTypeChange -> onAttemptTypeChange(action.type)
+      is NotesChange -> onNotesChange(action.notes)
+      DateClick -> onDateClick()
+      is DateSelected -> onDateSelected(action.date)
+      DatePickerDismiss -> onDatePickerDismiss()
+      CloseClick -> onCloseClick()
+      SaveClick -> onSaveClick()
+    }
+  }
+
+  private fun onStyleChange(style: TickStyle) = _viewState.update {
     it.copy(
       selectedStyle = style,
       attemptTypeVisible = style == TickStyle.Lead,
@@ -54,38 +77,38 @@ internal class TickViewModel(
     )
   }
 
-  override fun onAttemptTypeChange(type: AttemptType) = _viewState.update {
+  private fun onAttemptTypeChange(type: AttemptType) = _viewState.update {
     it.copy(
       attemptType = type,
     )
   }
 
-  override fun onNotesChange(notes: String) = _viewState.update {
+  private fun onNotesChange(notes: String) = _viewState.update {
     it.copy(
       notes = notes,
     )
   }
 
-  override fun onDateClick() = _viewState.update {
+  private fun onDateClick() = _viewState.update {
     it.copy(
       showingDatePicker = true,
     )
   }
 
-  override fun onDateSelected(date: Long) = _viewState.update {
+  fun onDateSelected(date: Long) = _viewState.update {
     it.copy(
       date = date,
       showingDatePicker = false,
     )
   }
 
-  override fun onDatePickerDismiss() = _viewState.update {
+  fun onDatePickerDismiss() = _viewState.update {
     it.copy(
       showingDatePicker = false,
     )
   }
 
-  override fun onSaveClick() {
+  private fun onSaveClick() {
     _viewState.update {
       it.copy(loading = true)
     }
@@ -160,7 +183,7 @@ internal class TickViewModel(
     snackbarManager.showSnackbar(getString(messageRes))
   }
 
-  override fun onCloseClick() {
+  private fun onCloseClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 }

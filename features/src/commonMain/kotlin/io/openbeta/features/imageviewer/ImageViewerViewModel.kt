@@ -12,7 +12,12 @@ import io.openbeta.data.media.Image
 import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.imageviewer.ImageViewerUiAction.BackClick
+import io.openbeta.features.imageviewer.ImageViewerUiAction.ScreenClick
+import io.openbeta.features.imageviewer.ImageViewerUiAction.TagClick
+import io.openbeta.features.imageviewer.ImageViewerUiAction.UsernameClick
 import io.openbeta.features.profile.ProfileScreen
+import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +32,7 @@ internal class ImageViewerViewModel(
   private val areaImagePagingSourceFactory: AreaImagePagingSourceFactory,
   private val climbImagePagingSourceFactory: ClimbImagePagingSourceFactory,
   private val userImagePagingSourceFactory: UserImagePagingSourceFactory,
-) : ViewModel(), ImageViewerActionHandler {
+) : ViewModel() {
 
   private val _viewState = MutableStateFlow(
     ImageViewerViewState(
@@ -53,11 +58,21 @@ internal class ImageViewerViewModel(
   ) { pagingSource }
     .flow.cachedIn(viewModelScope)
 
-  override fun onBackClick() {
+  fun onUiAction(action: ImageViewerUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      BackClick -> onBackClick()
+      ScreenClick -> onScreenClick()
+      is TagClick -> onTagClick(action.tag)
+      is UsernameClick -> onUsernameClick(action.userId)
+    }
+  }
+
+  private fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  override fun onTagClick(tag: Image.Tag) {
+  private fun onTagClick(tag: Image.Tag) {
     val screen = if (tag.type == Image.Tag.Type.Area) {
       AreaScreen(
         id = tag.targetId,
@@ -76,12 +91,12 @@ internal class ImageViewerViewModel(
     viewModelScope.launch { navigator.navigate(screen) }
   }
 
-  override fun onUsernameClick(userId: String) {
+  private fun onUsernameClick(userId: String) {
     val screen = ProfileScreen(userId = userId)
     viewModelScope.launch { navigator.navigate(screen) }
   }
 
-  override fun onScreenClick() = _viewState.update {
+  private fun onScreenClick() = _viewState.update {
     it.copy(
       uiVisible = !it.uiVisible,
     )

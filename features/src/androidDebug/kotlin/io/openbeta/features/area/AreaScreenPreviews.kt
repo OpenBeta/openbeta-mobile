@@ -26,6 +26,9 @@ private fun LoadingPreview() = OpenBetaTheme {
         "Queen Creek Canyon",
         "Lower Devil's Canyon",
       ),
+      onBackClick = {},
+      onHomeClick = {},
+      onPathSectionClick = {},
     ) {
       Loading()
     }
@@ -44,6 +47,9 @@ private fun AreaScreenPreview(
       scrollable = true,
       path = area.path,
       name = area.name,
+      onBackClick = {},
+      onHomeClick = {},
+      onPathSectionClick = {},
     ) {
       Content(
         viewState = AreaViewState.Content(
@@ -51,6 +57,7 @@ private fun AreaScreenPreview(
           isBookmarked = false,
         ),
         images = images,
+        onUiAction = {},
       )
     }
   }
@@ -70,8 +77,11 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
         "Queen Creek Canyon",
         "Lower Devil's Canyon",
       ),
+      onBackClick = {},
+      onHomeClick = {},
+      onPathSectionClick = {},
     ) {
-      NetworkError()
+      NetworkError(onUiAction = {})
     }
   }
 }
@@ -90,8 +100,11 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
         "Queen Creek Canyon",
         "Lower Devil's Canyon",
       ),
+      onBackClick = {},
+      onHomeClick = {},
+      onPathSectionClick = {},
     ) {
-      UnknownError()
+      UnknownError(onUiAction = {})
     }
   }
 }

@@ -22,6 +22,7 @@ private fun TickDialogEmptyPreview() = OpenBetaTheme {
         attemptTypeVisible = true,
         attemptTypes = RopedAttemptTypes.toImmutableList(),
       ),
+      onUiAction = {},
     )
   }
 }
@@ -41,6 +42,7 @@ private fun TickDialogPreview() = OpenBetaTheme {
         attemptType = AttemptType.FellHung,
         notes = "Redpoint attempt, fell at the third bolt.",
       ),
+      onUiAction = {},
     )
   }
 }
@@ -61,6 +63,7 @@ private fun TickDialogLoadingPreview() = OpenBetaTheme {
         notes = "Redpoint attempt, fell at the third bolt.",
         loading = true,
       ),
+      onUiAction = {},
     )
   }
 }

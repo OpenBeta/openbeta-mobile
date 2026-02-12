@@ -16,8 +16,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +24,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
+import io.openbeta.features.settings.SettingsUiAction.BackClick
+import io.openbeta.features.settings.SettingsUiAction.DynamicColorSchemeCheckChange
+import io.openbeta.features.settings.SettingsUiAction.ThemeSelected
 import io.openbeta.navigation.Screen
 import io.openbeta.util.common.platform.Platform
 import kotlinx.serialization.Serializable
@@ -40,8 +41,6 @@ import openbeta.features.generated.resources.settings_screen_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private val LocalActionHandler = compositionLocalOf<SettingsActionHandler> { object : SettingsActionHandler {} }
-
 @Serializable
 class SettingsScreen : Screen {
 
@@ -50,17 +49,19 @@ class SettingsScreen : Screen {
     val viewModel = koinViewModel<SettingsViewModel>()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
 
-    CompositionLocalProvider(LocalActionHandler provides viewModel) {
-      SettingsScreenContent(
-        viewState = viewState,
-      )
-    }
+    SettingsScreenContent(
+      viewState = viewState,
+      onUiAction = viewModel::onUiAction,
+    )
   }
 }
 
 @Composable
-internal fun SettingsScreenContent(viewState: SettingsViewState) = Scaffold(
-  topBar = { TopAppBar() },
+internal fun SettingsScreenContent(
+  viewState: SettingsViewState,
+  onUiAction: (SettingsUiAction) -> Unit,
+) = Scaffold(
+  topBar = { TopAppBar(onUiAction = onUiAction) },
 ) { paddingValues ->
   Column(
     modifier = Modifier.padding(paddingValues)
@@ -68,7 +69,10 @@ internal fun SettingsScreenContent(viewState: SettingsViewState) = Scaffold(
   ) {
     AppearanceHeader()
 
-    ThemeOptions(viewState = viewState)
+    ThemeOptions(
+      viewState = viewState,
+      onUiAction = onUiAction,
+    )
 
     ColorHeader(modifier = Modifier.padding(top = 16.dp))
 
@@ -76,6 +80,7 @@ internal fun SettingsScreenContent(viewState: SettingsViewState) = Scaffold(
       DynamicColorSchemeOption(
         modifier = Modifier.fillMaxWidth(),
         viewState = viewState,
+        onUiAction = onUiAction,
       )
     }
   }
@@ -83,16 +88,15 @@ internal fun SettingsScreenContent(viewState: SettingsViewState) = Scaffold(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TopAppBar() = TopAppBar(
+private fun TopAppBar(onUiAction: (SettingsUiAction) -> Unit) = TopAppBar(
   title = { Text(stringResource(Res.string.settings_screen_title)) },
-  navigationIcon = { BackButton() },
+  navigationIcon = { BackButton(onUiAction = onUiAction) },
 )
 
 @Composable
-private fun BackButton() {
-  val actionHandler = LocalActionHandler.current
+private fun BackButton(onUiAction: (SettingsUiAction) -> Unit) {
   IconButton(
-    onClick = { actionHandler.onBackClicked() },
+    onClick = { onUiAction(BackClick) },
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -113,25 +117,26 @@ private fun AppearanceHeader(modifier: Modifier = Modifier) = Text(
 private fun ThemeOptions(
   modifier: Modifier = Modifier,
   viewState: SettingsViewState,
+  onUiAction: (SettingsUiAction) -> Unit,
 ) = Column(modifier = modifier) {
-  LightThemeRadioButton(viewState = viewState)
-  DarkThemeRadioButton(viewState = viewState)
-  SystemThemeRadioButton(viewState = viewState)
+  LightThemeRadioButton(viewState = viewState, onUiAction = onUiAction)
+  DarkThemeRadioButton(viewState = viewState, onUiAction = onUiAction)
+  SystemThemeRadioButton(viewState = viewState, onUiAction = onUiAction)
 }
 
 @Composable
 private fun LightThemeRadioButton(
   modifier: Modifier = Modifier,
   viewState: SettingsViewState,
+  onUiAction: (SettingsUiAction) -> Unit,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,
   horizontalArrangement = spacedBy(16.dp),
 ) {
-  val actionHandler = LocalActionHandler.current
   RadioButton(
     selected = viewState.theme == Theme.Light,
-    onClick = { actionHandler.onThemeSelected(Theme.Light) },
+    onClick = { onUiAction(ThemeSelected(Theme.Light)) },
   )
   Text(
     text = stringResource(Res.string.settings_screen_theme_light_label),
@@ -143,15 +148,15 @@ private fun LightThemeRadioButton(
 private fun DarkThemeRadioButton(
   modifier: Modifier = Modifier,
   viewState: SettingsViewState,
+  onUiAction: (SettingsUiAction) -> Unit,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,
   horizontalArrangement = spacedBy(16.dp),
 ) {
-  val actionHandler = LocalActionHandler.current
   RadioButton(
     selected = viewState.theme == Theme.Dark,
-    onClick = { actionHandler.onThemeSelected(Theme.Dark) },
+    onClick = { onUiAction(ThemeSelected(Theme.Dark)) },
   )
   Text(
     text = stringResource(Res.string.settings_screen_theme_dark_label),
@@ -163,15 +168,15 @@ private fun DarkThemeRadioButton(
 private fun SystemThemeRadioButton(
   modifier: Modifier = Modifier,
   viewState: SettingsViewState,
+  onUiAction: (SettingsUiAction) -> Unit,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,
   horizontalArrangement = spacedBy(16.dp),
 ) {
-  val actionHandler = LocalActionHandler.current
   RadioButton(
     selected = viewState.theme == Theme.System,
-    onClick = { actionHandler.onThemeSelected(Theme.System) },
+    onClick = { onUiAction(ThemeSelected(Theme.System)) },
   )
   Text(
     text = stringResource(Res.string.settings_screen_theme_system_label),
@@ -191,18 +196,18 @@ private fun ColorHeader(modifier: Modifier = Modifier) = Text(
 private fun DynamicColorSchemeOption(
   modifier: Modifier = Modifier,
   viewState: SettingsViewState,
+  onUiAction: (SettingsUiAction) -> Unit,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,
   horizontalArrangement = Arrangement.SpaceBetween,
 ) {
-  val actionHandler = LocalActionHandler.current
   Text(
     text = stringResource(Res.string.settings_screen_dynamic_color_scheme_label),
     style = MaterialTheme.typography.bodyLarge,
   )
   Switch(
     checked = viewState.dynamicColorSchemeEnabled,
-    onCheckedChange = { actionHandler.onDynamicColorSchemeCheckChange(it) },
+    onCheckedChange = { onUiAction(DynamicColorSchemeCheckChange(it)) },
   )
 }

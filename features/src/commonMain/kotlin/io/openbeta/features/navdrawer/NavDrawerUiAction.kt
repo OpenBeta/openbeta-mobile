@@ -1,0 +1,21 @@
+package io.openbeta.features.navdrawer
+
+internal sealed interface NavDrawerUiAction {
+  data object LogBookClick : NavDrawerUiAction
+
+  data object BookmarksClick : NavDrawerUiAction
+
+  data object ForumsClick : NavDrawerUiAction
+
+  data object SettingsClick : NavDrawerUiAction
+
+  data object AboutClick : NavDrawerUiAction
+
+  data object SignInClick : NavDrawerUiAction
+
+  data object ProfileClick : NavDrawerUiAction
+
+  data object RateAppClick : NavDrawerUiAction
+
+  data object FeedbackClick : NavDrawerUiAction
+}

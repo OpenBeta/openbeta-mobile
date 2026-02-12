@@ -5,6 +5,10 @@ import androidx.lifecycle.viewModelScope
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.features.profile.ProfileScreen
+import io.openbeta.features.ticklist.TickListUiAction.BackClick
+import io.openbeta.features.ticklist.TickListUiAction.RetryClick
+import io.openbeta.features.ticklist.TickListUiAction.UserClick
+import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
@@ -19,13 +23,19 @@ internal class TickListViewModel(
   private val climbId: String,
   private val tickRepository: TickRepository,
   private val navigator: Navigator,
-) : ViewModel(), TickListActionHandler {
+) : ViewModel() {
 
   private val _viewState = MutableStateFlow<TickListViewState>(TickListViewState.Loading)
   val viewState = _viewState.asStateFlow()
 
   init {
     fetchTicks()
+  }
+
+  fun onUiAction(action: TickListUiAction) = when (action) {
+    BackClick -> onBackClick()
+    is UserClick -> onUserClick(action.userId)
+    RetryClick -> onRetryClick()
   }
 
   private fun fetchTicks() = viewModelScope.launch {
@@ -44,16 +54,16 @@ internal class TickListViewModel(
     if (error is Error.Network) TickListViewState.NetworkError else TickListViewState.UnknownError
   }
 
-  override fun onUserClick(userId: String) {
+  private fun onUserClick(userId: String) {
     val screen = ProfileScreen(userId = userId)
     viewModelScope.launch { navigator.navigate(screen) }
   }
 
-  override fun onBackClick() {
+  private fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  override fun onRetryClick() {
+  private fun onRetryClick() {
     _viewState.update { TickListViewState.Loading }
     fetchTicks()
   }

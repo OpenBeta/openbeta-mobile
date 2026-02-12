@@ -18,7 +18,7 @@ private fun LogbookScreenPreview(
   @PreviewParameter(LogbookPreviewParameterProvider::class)
   viewState: LogbookViewState,
 ) = OpenBetaTheme {
-  LogbookScaffold(viewState = viewState)
+  LogbookScaffold(viewState = viewState, onUiAction = {})
 }
 
 private class LogbookPreviewParameterProvider : PreviewParameterProvider<LogbookViewState> {

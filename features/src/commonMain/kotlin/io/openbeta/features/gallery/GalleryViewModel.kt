@@ -21,6 +21,7 @@ import io.openbeta.features.gallery.Source.Climb
 import io.openbeta.features.gallery.Source.User
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.file.FilePickerController
+import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -80,10 +81,13 @@ internal class GalleryViewModel(
     it.copy(addImageButtonVisible = args.source != User && userLoggedIn)
   }
 
-  fun onUiAction(action: GalleryUiAction) = when (action) {
-    BackClick -> onBackClick()
-    is ImageClick -> onImageClick(action.index)
-    AddImageClick -> onAddImageClick()
+  fun onUiAction(action: GalleryUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      BackClick -> onBackClick()
+      is ImageClick -> onImageClick(action.index)
+      AddImageClick -> onAddImageClick()
+    }
   }
 
   private fun onBackClick() {

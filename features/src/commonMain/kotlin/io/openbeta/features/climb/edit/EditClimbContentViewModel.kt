@@ -3,6 +3,7 @@ package io.openbeta.features.climb.edit
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.openbeta.util.common.log.log
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.features.climb.edit.EditClimbContentType.Description
 import io.openbeta.features.climb.edit.EditClimbContentType.Location
@@ -33,9 +34,12 @@ internal class EditClimbContentViewModel(
   private val _viewState = MutableStateFlow(EditClimbContentViewState())
   val viewState = _viewState.asStateFlow()
 
-  fun onUiAction(action: EditClimbContentUiAction) = when (action) {
-    CloseClick -> onCloseClick()
-    SaveClick -> onSaveClick()
+  fun onUiAction(action: EditClimbContentUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      CloseClick -> onCloseClick()
+      SaveClick -> onSaveClick()
+    }
   }
 
   private fun onCloseClick() = viewModelScope.launch { navigator.popBackStack() }

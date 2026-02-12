@@ -6,6 +6,16 @@ import io.openbeta.data.climbfilter.ClimbFilter
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.grade.VScaleGrade
 import io.openbeta.data.grade.YdsGrade
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.ApplyClick
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.CancelClick
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.ClearClick
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.MaxBoulderGradeSelect
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.MaxRopeGradeSelect
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.MinBoulderGradeSelect
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.MinRopeGradeSelect
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.PitchSelect
+import io.openbeta.features.climbfilter.ClimbFilterUiAction.TypeSelect
+import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.result.onFailure
@@ -22,7 +32,7 @@ internal class ClimbFilterViewModel(
   private val climbFilterRepository: ClimbFilterRepository,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
-) : ViewModel(), ClimbFilterSheetActionHandler {
+) : ViewModel() {
 
   private val currentClimbFilter: ClimbFilter
     get() = climbFilterRepository.climbFilter.value
@@ -35,7 +45,22 @@ internal class ClimbFilterViewModel(
 
   val viewState = _viewState.asStateFlow()
 
-  override fun onApplyClick() {
+  fun onUiAction(action: ClimbFilterUiAction) {
+    log.i { "Ui Action: $action" }
+    when (action) {
+      ApplyClick -> onApplyClick()
+      is TypeSelect -> onTypeSelect(action.index)
+      is PitchSelect -> onPitchSelect(action.index)
+      is MinRopeGradeSelect -> onMinRopeGradeSelect(action.minRopeGrade)
+      is MaxRopeGradeSelect -> onMaxRopeGradeSelect(action.maxRopeGrade)
+      is MinBoulderGradeSelect -> onMinBoulderGradeSelect(action.minBoulderGrade)
+      is MaxBoulderGradeSelect -> onMaxBoulderGradeSelect(action.maxBoulderGrade)
+      ClearClick -> onClearClick()
+      CancelClick -> onCancelClick()
+    }
+  }
+
+  private fun onApplyClick() {
     viewModelScope.launch { saveClimbFilter() }
   }
 
@@ -51,7 +76,7 @@ internal class ClimbFilterViewModel(
     getString(Res.string.climb_filter_sheet_apply_error_message),
   )
 
-  override fun onTypeSelect(index: Int) = _viewState.update {
+  private fun onTypeSelect(index: Int) = _viewState.update {
     it.copy(
       climbFilter = it.climbFilter.copy(
         type = ClimbFilter.Type.entries[index],
@@ -59,7 +84,7 @@ internal class ClimbFilterViewModel(
     )
   }
 
-  override fun onPitchSelect(index: Int) = _viewState.update {
+  private fun onPitchSelect(index: Int) = _viewState.update {
     it.copy(
       climbFilter = it.climbFilter.copy(
         pitches = ClimbFilter.Pitch.entries[index],
@@ -67,7 +92,7 @@ internal class ClimbFilterViewModel(
     )
   }
 
-  override fun onMinRopeGradeSelect(minRopeGrade: YdsGrade) = _viewState.update {
+  private fun onMinRopeGradeSelect(minRopeGrade: YdsGrade) = _viewState.update {
     it.copy(
       climbFilter = it.climbFilter.copy(
         minRopeGrade = minRopeGrade,
@@ -75,7 +100,7 @@ internal class ClimbFilterViewModel(
     )
   }
 
-  override fun onMaxRopeGradeSelect(maxRopeGrade: YdsGrade) = _viewState.update {
+  private fun onMaxRopeGradeSelect(maxRopeGrade: YdsGrade) = _viewState.update {
     it.copy(
       climbFilter = it.climbFilter.copy(
         maxRopeGrade = maxRopeGrade,
@@ -83,7 +108,7 @@ internal class ClimbFilterViewModel(
     )
   }
 
-  override fun onMinBoulderGradeSelect(minBoulderGrade: VScaleGrade) = _viewState.update {
+  private fun onMinBoulderGradeSelect(minBoulderGrade: VScaleGrade) = _viewState.update {
     it.copy(
       climbFilter = it.climbFilter.copy(
         minBoulderGrade = minBoulderGrade,
@@ -91,7 +116,7 @@ internal class ClimbFilterViewModel(
     )
   }
 
-  override fun onMaxBoulderGradeSelect(maxBoulderGrade: VScaleGrade) = _viewState.update {
+  private fun onMaxBoulderGradeSelect(maxBoulderGrade: VScaleGrade) = _viewState.update {
     it.copy(
       climbFilter = it.climbFilter.copy(
         maxBoulderGrade = maxBoulderGrade,
@@ -99,11 +124,11 @@ internal class ClimbFilterViewModel(
     )
   }
 
-  override fun onClearClick() = _viewState.update {
+  private fun onClearClick() = _viewState.update {
     it.copy(climbFilter = ClimbFilter())
   }
 
-  override fun onCancelClick() {
+  private fun onCancelClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 }
