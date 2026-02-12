@@ -13,6 +13,20 @@ import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.climb.ClimbUiAction.AddImageClick
+import io.openbeta.features.climb.ClimbUiAction.BackClick
+import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
+import io.openbeta.features.climb.ClimbUiAction.EditDescriptionClick
+import io.openbeta.features.climb.ClimbUiAction.EditLocationClick
+import io.openbeta.features.climb.ClimbUiAction.EditProtectionClick
+import io.openbeta.features.climb.ClimbUiAction.ImageClick
+import io.openbeta.features.climb.ClimbUiAction.LocationClick
+import io.openbeta.features.climb.ClimbUiAction.PathSectionClick
+import io.openbeta.features.climb.ClimbUiAction.RetryClick
+import io.openbeta.features.climb.ClimbUiAction.ShareClick
+import io.openbeta.features.climb.ClimbUiAction.ShowAllImagesClick
+import io.openbeta.features.climb.ClimbUiAction.TickClick
+import io.openbeta.features.climb.ClimbUiAction.ViewTicksClick
 import io.openbeta.features.climb.edit.EditClimbContentDialog
 import io.openbeta.features.climb.edit.EditClimbContentType
 import io.openbeta.features.gallery.GalleryScreen
@@ -63,7 +77,7 @@ internal class ClimbViewModel(
   private val imageUploadService: ImageUploadService,
   private val filePickerController: FilePickerController,
   imagePagingSourceFactory: ClimbImagePagingSourceFactory,
-) : ViewModel(), ClimbScreenActionHandler {
+) : ViewModel() {
 
   private val _viewState = MutableStateFlow<ClimbViewState>(
     ClimbViewState.Loading(
@@ -141,11 +155,29 @@ internal class ClimbViewModel(
     }
   }
 
-  override fun onBackClick() {
+  @Suppress("detekt:CyclomaticComplexMethod")
+  fun onUiAction(action: ClimbUiAction) = when (action) {
+    AddImageClick -> onAddImageClick()
+    BackClick -> onBackClick()
+    BookmarkClick -> onBookmarkClick()
+    EditDescriptionClick -> onEditDescriptionClick()
+    EditLocationClick -> onEditLocationClick()
+    EditProtectionClick -> onEditProtectionClick()
+    is ImageClick -> onImageClick(action.index)
+    LocationClick -> onLocationClick()
+    is PathSectionClick -> onPathSectionClick(action.pathSection)
+    RetryClick -> onRetryClick()
+    ShareClick -> onShareClick()
+    ShowAllImagesClick -> onShowAllImagesClick()
+    TickClick -> onTickClick()
+    ViewTicksClick -> onViewTicksClick()
+  }
+
+  private fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  override fun onTickClick() {
+  private fun onTickClick() {
     val climb = (viewState.value as? ClimbViewState.Content)?.climb ?: return
     val dialog = TickDialog(
       isEditing = false,
@@ -158,12 +190,12 @@ internal class ClimbViewModel(
     viewModelScope.launch { navigator.navigate(dialog) }
   }
 
-  override fun onViewTicksClick() {
+  private fun onViewTicksClick() {
     val screen = TickListScreen(climbId = args.id)
     viewModelScope.launch { navigator.navigate(screen) }
   }
 
-  override fun onBookmarkClick() {
+  private fun onBookmarkClick() {
     val isBookmarked = (viewState.value as ClimbViewState.Content).isBookmarked
     _viewState.update {
       (it as ClimbViewState.Content).copy(
@@ -198,7 +230,7 @@ internal class ClimbViewModel(
     snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
   }
 
-  override fun onShareClick() {
+  private fun onShareClick() {
     viewModelScope.launch {
       val url = getString(
         resource = Res.string.common_urls_open_beta_climb,
@@ -208,7 +240,7 @@ internal class ClimbViewModel(
     }
   }
 
-  override fun onPathSectionClick(pathSection: String) {
+  private fun onPathSectionClick(pathSection: String) {
     val climb = (viewState.value as? ClimbViewState.Content)?.climb ?: return
     val pathIndex = climb.pathTokens.indexOf(pathSection)
     val ancestorId = climb.ancestorIds[pathIndex]
@@ -222,7 +254,7 @@ internal class ClimbViewModel(
     viewModelScope.launch { navigator.navigate(areaScreen) }
   }
 
-  override fun onLocationClick() = (viewState.value as? ClimbViewState.Content)?.run {
+  private fun onLocationClick() = (viewState.value as? ClimbViewState.Content)?.run {
     val location = climb.location ?: return@run
 
     mapLauncher.openMap(
@@ -231,15 +263,15 @@ internal class ClimbViewModel(
     )
   } ?: Unit
 
-  override fun onShowAllImagesClick() {
+  private fun onShowAllImagesClick() {
     openGalleryScreen()
   }
 
-  override fun onImageClick(index: Int) {
+  private fun onImageClick(index: Int) {
     openImageViewerScreen(index)
   }
 
-  override fun onAddImageClick() {
+  private fun onAddImageClick() {
     viewModelScope.launch {
       filePickerController.pickImage()?.let { source ->
         imageUploadService.uploadImage(
@@ -268,7 +300,7 @@ internal class ClimbViewModel(
     viewModelScope.launch { navigator.navigate(galleryScreen) }
   }
 
-  override fun onEditDescriptionClick() {
+  private fun onEditDescriptionClick() {
     val editClimbContentDialog = EditClimbContentDialog(
       id = args.id,
       content = (viewState.value as ClimbViewState.Content).climb.description.general,
@@ -277,7 +309,7 @@ internal class ClimbViewModel(
     viewModelScope.launch { navigator.navigate(editClimbContentDialog) }
   }
 
-  override fun onEditLocationClick() {
+  private fun onEditLocationClick() {
     val editClimbContentDialog = EditClimbContentDialog(
       id = args.id,
       content = (viewState.value as ClimbViewState.Content).climb.description.location,
@@ -286,7 +318,7 @@ internal class ClimbViewModel(
     viewModelScope.launch { navigator.navigate(editClimbContentDialog) }
   }
 
-  override fun onEditProtectionClick() {
+  private fun onEditProtectionClick() {
     val editClimbContentDialog = EditClimbContentDialog(
       id = args.id,
       content = (viewState.value as ClimbViewState.Content).climb.description.protection,
@@ -295,7 +327,7 @@ internal class ClimbViewModel(
     viewModelScope.launch { navigator.navigate(editClimbContentDialog) }
   }
 
-  override fun onRetryClick() {
+  private fun onRetryClick() {
     _viewState.update {
       ClimbViewState.Loading(
         name = it.name,

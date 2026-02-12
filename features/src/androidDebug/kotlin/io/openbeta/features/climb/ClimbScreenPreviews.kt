@@ -21,6 +21,8 @@ private fun LoadingPreview(
       scrollable = false,
       path = climb.pathTokens,
       name = climb.name,
+      onBackClick = {},
+      onPathSectionClick = {},
     ) {
       Loading()
     }
@@ -40,6 +42,8 @@ private fun ClimbScreenPreview(
       scrollable = false,
       path = climb.pathTokens,
       name = climb.name,
+      onBackClick = {},
+      onPathSectionClick = {},
     ) {
       Content(
         viewState = ClimbViewState.Content(
@@ -49,6 +53,7 @@ private fun ClimbScreenPreview(
           canEdit = true,
         ),
         images = images,
+        onUiAction = {},
       )
     }
   }
