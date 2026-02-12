@@ -6,6 +6,11 @@ import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.logbook.LogbookUiAction.BackClick
+import io.openbeta.features.logbook.LogbookUiAction.DeleteTick
+import io.openbeta.features.logbook.LogbookUiAction.EditTickClick
+import io.openbeta.features.logbook.LogbookUiAction.RetryClick
+import io.openbeta.features.logbook.LogbookUiAction.TickClick
 import io.openbeta.features.tick.TickDialog
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarAction
@@ -35,7 +40,7 @@ internal class LogbookViewModel(
   private val userRepository: UserRepository,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
-) : ViewModel(), LogbookActionsHandler {
+) : ViewModel() {
 
   private val currentlyLoggedInUser
     get() = userRepository.currentlyLoggedInUser.value
@@ -47,6 +52,14 @@ internal class LogbookViewModel(
 
   init {
     observeTicks()
+  }
+
+  fun onUiAction(action: LogbookUiAction) = when (action) {
+    BackClick -> onBackClick()
+    is TickClick -> onTickClick(action.tick)
+    is EditTickClick -> onEditTickClick(action.tick)
+    is DeleteTick -> onDeleteTick(action.tick)
+    RetryClick -> onRetryClick()
   }
 
   private fun observeTicks() {
@@ -78,11 +91,11 @@ internal class LogbookViewModel(
     }
   }
 
-  override fun onBackClick() {
+  private fun onBackClick() {
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  override fun onTickClick(tick: Tick) {
+  private fun onTickClick(tick: Tick) {
     tick.climbId?.let {
       navigateToClimbScreen(climbId = it)
     } ?: showNoClimbFoundSnackbar()
@@ -97,7 +110,7 @@ internal class LogbookViewModel(
     snackbarManager.showSnackbar(getString(Res.string.logbook_screen_no_climb_found_error_message))
   }
 
-  override fun onEditTickClick(tick: Tick) {
+  private fun onEditTickClick(tick: Tick) {
     val tickDialog = TickDialog(
       isEditing = true,
       tickId = tick.id,
@@ -113,7 +126,7 @@ internal class LogbookViewModel(
     viewModelScope.launch { navigator.navigate(tickDialog) }
   }
 
-  override fun onDeleteTick(tick: Tick) {
+  private fun onDeleteTick(tick: Tick) {
     tickRepository.scheduleDeletion(tickId = tick.id)
 
     viewModelScope.launch {
@@ -127,7 +140,7 @@ internal class LogbookViewModel(
     }
   }
 
-  override fun onRetryClick() {
+  private fun onRetryClick() {
     _viewState.update { LogbookViewState.Loading(username) }
     observeTicks()
   }
