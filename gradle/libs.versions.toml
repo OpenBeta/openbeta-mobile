@@ -41,6 +41,7 @@ ktorfit = "2.7.2"
 kvault = "1.12.0"
 leakcanary = "2.14"
 maplibre-compose = "0.12.1"
+mikepenz-markdown = "0.39.2"
 moko-permissions = "0.20.1"
 paging = "3.3.0-alpha02-0.5.1"
 profileinstaller = "1.4.1"
@@ -125,6 +126,7 @@ kvault = { group = "com.liftric", name = "kvault", version.ref = "kvault" }
 leakcanary = { group = "com.squareup.leakcanary", name = "leakcanary-android", version.ref = "leakcanary" }
 maplibre-compose = { group = "org.maplibre.compose", name = "maplibre-compose", version.ref = "maplibre-compose" }
 maplibre-compose-material3 = { group = "org.maplibre.compose", name = "maplibre-compose-material3", version.ref = "maplibre-compose" }
+mikepenz-markdown-renderer-m3 = { group = "com.mikepenz", name = "multiplatform-markdown-renderer-m3", version.ref = "mikepenz-markdown" }
 moko-permissions = { group = "dev.icerock.moko", name = "permissions", version.ref = "moko-permissions" }
 moko-permissions-location = { group = "dev.icerock.moko", name = "permissions-location", version.ref = "moko-permissions" }
 paging-common = { group = "app.cash.paging", name = "paging-common", version.ref = "paging" }

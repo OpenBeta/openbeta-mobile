@@ -41,7 +41,6 @@ kotlin {
       api(project(":notification"))
       api(project(":ui-common"))
       api(project(":util:common"))
-      api(project(":util:markdown"))
 
       api(project.dependencies.platform(libs.coil.bom))
       api(project.dependencies.platform(libs.koin.bom))
@@ -58,6 +57,7 @@ kotlin {
       api(libs.koin.core)
       api(libs.koin.viewmodel)
       api(libs.koalaplot.core)
+      api(libs.mikepenz.markdown.renderer.m3)
       api(libs.kotlin.stdlib)
       api(libs.kotlinx.serialization)
       api(libs.maplibre.compose)
