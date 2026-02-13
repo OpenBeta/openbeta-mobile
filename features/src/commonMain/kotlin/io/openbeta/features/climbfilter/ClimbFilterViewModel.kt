@@ -15,9 +15,9 @@ import io.openbeta.features.climbfilter.ClimbFilterUiAction.MinBoulderGradeSelec
 import io.openbeta.features.climbfilter.ClimbFilterUiAction.MinRopeGradeSelect
 import io.openbeta.features.climbfilter.ClimbFilterUiAction.PitchSelect
 import io.openbeta.features.climbfilter.ClimbFilterUiAction.TypeSelect
-import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
+import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow

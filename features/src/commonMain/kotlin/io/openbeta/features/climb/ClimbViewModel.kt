@@ -234,6 +234,10 @@ internal class ClimbViewModel(
     snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
   }
 
+  private fun showErrorSnackbar() = viewModelScope.launch {
+    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
+  }
+
   private fun onShareClick() {
     viewModelScope.launch {
       val url = getString(
@@ -241,6 +245,7 @@ internal class ClimbViewModel(
         formatArgs = arrayOf(args.id),
       )
       shareLauncher.launchShareMenu(url)
+        .onFailure { showErrorSnackbar() }
     }
   }
 
@@ -264,7 +269,7 @@ internal class ClimbViewModel(
     mapLauncher.openMap(
       location = location,
       name = climb.name,
-    )
+    ).onFailure { showErrorSnackbar() }
   } ?: Unit
 
   private fun onShowAllImagesClick() {

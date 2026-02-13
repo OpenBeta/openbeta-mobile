@@ -12,11 +12,11 @@ import io.openbeta.features.logbook.LogbookUiAction.EditTickClick
 import io.openbeta.features.logbook.LogbookUiAction.RetryClick
 import io.openbeta.features.logbook.LogbookUiAction.TickClick
 import io.openbeta.features.tick.TickDialog
-import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarAction
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess

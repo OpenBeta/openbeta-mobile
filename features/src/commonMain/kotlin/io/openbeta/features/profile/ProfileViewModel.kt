@@ -20,11 +20,11 @@ import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.features.profile.ProfileUiAction.ViewLogbookClick
-import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,7 +106,12 @@ internal class ProfileViewModel(
         formatArgs = arrayOf(user.id),
       )
       shareLauncher.launchShareMenu(url)
+        .onFailure { showErrorSnackbar() }
     }
+  }
+
+  private fun showErrorSnackbar() = viewModelScope.launch {
+    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
   }
 
   private fun onImageClick(index: Int) {
