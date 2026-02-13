@@ -52,6 +52,7 @@ import io.openbeta.features.imageviewer.ImageViewerUiAction.TagClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.UsernameClick
 import io.openbeta.navigation.Screen
 import kotlinx.serialization.Serializable
+import me.saket.telephoto.zoomable.EnabledZoomGestures
 import me.saket.telephoto.zoomable.ZoomableContentLocation.Companion.scaledInsideAndCenterAligned
 import me.saket.telephoto.zoomable.ZoomableState
 import me.saket.telephoto.zoomable.rememberZoomableState
@@ -180,7 +181,7 @@ private fun ImageViewerScreenContent(
         SubcomposeAsyncImage(
           modifier = Modifier.fillMaxSize()
             .zoomable(
-              enabled = zoomEnabled,
+              gestures = EnabledZoomGestures(zoom = zoomEnabled),
               state = zoomableState,
               onClick = { onUiAction(ScreenClick) },
             ),
