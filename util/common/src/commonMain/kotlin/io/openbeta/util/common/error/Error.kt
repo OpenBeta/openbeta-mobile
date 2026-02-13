@@ -49,4 +49,14 @@ sealed interface Error {
    * Represents the user denying a system permission.
    */
   data object SystemPermissionDeniedError : Error
+
+  /**
+   * No app can handle an action (e.g., opening a URL, launching an Intent).
+   */
+  data object AppNotFoundError : Error
+
+  /**
+   * Represents invalid input.
+   */
+  data object InputValidationError : Error
 }

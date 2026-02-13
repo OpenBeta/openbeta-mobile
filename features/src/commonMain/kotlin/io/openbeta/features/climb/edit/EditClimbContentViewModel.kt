@@ -3,7 +3,6 @@ package io.openbeta.features.climb.edit
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.openbeta.util.common.log.log
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.features.climb.edit.EditClimbContentType.Description
 import io.openbeta.features.climb.edit.EditClimbContentType.Location
@@ -12,6 +11,7 @@ import io.openbeta.features.climb.edit.EditClimbContentUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.SaveClick
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
+import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow

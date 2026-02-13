@@ -7,7 +7,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.openbeta.util.common.log.log
 import io.openbeta.data.location.Location
 import io.openbeta.data.map.CragMapAreaParser
 import io.openbeta.data.map.MapSettingsRepository
@@ -62,6 +61,7 @@ import io.openbeta.ui.common.email.EmailLauncher
 import io.openbeta.ui.common.permissions.PermissionsService
 import io.openbeta.ui.common.web.WebLauncher
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import io.openbeta.util.common.version.VersionProvider
@@ -464,6 +464,7 @@ internal class HomeViewModel(
     viewModelScope.launch {
       val forumsUrl = getString(Res.string.common_urls_open_beta_forums)
       webLauncher.openUrl(forumsUrl)
+        .onFailure { showErrorSnackbar() }
     }
   }
 
@@ -497,8 +498,12 @@ internal class HomeViewModel(
       emailLauncher.launchEmailClient(
         recipient = getString(Res.string.common_feedback_email),
         subject = getString(Res.string.common_feedback_email_subject),
-      )
+      ).onFailure { showErrorSnackbar() }
     }
+  }
+
+  private fun showErrorSnackbar() = viewModelScope.launch {
+    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
   }
 
   private fun showBottomSheet() = viewModelScope.launch {

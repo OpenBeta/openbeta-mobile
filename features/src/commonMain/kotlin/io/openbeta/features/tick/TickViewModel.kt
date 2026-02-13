@@ -2,7 +2,6 @@ package io.openbeta.features.tick
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.openbeta.util.common.log.log
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.BoulderingAttemptTypes
 import io.openbeta.data.tick.RopedAttemptTypes
@@ -20,6 +19,7 @@ import io.openbeta.features.tick.TickUiAction.StyleChange
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.collections.immutable.toImmutableList

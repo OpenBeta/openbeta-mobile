@@ -1,6 +1,8 @@
 package io.openbeta.ui.common.email
 
+import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
+import io.openbeta.util.common.result.Result
 import platform.Foundation.NSCharacterSet
 import platform.Foundation.NSString
 import platform.Foundation.NSURL
@@ -13,22 +15,38 @@ class IosEmailLauncher : EmailLauncher {
   override suspend fun launchEmailClient(
     subject: String,
     recipient: String,
-  ) {
+  ): Result<Unit> {
     log.i { "Opening email client for recipient $recipient with subject $subject" }
 
-    val encodedSubject = checkNotNull(
-      (subject as NSString).stringByAddingPercentEncodingWithAllowedCharacters(
-        NSCharacterSet.URLQueryAllowedCharacterSet,
-      ),
-    ) { "Failed to encode subject" }
+    val encodedSubject = (subject as NSString).stringByAddingPercentEncodingWithAllowedCharacters(
+      NSCharacterSet.URLQueryAllowedCharacterSet,
+    )
+
+    if (encodedSubject == null) {
+      log.e { "Failed to encode email subject" }
+      return Result.failure(Error.InputValidationError)
+    }
 
     val mailto = "mailto:$recipient?subject=$encodedSubject"
-    val url = checkNotNull(NSURL.URLWithString(mailto)) { "Invalid mailto url $mailto" }
+    val url = NSURL.URLWithString(mailto)
 
-    UIApplication.sharedApplication.openURL(
+    if (url == null) {
+      log.e { "Invalid mailto url $mailto" }
+      return Result.failure(Error.InputValidationError)
+    }
+
+    val application = UIApplication.sharedApplication
+    if (!application.canOpenURL(url)) {
+      log.e { "No email client available for url: $mailto" }
+      return Result.failure(Error.AppNotFoundError)
+    }
+
+    application.openURL(
       url = url,
       options = emptyMap<Any?, String>(),
       completionHandler = null,
     )
+
+    return Result.success(Unit)
   }
 }

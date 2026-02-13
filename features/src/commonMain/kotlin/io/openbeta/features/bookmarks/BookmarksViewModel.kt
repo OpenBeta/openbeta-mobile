@@ -18,6 +18,7 @@ import io.openbeta.features.bookmarks.BookmarksViewState.Error
 import io.openbeta.features.bookmarks.BookmarksViewState.Loading
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.navigation.Navigator
+import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
@@ -29,7 +30,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import io.openbeta.util.common.log.log
 
 internal class BookmarksViewModel(
   private val bookmarksRepository: BookmarkRepository,

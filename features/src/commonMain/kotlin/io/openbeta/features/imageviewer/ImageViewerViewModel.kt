@@ -17,8 +17,8 @@ import io.openbeta.features.imageviewer.ImageViewerUiAction.ScreenClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.TagClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.UsernameClick
 import io.openbeta.features.profile.ProfileScreen
-import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
+import io.openbeta.util.common.log.log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update

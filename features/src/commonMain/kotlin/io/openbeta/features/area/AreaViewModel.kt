@@ -294,7 +294,12 @@ internal class AreaViewModel(
         formatArgs = arrayOf(args.id),
       )
       shareLauncher.launchShareMenu(url)
+        .onFailure { showErrorSnackbar() }
     }
+  }
+
+  private fun showErrorSnackbar() = viewModelScope.launch {
+    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
   }
 
   private fun onPathSectionClick(pathSection: String) {
@@ -315,7 +320,7 @@ internal class AreaViewModel(
     mapLauncher.openMap(
       location = area.location,
       name = area.name,
-    )
+    ).onFailure { viewModelScope.launch { showErrorSnackbar() } }
   } ?: Unit
 
   private fun onOrganizationClick(organization: Area.Organization) {

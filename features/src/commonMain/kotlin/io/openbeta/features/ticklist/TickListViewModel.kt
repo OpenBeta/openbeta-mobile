@@ -8,7 +8,6 @@ import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.features.ticklist.TickListUiAction.BackClick
 import io.openbeta.features.ticklist.TickListUiAction.RetryClick
 import io.openbeta.features.ticklist.TickListUiAction.UserClick
-import io.openbeta.util.common.log.log
 import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure

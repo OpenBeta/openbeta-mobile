@@ -2,22 +2,27 @@ package io.openbeta.features.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.openbeta.util.common.log.log
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.settings.SettingsUiAction.BackClick
 import io.openbeta.features.settings.SettingsUiAction.DynamicColorSchemeCheckChange
 import io.openbeta.features.settings.SettingsUiAction.ThemeSelected
 import io.openbeta.navigation.Navigator
+import io.openbeta.notification.snackbar.SnackbarManager
+import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.onFailure
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.common_generic_error_message
+import org.jetbrains.compose.resources.getString
 
 internal class SettingsViewModel(
   private val settingsRepository: SettingsRepository,
   private val navigator: Navigator,
+  private val snackbarManager: SnackbarManager,
 ) : ViewModel() {
 
   private val _viewState = MutableStateFlow(
@@ -30,6 +35,7 @@ internal class SettingsViewModel(
 
   fun onUiAction(action: SettingsUiAction) {
     log.i { "Ui Action: $action" }
+
     when (action) {
       BackClick -> onBackClicked()
       is ThemeSelected -> onThemeSelected(action.theme)
@@ -37,15 +43,11 @@ internal class SettingsViewModel(
     }
   }
 
-  private fun onBackClicked() {
-    viewModelScope.launch { navigator.popBackStack() }
-  }
+  private fun onBackClicked() = viewModelScope.launch { navigator.popBackStack() }
 
   private fun onThemeSelected(theme: Theme) {
     _viewState.update {
-      it.copy(
-        theme = theme,
-      )
+      it.copy(theme = theme)
     }
     viewModelScope.launch {
       settingsRepository.setTheme(theme)
@@ -54,26 +56,33 @@ internal class SettingsViewModel(
   }
 
   private fun onSetThemeFailure() {
-    // TODO: rollback and show snackbar
+    log.e { "Failed to save theme" }
+
+    showErrorSnackbar()
   }
 
   private fun onDynamicColorSchemeCheckChange(enabled: Boolean) {
     _viewState.update {
-      it.copy(
-        dynamicColorSchemeEnabled = enabled,
-      )
+      it.copy(dynamicColorSchemeEnabled = enabled)
     }
 
     viewModelScope.launch {
       settingsRepository.setDynamicColorSchemeEnabled(enabled)
-        .onFailure { onEnableDynamicColorSchemeFailure() }
+        .onFailure { onToggleDynamicColorSchemeFailure() }
     }
   }
 
-  // TODO: show snackbar
-  private fun onEnableDynamicColorSchemeFailure() = _viewState.update {
-    it.copy(
-      dynamicColorSchemeEnabled = !it.dynamicColorSchemeEnabled,
-    )
+  private fun onToggleDynamicColorSchemeFailure() {
+    log.e { "Failed to save dynamic color theme" }
+
+    _viewState.update {
+      it.copy(dynamicColorSchemeEnabled = !it.dynamicColorSchemeEnabled)
+    }
+    showErrorSnackbar()
+  }
+
+  private fun showErrorSnackbar() = viewModelScope.launch {
+    snackbarManager
+      .showSnackbar(getString(Res.string.common_generic_error_message))
   }
 }
