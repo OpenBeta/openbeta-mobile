@@ -1,9 +1,5 @@
 [versions]
 agp = "8.13.2"
-firebaseBom = "34.9.0"
-kermitCrashlytics = "2.0.8"
-kvault = "1.12.0"
-leakcanary = "2.14"
 androidx-activity = "1.12.4"
 androidx-compose-bom = "2026.02.00"
 androidx-datastore = "1.2.0"
@@ -11,19 +7,26 @@ androidx-lifecycle = "2.9.6"
 androidx-material-navigation = "1.10.1"
 androidx-navigation = "2.9.2"
 androidx-room = "2.8.4"
-androidx-viewmodel = "2.9.6"
 androidx-sqlite = "2.6.2"
+androidx-viewmodel = "2.9.6"
 apollo = "4.4.1"
+baselineprofile = "1.4.1"
+benchmarkMacroJunit4 = "1.4.1"
 buildKonfig = "0.17.1"
 coil = "3.3.0"
-compass="3.0.1"
+compass = "3.0.1"
 compose-plugin = "1.10.1"
+compose-material3 = "1.10.0-alpha05"
 crashlytics = "3.0.6"
 dependency-analysis = "3.5.1"
 detekt = "1.23.8"
+espressoCore = "3.7.0"
 filekit = "0.12.0"
+firebaseBom = "34.9.0"
 google-services = "4.4.4"
+junit = "1.3.0"
 kermit = "2.0.8"
+kermitCrashlytics = "2.0.8"
 koalaplot = "0.10.4"
 koin = "4.1.1"
 kotlin = "2.2.21"
@@ -35,17 +38,15 @@ ksp = "2.3.5"
 ktlint = "14.0.1"
 ktor = "3.4.0"
 ktorfit = "2.7.2"
+kvault = "1.12.0"
+leakcanary = "2.14"
 maplibre-compose = "0.12.1"
 moko-permissions = "0.20.1"
 paging = "3.3.0-alpha02-0.5.1"
-spm = "1.4.7"
-zoomable = "0.18.0"
-junit = "1.3.0"
-espressoCore = "3.7.0"
-uiautomator = "2.3.0"
-benchmarkMacroJunit4 = "1.4.1"
-baselineprofile = "1.4.1"
 profileinstaller = "1.4.1"
+spm = "1.4.7"
+uiautomator = "2.3.0"
+zoomable = "0.18.0"
 
 [libraries]
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
@@ -53,8 +54,8 @@ androidx-activity = { group = "androidx.activity", name = "activity", version.re
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidx-activity" }
 androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmarkMacroJunit4" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "androidx-compose-bom" }
-androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
 androidx-compose-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview-android" }
+androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
 androidx-compose-viewmodel = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "androidx-viewmodel" }
 androidx-datastore = { group = "androidx.datastore", name = "datastore", version.ref = "androidx-datastore" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "androidx-datastore" }
@@ -80,7 +81,15 @@ coil-compose-core = { group = "io.coil-kt.coil3", name = "coil-compose-core" }
 coil-network-ktor = { group = "io.coil-kt.coil3", name = "coil-network-ktor3", version.ref = "coil" }
 compass-geolocation = { module = "dev.jordond.compass:geolocation", version.ref = "compass" }
 compass-geolocation-mobile = { module = "dev.jordond.compass:geolocation-mobile", version.ref = "compass" }
+compose-components-resources = { group = "org.jetbrains.compose.components", name = "components-resources", version.ref = "compose-plugin" }
+compose-foundation = { group = "org.jetbrains.compose.foundation", name = "foundation", version.ref = "compose-plugin" }
 compose-gradlePlugin = { group = "org.jetbrains.compose", name = "org.jetbrains.compose.gradle.plugin", version.ref = "compose-plugin" }
+compose-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "compose-material3" }
+compose-preview = { group = "org.jetbrains.compose.ui", name = "ui-tooling-preview", version.ref = "compose-plugin" }
+compose-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "compose-plugin" }
+compose-runtime-saveable = { group = "org.jetbrains.compose.runtime", name = "runtime-saveable", version.ref = "compose-plugin" }
+compose-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "compose-plugin" }
+compose-uiTooling = { group = "org.jetbrains.compose.ui", name = "ui-tooling", version.ref = "compose-plugin" }
 dependencyAnalysis-gradlePlugin = { group = "com.autonomousapps.dependency-analysis", name = "com.autonomousapps.dependency-analysis.gradle.plugin", version.ref = "dependency-analysis" }
 detekt-gradlePlugin = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
 filekit-core = { group = "io.github.vinceglb", name = "filekit-core", version.ref = "filekit" }
@@ -104,10 +113,10 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-serialization = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 ktlint-gradlePlugin = { group = "org.jlleitschuh.gradle.ktlint", name = "org.jlleitschuh.gradle.ktlint.gradle.plugin", version.ref = "ktlint" }
-ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
-ktor-client-contentNegotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-client-auth = { group = "io.ktor", name = "ktor-client-auth", version.ref = "ktor" }
 ktor-client-cio = { group = "io.ktor", name = "ktor-client-cio", version.ref = "ktor" }
+ktor-client-contentNegotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
 ktor-client-darwin = { group = "io.ktor", name = "ktor-client-darwin", version.ref = "ktor" }
 ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "ktor" }
 ktor-serialization = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
@@ -118,8 +127,8 @@ maplibre-compose = { group = "org.maplibre.compose", name = "maplibre-compose", 
 maplibre-compose-material3 = { group = "org.maplibre.compose", name = "maplibre-compose-material3", version.ref = "maplibre-compose" }
 moko-permissions = { group = "dev.icerock.moko", name = "permissions", version.ref = "moko-permissions" }
 moko-permissions-location = { group = "dev.icerock.moko", name = "permissions-location", version.ref = "moko-permissions" }
-paging-common = { group = "app.cash.paging", name = "paging-common", version.ref = "paging"}
-paging-compose = { group = "app.cash.paging", name = "paging-compose-common", version.ref = "paging"}
+paging-common = { group = "app.cash.paging", name = "paging-common", version.ref = "paging" }
+paging-compose = { group = "app.cash.paging", name = "paging-compose-common", version.ref = "paging" }
 zoomable = { group = "me.saket.telephoto", name = "zoomable", version.ref = "zoomable" }
 
 [plugins]
@@ -131,9 +140,9 @@ baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprof
 buildKonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildKonfig" }
 compose = { id = "org.jetbrains.compose", version.ref = "compose-plugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlytics" }
 dependencyAnalysis = { id = "com.autonomousapps.dependency-analysis", version.ref = "dependency-analysis" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlytics" }
 googleServices = { id = "com.google.gms.google-services", version.ref = "google-services" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

@@ -62,18 +62,18 @@ kotlin {
 
       api(project.dependencies.platform(libs.koin.bom))
 
-      api(compose.runtime)
+      api(libs.androidx.material.navigation)
       api(libs.androidx.material.navigation)
       api(libs.androidx.navigation.compose)
-      api(libs.androidx.material.navigation)
-      api(libs.koin.compose)
+      api(libs.compose.runtime)
       api(libs.kermit.crashlytics)
+      api(libs.koin.compose)
       api(libs.koin.core)
       api(libs.kotlin.stdlib)
 
-      implementation(compose.components.resources)
-      implementation(compose.material3)
-      implementation(compose.ui)
+      implementation(libs.compose.components.resources)
+      implementation(libs.compose.material3)
+      implementation(libs.compose.ui)
     }
   }
 }

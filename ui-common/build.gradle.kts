@@ -23,18 +23,19 @@ kotlin {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
 
-      api(compose.runtime)
-      api(libs.kotlin.stdlib)
-      api(libs.koin.core)
-      api(libs.koin.compose)
-
       api(project(":data"))
       api(project(":util:common"))
-      api(compose.components.resources)
-      api(compose.foundation)
-      api(compose.material3)
-      api(compose.ui)
+
+      api(libs.compose.components.resources)
+      api(libs.compose.foundation)
+      api(libs.compose.material3)
+      api(libs.compose.runtime)
+      api(libs.compose.ui)
+      api(libs.koin.compose)
+      api(libs.koin.core)
+      api(libs.kotlin.stdlib)
       api(libs.moko.permissions)
+
       implementation(libs.moko.permissions.location)
     }
   }
