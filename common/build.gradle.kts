@@ -45,7 +45,6 @@ kotlin {
       export(project(":util"))
       export(project(":util:common"))
       export(project(":util:coroutines"))
-      export(project(":util:markdown"))
       export(project(":util:network"))
     }
   }
