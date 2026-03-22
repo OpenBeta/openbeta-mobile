@@ -1,0 +1,136 @@
+name: Deploy Android
+
+on:
+  release:
+    types: [published]
+
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to deploy (e.g., v2.1.0)'
+        required: true
+      track:
+        description: 'Play Store track to deploy to'
+        required: false
+        default: 'internal'
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+      dry_run:
+        description: 'Build only, skip Play Store upload'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: deploy-android
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build & Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Resolve version from tag
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${{ github.event.release.tag_name }}"
+          fi
+
+          if [ -z "$TAG" ]; then
+            echo "::error::No tag found."
+            exit 1
+          fi
+
+          # Strip 'v' prefix to get version name
+          VERSION_NAME="${TAG#v}"
+
+          # Validate semver format
+          if ! echo "$VERSION_NAME" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Invalid version format: $VERSION_NAME (expected X.Y.Z)"
+            exit 1
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "### Version: $VERSION_NAME" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.version.outputs.tag }}
+
+      - name: Calculate version code
+        id: version_code
+        run: |
+          # GITHUB_RUN_NUMBER auto-increments per workflow (1, 2, 3, ...).
+          # Add offset to ensure it's always higher than the last manually-set versionCode (10).
+          # If you ever need to bump this, just increase the offset.
+          BASE_OFFSET=10
+          VERSION_CODE=$(( ${{ github.run_number }} + BASE_OFFSET ))
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "Version code: $VERSION_CODE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "${GITHUB_WORKSPACE}/release.keystore"
+
+      - name: Build release AAB
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew :android:bundleRelease \
+            -PversionName=${{ steps.version.outputs.version_name }} \
+            -PversionCode=${{ steps.version_code.outputs.version_code }}
+
+      - name: Upload AAB as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-aab
+          path: android/build/outputs/bundle/release/*.aab
+          retention-days: 90
+
+      - name: Upload mapping file as artifact
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: mapping
+          path: android/build/outputs/mapping/release/mapping.txt
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Upload to Google Play
+        if: ${{ !inputs.dry_run }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          packageName: io.openbeta
+          releaseFiles: android/build/outputs/bundle/release/*.aab
+          track: ${{ inputs.track || 'production' }}
+          status: completed
+          mappingFile: android/build/outputs/mapping/release/mapping.txt
+
+      - name: Clean up keystore
+        if: always()
+        run: rm -f "${GITHUB_WORKSPACE}/release.keystore"
