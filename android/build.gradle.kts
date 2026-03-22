@@ -15,8 +15,23 @@ android {
 
   defaultConfig {
     applicationId = "io.openbeta"
-    versionCode = 10
-    versionName = "2.0.0"
+
+    // Release versions are set by CI via -PversionCode and -PversionName.
+    // These defaults are only used for local debug builds.
+    versionCode = findProperty("versionCode")?.toString()?.toIntOrNull() ?: 1
+    versionName = findProperty("versionName")?.toString() ?: "0.0.0-dev"
+  }
+
+  signingConfigs {
+    create("release") {
+      val keystoreFile = System.getenv("KEYSTORE_FILE")
+      if (keystoreFile != null) {
+        storeFile = file(keystoreFile)
+        storePassword = System.getenv("KEYSTORE_PASSWORD")
+        keyAlias = System.getenv("KEY_ALIAS")
+        keyPassword = System.getenv("KEY_PASSWORD")
+      }
+    }
   }
   buildFeatures {
     compose = true
@@ -30,6 +45,7 @@ android {
 
   buildTypes {
     release {
+      signingConfig = signingConfigs.getByName("release")
       isShrinkResources = true
       isMinifyEnabled = true
       isDebuggable = false
@@ -86,6 +102,9 @@ dependencies {
 
 afterEvaluate {
   tasks.named("assembleRelease").configure {
+    finalizedBy("uploadCrashlyticsSymbolFileRelease")
+  }
+  tasks.named("bundleRelease").configure {
     finalizedBy("uploadCrashlyticsSymbolFileRelease")
   }
 }
