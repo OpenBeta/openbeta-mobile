@@ -20,33 +20,32 @@ class IosEmailLauncher : EmailLauncher {
 
     val encodedSubject = (subject as NSString).stringByAddingPercentEncodingWithAllowedCharacters(
       NSCharacterSet.URLQueryAllowedCharacterSet,
-    )
-
-    if (encodedSubject == null) {
+    ) ?: run {
       log.e { "Failed to encode email subject" }
       return Result.failure(Error.InputValidationError)
     }
 
     val mailto = "mailto:$recipient?subject=$encodedSubject"
     val url = NSURL.URLWithString(mailto)
+    return when {
+      url == null -> {
+        log.e { "Invalid mailto url $mailto" }
+        Result.failure(Error.InputValidationError)
+      }
 
-    if (url == null) {
-      log.e { "Invalid mailto url $mailto" }
-      return Result.failure(Error.InputValidationError)
+      !UIApplication.sharedApplication.canOpenURL(url) -> {
+        log.e { "No email client available for url: $mailto" }
+        Result.failure(Error.AppNotFoundError)
+      }
+
+      else -> {
+        UIApplication.sharedApplication.openURL(
+          url = url,
+          options = emptyMap<Any?, String>(),
+          completionHandler = null,
+        )
+        Result.success(Unit)
+      }
     }
-
-    val application = UIApplication.sharedApplication
-    if (!application.canOpenURL(url)) {
-      log.e { "No email client available for url: $mailto" }
-      return Result.failure(Error.AppNotFoundError)
-    }
-
-    application.openURL(
-      url = url,
-      options = emptyMap<Any?, String>(),
-      completionHandler = null,
-    )
-
-    return Result.success(Unit)
   }
 }
