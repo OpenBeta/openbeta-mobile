@@ -14,7 +14,6 @@ import com.apollographql.ktor.ktorClient
 import de.jensklingenberg.ktorfit.Ktorfit
 import io.ktor.client.HttpClient
 import io.openbeta.data.auth.authModule
-import io.openbeta.data.remote.BuildKonfig
 import io.openbeta.data.remote.area.AreaApolloDataSource
 import io.openbeta.data.remote.area.AreaImageApolloDataSource
 import io.openbeta.data.remote.area.AreaImageRemoteDataSource
@@ -78,7 +77,7 @@ val remoteDataModule = module {
 
   single<ApolloClient> {
     ApolloClient.Builder()
-      .serverUrl(BuildKonfig.API_HOST)
+      .serverUrl("https://api.openbeta.io/")
       .ktorClient(get<HttpClient>())
       .normalizedCache(get<NormalizedCacheFactory>())
       .fetchPolicy(FetchPolicy.NetworkFirst)

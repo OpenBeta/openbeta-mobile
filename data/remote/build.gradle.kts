@@ -1,20 +1,9 @@
-import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
 import java.util.Properties
-
-buildscript {
-  repositories {
-    mavenCentral()
-  }
-  dependencies {
-    classpath(libs.buildKonfig.gradlePlugin)
-  }
-}
 
 plugins {
   id("io.openbeta.androidLibrary")
   id("io.openbeta.kotlinMultiplatform")
   alias(libs.plugins.apollo)
-  alias(libs.plugins.buildKonfig)
   alias(libs.plugins.ksp)
   alias(libs.plugins.ktorfit)
   alias(libs.plugins.kotlin.serialization)
@@ -24,8 +13,40 @@ android {
   namespace = "io.openbeta.data.remote"
 }
 
+val generateBuildKonfig by tasks.registering {
+  val outputDir = layout.buildDirectory.dir("generated/buildkonfig/commonMain/io/openbeta/data/remote")
+  outputs.dir(outputDir)
+
+  val propsFile = project.rootProject.file("local.properties")
+  val props = Properties().apply { if (propsFile.exists()) load(propsFile.inputStream()) }
+  val typeSenseApiKey = props.getProperty("TYPE_SENSE_API_KEY") ?: ""
+
+  inputs.property("typeSenseApiKey", typeSenseApiKey)
+
+  doLast {
+    val tsKey = inputs.properties["typeSenseApiKey"] as String
+    outputDir.get().asFile.apply {
+      mkdirs()
+      resolve("BuildKonfig.kt").writeText(
+        """
+        package io.openbeta.`data`.remote
+
+        import kotlin.String
+
+        internal object BuildKonfig {
+          val TYPE_SENSE_API_KEY: String = "$tsKey"
+        }
+        """.trimIndent()
+      )
+    }
+  }
+}
+
 kotlin {
   sourceSets {
+    commonMain {
+      kotlin.srcDir(generateBuildKonfig.map { layout.buildDirectory.dir("generated/buildkonfig/commonMain") })
+    }
     androidMain.dependencies {
       implementation(libs.ktor.client.cio)
       implementation(libs.koin.android)
@@ -57,41 +78,6 @@ kotlin {
     iosMain.dependencies {
       implementation(libs.ktor.client.darwin)
     }
-  }
-}
-
-buildkonfig {
-  packageName = "io.openbeta.data.remote"
-
-  defaultConfigs {
-    val localPropertiesFile = project.rootProject.file("local.properties")
-    val properties = Properties()
-    properties.load(localPropertiesFile.inputStream())
-
-    buildConfigField(
-      type = STRING,
-      name = "TYPE_SENSE_API_KEY",
-      value = properties.getProperty("TYPE_SENSE_API_KEY"),
-    )
-    buildConfigField(
-      type = STRING,
-      name = "TYPE_SENSE_HOST",
-      value = "https://typesense-01.openbeta.io/",
-    )
-  }
-  defaultConfigs("stage") {
-    buildConfigField(
-      type = STRING,
-      name = "API_HOST",
-      value = "https://stg-api.openbeta.io/",
-    )
-  }
-  defaultConfigs("prod") {
-    buildConfigField(
-      type = STRING,
-      name = "API_HOST",
-      value = "https://api.openbeta.io/",
-    )
   }
 }
 

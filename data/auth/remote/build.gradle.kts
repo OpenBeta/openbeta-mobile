@@ -1,10 +1,8 @@
-import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
 import java.util.Properties
 
 plugins {
   id("io.openbeta.androidLibrary")
   id("io.openbeta.kotlinMultiplatform")
-  alias(libs.plugins.buildKonfig)
   alias(libs.plugins.ksp)
   alias(libs.plugins.ktorfit)
   alias(libs.plugins.kotlin.serialization)
@@ -14,11 +12,43 @@ android {
   namespace = "io.openbeta.data.auth.remote"
 }
 
+val generateBuildKonfig by tasks.registering {
+  val outputDir = layout.buildDirectory.dir("generated/buildkonfig/commonMain/io/openbeta/data/auth/remote")
+  outputs.dir(outputDir)
+
+  val propsFile = project.rootProject.file("local.properties")
+  val props = Properties().apply { if (propsFile.exists()) load(propsFile.inputStream()) }
+  val authSecret = props.getProperty("AUTH_PROD_SECRET") ?: ""
+
+  inputs.property("authSecret", authSecret)
+
+  doLast {
+    val secret = inputs.properties["authSecret"] as String
+    outputDir.get().asFile.apply {
+      mkdirs()
+      resolve("BuildKonfig.kt").writeText(
+        """
+        package io.openbeta.`data`.auth.remote
+
+        import kotlin.String
+
+        internal object BuildKonfig {
+          val AUTH_SECRET: String = "$secret"
+        }
+        """.trimIndent()
+      )
+    }
+  }
+}
+
 kotlin {
   compilerOptions {
     freeCompilerArgs.set(listOf("-module-name", "auth_remote"))
   }
   sourceSets {
+    commonMain {
+      kotlin.srcDir(generateBuildKonfig.map { layout.buildDirectory.dir("generated/buildkonfig/commonMain") })
+    }
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
 
@@ -38,38 +68,5 @@ kotlin {
     iosMain.dependencies {
       implementation(libs.ktor.client.darwin)
     }
-  }
-}
-
-buildkonfig {
-  packageName = "io.openbeta.data.auth.remote"
-  defaultConfigs { }
-
-  val localPropertiesFile = project.rootProject.file("local.properties")
-  val properties = Properties()
-  properties.load(localPropertiesFile.inputStream())
-  defaultConfigs("stage") {
-    buildConfigField(
-      type = STRING,
-      name = "AUTH_HOST",
-      value = "https://stg.openbeta.io/",
-    )
-    buildConfigField(
-      type = STRING,
-      name = "AUTH_SECRET",
-      value = properties.getProperty("AUTH_STAGE_SECRET"),
-    )
-  }
-  defaultConfigs("prod") {
-    buildConfigField(
-      type = STRING,
-      name = "AUTH_HOST",
-      value = "https://openbeta.io/",
-    )
-    buildConfigField(
-      type = STRING,
-      name = "AUTH_SECRET",
-      value = properties.getProperty("AUTH_PROD_SECRET"),
-    )
   }
 }
