@@ -41,6 +41,12 @@ val generateBuildKonfig by tasks.registering {
   }
 }
 
+// TODO: Remove workaround once Foso/Ktorfit#1010 issue is resolved.
+// Tracked by https://github.com/OpenBeta/openbeta-mobile/issues/845
+ktorfit {
+  compilerPluginVersion.set("2.3.3")
+}
+
 kotlin {
   compilerOptions {
     freeCompilerArgs.set(listOf("-module-name", "auth_remote"))
