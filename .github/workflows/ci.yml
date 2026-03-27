@@ -99,15 +99,13 @@ jobs:
           path: ~/Library/Developer/Xcode/DerivedData/SourcePackages
           key: swiftpm-${{ runner.os }}-${{ hashFiles('ios/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
 
-      - name: Build KMP framework (iOS Simulator)
-        run: ./gradlew :common:linkDebugFrameworkIosSimulatorArm64
-
       - name: Build iOS app (Debug Simulator)
         run: |
           xcodebuild build \
             -project ios/iosApp.xcodeproj \
             -scheme iosApp \
             -destination 'generic/platform=iOS Simulator' \
+            ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
