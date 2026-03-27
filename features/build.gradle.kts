@@ -39,7 +39,7 @@ val generateBuildKonfig by tasks.registering {
         internal object BuildKonfig {
           val MAP_TILER_KEY: String = "$key"
         }
-        """.trimIndent()
+        """.trimIndent(),
       )
     }
   }
@@ -88,4 +88,3 @@ kotlin {
     }
   }
 }
-
