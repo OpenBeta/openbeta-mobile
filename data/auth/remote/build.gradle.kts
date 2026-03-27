@@ -35,7 +35,7 @@ val generateBuildKonfig by tasks.registering {
         internal object BuildKonfig {
           val AUTH_SECRET: String = "$secret"
         }
-        """.trimIndent()
+        """.trimIndent(),
       )
     }
   }

@@ -36,7 +36,7 @@ val generateBuildKonfig by tasks.registering {
         internal object BuildKonfig {
           val TYPE_SENSE_API_KEY: String = "$tsKey"
         }
-        """.trimIndent()
+        """.trimIndent(),
       )
     }
   }
