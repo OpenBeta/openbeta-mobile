@@ -26,7 +26,7 @@ internal val typeSenseModule = module {
 
   single<String>(TypeSenseApiKey) { BuildKonfig.TYPE_SENSE_API_KEY }
 
-  single<String>(TypeSenseHost) { BuildKonfig.TYPE_SENSE_HOST }
+  single<String>(TypeSenseHost) { "https://typesense-01.openbeta.io/" }
 
   single<TypeSenseAuthProvider> {
     TypeSenseAuthProvider(get<String>(TypeSenseApiKey))

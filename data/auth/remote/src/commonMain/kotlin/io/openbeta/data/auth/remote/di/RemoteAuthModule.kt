@@ -13,7 +13,6 @@ import io.ktor.client.plugins.logging.Logging
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import io.openbeta.data.auth.local.TokensDataSource
-import io.openbeta.data.auth.remote.BuildKonfig
 import io.openbeta.data.auth.remote.DefaultTokenService
 import io.openbeta.data.auth.remote.TokenApi
 import io.openbeta.data.auth.remote.TokenService
@@ -33,7 +32,7 @@ private const val SOCKET_TIMEOUT_MS = 30_000L // 30 seconds
 
 val remoteAuthModule = module {
 
-  single<String>(Auth0Host) { BuildKonfig.AUTH_HOST }
+  single<String>(Auth0Host) { "https://openbeta.io/" }
 
   single<HttpClient> {
     HttpClient {

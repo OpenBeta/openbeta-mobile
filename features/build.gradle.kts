@@ -1,19 +1,8 @@
-import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
 import java.util.Properties
-
-buildscript {
-  repositories {
-    mavenCentral()
-  }
-  dependencies {
-    classpath(libs.buildKonfig.gradlePlugin)
-  }
-}
 
 plugins {
   id("io.openbeta.androidLibrary")
   id("io.openbeta.kotlinMultiplatform")
-  alias(libs.plugins.buildKonfig)
   alias(libs.plugins.compose)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
@@ -27,8 +16,40 @@ android {
   }
 }
 
+val generateBuildKonfig by tasks.registering {
+  val outputDir = layout.buildDirectory.dir("generated/buildkonfig/commonMain/io/openbeta/features")
+  outputs.dir(outputDir)
+
+  val propsFile = project.rootProject.file("local.properties")
+  val props = Properties().apply { if (propsFile.exists()) load(propsFile.inputStream()) }
+  val mapTilerKey = props.getProperty("MAP_TILER_KEY") ?: ""
+
+  inputs.property("mapTilerKey", mapTilerKey)
+
+  doLast {
+    val key = inputs.properties["mapTilerKey"] as String
+    outputDir.get().asFile.apply {
+      mkdirs()
+      resolve("BuildKonfig.kt").writeText(
+        """
+        package io.openbeta.features
+
+        import kotlin.String
+
+        internal object BuildKonfig {
+          val MAP_TILER_KEY: String = "$key"
+        }
+        """.trimIndent(),
+      )
+    }
+  }
+}
+
 kotlin {
   sourceSets {
+    commonMain {
+      kotlin.srcDir(generateBuildKonfig.map { layout.buildDirectory.dir("generated/buildkonfig/commonMain") })
+    }
     androidMain.dependencies {
       api(libs.compose.preview)
       api(libs.compose.uiTooling)
@@ -65,21 +86,5 @@ kotlin {
       api(libs.paging.compose)
       api(libs.zoomable)
     }
-  }
-}
-
-buildkonfig {
-  packageName = "io.openbeta.features"
-
-  defaultConfigs {
-    val localPropertiesFile = project.rootProject.file("local.properties")
-    val properties = Properties()
-    properties.load(localPropertiesFile.inputStream())
-
-    buildConfigField(
-      type = STRING,
-      name = "MAP_TILER_KEY",
-      value = properties.getProperty("MAP_TILER_KEY"),
-    )
   }
 }

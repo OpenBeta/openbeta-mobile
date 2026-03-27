@@ -12,7 +12,6 @@ androidx-viewmodel = "2.9.6"
 apollo = "4.4.2"
 baselineprofile = "1.4.1"
 benchmarkMacroJunit4 = "1.4.1"
-buildKonfig = "0.17.1"
 coil = "3.4.0"
 compass = "3.0.2"
 compose-plugin = "1.10.2"
@@ -75,7 +74,6 @@ apollo-engine-ktor = { group = "com.apollographql.ktor", name = "apollo-engine-k
 apollo-normalizedCache = { group = "com.apollographql.apollo", name = "apollo-normalized-cache", version.ref = "apollo" }
 apollo-normalizedCacheSqlite = { group = "com.apollographql.apollo", name = "apollo-normalized-cache-sqlite", version.ref = "apollo" }
 apollo-runtime = { group = "com.apollographql.apollo", name = "apollo-runtime", version.ref = "apollo" }
-buildKonfig-gradlePlugin = { group = "com.codingfeline.buildkonfig", name = "buildkonfig-gradle-plugin", version.ref = "buildKonfig" }
 coil-bom = { group = "io.coil-kt.coil3", name = "coil-bom", version.ref = "coil" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose" }
 coil-compose-core = { group = "io.coil-kt.coil3", name = "coil-compose-core" }
@@ -139,7 +137,6 @@ androidLibrary = { id = "com.android.library", version.ref = "agp" }
 androidTest = { id = "com.android.test", version.ref = "agp" }
 apollo = { id = "com.apollographql.apollo", version.ref = "apollo" }
 baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprofile" }
-buildKonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildKonfig" }
 compose = { id = "org.jetbrains.compose", version.ref = "compose-plugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlytics" }
