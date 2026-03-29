@@ -122,6 +122,8 @@ jobs:
 
       - name: Upload to Google Play
         if: ${{ !inputs.dry_run }}
+        env:
+          ACTIONS_STEP_DEBUG: 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
