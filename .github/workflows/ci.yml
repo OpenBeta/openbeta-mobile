@@ -13,6 +13,7 @@ jobs:
   ktlint:
     name: Ktlint Check
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -31,6 +32,7 @@ jobs:
   detekt:
     name: Detekt Check
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -46,9 +48,10 @@ jobs:
       - name: Run Detekt
         run: ./gradlew detektMetadataCommonMain detektMetadataIosMain detektAndroidRelease detektAndroidDebug --continue
 
-  build:
+  build-android:
     name: Build Android Debug
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -63,3 +66,46 @@ jobs:
 
       - name: Build
         run: ./gradlew :android:assembleDebug
+
+  build-ios:
+    name: Build iOS Debug
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+
+      # Cache the MapLibre XCFramework downloaded by spmForKmp. Invalidated
+      # when common/build.gradle.kts changes (contains the MapLibre version).
+      - name: Cache SPM artifacts
+        uses: actions/cache@v4
+        with:
+          path: common/build/spmKmpPlugin/spmOpenBeta/.build
+          key: spm-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
+
+      # Cache Swift packages resolved by Xcode (Firebase, gRPC, etc.).
+      # Invalidated when Package.resolved changes.
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Developer/Xcode/DerivedData/SourcePackages
+          key: swiftpm-${{ runner.os }}-${{ hashFiles('ios/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      - name: Build iOS app (Debug Simulator)
+        run: |
+          xcodebuild build \
+            -project ios/iosApp.xcodeproj \
+            -scheme iosApp \
+            -destination 'generic/platform=iOS Simulator' \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
