@@ -1,0 +1,4 @@
+app_identifier("io.openbeta")
+
+# Apple ID and Team ID are not hardcoded here — they are provided at runtime
+# via the App Store Connect API key configured in setup_signing (Fastfile).

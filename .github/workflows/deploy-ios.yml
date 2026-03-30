@@ -1,0 +1,122 @@
+name: Deploy iOS
+
+on:
+  release:
+    types: [published]
+
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to deploy (e.g., ios-v1.0.0)'
+        required: true
+      dry_run:
+        description: 'Build only, skip App Store upload'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: deploy-ios
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build & Deploy
+    runs-on: macos-26
+    timeout-minutes: 60
+
+    steps:
+      - name: Resolve version from tag
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${{ github.event.release.tag_name }}"
+          fi
+
+          if [ -z "$TAG" ]; then
+            echo "::error::No tag found."
+            exit 1
+          fi
+
+          # Accept iOS tag format: ios-vX.Y.Z
+          if ! echo "$TAG" | grep -qE '^ios-v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Invalid tag format: $TAG (expected ios-vX.Y.Z)"
+            exit 1
+          fi
+
+          # Strip prefix to get version name
+          VERSION_NAME="${TAG#ios-v}"
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "### Version: $VERSION_NAME" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.version.outputs.tag }}
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+
+      - name: Cache SPM artifacts
+        uses: actions/cache@v4
+        with:
+          path: common/build/spmKmpPlugin/spmOpenBeta/.build
+          key: spm-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
+
+      - name: Install signing assets
+        env:
+          APP_STORE_CERT: ${{ secrets.APP_STORE_CERT }}
+          APP_STORE_CERT_PASSWORD: ${{ secrets.APP_STORE_CERT_PASSWORD }}
+          APP_STORE_PROFILE: ${{ secrets.APP_STORE_PROFILE }}
+        run: |
+          echo "$APP_STORE_CERT" | base64 --decode > /tmp/cert.p12
+          echo "$APP_STORE_PROFILE" | base64 --decode > /tmp/profile.mobileprovision
+          security create-keychain -p temp build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p temp build.keychain
+          security import /tmp/cert.p12 -k build.keychain -P "$APP_STORE_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k temp build.keychain
+
+      - name: Install Fastlane
+        run: brew install fastlane
+
+      - name: Build & submit to App Store
+        if: ${{ !inputs.dry_run }}
+        working-directory: ios
+        env:
+          CERT_PATH: /tmp/cert.p12
+          PROFILE_PATH: /tmp/profile.mobileprovision
+          APP_STORE_CERT_PASSWORD: ${{ secrets.APP_STORE_CERT_PASSWORD }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+        run: fastlane release
+
+      - name: Build only (dry run)
+        if: ${{ inputs.dry_run }}
+        working-directory: ios
+        env:
+          CERT_PATH: /tmp/cert.p12
+          PROFILE_PATH: /tmp/profile.mobileprovision
+          APP_STORE_CERT_PASSWORD: ${{ secrets.APP_STORE_CERT_PASSWORD }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+        run: fastlane build
+
+      - name: Clean up signing assets
+        if: always()
+        run: |
+          rm -f /tmp/cert.p12 /tmp/profile.mobileprovision
+          security delete-keychain build.keychain || true
