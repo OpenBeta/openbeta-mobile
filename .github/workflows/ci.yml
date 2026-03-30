@@ -86,7 +86,7 @@ jobs:
       # Cache the MapLibre XCFramework downloaded by spmForKmp. Invalidated
       # when common/build.gradle.kts changes (contains the MapLibre version).
       - name: Cache SPM artifacts
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: common/build/spmKmpPlugin/spmOpenBeta/.build
           key: spm-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
@@ -94,7 +94,7 @@ jobs:
       # Cache Swift packages resolved by Xcode (Firebase, gRPC, etc.).
       # Invalidated when Package.resolved changes.
       - name: Cache Swift packages
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/Library/Developer/Xcode/DerivedData/SourcePackages
           key: swiftpm-${{ runner.os }}-${{ hashFiles('ios/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
