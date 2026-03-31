@@ -105,14 +105,14 @@ jobs:
             -PversionCode=${{ steps.version_code.outputs.version_code }}
 
       - name: Upload AAB as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-aab
           path: android/build/outputs/bundle/release/*.aab
           retention-days: 90
 
       - name: Upload mapping file as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: success()
         with:
           name: mapping
