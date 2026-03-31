@@ -35,7 +35,7 @@ kotlinx-datetime = "0.7.1-0.6.x-compat"
 kotlinx-serialization = "1.10.0"
 ksp = "2.3.6"
 ktlint = "14.2.0"
-ktor = "3.4.1"
+ktor = "3.4.2"
 # TODO: Remove compilerPluginVersion.set("2.3.3") in data, data:auth:remote, and data:remote when updating to a
 # version that resolves Foso/Ktorfit#1010 (tracked by https://github.com/OpenBeta/openbeta-mobile/issues/845)
 ktorfit = "2.7.2"
