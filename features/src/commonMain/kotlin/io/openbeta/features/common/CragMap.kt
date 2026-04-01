@@ -26,6 +26,7 @@ import io.openbeta.features.BuildKonfig
 import io.openbeta.features.map.MapController
 import io.openbeta.features.map.MapEvent
 import io.openbeta.features.map.MapEvent.ResetBearing
+import io.openbeta.features.map.emptyFeatureCollection
 import io.openbeta.features.map.locationPuckColor
 import io.openbeta.features.map.locationPuckDisabledColor
 import io.openbeta.features.map.locationPuckShadowColor
@@ -125,13 +126,8 @@ internal fun CragMap(
     cameraState = cameraState,
     options = MapOptions(ornamentOptions = AllDisabled),
   ) {
-    var selectedFeature: Feature<Geometry?, JsonObject?> by remember {
-      mutableStateOf(
-        Feature(
-          geometry = null,
-          properties = null,
-        ),
-      )
+    var selectedFeature: Feature<Geometry?, JsonObject?>? by remember {
+      mutableStateOf(null)
     }
 
     val cragVectorSource = rememberVectorSource(Res.getUri("files/crag-tileset.json"))
@@ -140,7 +136,7 @@ internal fun CragMap(
       id = CRAG_LAYER_ID,
       source = cragVectorSource,
       sourceLayer = CRAG_LAYER_ID,
-      filter = feature["id"].asString().neq(const(selectedFeature.id?.toString() ?: "")),
+      filter = feature["id"].asString().neq(const(selectedFeature?.id?.toString() ?: "")),
       textField = feature["name"].asString(),
       textAllowOverlap = const(false),
       textIgnorePlacement = const(false),
@@ -178,7 +174,7 @@ internal fun CragMap(
     )
 
     val selectedCragSource = rememberGeoJsonSource(
-      data = GeoJsonData.Features(selectedFeature),
+      data = selectedFeature?.let(GeoJsonData::Features) ?: emptyFeatureCollection,
       options = GeoJsonOptions(
         minZoom = 0,
         maxZoom = 24,
