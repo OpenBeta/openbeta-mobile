@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import io.openbeta.data.location.Location
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraState
+import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.spatialk.geojson.Feature
 import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
@@ -16,6 +17,9 @@ private const val DEFAULT_ZOOM = 4.0
 private const val DEFAULT_ZOOM_AFTER_LOCATION_LOCK = 10.1
 private val MOVE_DURATION = 2.seconds
 private val RESET_BEARING_DURATION = 2.seconds
+private const val EMPTY_FEATURE_COLLECTION_JSON = """{"type":"FeatureCollection","features":[]}"""
+
+internal val emptyFeatureCollection = GeoJsonData.JsonString(EMPTY_FEATURE_COLLECTION_JSON)
 
 internal val defaultMapCameraPosition = CameraPosition(
   target = Position(
