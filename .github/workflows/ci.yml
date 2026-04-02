@@ -70,7 +70,7 @@ jobs:
   build-ios:
     name: Build iOS Debug
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -83,28 +83,74 @@ jobs:
           auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
 
+      # Cache the compiled Kotlin/Native framework. Invalidated when any
+      # Kotlin source or build configuration changes. On cache hit,
+      # OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED is set to YES, which causes the
+      # KMP-generated Xcode build phase to exit early without invoking Gradle —
+      # skipping commonizeNativeDistribution, cinterop, and link entirely.
+      - name: Cache Kotlin/Native framework
+        id: kmp-cache
+        uses: actions/cache@v5
+        with:
+          path: common/build/xcode-frameworks
+          key: kmp-framework-${{ runner.os }}-${{ hashFiles('common/src/**/*.kt', 'common/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: kmp-framework-${{ runner.os }}-
+
       # Cache the MapLibre XCFramework downloaded by spmForKmp. Invalidated
       # when common/build.gradle.kts changes (contains the MapLibre version).
-      - name: Cache SPM artifacts
+      # Skipped when the KMP framework cache hits, since Gradle won't run and
+      # the .build directory won't exist.
+      - name: Cache MapLibre Package
+        if: steps.kmp-cache.outputs.cache-hit != 'true'
         uses: actions/cache@v5
         with:
-          path: common/build/spmKmpPlugin/spmOpenBeta/.build
+          path: common/build/spmKmpPlugin/spmMapLibre/.build
           key: spm-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
 
-      # Cache Swift packages resolved by Xcode (Firebase, gRPC, etc.).
-      # Invalidated when Package.resolved changes.
-      - name: Cache Swift packages
+      # Cache the Kotlin/Native toolchain (LLVM, sysroot, etc.) stored in ~/.konan.
+      # Without this, K/N downloads ~200 MB of LLVM tooling on every run.
+      # Invalidated when the Kotlin version changes.
+      - name: Cache Kotlin/Native toolchain
         uses: actions/cache@v5
         with:
-          path: ~/Library/Developer/Xcode/DerivedData/SourcePackages
-          key: swiftpm-${{ runner.os }}-${{ hashFiles('ios/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      # Cache Swift package sources. xcodebuild is invoked with
+      # -clonedSourcePackagesDirPath so packages land at a known path
+      # instead of inside a random DerivedData hash directory.
+      # Invalidated when Package.resolved changes.
+      - name: Cache Swift package sources
+        uses: actions/cache@v5
+        with:
+          path: .spm
+          key: swiftpm-src-${{ runner.os }}-${{ hashFiles('ios/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: swiftpm-src-${{ runner.os }}-
+
+      # Cache compiled Swift package products. xcodebuild is invoked with
+      # -derivedDataPath so build products land at a repo-relative path.
+      # Invalidated when Package.resolved changes.
+      - name: Cache Swift package build products
+        uses: actions/cache@v5
+        with:
+          path: DerivedData/Build/Products
+          key: swiftpm-build-${{ runner.os }}-${{ hashFiles('ios/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: swiftpm-build-${{ runner.os }}-
 
       - name: Build iOS app (Debug Simulator)
+        env:
+          # When the KMP framework cache hits, signal the KMP-generated Xcode
+          # build phase to skip Gradle entirely. This avoids ~4 min of
+          # commonizeNativeDistribution + link work on unchanged Kotlin sources.
+          OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED: ${{ steps.kmp-cache.outputs.cache-hit == 'true' && 'YES' || 'NO' }}
         run: |
           xcodebuild build \
             -project ios/iosApp.xcodeproj \
             -scheme iosApp \
             -destination 'generic/platform=iOS Simulator' \
+            -clonedSourcePackagesDirPath .spm \
+            -derivedDataPath DerivedData \
             ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
