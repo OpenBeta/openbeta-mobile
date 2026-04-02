@@ -90,15 +90,5 @@ internal class BookmarksViewModel(
 The code generally follows the [official Kotlin Styleguide](https://kotlinlang.org/docs/coding-conventions.html) with some small exceptions. This is configured with [EditorConfig](https://editorconfig.org/) so be sure to enable this in your IDE. Formatting and style is enforce by [Ktlint](https://github.com/pinterest/ktlint) on every PR via a Github Actions workflow. You can automatically format your code by running `./gradlew ktlintformat`. 
 
 ### Contributing
-*NEVER COMMIT DIRECTLY TO DEVELOP!* Always create a pull request branched from DEVELOP so that your code can be reviewed and run our Ci pipeline before merging. 
 
-When contributing, please follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format for commit naming and descriptions. Branch names follow the same format, but use a / rather than :. For example the branch `feat/add-bookmarks-screen` might have a commit `feat: Setup bookmarks repository`. The following scopes are used for commits.
-```
-feat -> A new feature or enhancement
-build -> Build script changes
-chore -> Refactoring or code cleanup
-fix -> A bug fix
-documentation -> Documentation or readme changes
-```
-If none of these scopes fit, feel free to file an issue to propose a new scope. 
-Please keep PRs and commits small and use multiple commits per PR if necessary. Provide detailed descriptions for PR and commit messages. When merging _ALWAYS_ use "Merge Commit" and make sure all github workflows are passing before merging. Please get at least one review before merging. 
+See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for branching, commit, and PR guidelines.
