@@ -1,0 +1,7 @@
+// Local developer configuration — DO NOT COMMIT
+//
+// Copy this file to Local.xcconfig and fill in your values.
+// Local.xcconfig is gitignored and loaded automatically by Common Config.xcconfig.
+
+// Your Apple Developer Team ID (find it at developer.apple.com under Membership)
+TEAM_ID = YOUR_TEAM_ID_HERE

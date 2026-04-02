@@ -1,0 +1,39 @@
+// Local developer overrides (gitignored). Copy Local.xcconfig.example to
+// Local.xcconfig and fill in your values. The include is optional so CI
+// and contributors without the file build without error.
+#include? "Local.xcconfig"
+
+// Shared identity
+APP_NAME = OpenBeta
+
+// Signing
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+CODE_SIGN_IDENTITY = Apple Development
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM = $(TEAM_ID)
+PROVISIONING_PROFILE_SPECIFIER =
+
+// App
+DEVELOPMENT_ASSET_PATHS = "iosApp/Preview Content"
+INFOPLIST_FILE = iosApp/Info.plist
+PRODUCT_BUNDLE_IDENTIFIER = $(BUNDLE_ID)
+PRODUCT_NAME = $(APP_NAME)
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+SWIFT_VERSION = 5.0
+TARGETED_DEVICE_FAMILY = 1,2
+
+// Linking
+FRAMEWORK_SEARCH_PATHS = $(inherited) $(SRCROOT)/../common/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
+OTHER_LDFLAGS = $(inherited) -framework Common -ObjC
+
+// Deployment
+IPHONEOS_DEPLOYMENT_TARGET = 15.3
+SDKROOT = iphoneos
+
+// Build phases
+// Required: allows the Kotlin Gradle build phase to run scripts outside the sandbox
+ENABLE_USER_SCRIPT_SANDBOXING = NO
+// Suppress "traditional headermap style" warning — separate headermaps are the modern default
+ALWAYS_SEARCH_USER_PATHS = NO

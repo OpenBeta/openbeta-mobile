@@ -1,3 +1,11 @@
-TEAM_ID=
-BUNDLE_ID=io.openbeta
-APP_NAME=OpenBeta
+// Automatically inherits from Common Config.xcconfig due to project-level configuration set-up
+
+BUNDLE_ID = io.openbeta
+
+// Optimization & debug info
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+SWIFT_OPTIMIZATION_LEVEL = -O
+SWIFT_COMPILATION_MODE = wholemodule
+
+// Release-only flags
+VALIDATE_PRODUCT = YES
