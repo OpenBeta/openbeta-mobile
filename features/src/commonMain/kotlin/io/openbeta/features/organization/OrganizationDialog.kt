@@ -95,7 +95,7 @@ internal fun OrganizationDialogContent(
         WebsiteText(
           modifier = Modifier
             .padding(horizontal = 16.dp),
-          text = viewState.websiteUrl ?: "",
+          text = viewState.websiteUrl,
         )
       }
 
@@ -106,7 +106,7 @@ internal fun OrganizationDialogContent(
             .padding(bottom = 16.dp)
             .heightIn(max = 200.dp)
             .verticalScroll(rememberScrollState()),
-          text = viewState.description ?: "",
+          text = viewState.description,
           style = MaterialTheme.typography.bodyMedium,
         )
       }
