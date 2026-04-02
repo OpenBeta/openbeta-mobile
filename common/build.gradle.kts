@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import java.net.URI
 
-private val spmPackageName = "spmOpenBeta"
+private val spmPackageName = "spmMapLibre"
 
 plugins {
   id("io.openbeta.androidLibrary")
@@ -27,7 +27,14 @@ kotlin {
       baseName = "Common"
       freeCompilerArgs += listOf("-Xbinary=bundleId=io.openbeta.common")
 
-      isStatic = !debuggable
+      // Always build as a static framework. The dynamic variant causes
+      // installation failures on device: embedAndSignAppleFrameworkForXcode
+      // copies the framework into OpenBeta.app/Frameworks/ regardless of
+      // linkage type, and the device installer (installd) rejects an ar
+      // archive where it expects a Mach-O dynamic library.
+      // Android is unaffected — this flag only applies to Kotlin Native
+      // targets; Android produces an AAR with no concept of static/dynamic.
+      isStatic = true
 
       export(project(":data"))
       export(project(":data:auth"))
@@ -101,4 +108,30 @@ swiftPackageConfig {
       )
     }
   }
+}
+
+// Workaround for a spmForKmp bug where `./gradlew clean` removes the scratch/
+// directory but leaves .build/ intact. On the next build, `swift build
+// --scratch-path scratch` cannot find binary artifacts (e.g. the MapLibre
+// XCFramework) because it looks in scratch/artifacts/ — not .build/artifacts/
+// where `swift package resolve` originally downloaded them.
+//
+// This task restores scratch/artifacts/ from .build/artifacts/ before any
+// Swift compile step runs, making post-clean builds transparent to contributors.
+//
+// Upstream issue: https://github.com/frankois944/spm4Kmp
+val spmPluginDir = layout.buildDirectory.dir("spmKmpPlugin/$spmPackageName")
+
+tasks.register<Copy>("prepareSpmArtifacts") {
+  val buildArtifacts = spmPluginDir.map { it.dir(".build/artifacts") }
+  val scratchArtifacts = spmPluginDir.map { it.dir("scratch/artifacts") }
+  onlyIf {
+    buildArtifacts.get().asFile.exists() && !scratchArtifacts.get().asFile.exists()
+  }
+  from(buildArtifacts)
+  into(scratchArtifacts)
+}
+
+tasks.matching { it.name.startsWith("SwiftPackageConfigApple") }.configureEach {
+  dependsOn("prepareSpmArtifacts")
 }
