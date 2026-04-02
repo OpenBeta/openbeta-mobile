@@ -1,5 +1,9 @@
+// Local developer overrides (gitignored). Copy Local.xcconfig.example to
+// Local.xcconfig and fill in your values. The include is optional so CI
+// and contributors without the file build without error.
+#include? "Local.xcconfig"
+
 // Shared identity
-TEAM_ID = 
 APP_NAME = OpenBeta
 
 // Signing

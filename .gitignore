@@ -13,6 +13,9 @@ captures
 common/exportedSpmOpenBeta
 common/src/swift/
 
+# Xcode local developer config
+ios/Configuration/Local.xcconfig
+
 # Xcode
 xcuserdata/
 *.xcuserstate
