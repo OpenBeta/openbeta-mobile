@@ -249,7 +249,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = C16FCCE893A240A5B7F5FBF5 /* Common Config.xcconfig */;
 			buildSettings = {
-				DEVELOPMENT_TEAM = X2GDHXTJ3U;
 			};
 			name = Debug;
 		};
@@ -257,7 +256,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = C16FCCE893A240A5B7F5FBF5 /* Common Config.xcconfig */;
 			buildSettings = {
-				DEVELOPMENT_TEAM = X2GDHXTJ3U;
 			};
 			name = Release;
 		};
