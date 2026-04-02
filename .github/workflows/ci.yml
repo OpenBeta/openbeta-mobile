@@ -96,7 +96,7 @@ jobs:
 
       # Cache the MapLibre XCFramework downloaded by spmForKmp. Invalidated
       # when common/build.gradle.kts changes (contains the MapLibre version).
-      - name: Cache SPM artifacts
+      - name: Cache MapLibre Package
         uses: actions/cache@v5
         with:
           path: common/build/spmKmpPlugin/spmMapLibre/.build
@@ -110,6 +110,7 @@ jobs:
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
 
       # Cache Swift package sources. xcodebuild is invoked with
       # -clonedSourcePackagesDirPath so packages land at a known path
@@ -120,6 +121,7 @@ jobs:
         with:
           path: .spm
           key: swiftpm-src-${{ runner.os }}-${{ hashFiles('ios/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: swiftpm-src-${{ runner.os }}-
 
       # Cache compiled Swift package products. xcodebuild is invoked with
       # -derivedDataPath so build products land at a repo-relative path.
@@ -129,6 +131,7 @@ jobs:
         with:
           path: DerivedData/Build/Products
           key: swiftpm-build-${{ runner.os }}-${{ hashFiles('ios/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: swiftpm-build-${{ runner.os }}-
 
       - name: Build iOS app (Debug Simulator)
         run: |
