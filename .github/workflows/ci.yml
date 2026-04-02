@@ -83,6 +83,17 @@ jobs:
           auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
 
+      # Cache the compiled Kotlin/Native framework. Invalidated when any
+      # Kotlin source or build configuration changes. On cache hit, xcodebuild
+      # skips the Gradle embedAndSignAppleFrameworkForXcode step entirely.
+      - name: Cache Kotlin/Native framework
+        uses: actions/cache@v5
+        with:
+          path: common/build/xcode-frameworks
+          key: kmp-framework-${{ runner.os }}-${{ hashFiles('common/src/**/*.kt', 'common/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            kmp-framework-${{ runner.os }}-
+
       # Cache the MapLibre XCFramework downloaded by spmForKmp. Invalidated
       # when common/build.gradle.kts changes (contains the MapLibre version).
       - name: Cache SPM artifacts
