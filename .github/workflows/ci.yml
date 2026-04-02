@@ -84,19 +84,24 @@ jobs:
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
 
       # Cache the compiled Kotlin/Native framework. Invalidated when any
-      # Kotlin source or build configuration changes. On cache hit, xcodebuild
-      # skips the Gradle embedAndSignAppleFrameworkForXcode step entirely.
+      # Kotlin source or build configuration changes. On cache hit,
+      # OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED is set to YES, which causes the
+      # KMP-generated Xcode build phase to exit early without invoking Gradle —
+      # skipping commonizeNativeDistribution, cinterop, and link entirely.
       - name: Cache Kotlin/Native framework
+        id: kmp-cache
         uses: actions/cache@v5
         with:
           path: common/build/xcode-frameworks
           key: kmp-framework-${{ runner.os }}-${{ hashFiles('common/src/**/*.kt', 'common/build.gradle.kts', 'gradle/libs.versions.toml') }}
-          restore-keys: |
-            kmp-framework-${{ runner.os }}-
+          restore-keys: kmp-framework-${{ runner.os }}-
 
       # Cache the MapLibre XCFramework downloaded by spmForKmp. Invalidated
       # when common/build.gradle.kts changes (contains the MapLibre version).
+      # Skipped when the KMP framework cache hits, since Gradle won't run and
+      # the .build directory won't exist.
       - name: Cache MapLibre Package
+        if: steps.kmp-cache.outputs.cache-hit != 'true'
         uses: actions/cache@v5
         with:
           path: common/build/spmKmpPlugin/spmMapLibre/.build
@@ -134,6 +139,11 @@ jobs:
           restore-keys: swiftpm-build-${{ runner.os }}-
 
       - name: Build iOS app (Debug Simulator)
+        env:
+          # When the KMP framework cache hits, signal the KMP-generated Xcode
+          # build phase to skip Gradle entirely. This avoids ~4 min of
+          # commonizeNativeDistribution + link work on unchanged Kotlin sources.
+          OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED: ${{ steps.kmp-cache.outputs.cache-hit == 'true' && 'YES' || 'NO' }}
         run: |
           xcodebuild build \
             -project ios/iosApp.xcodeproj \
