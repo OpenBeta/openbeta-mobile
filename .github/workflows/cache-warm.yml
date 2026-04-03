@@ -1,0 +1,22 @@
+name: Warm iOS Caches
+
+# Runs on develop Mon/Wed/Fri to keep iOS build caches alive.
+# GitHub evicts caches after 7 days without access; this ensures PRs always
+# get a warm cache regardless of project activity level.
+#
+# On a cache hit the build finishes in ~5 min and resets the 7-day TTL.
+# On a cache miss (after a dependency bump) it rebuilds and saves fresh caches.
+on:
+  schedule:
+    - cron: '0 8 * * 1,3,5'  # Mon/Wed/Fri at midnight PST (08:00 UTC)
+  workflow_dispatch:
+
+jobs:
+  warm-ios-caches:
+    name: Warm iOS Caches
+    uses: ./.github/workflows/build-ios.yml
+    secrets:
+      type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+      map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+      auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+      auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}

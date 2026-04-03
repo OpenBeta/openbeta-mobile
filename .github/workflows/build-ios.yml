@@ -1,0 +1,120 @@
+name: Build iOS Debug
+
+on:
+  workflow_call:
+    secrets:
+      type_sense_api_key:
+        required: true
+      map_tiler_key:
+        required: true
+      auth_stage_secret:
+        required: true
+      auth_prod_secret:
+        required: true
+
+jobs:
+  build-ios:
+    name: Build iOS Debug
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.type_sense_api_key }}
+          map_tiler_key: ${{ secrets.map_tiler_key }}
+          auth_stage_secret: ${{ secrets.auth_stage_secret }}
+          auth_prod_secret: ${{ secrets.auth_prod_secret }}
+
+      # Capture the Xcode version so it can be included in Swift package build
+      # cache keys. Swift module artifacts are not binary-compatible across
+      # Xcode toolchain versions, so a stale hit after a runner upgrade would
+      # produce broken builds.
+      - name: Detect Xcode version
+        id: xcode
+        run: echo "version=$(xcodebuild -version | awk 'NR==1{print $2}')" >> "$GITHUB_OUTPUT"
+
+      # Cache the compiled Kotlin/Native framework. Invalidated when any Kotlin
+      # source, build configuration, or build-logic convention plugin changes.
+      # Includes build-logic/ because convention plugins control compiler flags,
+      # link settings, and cinterop configuration for the framework build.
+      # On cache hit, OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED is set to YES, which
+      # causes the KMP-generated Xcode build phase to exit early without invoking
+      # Gradle — skipping commonizeNativeDistribution, cinterop, and link (~4 min).
+      - name: Cache Kotlin/Native framework
+        id: kmp-cache
+        uses: actions/cache@v5
+        with:
+          path: common/build/xcode-frameworks
+          key: kmp-framework-${{ runner.os }}-${{ hashFiles('common/src/**/*.kt', 'common/build.gradle.kts', 'gradle/libs.versions.toml', 'build-logic/**/*.kt', 'build-logic/**/*.kts') }}
+          restore-keys: kmp-framework-${{ runner.os }}-
+
+      # Cache the MapLibre XCFramework downloaded by spmForKmp. Invalidated when
+      # common/build.gradle.kts changes (contains the MapLibre version). No
+      # restore-keys: this is a binary download where a stale version would cause
+      # link errors. Skipped on KMP framework cache hits because Gradle never runs
+      # in that case and the .build directory will not exist.
+      - name: Cache MapLibre Package
+        if: steps.kmp-cache.outputs.cache-hit != 'true'
+        uses: actions/cache@v5
+        with:
+          path: common/build/spmKmpPlugin/spmMapLibre/.build
+          key: maplibre-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
+
+      # Cache the Kotlin/Native toolchain (LLVM, sysroot, etc.) stored in ~/.konan.
+      # Without this, K/N downloads ~200 MB of LLVM tooling on every run.
+      # Invalidated when the Kotlin version changes (via libs.versions.toml).
+      # No restore-keys: a cross-version hit causes old toolchain files to
+      # accumulate in the cache and can confuse the compiler on major K/N upgrades.
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v5
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      # Cache Swift package sources. xcodebuild is invoked with
+      # -clonedSourcePackagesDirPath so packages land at a known path
+      # instead of inside a random DerivedData hash directory.
+      # Invalidated when Package.resolved changes.
+      - name: Cache Swift package sources
+        uses: actions/cache@v5
+        with:
+          path: .spm
+          key: swiftpm-src-${{ runner.os }}-${{ hashFiles('ios/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: swiftpm-src-${{ runner.os }}-
+
+      # Cache compiled Swift package products and intermediates. xcodebuild is
+      # invoked with -derivedDataPath so build products land at a repo-relative
+      # path. Includes Intermediates.noindex so .swiftmodule files and object
+      # files are reused — without this, SPM dependencies recompile from scratch
+      # even on a full Products cache hit. Xcode version is included in the key
+      # because Swift module artifacts are not binary-compatible across toolchains.
+      - name: Cache Swift package build products
+        uses: actions/cache@v5
+        with:
+          path: |
+            DerivedData/Build/Products
+            DerivedData/Build/Intermediates.noindex
+          key: swiftpm-build-${{ runner.os }}-xcode${{ steps.xcode.outputs.version }}-${{ hashFiles('ios/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: swiftpm-build-${{ runner.os }}-xcode${{ steps.xcode.outputs.version }}-
+
+      - name: Build iOS app (Debug Simulator)
+        env:
+          # When the KMP framework cache hits, signal the KMP-generated Xcode
+          # build phase to skip Gradle entirely. This avoids ~4 min of
+          # commonizeNativeDistribution + link work on unchanged Kotlin sources.
+          OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED: ${{ steps.kmp-cache.outputs.cache-hit == 'true' && 'YES' || 'NO' }}
+        run: |
+          xcodebuild build \
+            -project ios/iosApp.xcodeproj \
+            -scheme iosApp \
+            -destination 'generic/platform=iOS Simulator' \
+            -clonedSourcePackagesDirPath .spm \
+            -derivedDataPath DerivedData \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
