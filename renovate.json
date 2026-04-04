@@ -1,17 +1,25 @@
 {
   "extends": ["config:recommended"],
   "automerge": false,
-  "baseBranches": ["develop"],
+  "baseBranchPatterns": [
+    "develop"
+  ],
   "ignorePaths": ["**/build/**", "**/out/**"],
   "gradle": {
     "enabled": true,
-    "fileMatch": ["gradle/libs.versions.toml", "build.gradle.kts", "gradle.properties"]
+    "managerFilePatterns": [
+      "/gradle/libs.versions.toml/",
+      "/build.gradle.kts/",
+      "/gradle.properties/"
+    ]
   },
   "repositories": ["OpenBeta/openbeta-mobile"],
   "packageRules": [
     {
-      "matchPackagePatterns": ["*"],
-      "allowedVersions": "!/SNAPSHOT/"
+      "allowedVersions": "!/SNAPSHOT/",
+      "matchPackageNames": [
+        "*"
+      ]
     }
   ]
 }
