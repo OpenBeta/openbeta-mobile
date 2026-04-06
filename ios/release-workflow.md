@@ -1,0 +1,152 @@
+# iOS Release Workflow
+
+This document covers how to release the iOS app to the App Store using Fastlane.
+
+Code signing uses a manually exported certificate and provisioning profile stored as GitHub Secrets. The App Store Connect API key is used for authentication with Apple.
+
+> **Note:** Since this is an Individual Apple Developer account, only the account holder (e.g. Viet Nguyen) can generate and export signing assets. These must be refreshed once a year when the Apple Distribution certificate expires.
+
+---
+
+## Access Requirements
+
+Apple uses two separate portals with independent role systems that share the same Apple ID login.
+
+**Apple Developer Portal** (developer.apple.com) controls certificates, App IDs, devices, and provisioning profiles.
+
+**App Store Connect** (appstoreconnect.apple.com) controls app metadata, builds, and App Store submissions.
+
+| Task | Developer Portal | App Store Connect |
+|---|---|---|
+| Create App ID / Bundle ID | ✓ | |
+| Generate distribution certificate | ✓ | |
+| Create provisioning profile | ✓ | |
+| Create API keys for CI | | ✓ |
+| Upload builds | | ✓ |
+| Submit for App Store review | | ✓ |
+
+For most contributors, access to neither portal is needed. They build locally with their own Apple ID. Only the account holder needs access to both.
+
+---
+
+## Prerequisites
+
+The following must be in place before any release can run:
+
+- The app is registered in App Store Connect with bundle ID `io.openbeta`
+- An App Store Connect API key exists (Key ID, Issuer ID, `.p8` file)
+- A valid App Store Distribution certificate and provisioning profile have been exported and stored as GitHub Secrets (`APP_STORE_CERT`, `APP_STORE_CERT_PASSWORD`, `APP_STORE_PROFILE`)
+- The API key is stored as GitHub Secrets (`APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_CONTENT`)
+- Fastlane is installed locally (`brew install fastlane`)
+
+See `fastlane/Fastfile` for lane definitions and `.github/workflows/deploy-ios.yml` for the CI workflow.
+
+---
+
+## Releasing via GitHub Actions
+
+iOS releases are tagged independently from Android using the format `ios-vX.Y.Z`.
+
+1. Create and push a release tag:
+   ```bash
+   git tag ios-v1.0.0
+   git push origin ios-v1.0.0
+   ```
+2. The **Deploy iOS** workflow triggers automatically, builds the app, and submits it to App Store review.
+
+To trigger manually or do a **dry run** (build only, no upload):
+- Go to **Actions → Deploy iOS → Run workflow**
+- Check **dry_run** to build without submitting
+
+Once Apple approves the review, the release must be **manually published** in App Store Connect. It will not go live automatically.
+
+---
+
+## Releasing Locally
+
+To run a release from your machine, ensure the following environment variables are set (e.g. via a gitignored `.env` file):
+
+```
+APP_STORE_CONNECT_KEY_ID=...
+APP_STORE_CONNECT_ISSUER_ID=...
+APP_STORE_CONNECT_API_KEY_CONTENT=...   # base64-encoded .p8
+APP_STORE_CERT=...                      # base64-encoded .p12
+APP_STORE_CERT_PASSWORD=...
+APP_STORE_PROFILE=...                   # base64-encoded .mobileprovision
+CERT_PATH=/tmp/cert.p12
+PROFILE_PATH=/tmp/profile.mobileprovision
+```
+
+Decode the signing assets, then run Fastlane:
+
+```bash
+echo "$APP_STORE_CERT" | base64 --decode > /tmp/cert.p12
+echo "$APP_STORE_PROFILE" | base64 --decode > /tmp/profile.mobileprovision
+cd ios && fastlane release
+```
+
+---
+
+## Annual Certificate Rotation
+
+> NOTE: In the future, we should be able to streamline this using `fastlane match`. These are the manual steps required to get us off the ground without also requiring a new private repo for managing certificates and profiles.
+
+Apple Distribution certificates expire after one year. When that happens, the account holder must regenerate the certificate, export it, and update GitHub Secrets.
+
+### 1. Revoke the expired certificate (optional but recommended)
+
+1. Go to [developer.apple.com → Certificates](https://developer.apple.com/account/resources/certificates/list)
+2. Find the expired **Apple Distribution** certificate and revoke it
+
+### 2. Generate a Certificate Signing Request (CSR)
+
+Before creating a certificate, you need a CSR from your Mac:
+
+1. Open **Keychain Access**
+2. Go to **Keychain Access → Certificate Assistant → Request a Certificate From a Certificate Authority**
+3. Enter your Apple ID email, leave CA Email blank, and select **Saved to disk**
+4. Save the `.certSigningRequest` file somewhere accessible
+
+### 3. Generate a new certificate
+
+1. Go to [developer.apple.com → Certificates](https://developer.apple.com/account/resources/certificates/list) and click **+**
+2. Select **Apple Distribution** and click **Continue**
+3. Upload the `.certSigningRequest` file from the previous step
+4. Download the new `.cer` file and double-click it to install it into Keychain Access
+
+### 4. Export the certificate as a `.p12`
+
+1. Open **Keychain Access** and navigate to login > Certificates category.
+2. Find the new **Apple Distribution: [name]** certificate (it will have a private key nested under it)
+3. Right-click the certificate and choose **Export**
+4. Save as a `.p12` file and set a strong password when prompted (this becomes `APP_STORE_CERT_PASSWORD`)
+
+### 5. Regenerate the provisioning profile
+
+Revoking a certificate invalidates all provisioning profiles that used it. You must create a new one:
+
+1. Go to [developer.apple.com → Profiles](https://developer.apple.com/account/resources/profiles/list)
+2. Delete or edit the existing App Store profile for OpenBeta
+3. Create a new Distribution > **App Store Connect** profile for OpenBeta
+4. Select the certificate you created in the previous step
+5. Review, name and generate the new OpenBeta distribution profile.
+6. Download the new `.mobileprovision` file.
+
+### 6. Update GitHub Secrets
+
+Base64-encode both files and update the secrets at **Settings → Secrets and variables → Actions**:
+
+```bash
+base64 -i Certificates.p12 | pbcopy        # update APP_STORE_CERT
+base64 -i OpenBeta.mobileprovision | pbcopy # update APP_STORE_PROFILE
+```
+
+Update the following secrets:
+
+| Secret | Updated value |
+|---|---|
+| `APP_STORE_CERT` | New base64-encoded `.p12` |
+| `APP_STORE_CERT_PASSWORD` | Password set in step 4 (if changed) |
+| `APP_STORE_PROFILE` | New base64-encoded `.mobileprovision` |
+
+No changes to the Fastfile, workflow, or API key are needed.
