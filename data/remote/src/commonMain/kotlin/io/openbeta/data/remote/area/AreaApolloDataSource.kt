@@ -10,6 +10,7 @@ import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.BulkAreaQuery
 import io.openbeta.data.remote.UpdateAreaDescriptionMutation
 import io.openbeta.data.remote.UpdateAreaLocationMutation
+import io.openbeta.data.remote.cache.doNotWriteToDisk
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
@@ -26,7 +27,7 @@ internal class AreaApolloDataSource(
 
     val query = AreaQuery(Optional.present(id))
     return apolloClient.query(query)
-      .memoryCacheOnly(true)
+      .doNotWriteToDisk()
       .watch()
       .map { response ->
         response.exception?.let { throw it }

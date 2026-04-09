@@ -20,6 +20,7 @@ import io.openbeta.data.remote.area.AreaImageApolloDataSource
 import io.openbeta.data.remote.area.AreaImageRemoteDataSource
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.cache.EntityRootCacheResolver
+import io.openbeta.data.remote.cache.ManagedSqlNormalizedCacheFactory
 import io.openbeta.data.remote.climb.ClimbApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageRemoteDataSource
@@ -72,9 +73,11 @@ val remoteDataModule = module {
     SqlNormalizedCacheFactory()
   }
 
+  singleOf(::ManagedSqlNormalizedCacheFactory)
+
   single<NormalizedCacheFactory> {
     get<MemoryCacheFactory>()
-      .chain(get<SqlNormalizedCacheFactory>())
+      .chain(get<ManagedSqlNormalizedCacheFactory>())
   }
 
   singleOf(::EntityRootCacheResolver) bind CacheResolver::class

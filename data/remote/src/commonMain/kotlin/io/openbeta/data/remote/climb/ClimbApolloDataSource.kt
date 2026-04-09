@@ -2,7 +2,6 @@ package io.openbeta.data.remote.climb
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.cache.normalized.memoryCacheOnly
 import com.apollographql.apollo.cache.normalized.watch
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
@@ -10,6 +9,7 @@ import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
 import io.openbeta.data.remote.UpdateClimbProtectionMutation
+import io.openbeta.data.remote.cache.doNotWriteToDisk
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
@@ -26,7 +26,7 @@ internal class ClimbApolloDataSource(
 
     val query = ClimbQuery(Optional.present(id))
     return apolloClient.query(query)
-      .memoryCacheOnly(true)
+      .doNotWriteToDisk()
       .watch()
       .map { response ->
         response.exception?.let { throw it }
