@@ -2,10 +2,10 @@ package io.openbeta.data.remote.climb
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.cache.normalized.memoryCacheOnly
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.ClimbImagesQuery
+import io.openbeta.data.remote.cache.doNotWriteToDisk
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
@@ -30,7 +30,7 @@ class ClimbImageApolloDataSource(
       numberPerPage = Optional.present(numberPerPage),
     )
     val response = apolloClient.query(query)
-      .memoryCacheOnly(true)
+      .doNotWriteToDisk()
       .execute()
       .dataAssertNoErrors
 

@@ -2,7 +2,8 @@ package io.openbeta.data.remote.di
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.cache.normalized.ApolloStore
-import com.apollographql.apollo.cache.normalized.FetchPolicy
+import com.apollographql.apollo.cache.normalized.FetchPolicy.NetworkFirst
+import com.apollographql.apollo.cache.normalized.api.CacheResolver
 import com.apollographql.apollo.cache.normalized.api.MemoryCacheFactory
 import com.apollographql.apollo.cache.normalized.api.NormalizedCacheFactory
 import com.apollographql.apollo.cache.normalized.apolloStore
@@ -18,6 +19,8 @@ import io.openbeta.data.remote.area.AreaApolloDataSource
 import io.openbeta.data.remote.area.AreaImageApolloDataSource
 import io.openbeta.data.remote.area.AreaImageRemoteDataSource
 import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.data.remote.cache.EntityRootCacheResolver
+import io.openbeta.data.remote.cache.ManagedSqlNormalizedCacheFactory
 import io.openbeta.data.remote.climb.ClimbApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageRemoteDataSource
@@ -70,17 +73,24 @@ val remoteDataModule = module {
     SqlNormalizedCacheFactory()
   }
 
+  singleOf(::ManagedSqlNormalizedCacheFactory)
+
   single<NormalizedCacheFactory> {
     get<MemoryCacheFactory>()
-      .chain(get<SqlNormalizedCacheFactory>())
+      .chain(get<ManagedSqlNormalizedCacheFactory>())
   }
+
+  singleOf(::EntityRootCacheResolver) bind CacheResolver::class
 
   single<ApolloClient> {
     ApolloClient.Builder()
       .serverUrl("https://api.openbeta.io/")
       .ktorClient(get<HttpClient>())
-      .normalizedCache(get<NormalizedCacheFactory>())
-      .fetchPolicy(FetchPolicy.NetworkFirst)
+      .normalizedCache(
+        normalizedCacheFactory = get<NormalizedCacheFactory>(),
+        cacheResolver = get<CacheResolver>(),
+      )
+      .fetchPolicy(NetworkFirst)
       .writeToCacheAsynchronously(true)
       .build()
   }
