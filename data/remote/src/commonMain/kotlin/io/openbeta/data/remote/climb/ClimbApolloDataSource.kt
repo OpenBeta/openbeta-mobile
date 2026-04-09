@@ -29,8 +29,10 @@ internal class ClimbApolloDataSource(
       .memoryCacheOnly(true)
       .watch()
       .map { response ->
+        response.exception?.let { throw it }
+
         val climb = requireNotNull(response.data?.climb) {
-          "No area found with id $id"
+          "No climb found with id $id"
         }
         Result.success(climb) as Result<ClimbQuery.Climb>
       }

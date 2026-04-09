@@ -29,6 +29,8 @@ internal class AreaApolloDataSource(
       .memoryCacheOnly(true)
       .watch()
       .map { response ->
+        response.exception?.let { throw it }
+
         val area = requireNotNull(response.data?.area) {
           "No area found with id $id"
         }
