@@ -64,6 +64,8 @@ internal class TickApolloDataSource(
       .memoryCacheOnly(true)
       .watch()
       .map { response ->
+        response.exception?.let { throw it }
+
         val ticks = response.data?.userTicks
           ?.mapNotNull { it?.tickFragment }
           ?: emptyList()
