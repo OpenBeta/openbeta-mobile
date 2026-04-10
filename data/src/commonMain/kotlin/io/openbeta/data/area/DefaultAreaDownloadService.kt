@@ -1,0 +1,58 @@
+package io.openbeta.data.area
+
+import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.notification.banner.BannerManager
+import io.openbeta.notification.banner.BannerType
+import io.openbeta.notification.snackbar.SnackbarManager
+import io.openbeta.util.common.result.onFailure
+import io.openbeta.util.common.result.onSuccess
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import openbeta.data.generated.resources.Res
+import openbeta.data.generated.resources.area_download_failed_message
+import openbeta.data.generated.resources.area_download_success_message
+import openbeta.data.generated.resources.area_downloading_message
+import org.jetbrains.compose.resources.getString
+import kotlin.coroutines.CoroutineContext
+
+internal class DefaultAreaDownloadService(
+  private val areaRemoteDataSource: AreaRemoteDataSource,
+  private val bannerManager: BannerManager,
+  private val snackbarManager: SnackbarManager,
+  coroutineContext: CoroutineContext,
+) : AreaDownloadService {
+
+  private val coroutineScope = CoroutineScope(SupervisorJob() + coroutineContext)
+
+  override suspend fun downloadArea(
+    ancestors: List<String>,
+    includeImages: Boolean,
+  ) {
+    showDownloadBanner()
+
+    coroutineScope.launch {
+      areaRemoteDataSource.downloadArea(ancestors)
+        .onSuccess { showDownloadSuccessSnackbar() }
+        .onFailure { showDownloadFailedSnackbar() }
+
+      hideDownloadBanner()
+    }
+  }
+
+  private suspend fun showDownloadBanner() = bannerManager.showBanner(
+    message = getString(Res.string.area_downloading_message),
+    type = BannerType.Info,
+    showProgress = true,
+  )
+
+  private fun hideDownloadBanner() = bannerManager.hideBanner()
+
+  private suspend fun showDownloadSuccessSnackbar() {
+    snackbarManager.showSnackbar(getString(Res.string.area_download_success_message))
+  }
+
+  private suspend fun showDownloadFailedSnackbar() {
+    snackbarManager.showSnackbar(getString(Res.string.area_download_failed_message))
+  }
+}

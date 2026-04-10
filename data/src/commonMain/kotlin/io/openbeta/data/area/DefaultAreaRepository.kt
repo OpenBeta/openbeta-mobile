@@ -16,10 +16,6 @@ internal class DefaultAreaRepository(
     .map { result -> result.map { it.toDomainModel() } }
     .flowOn(coroutineContext)
 
-  override suspend fun downloadArea(ancestors: List<String>) = withContext(coroutineContext) {
-    remoteDataSource.downloadArea(ancestors)
-  }
-
   override suspend fun updateAreaDescription(
     id: String,
     description: String,
