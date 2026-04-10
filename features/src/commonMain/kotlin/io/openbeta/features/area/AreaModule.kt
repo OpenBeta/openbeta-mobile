@@ -1,5 +1,6 @@
 package io.openbeta.features.area
 
+import io.openbeta.data.area.AreaDownloadService
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
@@ -23,6 +24,7 @@ internal val areaModule = module {
     AreaViewModel(
       args = parameters.get<AreaScreenArgs>(),
       areaRepository = get<AreaRepository>(),
+      areaDownloadService = get<AreaDownloadService>(),
       bookmarkRepository = get<BookmarkRepository>(),
       climbFilterRepository = get<ClimbFilterRepository>(),
       userRepository = get<UserRepository>(),

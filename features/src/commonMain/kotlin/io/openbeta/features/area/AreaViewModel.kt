@@ -6,6 +6,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
 import io.openbeta.data.area.Area
+import io.openbeta.data.area.AreaDownloadService
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
@@ -81,6 +82,7 @@ private const val IMAGE_INITIAL_LOAD_SIZE = IMAGE_PAGE_SIZE * 2
 internal class AreaViewModel(
   private val args: AreaScreenArgs,
   private val areaRepository: AreaRepository,
+  private val areaDownloadService: AreaDownloadService,
   private val bookmarkRepository: BookmarkRepository,
   private val climbFilterRepository: ClimbFilterRepository,
   private val userRepository: UserRepository,
@@ -310,7 +312,10 @@ internal class AreaViewModel(
     }
 
     viewModelScope.launch {
-      areaRepository.downloadArea(ancestors = state.area.ancestorIds)
+      areaDownloadService.downloadArea(
+        ancestors = state.area.ancestorIds,
+        includeImages = state.downloadImagesChecked,
+      )
     }
   }
 

@@ -1,7 +1,9 @@
 package io.openbeta.data.di
 
+import io.openbeta.data.area.AreaDownloadService
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
+import io.openbeta.data.area.DefaultAreaDownloadService
 import io.openbeta.data.area.DefaultAreaImagePagingSourceFactory
 import io.openbeta.data.area.DefaultAreaRepository
 import io.openbeta.data.auth.AuthenticationService
@@ -86,6 +88,15 @@ val dataModule = module {
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind AreaRepository::class
+
+  single<AreaDownloadService> {
+    DefaultAreaDownloadService(
+      areaRemoteDataSource = get<AreaRemoteDataSource>(),
+      bannerManager = get<BannerManager>(),
+      snackbarManager = get<SnackbarManager>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  }
 
   single {
     DefaultClimbRepository(
