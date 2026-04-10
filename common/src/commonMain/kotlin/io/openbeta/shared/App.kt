@@ -34,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
+import coil3.ImageLoader
+import coil3.compose.setSingletonImageLoaderFactory
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.notification.banner.BannerManager
 import io.openbeta.notification.banner.BannerState
@@ -50,12 +52,15 @@ import org.koin.compose.koinInject
 
 @Composable
 fun App() {
+  val imageLoader = koinInject<ImageLoader>()
   val settingsRepository = koinInject<SettingsRepository>()
   val systemBarsController = koinInject<SystemBarsController>()
   val bannerManager = koinInject<BannerManager>()
   val theme by settingsRepository.theme.collectAsState()
   val dynamicColorSchemeEnabled by settingsRepository.dynamicColorSchemeEnabled.collectAsState()
   val bannerState by bannerManager.bannerState.collectAsState()
+
+  setSingletonImageLoaderFactory { imageLoader }
 
   LaunchedEffect(theme) {
     systemBarsController.setIconColor(theme)

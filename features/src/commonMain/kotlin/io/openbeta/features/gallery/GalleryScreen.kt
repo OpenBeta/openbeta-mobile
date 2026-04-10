@@ -41,7 +41,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ImagePlaceholder
-import io.openbeta.features.common.ImageRequestLogger
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.features.common.icons.filled.Add
@@ -49,6 +48,7 @@ import io.openbeta.features.gallery.GalleryUiAction.AddImageClick
 import io.openbeta.features.gallery.GalleryUiAction.BackClick
 import io.openbeta.features.gallery.GalleryUiAction.ImageClick
 import io.openbeta.navigation.Screen
+import io.openbeta.util.common.log.ImageRequestLogger
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

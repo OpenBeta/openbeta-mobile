@@ -66,11 +66,13 @@ kotlin {
       api(project(":ui-common"))
       api(project(":util:coroutines"))
 
+      api(project.dependencies.platform(libs.coil.bom))
       api(project.dependencies.platform(libs.koin.bom))
 
       api(libs.androidx.material.navigation)
       api(libs.androidx.material.navigation)
       api(libs.androidx.navigation.compose)
+      api(libs.coil.compose.core)
       api(libs.compose.runtime)
       api(libs.kermit.crashlytics)
       api(libs.koin.compose)

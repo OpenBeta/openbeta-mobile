@@ -40,7 +40,6 @@ import coil3.request.crossfade
 import coil3.size.Size.Companion.ORIGINAL
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ImagePlaceholder
-import io.openbeta.features.common.ImageRequestLogger
 import io.openbeta.features.common.ImageTag
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
@@ -51,6 +50,7 @@ import io.openbeta.features.imageviewer.ImageViewerUiAction.ScreenClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.TagClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.UsernameClick
 import io.openbeta.navigation.Screen
+import io.openbeta.util.common.log.ImageRequestLogger
 import kotlinx.serialization.Serializable
 import me.saket.telephoto.zoomable.EnabledZoomGestures
 import me.saket.telephoto.zoomable.ZoomableContentLocation.Companion.scaledInsideAndCenterAligned
