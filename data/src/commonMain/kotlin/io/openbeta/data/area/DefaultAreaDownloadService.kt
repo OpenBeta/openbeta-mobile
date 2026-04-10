@@ -4,6 +4,8 @@ import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.notification.banner.BannerManager
 import io.openbeta.notification.banner.BannerType
 import io.openbeta.notification.snackbar.SnackbarManager
+import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.flatMap
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.CoroutineScope
@@ -27,14 +29,25 @@ internal class DefaultAreaDownloadService(
 
   override suspend fun downloadArea(
     ancestors: List<String>,
+    areaId: String,
     includeImages: Boolean,
   ) {
     showDownloadBanner()
 
     coroutineScope.launch {
       areaRemoteDataSource.downloadArea(ancestors)
-        .onSuccess { showDownloadSuccessSnackbar() }
+        .flatMap {
+          if (includeImages) {
+            areaRemoteDataSource.downloadAreaMediaMetadata(
+              ancestors = ancestors,
+              areaId = areaId,
+            )
+          } else {
+            Result.success(Unit)
+          }
+        }
         .onFailure { showDownloadFailedSnackbar() }
+        .onSuccess { showDownloadSuccessSnackbar() }
 
       hideDownloadBanner()
     }

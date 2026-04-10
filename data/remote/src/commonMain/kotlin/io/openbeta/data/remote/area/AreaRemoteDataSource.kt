@@ -10,6 +10,11 @@ interface AreaRemoteDataSource {
 
   suspend fun downloadArea(ancestors: List<String>): Result<Unit>
 
+  suspend fun downloadAreaMediaMetadata(
+    ancestors: List<String>,
+    areaId: String,
+  ): Result<Unit>
+
   suspend fun updateAreaDescription(
     id: String,
     description: String,

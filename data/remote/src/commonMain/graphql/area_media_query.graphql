@@ -1,0 +1,13 @@
+query AreaMediaQuery($ancestors: [String!]!) {
+  bulkAreas(ancestors: $ancestors) {
+    uuid
+    media {
+      ...mediaFragment
+    }
+    climbs {
+      media {
+        ...mediaFragment
+      }
+    }
+  }
+}

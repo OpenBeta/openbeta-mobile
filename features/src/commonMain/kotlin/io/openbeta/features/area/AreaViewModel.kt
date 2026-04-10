@@ -314,6 +314,7 @@ internal class AreaViewModel(
     viewModelScope.launch {
       areaDownloadService.downloadArea(
         ancestors = state.area.ancestorIds,
+        areaId = state.area.id,
         includeImages = state.downloadImagesChecked,
       )
     }
