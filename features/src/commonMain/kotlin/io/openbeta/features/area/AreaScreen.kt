@@ -23,7 +23,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,6 +62,10 @@ import io.openbeta.features.area.AreaUiAction.AreaClick
 import io.openbeta.features.area.AreaUiAction.BackClick
 import io.openbeta.features.area.AreaUiAction.BookmarkClick
 import io.openbeta.features.area.AreaUiAction.ClimbClick
+import io.openbeta.features.area.AreaUiAction.DownloadClick
+import io.openbeta.features.area.AreaUiAction.DownloadDialogConfirmClick
+import io.openbeta.features.area.AreaUiAction.DownloadDialogDismissClick
+import io.openbeta.features.area.AreaUiAction.DownloadImagesCheckedChange
 import io.openbeta.features.area.AreaUiAction.EditDescriptionClick
 import io.openbeta.features.area.AreaUiAction.EditLocationClick
 import io.openbeta.features.area.AreaUiAction.FilterClimbsClick
@@ -97,12 +103,16 @@ import io.openbeta.ui.common.compose.clickable
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
+import io.openbeta.util.common.numbers.toMb
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_description_header
 import openbeta.features.generated.resources.area_screen_description_placeholder_signed_in
 import openbeta.features.generated.resources.area_screen_description_placeholder_signed_out
+import openbeta.features.generated.resources.area_screen_download_dialog_body
+import openbeta.features.generated.resources.area_screen_download_dialog_include_images
+import openbeta.features.generated.resources.area_screen_download_dialog_title
 import openbeta.features.generated.resources.area_screen_empty_area_header
 import openbeta.features.generated.resources.area_screen_empty_area_placeholder
 import openbeta.features.generated.resources.area_screen_location_header
@@ -119,6 +129,7 @@ import openbeta.features.generated.resources.area_screen_yds_header
 import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.common_bookmark_button_label
 import openbeta.features.generated.resources.common_bookmarked_button_label
+import openbeta.features.generated.resources.common_cancel_button_label
 import openbeta.features.generated.resources.common_download_button_label
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
@@ -165,11 +176,21 @@ data class AreaScreen(
       onPathSectionClick = { onUiAction(PathSectionClick(it)) },
     ) {
       when (val currentViewState = viewState) {
-        is AreaViewState.Content -> Content(
-          viewState = currentViewState,
-          images = images,
-          onUiAction = onUiAction,
-        )
+        is AreaViewState.Content -> {
+          Content(
+            viewState = currentViewState,
+            images = images,
+            onUiAction = onUiAction,
+          )
+
+          if (currentViewState.showDownloadDialog) {
+            DownloadConfirmationDialog(
+              includeImages = currentViewState.downloadImagesChecked,
+              imageByteEstimate = currentViewState.area.imageByteSum,
+              onUiAction = onUiAction,
+            )
+          }
+        }
 
         is AreaViewState.Loading -> Loading(modifier = Modifier.fillMaxSize())
         is AreaViewState.NetworkError -> NetworkError(onUiAction = onUiAction)
@@ -625,6 +646,11 @@ private fun ButtonRow(
       )
     }
     item {
+      DownloadButton(
+        onClick = { onUiAction(DownloadClick) },
+      )
+    }
+    item {
       BookmarkButton(
         isBookmarked = isBookmarked,
         onClick = { onUiAction(BookmarkClick) },
@@ -682,6 +708,47 @@ private fun BookmarkButton(
   label = {
     val label = if (isBookmarked) Res.string.common_bookmarked_button_label else Res.string.common_bookmark_button_label
     Text(stringResource(label))
+  },
+)
+
+@Composable
+private fun DownloadConfirmationDialog(
+  includeImages: Boolean,
+  imageByteEstimate: Long,
+  onUiAction: (AreaUiAction) -> Unit,
+) = AlertDialog(
+  onDismissRequest = { onUiAction(DownloadDialogDismissClick) },
+  title = { Text(text = stringResource(Res.string.area_screen_download_dialog_title)) },
+  text = {
+    Column(verticalArrangement = spacedBy(8.dp)) {
+      Text(text = stringResource(Res.string.area_screen_download_dialog_body))
+
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Checkbox(
+          checked = includeImages,
+          onCheckedChange = { onUiAction(DownloadImagesCheckedChange(it)) },
+        )
+        Text(
+          text = stringResource(
+            resource = Res.string.area_screen_download_dialog_include_images,
+            formatArgs = arrayOf(imageByteEstimate.toMb()),
+          ),
+        )
+      }
+    }
+  },
+  confirmButton = {
+    TextButton(onClick = { onUiAction(DownloadDialogConfirmClick) }) {
+      Text(text = stringResource(Res.string.common_download_button_label))
+    }
+  },
+  dismissButton = {
+    TextButton(onClick = { onUiAction(DownloadDialogDismissClick) }) {
+      Text(text = stringResource(Res.string.common_cancel_button_label))
+    }
   },
 )
 

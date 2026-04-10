@@ -21,6 +21,9 @@ import io.openbeta.features.area.AreaUiAction.BackClick
 import io.openbeta.features.area.AreaUiAction.BookmarkClick
 import io.openbeta.features.area.AreaUiAction.ClimbClick
 import io.openbeta.features.area.AreaUiAction.DownloadClick
+import io.openbeta.features.area.AreaUiAction.DownloadDialogConfirmClick
+import io.openbeta.features.area.AreaUiAction.DownloadDialogDismissClick
+import io.openbeta.features.area.AreaUiAction.DownloadImagesCheckedChange
 import io.openbeta.features.area.AreaUiAction.EditDescriptionClick
 import io.openbeta.features.area.AreaUiAction.EditLocationClick
 import io.openbeta.features.area.AreaUiAction.FilterClimbsClick
@@ -198,6 +201,9 @@ internal class AreaViewModel(
       BookmarkClick -> onBookmarkClick()
       is ClimbClick -> onClimbClick(action.id)
       DownloadClick -> onDownloadClick()
+      DownloadDialogDismissClick -> onDownloadDialogDismissClick()
+      is DownloadImagesCheckedChange -> onDownloadImagesCheckedChange(action.checked)
+      DownloadDialogConfirmClick -> onDownloadDialogConfirmClick()
       EditDescriptionClick -> onEditDescriptionClick()
       EditLocationClick -> onEditLocationClick()
       FilterClimbsClick -> onFilterClimbsClick()
@@ -278,12 +284,33 @@ internal class AreaViewModel(
   }
 
   private fun onDownloadClick() {
-    val area = (viewState.value as AreaViewState.Content).area
+    if (viewState.value !is AreaViewState.Content) return
+
+    _viewState.update {
+      (it as? AreaViewState.Content)?.copy(
+        showDownloadDialog = true,
+        downloadImagesChecked = true,
+      ) ?: it
+    }
+  }
+
+  private fun onDownloadDialogDismissClick() = _viewState.update {
+    (it as? AreaViewState.Content)?.copy(showDownloadDialog = false) ?: it
+  }
+
+  private fun onDownloadImagesCheckedChange(checked: Boolean) = _viewState.update {
+    (it as? AreaViewState.Content)?.copy(downloadImagesChecked = checked) ?: it
+  }
+
+  private fun onDownloadDialogConfirmClick() {
+    val state = (viewState.value as? AreaViewState.Content) ?: return
+
+    _viewState.update {
+      (it as? AreaViewState.Content)?.copy(showDownloadDialog = false) ?: it
+    }
+
     viewModelScope.launch {
-      areaRepository.downloadArea(area.ancestorIds)
-        .onFailure {
-          // TODO: Show snackbar
-        }
+      areaRepository.downloadArea(ancestors = state.area.ancestorIds)
     }
   }
 

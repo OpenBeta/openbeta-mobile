@@ -22,6 +22,7 @@ data class Area(
   val children: ImmutableList<Child>,
   val climbs: ImmutableList<Climb>,
   val organizations: ImmutableList<Organization>,
+  val imageByteSum: Long,
 ) {
 
   val isBoulderingArea: Boolean = climbCount.bouldering > climbCount.roped
