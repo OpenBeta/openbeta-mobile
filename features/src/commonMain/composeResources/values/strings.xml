@@ -35,6 +35,9 @@
   <string name="area_screen_v_scale_header">%1$d Boulders</string>
   <string name="area_screen_view_on_map_button_label">View on map</string>
   <string name="area_screen_yds_header">%1$d Routes</string>
+  <string name="area_screen_download_dialog_title">Download area</string>
+  <string name="area_screen_download_dialog_body">Download this area for offline use. This includes all climbs and sub-areas.</string>
+  <string name="area_screen_download_dialog_include_images">Download images (%1$d MB)</string>
 
   <string name="bookmarks_screen_areas_header">Areas</string>
   <string name="bookmarks_screen_climbs_header">Climbs</string>

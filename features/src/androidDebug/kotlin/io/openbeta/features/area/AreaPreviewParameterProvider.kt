@@ -122,6 +122,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
           instagramUrl = null,
         ),
       ),
+      imageByteSum = 240_000_000L,
     ),
     Area(
       id = "2",
@@ -177,6 +178,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
       ),
       children = persistentListOf(),
       organizations = persistentListOf(),
+      imageByteSum = 6_300_000L,
     ),
     Area(
       id = "3",
@@ -204,6 +206,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
       climbs = persistentListOf(),
       children = persistentListOf(),
       organizations = persistentListOf(),
+      imageByteSum = 0L,
     ),
   )
 }

@@ -1,5 +1,6 @@
 fragment mediaFragment on MediaWithTags {
   mediaUrl
+  size
   user {
     userUuid
     username

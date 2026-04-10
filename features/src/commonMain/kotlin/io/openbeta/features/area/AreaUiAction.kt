@@ -18,6 +18,12 @@ internal sealed interface AreaUiAction {
 
   data object DownloadClick : AreaUiAction
 
+  data object DownloadDialogDismissClick : AreaUiAction
+
+  data class DownloadImagesCheckedChange(val checked: Boolean) : AreaUiAction
+
+  data object DownloadDialogConfirmClick : AreaUiAction
+
   data object ShareClick : AreaUiAction
 
   data class OrganizationClick(val organization: Area.Organization) : AreaUiAction

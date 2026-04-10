@@ -24,6 +24,8 @@ internal sealed interface AreaViewState {
     val isBookmarked: Boolean,
     val canEdit: Boolean = false,
     val canAddImage: Boolean = false,
+    val showDownloadDialog: Boolean = false,
+    val downloadImagesChecked: Boolean = true,
     override val name: String = area.name,
     override val path: ImmutableList<String> = area.path,
   ) : AreaViewState
