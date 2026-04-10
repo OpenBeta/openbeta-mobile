@@ -19,6 +19,12 @@ private val fieldNameToEntityType = mapOf(
   "climb" to "Climb",
 )
 
+private val mediaPaginationTypenameByParent = mapOf(
+  "Area" to "AreaMedia",
+  "Climb" to "ClimbMedia",
+)
+
+@Suppress("detekt:ReturnCount")
 internal class EntityRootCacheResolver : CacheResolver {
 
   override fun resolveField(
@@ -39,6 +45,15 @@ internal class EntityRootCacheResolver : CacheResolver {
       }
     }
 
+    if (field.name == "mediaPagination") {
+      val resolvedMediaPagination = resolveMediaPagination(
+        field = field,
+        variables = variables,
+        parent = parent,
+      )
+      if (resolvedMediaPagination != null) return resolvedMediaPagination
+    }
+
     return FieldPolicyCacheResolver.resolveField(
       field = field,
       variables = variables,
@@ -46,4 +61,94 @@ internal class EntityRootCacheResolver : CacheResolver {
       parentId = parentId,
     )
   }
+
+  private fun resolveMediaPagination(
+    field: CompiledField,
+    variables: Executable.Variables,
+    parent: Map<String, Any?>,
+  ): Map<String, Any?>? {
+    val parentTypename = parent["__typename"] as? String ?: return null
+    val mediaPaginationTypename = mediaPaginationTypenameByParent[parentTypename] ?: return null
+
+    @Suppress("UNCHECKED_CAST")
+    val mediaRefs = parent["media"] as? List<CacheKey> ?: emptyList()
+
+    if (mediaRefs.isEmpty()) return null
+
+    val first = field.argumentValue(
+      name = "input.first",
+      variables = variables,
+    ).getOrNull() as? Int ?: mediaRefs.size
+
+    val areaUuid = parent["uuid"] as? String
+
+    if (first <= 0) {
+      return emptyMediaPagination(
+        mediaPaginationTypename = mediaPaginationTypename,
+        totalItems = mediaRefs.size,
+        areaUuid = areaUuid?.takeIf { it.isNotBlank() },
+      )
+    }
+
+    val after = field.argumentValue(
+      name = "input.after",
+      variables = variables,
+    ).getOrNull() as? String
+
+    val startIndex = after?.let { cursor ->
+      val index = mediaRefs.indexOfFirst { it.matchesCursor(cursor) }
+      if (index < 0) return null
+      index + 1
+    } ?: 0
+
+    val endIndex = (startIndex + first)
+      .coerceAtLeast(startIndex)
+      .coerceAtMost(mediaRefs.size)
+
+    val edges = mediaRefs.subList(startIndex, endIndex)
+      .map { mediaRef ->
+        mapOf(
+          "__typename" to "MediaEdge",
+          "cursor" to mediaRef.key,
+          "node" to mediaRef,
+        )
+      }
+
+    return mapOf(
+      "__typename" to mediaPaginationTypename,
+      "areaUuid" to areaUuid,
+      "mediaConnection" to mapOf(
+        "__typename" to "MediaConnection",
+        "edges" to edges,
+        "pageInfo" to mapOf(
+          "__typename" to "PageInfo",
+          "totalItems" to mediaRefs.size,
+          "hasNextPage" to (endIndex < mediaRefs.size),
+        ),
+      ),
+    )
+  }
+
+  private fun emptyMediaPagination(
+    mediaPaginationTypename: String,
+    totalItems: Int = 0,
+    areaUuid: String? = null,
+  ): Map<String, Any?> = buildMap {
+    put("__typename", mediaPaginationTypename)
+    areaUuid?.let { put("areaUuid", it) }
+    put(
+      "mediaConnection",
+      mapOf(
+        "__typename" to "MediaConnection",
+        "edges" to emptyList<Map<String, Any?>>(),
+        "pageInfo" to mapOf(
+          "__typename" to "PageInfo",
+          "totalItems" to totalItems,
+          "hasNextPage" to false,
+        ),
+      ),
+    )
+  }
+
+  private fun CacheKey.matchesCursor(cursor: String): Boolean = key == cursor || key.substringAfter(':') == cursor
 }
