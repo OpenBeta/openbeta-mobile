@@ -34,6 +34,7 @@ import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.di.remoteDataModule
+import io.openbeta.data.remote.media.ImageDownloadService
 import io.openbeta.data.remote.media.MediaRemoteDataSource
 import io.openbeta.data.remote.media.SignedUrlService
 import io.openbeta.data.remote.search.SearchDataSource
@@ -92,6 +93,7 @@ val dataModule = module {
   single<AreaDownloadService> {
     DefaultAreaDownloadService(
       areaRemoteDataSource = get<AreaRemoteDataSource>(),
+      imageDownloadService = get<ImageDownloadService>(),
       bannerManager = get<BannerManager>(),
       snackbarManager = get<SnackbarManager>(),
       coroutineContext = get<CoroutineContext>(IoContext),

@@ -1,11 +1,14 @@
 package io.openbeta.data.area
 
+import io.openbeta.data.media.MEDIA_BASE_URL
 import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.data.remote.media.ImageDownloadService
 import io.openbeta.notification.banner.BannerManager
 import io.openbeta.notification.banner.BannerType
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.flatMap
+import io.openbeta.util.common.result.map
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +23,7 @@ import kotlin.coroutines.CoroutineContext
 
 internal class DefaultAreaDownloadService(
   private val areaRemoteDataSource: AreaRemoteDataSource,
+  private val imageDownloadService: ImageDownloadService,
   private val bannerManager: BannerManager,
   private val snackbarManager: SnackbarManager,
   coroutineContext: CoroutineContext,
@@ -38,7 +42,7 @@ internal class DefaultAreaDownloadService(
       areaRemoteDataSource.downloadArea(ancestors)
         .flatMap {
           if (includeImages) {
-            areaRemoteDataSource.downloadAreaMediaMetadata(
+            downloadImages(
               ancestors = ancestors,
               areaId = areaId,
             )
@@ -51,6 +55,17 @@ internal class DefaultAreaDownloadService(
 
       hideDownloadBanner()
     }
+  }
+
+  private suspend fun downloadImages(
+    ancestors: List<String>,
+    areaId: String,
+  ) = areaRemoteDataSource.downloadAreaMediaMetadata(
+    ancestors = ancestors,
+    areaId = areaId,
+  ).map {
+    val urls = it.map { media -> "$MEDIA_BASE_URL${media.mediaFragment.mediaUrl}" }
+    imageDownloadService.download(urls)
   }
 
   private suspend fun showDownloadBanner() = bannerManager.showBanner(

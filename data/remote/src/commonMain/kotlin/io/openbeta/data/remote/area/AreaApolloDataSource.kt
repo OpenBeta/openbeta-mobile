@@ -96,7 +96,8 @@ internal class AreaApolloDataSource(
 
     log.i { "Successfully downloaded media metadata for area $areaId)" }
 
-    Result.success(Unit)
+    val media = areas.flatMap { area -> area.mediaFilterNotNull() ?: emptyList() }
+    Result.success(media)
   } catch (e: ApolloNetworkException) {
     log.e(e) { "Error downloading media metadata for area $areaId" }
 

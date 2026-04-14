@@ -1,5 +1,6 @@
 package io.openbeta.data.remote.area
 
+import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.util.common.result.Result
 import kotlinx.coroutines.flow.Flow
@@ -13,7 +14,7 @@ interface AreaRemoteDataSource {
   suspend fun downloadAreaMediaMetadata(
     ancestors: List<String>,
     areaId: String,
-  ): Result<Unit>
+  ): Result<List<AreaMediaQuery.Medium>>
 
   suspend fun updateAreaDescription(
     id: String,
