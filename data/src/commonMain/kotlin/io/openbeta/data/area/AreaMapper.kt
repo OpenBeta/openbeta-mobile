@@ -21,7 +21,7 @@ internal fun RemoteArea.toDomainModel() = Area(
   climbCount = areaFragment.getClimbCountDomainModel(),
   climbs = areaFragment.climbs?.toDomainModels() ?: persistentListOf(),
   organizations = areaFragment.organizations?.toDomainModels() ?: persistentListOf(),
-  imageByteSum = imageByteSum.toLong(),
+  imageByteSum = areaFragment.imageByteSum.toLong(),
 )
 
 @JvmName("remoteChildrenToDomainModels")
