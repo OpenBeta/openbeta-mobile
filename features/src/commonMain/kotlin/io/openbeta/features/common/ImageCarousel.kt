@@ -24,6 +24,7 @@ import io.openbeta.data.media.Image
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.filled.AddAPhoto
 import io.openbeta.features.common.icons.filled.BrokenImage
+import io.openbeta.util.common.log.ImageRequestLogger
 
 /**
  * A composable to show either a carousel of images or a placeholder if no images are present.

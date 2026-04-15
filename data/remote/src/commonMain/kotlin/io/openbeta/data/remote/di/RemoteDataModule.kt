@@ -25,7 +25,9 @@ import io.openbeta.data.remote.climb.ClimbApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
+import io.openbeta.data.remote.media.CoilImageDownloadService
 import io.openbeta.data.remote.media.DefaultSignedUrlService
+import io.openbeta.data.remote.media.ImageDownloadService
 import io.openbeta.data.remote.media.MediaApolloDataSource
 import io.openbeta.data.remote.media.MediaRemoteDataSource
 import io.openbeta.data.remote.media.SignedUrlApi
@@ -55,6 +57,9 @@ val remoteDataModule = module {
     typeSenseModule,
     authModule,
     networkMonitorModule,
+    platformContextModule,
+    imageDiskCacheDirectoryModule,
+    imageLoaderModule,
   )
 
   single<Json> {
@@ -124,4 +129,11 @@ val remoteDataModule = module {
   singleOf(::IdTokenParser)
 
   singleOf(::DefaultSignedUrlService) bind SignedUrlService::class
+
+  single<ImageDownloadService> {
+    CoilImageDownloadService(
+      imageLoader = get(qualifier = imageDownloader),
+      platformContext = get(),
+    )
+  }
 }

@@ -10,6 +10,9 @@ android {
 kotlin {
   sourceSets {
     commonMain.dependencies {
+      api(project.dependencies.platform(libs.coil.bom))
+
+      api(libs.coil.core)
       api(libs.kermit)
       api(libs.kotlin.stdlib)
       api(libs.kotlinx.datetime)

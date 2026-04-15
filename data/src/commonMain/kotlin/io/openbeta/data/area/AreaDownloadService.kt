@@ -4,6 +4,7 @@ interface AreaDownloadService {
 
   suspend fun downloadArea(
     ancestors: List<String>,
+    areaId: String,
     includeImages: Boolean,
   )
 }

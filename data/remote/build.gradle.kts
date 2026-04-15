@@ -72,6 +72,8 @@ kotlin {
       implementation(libs.apollo.normalizedCache)
       implementation(libs.apollo.normalizedCacheSqlite)
       implementation(libs.apollo.runtime)
+      implementation(libs.coil.network.ktor)
+      implementation(libs.coil.core)
       implementation(libs.kermit)
       implementation(libs.kotlin.stdlib)
       implementation(libs.kotlinx.serialization)

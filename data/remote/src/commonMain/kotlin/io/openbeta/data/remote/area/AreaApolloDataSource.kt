@@ -6,6 +6,7 @@ import com.apollographql.apollo.cache.normalized.memoryCacheOnly
 import com.apollographql.apollo.cache.normalized.watch
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
+import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.BulkAreaQuery
 import io.openbeta.data.remote.UpdateAreaDescriptionMutation
@@ -75,6 +76,38 @@ internal class AreaApolloDataSource(
     Result.failure(Error.HttpError.UnknownError)
   } catch (e: IllegalArgumentException) {
     log.e(e) { "Error downloading area with ancestors $ancestors" }
+
+    Result.failure(Error.HttpError.NotFoundError)
+  }
+
+  override suspend fun downloadAreaMediaMetadata(
+    ancestors: List<String>,
+    areaId: String,
+  ) = try {
+    log.i { "Downloading media metadata for area $areaId" }
+
+    val query = AreaMediaQuery(ancestors = ancestors)
+    val response = apolloClient.query(query)
+      .execute()
+      .dataAssertNoErrors
+
+    val areas = response.bulkAreas?.filterNotNull()
+    require(!areas.isNullOrEmpty()) { "No area found with id $areaId" }
+
+    log.i { "Successfully downloaded media metadata for area $areaId)" }
+
+    val media = areas.flatMap { area -> area.mediaFilterNotNull() ?: emptyList() }
+    Result.success(media)
+  } catch (e: ApolloNetworkException) {
+    log.e(e) { "Error downloading media metadata for area $areaId" }
+
+    Result.failure(Error.Network)
+  } catch (e: ApolloException) {
+    log.e(e) { "Error downloading media metadata for area $areaId" }
+
+    Result.failure(Error.HttpError.UnknownError)
+  } catch (e: IllegalArgumentException) {
+    log.e(e) { "Error downloading media metadata for area $areaId" }
 
     Result.failure(Error.HttpError.NotFoundError)
   }

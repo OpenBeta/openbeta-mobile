@@ -1,6 +1,8 @@
 query AreaImagesQuery($uuid: ID, $after: ID, $numberPerPage: Int) {
   area(uuid: $uuid) {
+    uuid
     mediaPagination(input: {after: $after, first: $numberPerPage}) {
+      areaUuid
       mediaConnection {
         edges {
           cursor
