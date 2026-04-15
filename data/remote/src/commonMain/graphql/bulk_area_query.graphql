@@ -1,5 +1,23 @@
 query BulkAreaQuery($ancestors: [String!]!) {
   bulkAreas(ancestors: $ancestors) {
-    ...areaFragment
+    ...bulkAreaFragment
+  }
+}
+
+fragment bulkAreaFragment on Area {
+  ...areaFragment
+  children {
+    uuid
+    areaName
+    totalClimbs
+    children {
+      uuid
+    }
+    metadata {
+      leftRightIndex
+    }
+  }
+  climbs {
+    ...climbFragment
   }
 }
