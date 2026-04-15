@@ -1,6 +1,7 @@
 fragment areaFragment on Area {
   uuid
   areaName
+  imageByteSum
   content {
     description
     areaLocation

@@ -1,7 +1,6 @@
 query AreaQuery($uuid: ID) {
   area(uuid: $uuid) {
     ...areaFragment
-    imageByteSum
     children {
       uuid
       areaName

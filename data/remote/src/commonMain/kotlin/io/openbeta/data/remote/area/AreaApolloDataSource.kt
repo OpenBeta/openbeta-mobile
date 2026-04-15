@@ -2,10 +2,12 @@ package io.openbeta.data.remote.area
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.cache.normalized.memoryCacheOnly
+import com.apollographql.apollo.cache.normalized.FetchPolicy.CacheFirst
+import com.apollographql.apollo.cache.normalized.fetchPolicy
 import com.apollographql.apollo.cache.normalized.watch
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
+import com.apollographql.apollo.exception.CacheMissException
 import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.BulkAreaQuery
@@ -17,6 +19,7 @@ import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
 internal class AreaApolloDataSource(
@@ -29,7 +32,9 @@ internal class AreaApolloDataSource(
     val query = AreaQuery(Optional.present(id))
     return apolloClient.query(query)
       .doNotWriteToDisk()
+      .fetchPolicy(CacheFirst)
       .watch()
+      .filter { it.exception !is CacheMissException }
       .map { response ->
         response.exception?.let { throw it }
 
@@ -56,7 +61,6 @@ internal class AreaApolloDataSource(
 
     val query = BulkAreaQuery(ancestors)
     val response = apolloClient.query(query)
-      .memoryCacheOnly(false)
       .execute()
       .dataAssertNoErrors
 
