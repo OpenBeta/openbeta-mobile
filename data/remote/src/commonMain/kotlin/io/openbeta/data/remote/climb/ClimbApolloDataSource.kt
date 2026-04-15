@@ -2,9 +2,12 @@ package io.openbeta.data.remote.climb
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.cache.normalized.FetchPolicy.CacheFirst
+import com.apollographql.apollo.cache.normalized.fetchPolicy
 import com.apollographql.apollo.cache.normalized.watch
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
+import com.apollographql.apollo.exception.CacheMissException
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
@@ -15,6 +18,7 @@ import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
 internal class ClimbApolloDataSource(
@@ -27,7 +31,9 @@ internal class ClimbApolloDataSource(
     val query = ClimbQuery(Optional.present(id))
     return apolloClient.query(query)
       .doNotWriteToDisk()
+      .fetchPolicy(CacheFirst)
       .watch()
+      .filter { it.exception !is CacheMissException }
       .map { response ->
         response.exception?.let { throw it }
 
