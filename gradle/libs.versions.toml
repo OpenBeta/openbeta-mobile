@@ -33,7 +33,7 @@ kotlinx-collections-immutable = "0.4.0"
 kotlinx-coroutines = "1.10.2"
 kotlinx-datetime = "0.7.1-0.6.x-compat"
 kotlinx-serialization = "1.11.0"
-ksp = "2.3.6"
+ksp = "2.3.7"
 ktlint = "14.2.0"
 ktor = "3.4.2"
 # TODO: Remove compilerPluginVersion.set("2.3.3") in data, data:auth:remote, and data:remote when updating to a
