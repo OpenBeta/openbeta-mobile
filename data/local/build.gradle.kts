@@ -5,11 +5,8 @@ plugins {
   alias(libs.plugins.room)
 }
 
-android {
-  namespace = "io.openbeta.data.local"
-}
-
 kotlin {
+
   sourceSets {
     androidMain.dependencies {
       implementation(libs.koin.android)
@@ -35,7 +32,6 @@ kotlin {
 dependencies {
   add("kspAndroid", libs.androidx.room.compiler)
   add("kspIosSimulatorArm64", libs.androidx.room.compiler)
-  add("kspIosX64", libs.androidx.room.compiler)
   add("kspIosArm64", libs.androidx.room.compiler)
 }
 

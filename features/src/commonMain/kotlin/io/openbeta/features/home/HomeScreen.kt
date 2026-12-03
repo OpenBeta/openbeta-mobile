@@ -574,11 +574,12 @@ private fun SearchHistoryEntry(
         contentDescription = null,
       )
     },
-    headlineContent = { Text(text) },
     colors = ListItemDefaults.colors(
       containerColor = Color.Transparent,
     ),
-  )
+  ) {
+    Text(text)
+  }
 }
 
 @Composable
@@ -658,11 +659,12 @@ private fun AreaSearchResult(
       keyboardController?.hide()
       onHomeUiAction(AreaSearchResultClick(result.id))
     },
-    headlineContent = { AreaSearchResultTitle(result) },
     colors = ListItemDefaults.colors(
       containerColor = Color.Transparent,
     ),
-  )
+  ) {
+    AreaSearchResultTitle(result)
+  }
 }
 
 @Composable
@@ -720,12 +722,13 @@ private fun ClimbSearchResult(
         overflow = TextOverflow.Ellipsis,
       )
     },
-    headlineContent = { Text(result.name) },
     supportingContent = { Text(result.subtitle) },
     colors = ListItemDefaults.colors(
       containerColor = Color.Transparent,
     ),
-  )
+  ) {
+    Text(result.name)
+  }
 }
 
 @Composable

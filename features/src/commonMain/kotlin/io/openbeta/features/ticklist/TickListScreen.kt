@@ -200,9 +200,10 @@ private fun TickListItem(
       onUiAction = onUiAction,
     )
   },
-  headlineContent = { Text(tick.userName) },
   supportingContent = { TickListItemSupportingContent(tick) },
-)
+) {
+  Text(tick.userName)
+}
 
 @Composable
 private fun ProfileImage(

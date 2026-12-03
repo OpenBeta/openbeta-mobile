@@ -3,11 +3,11 @@ plugins {
   id("io.openbeta.kotlinMultiplatform")
 }
 
-android {
-  namespace = "io.openbeta.util.common"
-}
-
 kotlin {
+  android {
+    namespace = "io.openbeta.util.common"
+  }
+
   sourceSets {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.coil.bom))

@@ -3,11 +3,8 @@ plugins {
   id("io.openbeta.kotlinMultiplatform")
 }
 
-android {
-  namespace = "io.openbeta.notification"
-}
-
 kotlin {
+
   sourceSets {
     commonMain {
       dependencies {

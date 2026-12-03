@@ -3,6 +3,5 @@ plugins {
   id("io.openbeta.kotlinMultiplatform")
 }
 
-android {
-  namespace = "io.openbeta.util"
+kotlin {
 }

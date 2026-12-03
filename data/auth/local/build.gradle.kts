@@ -3,11 +3,8 @@ plugins {
   id("io.openbeta.kotlinMultiplatform")
 }
 
-android {
-  namespace = "io.openbeta.data.auth.local"
-}
-
 kotlin {
+
   sourceSets {
     androidMain.dependencies {
       implementation(libs.koin.android)

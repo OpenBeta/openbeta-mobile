@@ -5,15 +5,8 @@ plugins {
   alias(libs.plugins.compose.compiler)
 }
 
-android {
-  namespace = "io.openbeta.ui.common"
-
-  buildFeatures {
-    compose = true
-  }
-}
-
 kotlin {
+
   sourceSets {
     androidMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))

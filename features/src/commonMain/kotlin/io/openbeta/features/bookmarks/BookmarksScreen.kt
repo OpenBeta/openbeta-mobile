@@ -257,8 +257,9 @@ private fun AreaBookmark(
 ) {
   ListItem(
     modifier = Modifier.clickable { onUiAction(AreaBookmarkClick(bookmark)) },
-    headlineContent = { AreaBookmarkTitle(bookmark) },
-  )
+  ) {
+    AreaBookmarkTitle(bookmark)
+  }
 }
 
 @Composable
@@ -319,9 +320,10 @@ private fun ClimbBookmark(
         overflow = TextOverflow.Ellipsis,
       )
     },
-    headlineContent = { Text(bookmark.name) },
     supportingContent = { ClimbBookmarkSubtitle(bookmark) },
-  )
+  ) {
+    Text(bookmark.name)
+  }
 }
 
 @Composable

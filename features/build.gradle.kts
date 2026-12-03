@@ -8,14 +8,6 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
-android {
-  namespace = "io.openbeta.features"
-
-  buildFeatures {
-    compose = true
-  }
-}
-
 val generateBuildKonfig by tasks.registering {
   val outputDir = layout.buildDirectory.dir("generated/buildkonfig/commonMain/io/openbeta/features")
   outputs.dir(outputDir)
@@ -46,6 +38,7 @@ val generateBuildKonfig by tasks.registering {
 }
 
 kotlin {
+
   sourceSets {
     commonMain {
       kotlin.srcDir(generateBuildKonfig.map { layout.buildDirectory.dir("generated/buildkonfig/commonMain") })
