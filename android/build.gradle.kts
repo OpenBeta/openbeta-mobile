@@ -1,5 +1,4 @@
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
   id("io.openbeta.androidApplication")
@@ -35,12 +34,6 @@ android {
   }
   buildFeatures {
     compose = true
-  }
-
-  kotlin {
-    compilerOptions {
-      jvmTarget = JvmTarget.JVM_21
-    }
   }
 
   buildTypes {

@@ -10,9 +10,10 @@ internal fun Project.configureKotlinMultiplatform() {
 
     jvmToolchain(21)
 
-    androidTarget()
+    if (!pluginManager.hasPlugin("com.android.kotlin.multiplatform.library")) {
+      androidTarget()
+    }
     iosArm64()
-    iosX64()
     iosSimulatorArm64()
 
     applyDefaultHierarchyTemplate()

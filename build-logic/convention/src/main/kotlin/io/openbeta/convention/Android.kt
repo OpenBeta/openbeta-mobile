@@ -1,13 +1,21 @@
 package io.openbeta.convention
 
-import com.android.build.gradle.BaseExtension
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
+import com.android.build.api.dsl.TestExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.withType
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
-internal fun Project.configureAndroid() {
-  android {
-    compileSdkVersion(AndroidVersion.COMPILE_SDK)
+internal fun Project.configureAppAndroid(action: ApplicationExtension.() -> Unit = {}) {
+  extensions.configure<ApplicationExtension> {
+    compileSdk {
+      version = release(37) {
+        minorApiLevel = 2
+      }
+    }
 
     defaultConfig {
       minSdk = AndroidVersion.MIN_SDK
@@ -19,12 +27,49 @@ internal fun Project.configureAndroid() {
       targetCompatibility = JavaVersion.VERSION_21
     }
 
-    packagingOptions {
+    packaging {
       resources {
-        excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        excludes.add("/META-INF/AL2.0")
+        excludes.add("/META-INF/LGPL2.1")
+      }
+    }
+
+    action()
+  }
+}
+
+internal fun Project.configureLibraryAndroid() {
+  val moduleNamespace = "io.openbeta" + path.replace(':', '.').replace('-', '.')
+  plugins.withId("org.jetbrains.kotlin.multiplatform") {
+    extensions.configure<KotlinMultiplatformExtension> {
+      targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
+        namespace = moduleNamespace
+        compileSdk = AndroidVersion.COMPILE_SDK
+        minSdk = AndroidVersion.MIN_SDK
       }
     }
   }
 }
 
-private fun Project.android(action: BaseExtension.() -> Unit) = extensions.configure<BaseExtension>(action)
+internal fun Project.configureTestAndroid() {
+  extensions.configure<TestExtension> {
+    compileSdk = AndroidVersion.COMPILE_SDK
+
+    defaultConfig {
+      minSdk = AndroidVersion.MIN_SDK
+      targetSdk = AndroidVersion.TARGET_SDK
+    }
+
+    compileOptions {
+      sourceCompatibility = JavaVersion.VERSION_21
+      targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    packaging {
+      resources {
+        excludes.add("/META-INF/AL2.0")
+        excludes.add("/META-INF/LGPL2.1")
+      }
+    }
+  }
+}

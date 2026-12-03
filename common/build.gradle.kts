@@ -22,6 +22,7 @@ kotlin {
       }
     }
   }
+
   targets.withType<KotlinNativeTarget>().configureEach {
     binaries.framework {
       baseName = "Common"
@@ -83,14 +84,6 @@ kotlin {
       implementation(libs.compose.material3)
       implementation(libs.compose.ui)
     }
-  }
-}
-
-android {
-  namespace = "io.openbeta.common"
-
-  buildFeatures {
-    compose = true
   }
 }
 

@@ -18,11 +18,13 @@ import io.github.koalaplot.core.bar.DefaultVerticalBarPlotEntry
 import io.github.koalaplot.core.bar.VerticalBarPlot
 import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.xygraph.AxisContent
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.IntLinearAxisModel
 import io.github.koalaplot.core.xygraph.TickPosition
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberAxisStyle
+import io.github.koalaplot.core.xygraph.rememberGridStyle
 import kotlinx.collections.immutable.ImmutableMap
 
 @OptIn(ExperimentalKoalaPlotApi::class)
@@ -67,32 +69,41 @@ internal fun GradeGraph(
       zoomYEnabled = false,
     )
   }
-  val graphEntries = remember(gradeToCountMap) { gradeToCountMap.toGraphEntries() }
+
+  val graphEntries = remember(gradeToCountMap) {
+    gradeToCountMap.toGraphEntries()
+  }
 
   XYGraph(
     xAxisModel = xAxisModel,
     yAxisModel = yAxisModel,
-    xAxisStyle = xAxisStyle,
-    xAxisLabels = {
-      it.takeIf {
-        xAxisLabels.indexOf(it) % 2 == 0
-      }?.let { label ->
-        Text(
-          text = label,
-          color = MaterialTheme.colorScheme.onBackground,
-          style = MaterialTheme.typography.bodySmall,
-          maxLines = 1,
-        )
-      }
-    },
-    xAxisTitle = { },
-    yAxisLabels = { },
-    yAxisTitle = { },
-    yAxisStyle = yAxisStyle,
-    horizontalMajorGridLineStyle = null,
-    horizontalMinorGridLineStyle = null,
-    verticalMajorGridLineStyle = null,
-    verticalMinorGridLineStyle = null,
+    xAxisContent = AxisContent(
+      style = xAxisStyle,
+      labels = {
+        it.takeIf {
+          xAxisLabels.indexOf(it) % 2 == 0
+        }?.let { label ->
+          Text(
+            text = label,
+            color = MaterialTheme.colorScheme.onBackground,
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 1,
+          )
+        }
+      },
+      title = { },
+    ),
+    yAxisContent = AxisContent(
+      style = yAxisStyle,
+      labels = { },
+      title = { },
+    ),
+    gridStyle = rememberGridStyle(
+      horizontalMajorStyle = null,
+      horizontalMinorStyle = null,
+      verticalMajorStyle = null,
+      verticalMinorStyle = null,
+    ),
     gestureConfig = gestureConfig,
   ) {
     VerticalBarPlot(

@@ -278,14 +278,15 @@ private fun TickListItem(
     ListItem(
       modifier = Modifier.clickable { onUiAction(TickClick(tick)) },
       overlineContent = { TickListItemOverlineContent(tick.path) },
-      headlineContent = { Text(tick.name) },
       supportingContent = { TickListItemSupportingContent(tick) },
       trailingContent = {
         if (isCurrentUser) {
           EditButton(tick = tick, onUiAction = onUiAction)
         }
       },
-    )
+    ) {
+      Text(tick.name)
+    }
   }
 }
 

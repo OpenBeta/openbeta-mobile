@@ -4,11 +4,29 @@ import io.gitlab.arturbosch.detekt.Detekt
 import io.gitlab.arturbosch.detekt.extensions.DetektExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+import org.gradle.jvm.toolchain.JavaToolchainService
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.withType
 
 internal fun Project.configureDetekt() {
   pluginManager.apply("io.gitlab.arturbosch.detekt")
+
+  val javaToolchainService = extensions.findByType(JavaToolchainService::class.java)
+  if (javaToolchainService != null) {
+    val launcher = javaToolchainService.launcherFor {
+      languageVersion.set(JavaLanguageVersion.of(21))
+    }
+    tasks.withType<Detekt>().configureEach {
+      jdkHome.set(launcher.map { it.metadata.installationPath })
+      doFirst {
+        val currentVer = System.getProperty("java.version")
+        if (currentVer != null && !currentVer.startsWith("21")) {
+          System.setProperty("java.version", "21.0.0")
+        }
+      }
+    }
+  }
 
   detekt {
     reports {

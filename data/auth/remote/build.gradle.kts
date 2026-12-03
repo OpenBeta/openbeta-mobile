@@ -8,10 +8,6 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
-android {
-  namespace = "io.openbeta.data.auth.remote"
-}
-
 val generateBuildKonfig by tasks.registering {
   val outputDir = layout.buildDirectory.dir("generated/buildkonfig/commonMain/io/openbeta/data/auth/remote")
   outputs.dir(outputDir)
@@ -41,13 +37,8 @@ val generateBuildKonfig by tasks.registering {
   }
 }
 
-// TODO: Remove workaround once Foso/Ktorfit#1010 issue is resolved.
-// Tracked by https://github.com/OpenBeta/openbeta-mobile/issues/845
-ktorfit {
-  compilerPluginVersion.set("2.3.3")
-}
-
 kotlin {
+
   compilerOptions {
     freeCompilerArgs.set(listOf("-module-name", "auth_remote"))
   }

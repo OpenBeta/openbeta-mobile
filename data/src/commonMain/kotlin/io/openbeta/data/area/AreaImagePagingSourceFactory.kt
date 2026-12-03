@@ -1,6 +1,6 @@
 package io.openbeta.data.area
 
-import app.cash.paging.PagingSource
+import androidx.paging.PagingSource
 import io.openbeta.data.media.Image
 
 interface AreaImagePagingSourceFactory {

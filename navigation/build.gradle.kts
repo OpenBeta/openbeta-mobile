@@ -5,15 +5,8 @@ plugins {
   alias(libs.plugins.compose.compiler)
 }
 
-android {
-  namespace = "io.openbeta.navigation"
-
-  buildFeatures {
-    compose = true
-  }
-}
-
 kotlin {
+
   sourceSets {
     commonMain {
       dependencies {

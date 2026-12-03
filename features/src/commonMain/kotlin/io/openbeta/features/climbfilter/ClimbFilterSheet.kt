@@ -18,6 +18,7 @@ import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberRangeSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -221,21 +222,36 @@ private fun YdsGradeSlider(
     maxLines = 1,
   )
 
+  val rangeSliderState = rememberRangeSliderState(
+    startValue = sliderPosition.start,
+    endValue = sliderPosition.endInclusive,
+    steps = rangeValues.size - 2,
+    trackRange = 0f..rangeValues.lastIndex.toFloat(),
+  )
+
   RangeSlider(
+    state = rangeSliderState,
     modifier = Modifier.weight(.76f),
-    value = sliderPosition,
-    onValueChange = { newRange -> sliderPosition = newRange.start..newRange.endInclusive },
-    valueRange = 0f..rangeValues.lastIndex.toFloat(),
-    steps = rangeValues.size,
-    onValueChangeFinished = {
-      onUiAction(MinRopeGradeSelect(rangeValues[sliderPosition.start.roundToInt()]))
-      onUiAction(MaxRopeGradeSelect(rangeValues[sliderPosition.endInclusive.roundToInt()]))
+    onValueChange = { range ->
+      sliderPosition = range.start..range.endInclusive
     },
-    track = { rangeSliderState ->
+    onValueChangeFinished = {
+      onUiAction(
+        MinRopeGradeSelect(
+          rangeValues[rangeSliderState.startValue.roundToInt()],
+        ),
+      )
+      onUiAction(
+        MaxRopeGradeSelect(
+          rangeValues[rangeSliderState.endValue.roundToInt()],
+        ),
+      )
+    },
+    track = { state ->
       SliderDefaults.Track(
         colors = SliderDefaults.colors(),
         enabled = true,
-        rangeSliderState = rangeSliderState,
+        rangeSliderState = state,
         drawTick = { _, _ -> },
       )
     },
@@ -251,7 +267,6 @@ private fun YdsGradeSlider(
   )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VScaleGradeSlider(
   modifier: Modifier = Modifier,
@@ -279,23 +294,38 @@ private fun VScaleGradeSlider(
     maxLines = 1,
   )
 
+  val rangeSliderState = rememberRangeSliderState(
+    startValue = sliderPosition.start,
+    endValue = sliderPosition.endInclusive,
+    steps = rangeValues.size - 2,
+    trackRange = 0f..rangeValues.lastIndex.toFloat(),
+  )
+
   RangeSlider(
+    state = rangeSliderState,
     modifier = Modifier.weight(.9f),
-    value = sliderPosition,
-    onValueChange = { newRange -> sliderPosition = newRange.start..newRange.endInclusive },
-    valueRange = 0f..rangeValues.lastIndex.toFloat(),
-    steps = rangeValues.size,
-    track = { rangeSliderState ->
+    onValueChange = { range ->
+      sliderPosition = range.start..range.endInclusive
+    },
+    onValueChangeFinished = {
+      onUiAction(
+        MinBoulderGradeSelect(
+          rangeValues[rangeSliderState.startValue.roundToInt()],
+        ),
+      )
+      onUiAction(
+        MaxBoulderGradeSelect(
+          rangeValues[rangeSliderState.endValue.roundToInt()],
+        ),
+      )
+    },
+    track = { state ->
       SliderDefaults.Track(
         colors = SliderDefaults.colors(),
         enabled = true,
-        rangeSliderState = rangeSliderState,
+        rangeSliderState = state,
         drawTick = { _, _ -> },
       )
-    },
-    onValueChangeFinished = {
-      onUiAction(MinBoulderGradeSelect(rangeValues[sliderPosition.start.roundToInt()]))
-      onUiAction(MaxBoulderGradeSelect(rangeValues[sliderPosition.endInclusive.roundToInt()]))
     },
   )
 

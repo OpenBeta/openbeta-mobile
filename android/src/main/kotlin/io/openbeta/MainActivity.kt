@@ -133,14 +133,14 @@ class MainActivity : ComponentActivity() {
     System -> if (configuration.isInDarkMode) setLightSystemBarIcons() else setDarkSystemBarIcons()
   }
 
-  private fun setLightSystemBarIcons() = with(insetsController) {
+  private fun setLightSystemBarIcons(): Unit = with(insetsController) {
     if (!isAppearanceLightNavigationBars && !isAppearanceLightStatusBars) return
 
     isAppearanceLightStatusBars = false
     isAppearanceLightNavigationBars = false
   }
 
-  private fun setDarkSystemBarIcons() = with(insetsController) {
+  private fun setDarkSystemBarIcons(): Unit = with(insetsController) {
     if (isAppearanceLightNavigationBars && isAppearanceLightStatusBars) return
 
     isAppearanceLightStatusBars = true

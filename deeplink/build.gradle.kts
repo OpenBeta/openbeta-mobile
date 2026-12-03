@@ -3,11 +3,8 @@ plugins {
   id("io.openbeta.kotlinMultiplatform")
 }
 
-android {
-  namespace = "io.openbeta.deeplink"
-}
-
 kotlin {
+
   sourceSets {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))

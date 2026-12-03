@@ -52,8 +52,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.cash.paging.compose.LazyPagingItems
-import app.cash.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Type
 import io.openbeta.data.media.Image
@@ -800,13 +800,6 @@ private fun OrganizationCard(
       colors = ListItemDefaults.colors(
         containerColor = Color.Transparent,
       ),
-      headlineContent = {
-        Text(
-          text = organization.name,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-      },
       supportingContent = {
         organization.website?.let {
           Text(
@@ -816,7 +809,13 @@ private fun OrganizationCard(
           )
         }
       },
-    )
+    ) {
+      Text(
+        text = organization.name,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
   }
 }
 
@@ -885,9 +884,10 @@ private fun AreaListItem(
 ) {
   ListItem(
     modifier = Modifier.clickable { onUiAction(AreaClick(areaChild.id)) },
-    headlineContent = { Text(areaChild.name) },
     supportingContent = { AreaListItemSubtitle(areaChild) },
-  )
+  ) {
+    Text(areaChild.name)
+  }
 }
 
 @Composable
@@ -985,12 +985,6 @@ private fun ClimbListItem(
   }
   ListItem(
     modifier = Modifier.clickable { onUiAction(ClimbClick(climb.id)) },
-    headlineContent = {
-      Text(
-        text = climb.name,
-        color = textColor,
-      )
-    },
     supportingContent = {
       ClimbListItemSubtitle(
         climb = climb,
@@ -1006,7 +1000,12 @@ private fun ClimbListItem(
         )
       }
     },
-  )
+  ) {
+    Text(
+      text = climb.name,
+      color = textColor,
+    )
+  }
 }
 
 @Composable

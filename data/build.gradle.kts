@@ -8,21 +8,8 @@ plugins {
   alias(libs.plugins.ktorfit)
 }
 
-// TODO: Remove workaround once Foso/Ktorfit#1010 issue is resolved.
-// Tracked by https://github.com/OpenBeta/openbeta-mobile/issues/845
-ktorfit {
-  compilerPluginVersion.set("2.3.3")
-}
-
-android {
-  namespace = "io.openbeta.data"
-
-  buildFeatures {
-    compose = true
-  }
-}
-
 kotlin {
+
   sourceSets {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
