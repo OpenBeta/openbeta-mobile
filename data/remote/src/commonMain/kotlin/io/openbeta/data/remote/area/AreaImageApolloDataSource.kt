@@ -2,13 +2,11 @@ package io.openbeta.data.remote.area
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.exception.ApolloException
-import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.AreaImagesQuery
 import io.openbeta.data.remote.cache.doNotWriteToDisk
-import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
+import io.openbeta.util.network.toApiError
 
 class AreaImageApolloDataSource(
   private val apolloClient: ApolloClient,
@@ -18,7 +16,7 @@ class AreaImageApolloDataSource(
     areaId: String,
     after: String?,
     numberPerPage: Int,
-  ) = try {
+  ): Result<AreaImagesQuery.MediaPagination> {
     log.i {
       val afterText = after?.let { "after $it " } ?: ""
       "Fetching images ${afterText}for area with id: $areaId"
@@ -32,29 +30,17 @@ class AreaImageApolloDataSource(
     val response = apolloClient.query(query)
       .doNotWriteToDisk()
       .execute()
-      .dataAssertNoErrors
 
-    requireNotNull(response.area?.mediaPagination) {
+    response.exception?.let {
+      log.e(it) { "Error fetching images for area with id: $areaId" }
+      return Result.failure(it.toApiError())
+    }
+
+    val data = response.dataAssertNoErrors
+    val pagination = requireNotNull(data.area?.mediaPagination) {
       "No images found for area with id $areaId"
-    }.let { Result.success(it) }
-  } catch (e: ApolloNetworkException) {
-    log.e(e) {
-      val afterText = after?.let { "after $it " } ?: ""
-      "Error fetching images ${afterText}for area with id $areaId"
     }
 
-    Result.failure(Error.Network)
-  } catch (e: ApolloException) {
-    log.e(e) {
-      val afterText = after?.let { "after $it " } ?: ""
-      "Error fetching images ${afterText}for area with id $areaId"
-    }
-    Result.failure(Error.HttpError.UnknownError)
-  } catch (e: IllegalArgumentException) {
-    log.e(e) {
-      val afterText = after?.let { "after $it " } ?: ""
-      "Error fetching images ${afterText}for area with id $areaId"
-    }
-    Result.failure(Error.HttpError.NotFoundError)
+    return Result.success(pagination)
   }
 }

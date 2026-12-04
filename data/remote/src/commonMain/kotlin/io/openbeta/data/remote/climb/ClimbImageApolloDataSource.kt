@@ -9,7 +9,9 @@ import io.openbeta.data.remote.cache.doNotWriteToDisk
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
+import io.openbeta.util.network.toApiError
 
+@Suppress("detekt:StringLiteralDuplication")
 class ClimbImageApolloDataSource(
   private val apolloClient: ApolloClient,
 ) : ClimbImageRemoteDataSource {
@@ -38,12 +40,9 @@ class ClimbImageApolloDataSource(
       "No images found for climb with id $climbId"
     }.let { Result.success(it) }
   } catch (e: ApolloNetworkException) {
-    log.e(e) {
-      val afterText = after?.let { "after $it " } ?: ""
-      "Error fetching images ${afterText}for climb with id $climbId"
-    }
+    log.e(e) { "Error fetching images for climb with id: $climbId" }
 
-    Result.failure(Error.Network)
+    Result.failure(e.toApiError())
   } catch (e: ApolloException) {
     log.e(e) {
       val afterText = after?.let { "after $it " } ?: ""

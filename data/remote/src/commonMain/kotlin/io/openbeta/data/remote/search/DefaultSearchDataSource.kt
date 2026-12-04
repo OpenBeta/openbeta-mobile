@@ -1,27 +1,32 @@
 package io.openbeta.data.remote.search
 
 import io.openbeta.util.common.log.log
-import io.openbeta.util.network.safeApiCall
+import io.openbeta.util.common.result.Result
+import io.openbeta.util.network.toApiError
 
 internal class DefaultSearchDataSource(
   private val searchApi: SearchApi,
 ) : SearchDataSource {
 
-  override suspend fun searchForAreas(query: String) = safeApiCall(
-    logger = log,
-    name = "Area Search",
-  ) {
-    searchApi.searchAreas(query)
-      .hits
-      .map { it.document }
+  @Suppress("detekt:TooGenericExceptionCaught")
+  override suspend fun searchForAreas(query: String) = try {
+    val hits = searchApi.searchAreas(query).hits
+    Result.success(hits.map { it.document as AreaSearchResult })
+  } catch (e: Exception) {
+    val error = e.toApiError()
+    log.e(e) { "Error searching for areas: $error" }
+
+    Result.failure(error)
   }
 
-  override suspend fun searchForClimbs(query: String) = safeApiCall(
-    logger = log,
-    name = "Climb Search",
-  ) {
-    searchApi.searchClimbs(query)
-      .hits
-      .map { it.document }
+  @Suppress("detekt:TooGenericExceptionCaught")
+  override suspend fun searchForClimbs(query: String) = try {
+    val hits = searchApi.searchClimbs(query).hits
+    Result.success(hits.map { it.document as ClimbSearchResult })
+  } catch (e: Exception) {
+    val error = e.toApiError()
+    log.e(e) { "Error searching for climbs: $error" }
+
+    Result.failure(error)
   }
 }

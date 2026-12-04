@@ -5,22 +5,21 @@ import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.cache.normalized.FetchPolicy.CacheFirst
 import com.apollographql.apollo.cache.normalized.fetchPolicy
 import com.apollographql.apollo.cache.normalized.watch
-import com.apollographql.apollo.exception.ApolloException
-import com.apollographql.apollo.exception.ApolloNetworkException
 import com.apollographql.apollo.exception.CacheMissException
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
 import io.openbeta.data.remote.UpdateClimbProtectionMutation
 import io.openbeta.data.remote.cache.doNotWriteToDisk
-import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
+import io.openbeta.util.network.toApiError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
+@Suppress("detekt:StringLiteralDuplication")
 internal class ClimbApolloDataSource(
   private val apolloClient: ApolloClient,
 ) : ClimbRemoteDataSource {
@@ -45,20 +44,14 @@ internal class ClimbApolloDataSource(
       .catch { e ->
         log.e(e) { "Error fetching climb with id $id" }
 
-        val error = when (e) {
-          is ApolloNetworkException -> Error.Network
-          is ApolloException -> Error.HttpError.UnknownError
-          is IllegalArgumentException -> Error.HttpError.NotFoundError
-          else -> throw e
-        }
-        emit(Result.failure(error))
+        emit(Result.failure(e.toApiError()))
       }
   }
 
   override suspend fun updateClimbDescription(
     id: String,
     description: String,
-  ) = try {
+  ): Result<Unit> {
     log.i { "Updating description for climb $id" }
 
     val mutation = UpdateClimbDescriptionMutation(
@@ -66,35 +59,24 @@ internal class ClimbApolloDataSource(
       description = Optional.present(description),
     )
 
-    val result = apolloClient.mutation(mutation)
-      .execute()
-      .dataAssertNoErrors
+    val result = apolloClient.mutation(mutation).execute()
 
-    requireNotNull(result.updateClimb) {
-      "No climb found with id $id"
+    result.exception?.let {
+      log.e(it) { "Error updating description of climb $id" }
+      return Result.failure(it.toApiError())
     }
 
+    val updatedClimb = result.dataAssertNoErrors.updateClimb
+    require(updatedClimb != null) { "No climb found with id $id" }
+
     log.i { "Successfully updated description of climb $id" }
-
-    Result.success(Unit)
-  } catch (e: ApolloNetworkException) {
-    log.e(e) { "Error updating description of climb $id" }
-
-    Result.failure(Error.Network)
-  } catch (e: ApolloException) {
-    log.e(e) { "Error updating description of climb $id" }
-
-    Result.failure(Error.HttpError.UnknownError)
-  } catch (e: IllegalArgumentException) {
-    log.e(e) { "Error updating description of climb $id" }
-
-    Result.failure(Error.HttpError.NotFoundError)
+    return Result.success(Unit)
   }
 
   override suspend fun updateClimbLocation(
     id: String,
     location: String,
-  ) = try {
+  ): Result<Unit> {
     log.i { "Updating location for climb $id" }
 
     val mutation = UpdateClimbLocationMutation(
@@ -102,35 +84,24 @@ internal class ClimbApolloDataSource(
       location = Optional.present(location),
     )
 
-    val result = apolloClient.mutation(mutation)
-      .execute()
-      .dataAssertNoErrors
+    val result = apolloClient.mutation(mutation).execute()
 
-    requireNotNull(result.updateClimb) {
-      "No climb found with id $id"
+    result.exception?.let {
+      log.e(it) { "Error updating location of climb $id" }
+      return Result.failure(it.toApiError())
     }
 
+    val updatedClimb = result.dataAssertNoErrors.updateClimb
+    require(updatedClimb != null) { "No climb found with id $id" }
+
     log.i { "Successfully updated location of climb $id" }
-
-    Result.success(Unit)
-  } catch (e: ApolloNetworkException) {
-    log.e(e) { "Error updating location of climb $id" }
-
-    Result.failure(Error.Network)
-  } catch (e: ApolloException) {
-    log.e(e) { "Error updating location of climb $id" }
-
-    Result.failure(Error.HttpError.UnknownError)
-  } catch (e: IllegalArgumentException) {
-    log.e(e) { "Error updating location of climb $id" }
-
-    Result.failure(Error.HttpError.NotFoundError)
+    return Result.success(Unit)
   }
 
   override suspend fun updateClimbProtection(
     id: String,
     protection: String,
-  ) = try {
+  ): Result<Unit> {
     log.i { "Updating protection for climb $id" }
 
     val mutation = UpdateClimbProtectionMutation(
@@ -140,26 +111,19 @@ internal class ClimbApolloDataSource(
 
     val result = apolloClient.mutation(mutation)
       .execute()
-      .dataAssertNoErrors
 
-    requireNotNull(result.updateClimb) {
+    result.exception?.let {
+      log.e(it) { "Error updating protection of climb $id" }
+
+      return Result.failure(it.toApiError())
+    }
+
+    requireNotNull(result.dataAssertNoErrors.updateClimb) {
       "No climb found with id $id"
     }
 
     log.i { "Successfully updated protection of climb $id" }
 
-    Result.success(Unit)
-  } catch (e: ApolloNetworkException) {
-    log.e(e) { "Error updating protection of climb $id" }
-
-    Result.failure(Error.Network)
-  } catch (e: ApolloException) {
-    log.e(e) { "Error updating protection of climb $id" }
-
-    Result.failure(Error.HttpError.UnknownError)
-  } catch (e: IllegalArgumentException) {
-    log.e(e) { "Error updating protection of climb $id" }
-
-    Result.failure(Error.HttpError.NotFoundError)
+    return Result.success(Unit)
   }
 }

@@ -2,17 +2,14 @@ package io.openbeta.data.remote.media
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.exception.ApolloException
-import com.apollographql.apollo.exception.ApolloNetworkException
 import io.openbeta.data.remote.AddMediaMutation
 import io.openbeta.data.remote.type.EmbeddedEntityInput
 import io.openbeta.data.remote.type.NewMediaObjectInput
-import io.openbeta.util.common.error.Error.HttpError.UnknownError
-import io.openbeta.util.common.error.Error.Network
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
+import io.openbeta.util.network.toApiError
 
-internal class MediaApolloDataSource(
+class MediaApolloDataSource(
   private val apolloClient: ApolloClient,
 ) : MediaRemoteDataSource {
 
@@ -21,7 +18,7 @@ internal class MediaApolloDataSource(
     url: String,
     entityId: String,
     entityType: Int,
-  ) = try {
+  ): Result<Unit> {
     log.i { "Adding image to entity $entityId with type $entityType" }
 
     val input = NewMediaObjectInput(
@@ -41,24 +38,17 @@ internal class MediaApolloDataSource(
 
     val mutation = AddMediaMutation(Optional.present(listOf(input)))
 
-    apolloClient.mutation(mutation)
-      .execute()
-      .dataAssertNoErrors
+    val response = apolloClient.mutation(mutation).execute()
+
+    response.exception?.let {
+      log.e(it) { "Error adding image to entity $entityId with type $entityType" }
+      return Result.failure(it.toApiError())
+    }
+
+    response.dataAssertNoErrors
 
     log.i { "Adding image to entity $entityId with type $entityType" }
 
-    Result.success(Unit)
-  } catch (e: ApolloNetworkException) {
-    log.e(e) { "Error adding image to entity $entityId with type $entityType" }
-
-    Result.failure(Network)
-  } catch (e: ApolloException) {
-    log.e(e) { "Error adding image to entity $entityId with type $entityType" }
-
-    Result.failure(UnknownError)
-  } catch (e: IllegalArgumentException) {
-    log.e(e) { "Error adding image to entity $entityId with type $entityType" }
-
-    Result.failure(UnknownError)
+    return Result.success(Unit)
   }
 }
