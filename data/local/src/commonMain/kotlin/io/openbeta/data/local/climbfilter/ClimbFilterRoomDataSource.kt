@@ -12,7 +12,7 @@ internal class ClimbFilterRoomDataSource(
 ) : ClimbFilterLocalDataSource {
 
   override val climbFilter = climbFilterDao.getClimbFilter()
-    .map { (Result.success(it)) as Result<ClimbFilter?> }
+    .map { Result.success(it) as Result<ClimbFilter?> }
     .catch { e ->
       log.e(e) { "Error reading climb filter" }
 

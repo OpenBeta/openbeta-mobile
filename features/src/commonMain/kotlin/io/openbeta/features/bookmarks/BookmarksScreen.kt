@@ -267,7 +267,7 @@ private fun AreaBookmarkTitle(bookmark: Bookmark.AreaBookmark) {
   val lastPathTokenStartIndex = bookmark.pathText.length - bookmark.path.last().length
   val spanStyles = listOf(
     AnnotatedString.Range(
-      SpanStyle(
+      item = SpanStyle(
         fontWeight = FontWeight.Bold,
       ),
       start = lastPathTokenStartIndex,
@@ -330,7 +330,7 @@ private fun ClimbBookmark(
 private fun ClimbBookmarkSubtitle(bookmark: Bookmark.ClimbBookmark) {
   val typeNames = stringArrayResource(Res.array.climb_types)
   val typesText = bookmark.types.joinToString(", ") { typeNames[it.ordinal] }
-  val subtitle = listOf(bookmark.grade ?: "", typesText)
+  val subtitle = listOf(bookmark.grade.orEmpty(), typesText)
     .filter { it.isNotEmpty() }
     .joinToString(" • ")
   Text(subtitle)

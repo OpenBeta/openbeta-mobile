@@ -35,7 +35,7 @@ sealed interface NavEvent {
   ) : NavEvent
 
   /**
-   * Navigation event for popping [Screen]s off the backstack. By default this will only pop the last [Screen] off the
+   * Navigation event for popping [Screen]s off the backstack. By default, this will only pop the last [Screen] off the
    * backstack unless [popUpTo] is specified.
    *
    * @param popUpTo If this is not null, this will pop all [Screen]s off the backstack until it reaches [popUpTo].

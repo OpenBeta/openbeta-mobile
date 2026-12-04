@@ -17,10 +17,8 @@ internal class UserImageApolloDataSource(
     after: String?,
     numberPerPage: Int,
   ): Result<UserMediaQuery.GetUserMediaPagination> {
-    log.i {
-      val afterText = after?.let { "after $it" } ?: ""
-      "Fetching images $afterText for user with id: $userId"
-    }
+    val afterText = if (after != null) "after $after" else ""
+    log.i { "Fetching images $afterText for user with id: $userId" }
 
     val query = UserMediaQuery(
       userId = userId,
@@ -31,12 +29,9 @@ internal class UserImageApolloDataSource(
       .memoryCacheOnly(true)
       .execute()
 
-    response.exception?.let {
-      log.e(it) {
-        val afterText = after?.let { "after $it" } ?: ""
-        "Error fetching images $afterText for user with id: $userId"
-      }
-      return Result.failure(it.toApiError())
+    response.exception?.let { e ->
+      log.e(e) { "Error fetching images $afterText for user with id: $userId" }
+      return Result.failure(e.toApiError())
     }
 
     val data = response.dataAssertNoErrors

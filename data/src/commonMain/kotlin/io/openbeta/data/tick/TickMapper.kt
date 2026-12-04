@@ -23,7 +23,7 @@ internal fun TickUpdate.toAddTickMutation(userId: String) = AddTickMutation(
 internal fun TickUpdate.toUpdateTickMutation(userId: String) = UpdateTickMutation(
   tickId = requireNotNull(tickId) { "Cannot update tick without tick id" },
   userId = userId,
-  climbId = climbId ?: "",
+  climbId = climbId.orEmpty(),
   name = climbName,
   grade = grade ?: "N/A",
   dateClimbed = dateClimbed,
@@ -61,18 +61,18 @@ internal fun RemoteTick.toDomainModel(): Tick {
   val domainAttemptType = attemptType?.toDomainAttemptType(domainStyle)
   val isBoulder = domainStyle == TickStyle.Boulder
 
-  val username = requireNotNull(user).displayName ?: user.username
+  val username = user.displayName ?: user.username
   return Tick(
     id = requireNotNull(_id),
     climbId = climb?.uuid,
     isBoulder = isBoulder,
     path = climb?.pathTokens?.toImmutableList() ?: persistentListOf(),
-    name = name ?: "",
-    dateClimbed = dateClimbed as Long,
+    name = name.orEmpty(),
+    dateClimbed = (dateClimbed ?: error("dateClimbed is null")) as Long,
     grade = grade,
     style = domainStyle,
     attemptType = domainAttemptType,
-    notes = notes ?: "",
+    notes = notes.orEmpty(),
     userId = user.userUuid,
     userName = username,
     userAvatar = user.avatar,
@@ -86,7 +86,7 @@ private fun RemoteTickStyle.toDomainTickStyle() = when (this) {
   RemoteTickStyle.Follow -> TickStyle.Follow
   RemoteTickStyle.TR -> TickStyle.TopRope
   RemoteTickStyle.Boulder -> TickStyle.Boulder
-  else -> null
+  RemoteTickStyle.UNKNOWN__ -> null
 }
 
 private fun RemoteAttemptType.toDomainAttemptType(style: TickStyle? = null) = when (this) {
@@ -97,5 +97,6 @@ private fun RemoteAttemptType.toDomainAttemptType(style: TickStyle? = null) = wh
   RemoteAttemptType.Frenchfree -> AttemptType.FrenchFree
   RemoteAttemptType.Attempt -> if (style == TickStyle.Boulder) AttemptType.Attempt else AttemptType.FellHung
   RemoteAttemptType.Send -> AttemptType.Send
-  else -> null
+  RemoteAttemptType.Repeat -> null
+  RemoteAttemptType.UNKNOWN__ -> null
 }

@@ -32,9 +32,9 @@ internal class TickApolloDataSource(
   override suspend fun addTick(tick: AddTickMutation): Result<Unit> {
     val response = apolloClient.mutation(tick).execute()
 
-    response.exception?.let {
-      log.e(it) { "Error ticking climb $tick" }
-      return Result.failure(it.toApiError())
+    response.exception?.let { e ->
+      log.e(e) { "Error ticking climb $tick" }
+      return Result.failure(e.toApiError())
     }
 
     response.dataAssertNoErrors
@@ -44,9 +44,9 @@ internal class TickApolloDataSource(
   override suspend fun updateTick(tickUpdate: UpdateTickMutation): Result<Unit> {
     val response = apolloClient.mutation(tickUpdate).execute()
 
-    response.exception?.let {
-      log.e(it) { "Error updating tick $tickUpdate" }
-      return Result.failure(it.toApiError())
+    response.exception?.let { e ->
+      log.e(e) { "Error updating tick $tickUpdate" }
+      return Result.failure(e.toApiError())
     }
 
     response.dataAssertNoErrors
@@ -66,7 +66,7 @@ internal class TickApolloDataSource(
 
         val ticks = response.data?.userTicks
           ?.mapNotNull { it?.tickFragment }
-          ?: emptyList()
+          .orEmpty()
 
         Result.success(ticks) as Result<List<TickFragment>>
       }
@@ -88,9 +88,9 @@ internal class TickApolloDataSource(
       .memoryCacheOnly(true)
       .execute()
 
-    response.exception?.let {
-      log.e(it) { "Error fetching ticks for climb $climbId" }
-      return Result.failure(it.toApiError())
+    response.exception?.let { e ->
+      log.e(e) { "Error fetching ticks for climb $climbId" }
+      return Result.failure(e.toApiError())
     }
 
     val climb = response.dataAssertNoErrors.climb
@@ -98,7 +98,7 @@ internal class TickApolloDataSource(
 
     val ticks = climb.ticks
       ?.mapNotNull { it?.tickFragment }
-      ?: emptyList()
+      .orEmpty()
 
     return Result.success(ticks)
   }
@@ -109,9 +109,9 @@ internal class TickApolloDataSource(
     val mutation = DeleteTickMutation(_id = tickId)
     val response = apolloClient.mutation(mutation).execute()
 
-    response.exception?.let {
-      log.e(it) { "Error deleting tick $tickId" }
-      return Result.failure(it.toApiError())
+    response.exception?.let { e ->
+      log.e(e) { "Error deleting tick $tickId" }
+      return Result.failure(e.toApiError())
     }
 
     response.dataAssertNoErrors
@@ -161,14 +161,14 @@ internal class TickApolloDataSource(
     tick: TickFragment,
     userId: String,
   ) {
-    log.d { "Restoring tick ${tick._id} to cache for user $userId" }
+    log.d { "Restoring tick ${tick._id.orEmpty()} to cache for user $userId" }
 
     // Read the current UserTicksQuery cache
     val query = UserTicksQuery(userId = Optional.present(userId))
     val currentData = apolloStore.readOperation(query)
 
     // Add the tick back to the list
-    val restoredTicks = (currentData.userTicks ?: emptyList()) + UserTicksQuery.UserTick(
+    val restoredTicks = currentData.userTicks.orEmpty() + UserTicksQuery.UserTick(
       __typename = "TickType",
       _id = tick._id,
       tickFragment = tick,
@@ -181,6 +181,6 @@ internal class TickApolloDataSource(
       operationData = updatedData,
     )
 
-    log.d { "Restored tick ${tick._id} to cache" }
+    log.d { "Restored tick ${tick._id.orEmpty()} to cache" }
   }
 }

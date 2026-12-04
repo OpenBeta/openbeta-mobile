@@ -31,7 +31,7 @@ class SystemBarsController(
     _events.trySend(SystemBarEvent.SetIconColorForTheme(theme))
   }
 
-  fun resetIconColor() = setIconColor(settingsRepository.theme.value)
+  fun resetIconColor(): Unit = setIconColor(settingsRepository.theme.value)
 }
 
 sealed interface SystemBarEvent {

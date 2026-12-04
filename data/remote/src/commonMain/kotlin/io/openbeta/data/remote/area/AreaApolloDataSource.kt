@@ -37,7 +37,8 @@ internal class AreaApolloDataSource(
       .map { response ->
         response.exception?.let { throw it }
 
-        val area = requireNotNull(response.data?.area) {
+        val data = response.data
+        val area = requireNotNull(data?.area) {
           "No area found with id $id"
         }
         Result.success(area) as Result<AreaQuery.Area>
@@ -55,9 +56,9 @@ internal class AreaApolloDataSource(
     val query = BulkAreaQuery(ancestors)
     val response = apolloClient.query(query).execute()
 
-    response.exception?.let {
-      log.e(it) { "Error downloading area with ancestors $ancestors" }
-      return Result.failure(it.toApiError())
+    response.exception?.let { e ->
+      log.e(e) { "Error downloading area with ancestors $ancestors" }
+      return Result.failure(e.toApiError())
     }
 
     val areas = response.dataAssertNoErrors.bulkAreas?.filterNotNull()
@@ -76,9 +77,9 @@ internal class AreaApolloDataSource(
     val query = AreaMediaQuery(ancestors = ancestors)
     val response = apolloClient.query(query).execute()
 
-    response.exception?.let {
-      log.e(it) { "Error downloading media metadata for area $areaId" }
-      return Result.failure(it.toApiError())
+    response.exception?.let { e ->
+      log.e(e) { "Error downloading media metadata for area $areaId" }
+      return Result.failure(e.toApiError())
     }
 
     val areas = response.dataAssertNoErrors.bulkAreas?.filterNotNull()
@@ -86,7 +87,7 @@ internal class AreaApolloDataSource(
 
     log.i { "Successfully downloaded media metadata for area $areaId" }
 
-    val media = areas.flatMap { area -> area.mediaFilterNotNull() ?: emptyList() }
+    val media = areas.flatMap { area -> area.mediaFilterNotNull().orEmpty() }
     return Result.success(media)
   }
 
@@ -103,13 +104,13 @@ internal class AreaApolloDataSource(
 
     val result = apolloClient.mutation(mutation).execute()
 
-    result.exception?.let {
-      log.e(it) { "Error updating description of area $id" }
-      return Result.failure(it.toApiError())
+    result.exception?.let { e ->
+      log.e(e) { "Error updating description of area $id" }
+      return Result.failure(e.toApiError())
     }
 
     val updatedArea = result.dataAssertNoErrors.updateArea
-    require(updatedArea != null) { "No area found with id $id" }
+    requireNotNull(updatedArea) { "No area found with id $id" }
 
     log.i { "Successfully updated description of area $id" }
     return Result.success(Unit)
@@ -128,13 +129,13 @@ internal class AreaApolloDataSource(
 
     val result = apolloClient.mutation(mutation).execute()
 
-    result.exception?.let {
-      log.e(it) { "Error updating location of area $id" }
-      return Result.failure(it.toApiError())
+    result.exception?.let { e ->
+      log.e(e) { "Error updating location of area $id" }
+      return Result.failure(e.toApiError())
     }
 
     val updatedArea = result.dataAssertNoErrors.updateArea
-    require(updatedArea != null) { "No area found with id $id" }
+    requireNotNull(updatedArea) { "No area found with id $id" }
 
     log.i { "Successfully updated location of area $id" }
     return Result.success(Unit)

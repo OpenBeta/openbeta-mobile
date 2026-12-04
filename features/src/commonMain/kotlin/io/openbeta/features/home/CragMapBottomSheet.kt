@@ -24,15 +24,11 @@ import openbeta.features.generated.resources.crag_map_view_area_button_label
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * How many climbs to render before truncating the list.
- */
+// How many climbs to render before truncating the list.
 private const val MAX_CLIMBS = 10
 
-/**
- * If the total climbs is just over the max climbs, we wont truncate, but just render them all. We do this because it
- * seems odd to say "And 1 additional climb". At that point we should just display all the climbs.
- */
+// If the total climbs is just over the max climbs, we won't truncate, but just render them all. We do this because it
+// seems odd to say "And 1 additional climb". At that point we should just display all the climbs.
 private const val MAX_CLIMBS_OVERFLOW = 3
 
 @Composable

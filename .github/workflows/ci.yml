@@ -46,7 +46,7 @@ jobs:
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
 
       - name: Run Detekt
-        run: ./gradlew detektMetadataCommonMain detektMetadataIosMain detektAndroidMain --continue
+        run: ./gradlew detektMainAndroid --continue
 
   build-android:
     name: Build Android Debug

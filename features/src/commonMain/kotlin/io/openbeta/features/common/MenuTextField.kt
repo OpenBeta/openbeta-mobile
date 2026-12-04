@@ -34,7 +34,7 @@ internal fun MenuTextField(
     OutlinedTextField(
       modifier = Modifier.fillMaxWidth()
         .menuAnchor(PrimaryNotEditable),
-      value = selectedIndex?.let { options[it] } ?: "",
+      value = selectedIndex?.let { options[it] }.orEmpty(),
       onValueChange = { },
       readOnly = true,
       enabled = enabled,

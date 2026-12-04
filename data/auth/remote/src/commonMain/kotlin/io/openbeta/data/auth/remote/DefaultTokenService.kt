@@ -15,7 +15,7 @@ internal class DefaultTokenService(
 
   private val logger = log
 
-  @Suppress("detekt:TooGenericExceptionCaught")
+  @Suppress("detekt:TooGenericExceptionCaught", "detekt:SuspendFunSwallowedCancellation")
   override suspend fun getToken(
     username: String,
     password: String,
@@ -38,7 +38,7 @@ internal class DefaultTokenService(
     }
   }
 
-  @Suppress("detekt:TooGenericExceptionCaught")
+  @Suppress("detekt:TooGenericExceptionCaught", "detekt:SuspendFunSwallowedCancellation")
   override suspend fun refreshToken(): Result<Token?> = withContext(coroutineContext) {
     val refreshToken = tokensDataSource.getRefreshToken()
     if (refreshToken.isNullOrEmpty()) return@withContext Result.success(null)

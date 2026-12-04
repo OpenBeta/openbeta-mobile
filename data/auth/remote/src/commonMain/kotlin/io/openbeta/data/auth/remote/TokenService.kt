@@ -3,7 +3,7 @@ package io.openbeta.data.auth.remote
 import io.openbeta.util.common.result.Result
 
 /**
- * Service get or refresh tokens
+ * Service get or refresh tokens.
  */
 interface TokenService {
 
@@ -18,7 +18,7 @@ interface TokenService {
   /**
    * Refreshes the access token and saves the refreshed token in storage.
    *
-   * @return a [Result] with the refreshed token, or returns a [Result] with null if there is no saved token to refresh
+   * @return a [Result] with the refreshed token, or returns a [Result] with null if there is no saved token to refresh.
    * with.
    */
   suspend fun refreshToken(): Result<Token?>

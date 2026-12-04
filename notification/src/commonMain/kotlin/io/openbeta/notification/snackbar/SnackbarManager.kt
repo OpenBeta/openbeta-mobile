@@ -36,6 +36,11 @@ class SnackbarManager {
     message: String,
     action: SnackbarAction? = null,
   ) {
-    _snackbarEvents.emit(SnackbarEvent(message, action))
+    _snackbarEvents.emit(
+      SnackbarEvent(
+        message = message,
+        action = action,
+      ),
+    )
   }
 }

@@ -83,11 +83,11 @@ internal class LogbookViewModel(
       isCurrentUser = userId == currentlyLoggedInUser?.id,
       ticks = ticks.toImmutableList(),
       totalTicks = ticks.size,
-      lastTickDate = ticks.maxOfOrNull { it.dateClimbed },
+      lastTickDate = ticks.maxOfOrNull { tick -> tick.dateClimbed },
     )
   }
 
-  private fun onFetchTicksFailure(error: Error) = _viewState.update {
+  private fun onFetchTicksFailure(error: Error) = _viewState.update { _ ->
     if (error is Error.Network) {
       LogbookViewState.NetworkError(username)
     } else {

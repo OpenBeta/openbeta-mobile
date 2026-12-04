@@ -1,12 +1,12 @@
 package io.openbeta.util.common.platform
 
 /**
- * Used to determine capabilities of the current platform (iOS or Android)
+ * Used to determine capabilities of the current platform (iOS or Android).
  */
 actual object Platform {
 
   /**
-   * Does this platform support dynamic color schemes
+   * Does this platform support dynamic color schemes.
    */
   actual val dynamicColorSchemeSupported = false
 }

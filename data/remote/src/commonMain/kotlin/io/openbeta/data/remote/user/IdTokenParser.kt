@@ -24,7 +24,7 @@ class IdTokenParser(
     val decodedBody = base64.decode(body).decodeToString()
 
     // Grab the user id from the json representation of the jwt body
-    val user = checkNotNull(json.parseToJsonElement(decodedBody)).jsonObject
+    val user = json.parseToJsonElement(decodedBody).jsonObject
     val metadata = checkNotNull(user["https://tacos.openbeta.io/user_metadata"]).jsonObject
     return checkNotNull(metadata["uuid"]).jsonPrimitive.content
   }

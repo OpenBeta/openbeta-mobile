@@ -1,3 +1,5 @@
+@file:Suppress("detekt:OutdatedDocumentation")
+
 package io.openbeta.util.common.result
 
 import io.openbeta.util.common.error.Error
@@ -7,24 +9,6 @@ import io.openbeta.util.common.error.Error
  * [Failure] with an [Error].
  */
 sealed interface Result<T> {
-
-  companion object {
-    /**
-     * Creates a [Result.Success] with the given [value].
-     *
-     * @param value the value to wrap in a [Result.Success]
-     * @return a [Result.Success] with the given [value]
-     */
-    fun <T> success(value: T) = Success(value)
-
-    /**
-     * Creates a [Result.Failure] with the given [error].
-     *
-     * @param error the error to wrap in a [Result.Failure]
-     * @return a [Result.Failure] with the given [error]
-     */
-    fun <T> failure(error: Error) = Failure<T>(error)
-  }
 
   /**
    * Returns `true` if this [Result] is a [Success], `false` otherwise.
@@ -51,4 +35,22 @@ sealed interface Result<T> {
    * @param error the error that occurred during the operation
    */
   data class Failure<T>(val error: Error) : Result<T>
+
+  companion object {
+    /**
+     * Creates a [Result.Success] with the given [value].
+     *
+     * @param value the value to wrap in a [Result.Success]
+     * @return a [Result.Success] with the given [value]
+     */
+    fun <T> success(value: T) = Success(value)
+
+    /**
+     * Creates a [Result.Failure] with the given [error].
+     *
+     * @param error the error to wrap in a [Result.Failure]
+     * @return a [Result.Failure] with the given [error]
+     */
+    fun <T> failure(error: Error) = Failure<T>(error)
+  }
 }

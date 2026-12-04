@@ -63,8 +63,8 @@ internal class DefaultAreaDownloadService(
   ) = areaRemoteDataSource.downloadAreaMediaMetadata(
     ancestors = ancestors,
     areaId = areaId,
-  ).map {
-    val urls = it.map { media -> "$MEDIA_BASE_URL${media.mediaFragment.mediaUrl}" }
+  ).map { mediaList ->
+    val urls = mediaList.map { media -> "$MEDIA_BASE_URL${media.mediaFragment.mediaUrl}" }
     imageDownloadService.download(urls)
   }
 

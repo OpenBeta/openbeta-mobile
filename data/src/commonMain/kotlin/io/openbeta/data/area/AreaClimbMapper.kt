@@ -7,7 +7,8 @@ import kotlin.jvm.JvmName
 import io.openbeta.data.remote.fragment.AreaFragment as RemoteArea
 
 @JvmName("remoteClimbsToDomainModels")
-internal fun List<RemoteArea.Climb?>.toDomainModels() = filterNotNull()
+internal fun List<RemoteArea.Climb?>.toDomainModels() = asSequence()
+  .filterNotNull()
   .map { it.toDomainModel() }
   .sortedBy { it.leftRightIndex }
   .toImmutableList()

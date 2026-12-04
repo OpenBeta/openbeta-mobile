@@ -4,9 +4,15 @@ import io.openbeta.util.common.date.toLocalDate
 import kotlinx.datetime.TimeZone
 import io.openbeta.data.remote.fragment.AreaFragment as RemoteArea
 
-internal fun RemoteArea.getMetadataDomainModel() = Area.Metadata(
-  createdAt = (authorMetadata.authorMetadataFragment.createdAt as Long).toLocalDate(timeZone = TimeZone.UTC),
-  updatedAt = (authorMetadata.authorMetadataFragment.updatedAt as Long).toLocalDate(timeZone = TimeZone.UTC),
-  isLeaf = metadata.leaf,
-  leftRightIndex = metadata.leftRightIndex,
-)
+internal fun RemoteArea.getMetadataDomainModel(): Area.Metadata {
+  val authorMeta = authorMetadata.authorMetadataFragment
+  val createdAtEpoch = (authorMeta.createdAt ?: error("createdAt is null")) as Long
+  val updatedAtEpoch = (authorMeta.updatedAt ?: error("updatedAt is null")) as Long
+
+  return Area.Metadata(
+    createdAt = createdAtEpoch.toLocalDate(timeZone = TimeZone.UTC),
+    updatedAt = updatedAtEpoch.toLocalDate(timeZone = TimeZone.UTC),
+    isLeaf = metadata.leaf,
+    leftRightIndex = metadata.leftRightIndex,
+  )
+}

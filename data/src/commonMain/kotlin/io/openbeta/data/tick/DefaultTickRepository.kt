@@ -85,7 +85,10 @@ internal class DefaultTickRepository(
             log.i { "Successfully deleted tick $tickId" }
           }
           .onFailure {
-            remoteDataSource.restoreTickToCache(removedTick, currentlyLoggedInUser.id)
+            remoteDataSource.restoreTickToCache(
+              tick = removedTick,
+              userId = currentlyLoggedInUser.id,
+            )
             pendingDeletions.remove(tickId)
           }
       }
@@ -104,7 +107,10 @@ internal class DefaultTickRepository(
     pendingDeletion.job.cancel()
 
     coroutineScope.launch {
-      remoteDataSource.restoreTickToCache(pendingDeletion.tick, currentlyLoggedInUser.id)
+      remoteDataSource.restoreTickToCache(
+        tick = pendingDeletion.tick,
+        userId = currentlyLoggedInUser.id,
+      )
 
       log.i { "Successfully cancelled deletion of tick $tickId." }
     }

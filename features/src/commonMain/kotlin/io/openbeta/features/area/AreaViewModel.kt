@@ -12,6 +12,7 @@ import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilter
 import io.openbeta.data.climbfilter.ClimbFilterRepository
+import io.openbeta.data.climbfilter.filter
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
@@ -134,15 +135,16 @@ internal class AreaViewModel(
           result = areaResult,
           filter = filter,
         )
-      }.launchIn(viewModelScope)
+      }
+      .launchIn(viewModelScope)
   }
 
   private suspend fun onFetchAreaResult(
     result: Result<Area>,
     filter: ClimbFilter,
-  ) = result.onSuccess {
+  ) = result.onSuccess { area ->
     onFetchAreaSuccess(
-      area = it,
+      area = area,
       filter = filter,
     )
   }.onFailure(::onFetchAreaFailure)
@@ -154,7 +156,7 @@ internal class AreaViewModel(
     val isBookmarked = bookmarkRepository.isAreaBookmarked(area.id)
       .getOrDefault(false)
     val isUserLoggedIn = userRepository.currentlyLoggedInUser.value != null
-    val filteredClimbIds = filter.filter(area.climbs)
+    val filteredClimbIds = area.climbs.filter(filter)
       .map { climb -> climb.id }
       .toImmutableList()
 
@@ -178,16 +180,16 @@ internal class AreaViewModel(
     // If we already have successfully fetched an area once, just keep showing that instead of an error
     if (viewState.value is AreaViewState.Content) return
 
-    _viewState.update {
+    _viewState.update { currentState ->
       if (error is Error.Network) {
         AreaViewState.NetworkError(
-          name = it.name,
-          path = it.path,
+          name = currentState.name,
+          path = currentState.path,
         )
       } else {
         AreaViewState.UnknownError(
-          name = it.name,
-          path = it.path,
+          name = currentState.name,
+          path = currentState.path,
         )
       }
     }
@@ -252,8 +254,8 @@ internal class AreaViewModel(
 
   private fun onBookmarkClick() {
     val isBookmarked = (viewState.value as AreaViewState.Content).isBookmarked
-    _viewState.update {
-      (it as AreaViewState.Content).copy(
+    _viewState.update { state ->
+      (state as AreaViewState.Content).copy(
         isBookmarked = !isBookmarked,
       )
     }
@@ -288,24 +290,24 @@ internal class AreaViewModel(
   private fun onDownloadClick() {
     if (viewState.value !is AreaViewState.Content) return
 
-    _viewState.update {
-      (it as? AreaViewState.Content)?.copy(
+    _viewState.update { state ->
+      (state as? AreaViewState.Content)?.copy(
         showDownloadDialog = true,
         downloadImagesChecked = true,
-      ) ?: it
+      ) ?: state
     }
   }
 
-  private fun onDownloadDialogDismissClick() = _viewState.update {
-    (it as? AreaViewState.Content)?.copy(showDownloadDialog = false) ?: it
+  private fun onDownloadDialogDismissClick() = _viewState.update { state ->
+    (state as? AreaViewState.Content)?.copy(showDownloadDialog = false) ?: state
   }
 
-  private fun onDownloadImagesCheckedChange(checked: Boolean) = _viewState.update {
-    (it as? AreaViewState.Content)?.copy(downloadImagesChecked = checked) ?: it
+  private fun onDownloadImagesCheckedChange(checked: Boolean) = _viewState.update { state ->
+    (state as? AreaViewState.Content)?.copy(downloadImagesChecked = checked) ?: state
   }
 
   private fun onDownloadDialogConfirmClick() {
-    val state = (viewState.value as? AreaViewState.Content) ?: return
+    val state = viewState.value as? AreaViewState.Content ?: return
 
     _viewState.update {
       (it as? AreaViewState.Content)?.copy(showDownloadDialog = false) ?: it
@@ -475,10 +477,10 @@ internal class AreaViewModel(
   }
 
   private fun onRetryClick() {
-    _viewState.update {
+    _viewState.update { viewState ->
       AreaViewState.Loading(
-        name = it.name,
-        path = it.path,
+        name = viewState.name,
+        path = viewState.path,
       )
     }
     fetchArea(args.id)

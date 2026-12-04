@@ -76,7 +76,8 @@ inline fun <R, T> Result<T>.flatMap(transform: (value: T) -> Result<R>): Result<
 inline fun <T> Result<T>.onFailure(action: (error: Error) -> Unit): Result<T> {
   contract { callsInPlace(action, InvocationKind.AT_MOST_ONCE) }
 
-  (this as? Result.Failure)?.let { action(error) }
+  if (this is Result.Failure) action(error)
+
   return this
 }
 
@@ -92,7 +93,8 @@ inline fun <T> Result<T>.onFailure(action: (error: Error) -> Unit): Result<T> {
 inline fun <T> Result<T>.onSuccess(action: (value: T) -> Unit): Result<T> {
   contract { callsInPlace(action, InvocationKind.AT_MOST_ONCE) }
 
-  (this as? Result.Success)?.let { action(value) }
+  if (this is Result.Success) action(value)
+
   return this
 }
 

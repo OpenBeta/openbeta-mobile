@@ -16,8 +16,11 @@ internal class SearchHistoryDataStore(
 
   private val searchHistoryKey = stringPreferencesKey("search-history")
 
-  override fun searchHistory() = dataStore.data.map {
-    it[searchHistoryKey]?.split(",")?.reversed() ?: emptyList()
+  override fun searchHistory() = dataStore.data.map { preferences ->
+    preferences[searchHistoryKey]
+      ?.split(",")
+      ?.reversed()
+      .orEmpty()
   }
 
   override suspend fun addSearchQuery(query: String) = try {
@@ -31,14 +34,17 @@ internal class SearchHistoryDataStore(
   }
 
   private suspend fun writeSearchQueryToPreferences(query: String) {
-    dataStore.edit {
-      val currentHistory = it[searchHistoryKey]?.split(",")?.toMutableList() ?: mutableListOf()
+    dataStore.edit { preferences ->
+      val currentHistory = preferences[searchHistoryKey]
+        ?.split(",")
+        .orEmpty()
+        .toMutableList()
 
       // Move query to top of list if it already exists
       currentHistory.remove(query)
       currentHistory.add(query)
 
-      it[searchHistoryKey] = currentHistory
+      preferences[searchHistoryKey] = currentHistory
         .takeLast(MAX_HISTORY_LENGTH)
         .joinToString(",")
     }

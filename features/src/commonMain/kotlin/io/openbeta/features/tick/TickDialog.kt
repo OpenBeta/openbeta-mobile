@@ -231,8 +231,8 @@ private fun DateField(
   val focusManager = LocalFocusManager.current
   OutlinedTextField(
     modifier = Modifier.fillMaxWidth()
-      .onFocusChanged {
-        if (!it.isFocused) return@onFocusChanged
+      .onFocusChanged { focusState ->
+        if (!focusState.isFocused) return@onFocusChanged
 
         onUiAction(DateClick)
         focusManager.clearFocus()

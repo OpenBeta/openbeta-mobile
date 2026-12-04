@@ -36,7 +36,8 @@ internal class ClimbApolloDataSource(
       .map { response ->
         response.exception?.let { throw it }
 
-        val climb = requireNotNull(response.data?.climb) {
+        val data = response.data
+        val climb = requireNotNull(data?.climb) {
           "No climb found with id $id"
         }
         Result.success(climb) as Result<ClimbQuery.Climb>
@@ -61,13 +62,13 @@ internal class ClimbApolloDataSource(
 
     val result = apolloClient.mutation(mutation).execute()
 
-    result.exception?.let {
-      log.e(it) { "Error updating description of climb $id" }
-      return Result.failure(it.toApiError())
+    result.exception?.let { e ->
+      log.e(e) { "Error updating description of climb $id" }
+      return Result.failure(e.toApiError())
     }
 
     val updatedClimb = result.dataAssertNoErrors.updateClimb
-    require(updatedClimb != null) { "No climb found with id $id" }
+    requireNotNull(updatedClimb) { "No climb found with id $id" }
 
     log.i { "Successfully updated description of climb $id" }
     return Result.success(Unit)
@@ -86,13 +87,13 @@ internal class ClimbApolloDataSource(
 
     val result = apolloClient.mutation(mutation).execute()
 
-    result.exception?.let {
-      log.e(it) { "Error updating location of climb $id" }
-      return Result.failure(it.toApiError())
+    result.exception?.let { e ->
+      log.e(e) { "Error updating location of climb $id" }
+      return Result.failure(e.toApiError())
     }
 
     val updatedClimb = result.dataAssertNoErrors.updateClimb
-    require(updatedClimb != null) { "No climb found with id $id" }
+    requireNotNull(updatedClimb) { "No climb found with id $id" }
 
     log.i { "Successfully updated location of climb $id" }
     return Result.success(Unit)
@@ -112,10 +113,10 @@ internal class ClimbApolloDataSource(
     val result = apolloClient.mutation(mutation)
       .execute()
 
-    result.exception?.let {
-      log.e(it) { "Error updating protection of climb $id" }
+    result.exception?.let { e ->
+      log.e(e) { "Error updating protection of climb $id" }
 
-      return Result.failure(it.toApiError())
+      return Result.failure(e.toApiError())
     }
 
     requireNotNull(result.dataAssertNoErrors.updateClimb) {

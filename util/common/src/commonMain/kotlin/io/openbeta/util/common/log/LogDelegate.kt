@@ -4,7 +4,7 @@ import co.touchlab.kermit.Logger
 import kotlin.reflect.KProperty
 
 /**
- * Delegate for getting a [Logger] instance with the class name as the tag
+ * Delegate for getting a [Logger] instance with the class name as the tag.
  */
 class LogDelegate<T : Any> {
 
@@ -14,7 +14,7 @@ class LogDelegate<T : Any> {
     thisRef: T,
     property: KProperty<*>,
   ): Logger {
-    val className = thisRef::class.simpleName ?: ""
+    val className = thisRef::class.simpleName.orEmpty()
     return loggerMap.getOrPut(className) { Logger.withTag(className) }
   }
 }

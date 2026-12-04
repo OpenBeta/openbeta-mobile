@@ -382,12 +382,12 @@ private fun SearchBarInputField(
   InputField(
     modifier = modifier,
     state = state,
-    onSearch = {
-      onHomeUiAction(Search(it))
+    onSearch = { query ->
+      onHomeUiAction(Search(query))
       keyboardController?.hide()
     },
     expanded = expanded,
-    onExpandedChange = { onHomeUiAction(SearchExpandedChange(it)) },
+    onExpandedChange = { isExpanded -> onHomeUiAction(SearchExpandedChange(isExpanded)) },
     enabled = true,
     placeholder = { SearchPlaceholder() },
     leadingIcon = {
@@ -491,7 +491,7 @@ private fun SearchResultsList(
   }
   if (viewState.climbFilterSelected) {
     itemsIndexed(
-      viewState.climbSearchResults,
+      items = viewState.climbSearchResults,
       key = { _, item -> item.id },
     ) { index, searchResult ->
       ClimbSearchResult(
@@ -513,7 +513,7 @@ private fun SearchResultsList(
   }
   if (viewState.areaFilterSelected) {
     itemsIndexed(
-      viewState.areaSearchResults,
+      items = viewState.areaSearchResults,
       key = { _, item -> item.id },
     ) { index, areaSearchResult ->
       AreaSearchResult(
@@ -672,7 +672,7 @@ private fun AreaSearchResultTitle(result: AreaSearchResult) {
   val lastPathTokenStartIndex = result.pathText.length - result.pathTokens.last().length
   val spanStyles = listOf(
     AnnotatedString.Range(
-      SpanStyle(
+      item = SpanStyle(
         fontWeight = FontWeight.Bold,
       ),
       start = lastPathTokenStartIndex,

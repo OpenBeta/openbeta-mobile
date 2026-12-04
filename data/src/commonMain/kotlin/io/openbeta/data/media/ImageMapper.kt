@@ -8,11 +8,12 @@ import io.openbeta.data.remote.fragment.MediaFragment as RemoteImage
 
 internal fun RemoteImage.toDomainModel(targetId: String) = Image(
   url = "$MEDIA_BASE_URL$mediaUrl",
-  username = user?.username ?: "",
-  userId = user?.userUuid ?: "",
+  username = user?.username.orEmpty(),
+  userId = user?.userUuid.orEmpty(),
   tags = entityTags?.toDomainModels()
     ?.filter { it.targetId != targetId }
-    ?.toImmutableList() ?: persistentListOf(),
+    ?.toImmutableList()
+    ?: persistentListOf(),
 )
 
 @JvmName("remoteTagsToDomainModels")

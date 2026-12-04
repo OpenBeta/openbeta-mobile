@@ -473,11 +473,11 @@ private fun Path(
   if (path.isEmpty()) return
 
   val pathString = buildAnnotatedString {
-    path.dropLast(1).forEach {
+    path.dropLast(1).forEach { pathSection ->
       clickable(
-        tag = it,
-        onClick = { onPathSectionClick(it) },
-      ) { append(it) }
+        tag = pathSection,
+        onClick = { onPathSectionClick(pathSection) },
+      ) { append(pathSection) }
       append(" / ")
     }
     bold { append(path.last()) }
@@ -801,9 +801,9 @@ private fun OrganizationCard(
         containerColor = Color.Transparent,
       ),
       supportingContent = {
-        organization.website?.let {
+        organization.website?.let { website ->
           Text(
-            text = it,
+            text = website,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
           )
@@ -992,9 +992,9 @@ private fun ClimbListItem(
       )
     },
     trailingContent = {
-      climb.grade?.let {
+      climb.grade?.let { grade ->
         Text(
-          text = it,
+          text = grade,
           style = MaterialTheme.typography.labelLarge,
           color = textColor,
         )

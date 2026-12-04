@@ -40,9 +40,9 @@ class MediaApolloDataSource(
 
     val response = apolloClient.mutation(mutation).execute()
 
-    response.exception?.let {
-      log.e(it) { "Error adding image to entity $entityId with type $entityType" }
-      return Result.failure(it.toApiError())
+    response.exception?.let { e ->
+      log.e(e) { "Error adding image to entity $entityId with type $entityType" }
+      return Result.failure(e.toApiError())
     }
 
     response.dataAssertNoErrors

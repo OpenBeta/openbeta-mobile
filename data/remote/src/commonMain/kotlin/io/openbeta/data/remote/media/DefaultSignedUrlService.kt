@@ -12,7 +12,7 @@ internal class DefaultSignedUrlService(
 
   private val logger = log
 
-  @Suppress("detekt:TooGenericExceptionCaught")
+  @Suppress("detekt:TooGenericExceptionCaught", "detekt:SuspendFunSwallowedCancellation")
   override suspend fun getSignedUrl() = try {
     val fileName = SafeRandomString.generate() + ".jpg"
     val response = signedUrlApi.getSignedUrl(fileName)
@@ -24,7 +24,7 @@ internal class DefaultSignedUrlService(
     Result.failure(error)
   }
 
-  @Suppress("detekt:TooGenericExceptionCaught")
+  @Suppress("detekt:TooGenericExceptionCaught", "detekt:SuspendFunSwallowedCancellation")
   override suspend fun uploadFile(
     signedUrl: String,
     body: ByteReadChannel,

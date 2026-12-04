@@ -6,7 +6,7 @@ import com.apollographql.apollo.cache.normalized.api.CacheKey
 import com.apollographql.apollo.cache.normalized.api.CacheResolver
 import com.apollographql.apollo.cache.normalized.api.FieldPolicyCacheResolver
 
-/**
+/*
  * Resolves selected root query lookups directly to normalized entity keys.
  *
  * This maps `Query.area(uuid)` and `Query.climb(uuid)` to entity records so
@@ -24,7 +24,7 @@ private val mediaPaginationTypenameByParent = mapOf(
   "Climb" to "ClimbMedia",
 )
 
-@Suppress("detekt:ReturnCount")
+@Suppress("detekt:ReturnCount", "detekt:StringLiteralDuplication")
 internal class EntityRootCacheResolver : CacheResolver {
 
   override fun resolveField(
@@ -71,7 +71,7 @@ internal class EntityRootCacheResolver : CacheResolver {
     val mediaPaginationTypename = mediaPaginationTypenameByParent[parentTypename] ?: return null
 
     @Suppress("UNCHECKED_CAST")
-    val mediaRefs = parent["media"] as? List<CacheKey> ?: emptyList()
+    val mediaRefs = (parent["media"] as? List<CacheKey>).orEmpty()
 
     if (mediaRefs.isEmpty()) return null
 
@@ -105,7 +105,7 @@ internal class EntityRootCacheResolver : CacheResolver {
       .coerceAtLeast(startIndex)
       .coerceAtMost(mediaRefs.size)
 
-    val edges = mediaRefs.subList(startIndex, endIndex)
+    val edges = mediaRefs.subList(fromIndex = startIndex, toIndex = endIndex)
       .map { mediaRef ->
         mapOf(
           "__typename" to "MediaEdge",
@@ -134,11 +134,11 @@ internal class EntityRootCacheResolver : CacheResolver {
     totalItems: Int = 0,
     areaUuid: String? = null,
   ): Map<String, Any?> = buildMap {
-    put("__typename", mediaPaginationTypename)
-    areaUuid?.let { put("areaUuid", it) }
+    put(key = "__typename", value = mediaPaginationTypename)
+    areaUuid?.let { put(key = "areaUuid", value = it) }
     put(
-      "mediaConnection",
-      mapOf(
+      key = "mediaConnection",
+      value = mapOf(
         "__typename" to "MediaConnection",
         "edges" to emptyList<Map<String, Any?>>(),
         "pageInfo" to mapOf(

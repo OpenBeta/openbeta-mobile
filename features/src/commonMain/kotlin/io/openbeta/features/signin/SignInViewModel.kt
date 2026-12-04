@@ -62,9 +62,12 @@ internal class SignInViewModel(
     snapshotFlow { emailState.text.toString() },
     snapshotFlow { passwordState.text.toString() },
   ) { email, password ->
-    _viewState.update {
-      val signInButtonEnabled = isSignInAllowed(email = email, password = password)
-      it.copy(
+    _viewState.update { state ->
+      val signInButtonEnabled = isSignInAllowed(
+        email = email,
+        password = password,
+      )
+      state.copy(
         signInButtonEnabled = signInButtonEnabled,
         error = "",
       )
@@ -75,15 +78,15 @@ internal class SignInViewModel(
     viewModelScope.launch { navigator.popBackStack() }
   }
 
-  private fun onPasswordVisibilityClick() = _viewState.update {
-    it.copy(
-      showPassword = !it.showPassword,
+  private fun onPasswordVisibilityClick() = _viewState.update { state ->
+    state.copy(
+      showPassword = !state.showPassword,
     )
   }
 
   private fun onSignInClick() {
-    _viewState.update {
-      it.copy(
+    _viewState.update { state ->
+      state.copy(
         loading = true,
       )
     }
@@ -106,6 +109,7 @@ internal class SignInViewModel(
     viewModelScope.launch { navigator.popBackStack() }
   }
 
+  @Suppress("detekt:ElseCaseInsteadOfExhaustiveWhen")
   private fun onSignInFailure(error: Error) = viewModelScope.launch {
     when (error) {
       is Error.HttpError.ForbiddenError -> showForbiddenError()

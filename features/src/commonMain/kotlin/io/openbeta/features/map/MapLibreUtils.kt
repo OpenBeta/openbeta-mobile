@@ -62,4 +62,4 @@ private fun Location.toPosition() = Position(
 )
 
 internal val Feature<*, *>.position
-  get() = (geometry as Point).coordinates
+  get() = ((geometry ?: error("geometry is null")) as Point).coordinates

@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
-class Image(
+data class Image(
   val url: String,
   val username: String,
   val userId: String,

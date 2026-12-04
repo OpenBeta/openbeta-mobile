@@ -5,7 +5,7 @@ import de.jensklingenberg.ktorfit.http.Header
 import de.jensklingenberg.ktorfit.http.POST
 
 /**
- * Api for authentication and refreshing of tokens
+ * Api for authentication and refreshing of tokens.
  */
 internal interface TokenApi {
 

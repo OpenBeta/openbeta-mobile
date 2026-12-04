@@ -251,8 +251,8 @@ private fun ProfileImage(
       .clip(CircleShape),
     model = profileImageRequest,
     contentScale = ContentScale.Crop,
-    onLoading = { url?.let { onImageLoading(it) } },
-    onSuccess = { url?.let { onImageLoadingSuccess(it) } },
+    onLoading = { _ -> url?.let { onImageLoading(it) } },
+    onSuccess = { _ -> url?.let { onImageLoadingSuccess(it) } },
     onError = { error ->
       url?.let {
         onImageLoadingError(

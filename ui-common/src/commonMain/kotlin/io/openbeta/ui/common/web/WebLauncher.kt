@@ -3,7 +3,7 @@ package io.openbeta.ui.common.web
 import io.openbeta.util.common.result.Result
 
 /**
- * Opens urls in the external browser
+ * Opens urls in the external browser.
  */
 interface WebLauncher {
 

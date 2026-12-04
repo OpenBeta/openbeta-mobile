@@ -95,8 +95,8 @@ internal fun MainNavGraph(
       },
     ) { backStackEntry ->
       val screen = backStackEntry.toRoute<HomeScreen>()
-      backStackEntry.savedStateHandle.get<Boolean>(SEARCH_EXPANDED_KEY)?.let {
-        screen.getViewModelSavedStateHandle(backStackEntry).set(SEARCH_EXPANDED_KEY, it)
+      backStackEntry.savedStateHandle.get<Boolean>(SEARCH_EXPANDED_KEY)?.let { expanded ->
+        screen.getViewModelSavedStateHandle(backStackEntry)[SEARCH_EXPANDED_KEY] = expanded
         backStackEntry.savedStateHandle[SEARCH_EXPANDED_KEY] = null
       }
       screen.Content()
@@ -259,15 +259,15 @@ internal fun MainNavGraph(
         is NavEvent.ShowDialog -> navController.showDialog(dialog = event.dialog)
         is NavEvent.ShowBottomSheet -> navController.navigate(event.bottomSheet)
         is NavEvent.PopBackstack -> {
-          event.popUpTo?.let {
+          event.popUpTo?.let { popUpTo ->
             navController.popBackStack(
-              route = it,
+              route = popUpTo,
               inclusive = event.inclusive,
             )
           } ?: navController.popBackStack()
 
-          event.savedStateValues.forEach {
-            navController.currentBackStackEntry?.savedStateHandle?.set(it.key, it.value)
+          event.savedStateValues.forEach { (key, value) ->
+            navController.currentBackStackEntry?.savedStateHandle?.set(key = key, value = value)
           }
         }
       }

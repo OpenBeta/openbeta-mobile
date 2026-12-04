@@ -12,7 +12,7 @@ internal fun List<RemotePitch?>?.toDomainModels() = this?.mapNotNull {
 
 internal fun RemotePitch.toDomainModel() = Pitch(
   pitchNumber = pitchNumber,
-  description = description ?: "",
+  description = description.orEmpty(),
   length = length,
   boltCount = boltsCount,
   grade = grades?.gradesFragment?.toGradeString(false),

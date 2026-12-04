@@ -69,41 +69,41 @@ internal class TickViewModel(
     }
   }
 
-  private fun onStyleChange(style: TickStyle) = _viewState.update {
-    it.copy(
+  private fun onStyleChange(style: TickStyle) = _viewState.update { state ->
+    state.copy(
       selectedStyle = style,
       attemptTypeVisible = style == TickStyle.Lead,
       attemptType = null,
     )
   }
 
-  private fun onAttemptTypeChange(type: AttemptType) = _viewState.update {
-    it.copy(
+  private fun onAttemptTypeChange(type: AttemptType) = _viewState.update { state ->
+    state.copy(
       attemptType = type,
     )
   }
 
-  private fun onNotesChange(notes: String) = _viewState.update {
-    it.copy(
+  private fun onNotesChange(notes: String) = _viewState.update { state ->
+    state.copy(
       notes = notes,
     )
   }
 
-  private fun onDateClick() = _viewState.update {
-    it.copy(
+  private fun onDateClick() = _viewState.update { state ->
+    state.copy(
       showingDatePicker = true,
     )
   }
 
-  fun onDateSelected(date: Long) = _viewState.update {
-    it.copy(
+  fun onDateSelected(date: Long) = _viewState.update { state ->
+    state.copy(
       date = date,
       showingDatePicker = false,
     )
   }
 
-  fun onDatePickerDismiss() = _viewState.update {
-    it.copy(
+  fun onDatePickerDismiss() = _viewState.update { state ->
+    state.copy(
       showingDatePicker = false,
     )
   }

@@ -40,7 +40,7 @@ class BannerManager {
     message: String,
     type: BannerType = BannerType.Info,
     showProgress: Boolean = false,
-  ) = _bannerState.update {
+  ): Unit = _bannerState.update {
     Visible(
       message = message,
       type = type,
@@ -52,5 +52,5 @@ class BannerManager {
    * Hides the currently visible banner.
    * If no banner is visible, this is a no-op.
    */
-  fun hideBanner() = _bannerState.update { Hidden }
+  fun hideBanner(): Unit = _bannerState.update { Hidden }
 }
