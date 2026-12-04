@@ -66,7 +66,8 @@ internal class GalleryViewModel(
     }
 
   val images = Pager(imagePagingConfig) { pagingSource }
-    .flow.cachedIn(viewModelScope)
+    .flow
+    .cachedIn(viewModelScope)
 
   init {
     observeLoginStatus()

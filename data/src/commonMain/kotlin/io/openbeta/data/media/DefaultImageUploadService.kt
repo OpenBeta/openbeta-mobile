@@ -63,7 +63,8 @@ internal class DefaultImageUploadService(
               entityType = entityType,
             )
           }
-        }.onSuccess { showUploadSuccessSnackbar() }
+        }
+        .onSuccess { showUploadSuccessSnackbar() }
         .onFailure { showUploadFailedSnackbar() }
 
       hideUploadBanner()

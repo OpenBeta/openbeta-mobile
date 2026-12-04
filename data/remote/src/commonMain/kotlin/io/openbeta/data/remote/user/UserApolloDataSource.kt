@@ -17,9 +17,9 @@ internal class UserApolloDataSource(
     val query = UserQuery(id)
     val response = apolloClient.query(query).execute()
 
-    response.exception?.let {
-      log.e(it) { "Error fetching user with id: $id" }
-      return Result.failure(it.toApiError())
+    response.exception?.let { e ->
+      log.e(e) { "Error fetching user with id: $id" }
+      return Result.failure(e.toApiError())
     }
 
     val user = requireNotNull(response.dataAssertNoErrors.getUserPublicProfileByUuid) {
@@ -35,12 +35,13 @@ internal class UserApolloDataSource(
     val query = UserByUsernameQuery(username)
     val response = apolloClient.query(query).execute()
 
-    response.exception?.let {
-      log.e(it) { "Error fetching user with username: $username" }
-      return Result.failure(it.toApiError())
+    response.exception?.let { e ->
+      log.e(e) { "Error fetching user with username: $username" }
+      return Result.failure(e.toApiError())
     }
 
-    val userPage = requireNotNull(response.dataAssertNoErrors.getUserPublicPage?.profile) {
+    val profile = response.dataAssertNoErrors.getUserPublicPage?.profile
+    val userPage = requireNotNull(profile) {
       "No user found with username $username"
     }
 

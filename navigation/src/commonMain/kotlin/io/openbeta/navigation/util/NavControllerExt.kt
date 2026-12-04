@@ -9,11 +9,11 @@ import io.openbeta.navigation.Screen
 fun NavController.navigate(
   screen: Screen,
   navOptions: NavOptions? = null,
-) = navigate(
+): Unit = navigate(
   route = screen,
   navOptions = navOptions,
 )
 
-fun NavController.showDialog(dialog: Dialog) = navigate(route = dialog)
+fun NavController.showDialog(dialog: Dialog): Unit = navigate(route = dialog)
 
-fun NavController.showBottomSheet(bottomSheet: BottomSheet) = navigate(route = bottomSheet)
+fun NavController.showBottomSheet(bottomSheet: BottomSheet): Unit = navigate(route = bottomSheet)

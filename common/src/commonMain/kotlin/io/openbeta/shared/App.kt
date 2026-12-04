@@ -166,5 +166,6 @@ private fun ObserveSnackbarEvents(
       if (result == ActionPerformed) {
         event.action?.onActionClick()
       }
-    }.launchIn(this)
+    }
+    .launchIn(this)
 }

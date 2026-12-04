@@ -119,7 +119,10 @@ internal class HomeViewModel(
 
   val searchQuery = TextFieldState()
 
-  val searchExpanded = savedStateHandle.getStateFlow(SEARCH_EXPANDED_KEY, false)
+  val searchExpanded = savedStateHandle.getStateFlow(
+    key = SEARCH_EXPANDED_KEY,
+    initialValue = false,
+  )
 
   private val _loading = MutableStateFlow(false)
   val loading = _loading.asStateFlow()
@@ -240,10 +243,8 @@ internal class HomeViewModel(
   }
 
   private fun onRequestLocationPermissionSuccess() {
-    _mapViewState.update {
-      it.copy(
-        displayCurrentLocation = true,
-      )
+    _mapViewState.update { state ->
+      state.copy(displayCurrentLocation = true)
     }
     viewModelScope.launch {
       locationService.startLocationTracking()
@@ -264,10 +265,10 @@ internal class HomeViewModel(
       .collect { onSearchHistoryChange(it) }
   }
 
-  private fun onSearchHistoryChange(searchHistory: List<String>) = _viewState.update {
-    (it as? ShowingHistory)?.copy(
+  private fun onSearchHistoryChange(searchHistory: List<String>) = _viewState.update { state ->
+    (state as? ShowingHistory)?.copy(
       searchHistory = searchHistory.toImmutableList(),
-    ) ?: it
+    ) ?: state
   }
 
   private fun observeCurrentUser() = userRepository.currentlyLoggedInUser
@@ -305,12 +306,12 @@ internal class HomeViewModel(
 
   private fun onSearchSuccess(searchResults: SearchResults) {
     _loading.value = false
-    _viewState.update {
+    _viewState.update { state ->
       ShowingResults(
         areaSearchResults = searchResults.areaSearchResults,
         climbSearchResults = searchResults.climbSearchResults,
-        areaFilterSelected = (it as? ShowingResults)?.areaFilterSelected != false,
-        climbFilterSelected = (it as? ShowingResults)?.climbFilterSelected != false,
+        areaFilterSelected = (state as? ShowingResults)?.areaFilterSelected != false,
+        climbFilterSelected = (state as? ShowingResults)?.climbFilterSelected != false,
       )
     }
   }
@@ -352,15 +353,15 @@ internal class HomeViewModel(
     clearSearchResults()
   }
 
-  private fun onAreaFilterClick() = _viewState.update {
-    (it as ShowingResults).copy(
-      areaFilterSelected = !it.areaFilterSelected,
+  private fun onAreaFilterClick() = _viewState.update { state ->
+    (state as ShowingResults).copy(
+      areaFilterSelected = !state.areaFilterSelected,
     )
   }
 
-  private fun onClimbFilterClick() = _viewState.update {
-    (it as ShowingResults).copy(
-      climbFilterSelected = !it.climbFilterSelected,
+  private fun onClimbFilterClick() = _viewState.update { state ->
+    (state as ShowingResults).copy(
+      climbFilterSelected = !state.climbFilterSelected,
     )
   }
 
@@ -400,8 +401,8 @@ internal class HomeViewModel(
 
   private fun onCragMapAreaClick(json: JsonObject) {
     val cragMapArea = cragMapAreaParser.parseCragMapArea(json)
-    _mapViewState.update {
-      it.copy(
+    _mapViewState.update { state ->
+      state.copy(
         selectedArea = cragMapArea,
       )
     }
@@ -451,7 +452,8 @@ internal class HomeViewModel(
   }
 
   private fun onLogBookClick() {
-    val userId = checkNotNull(currentUser?.id)
+    val user = currentUser
+    val userId = checkNotNull(user?.id)
     val logbookScreen = LogbookScreen(userId = userId)
     viewModelScope.launch { navigator.navigate(logbookScreen) }
   }
@@ -518,7 +520,7 @@ internal class HomeViewModel(
     _navDrawerEvents.emit(Open)
   }
 
-  @Suppress("detekt:UnusedPrivateMember")
+  @Suppress("detekt:UnusedPrivateFunction", "detekt:UnusedPrivateMember")
   private fun closeNavDrawer() = viewModelScope.launch {
     _navDrawerEvents.emit(Close)
   }

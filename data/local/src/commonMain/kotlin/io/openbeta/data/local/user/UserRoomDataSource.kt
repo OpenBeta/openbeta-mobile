@@ -12,7 +12,7 @@ internal class UserRoomDataSource(
 ) : UserLocalDataSource {
 
   override val user = userDao.getUser()
-    .map { (Result.success(it) as Result<User?>) }
+    .map { Result.success(it) as Result<User?> }
     .catch { e ->
       log.e(e) { "Error reading user" }
 

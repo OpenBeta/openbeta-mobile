@@ -135,9 +135,9 @@ private fun GalleryScreenContent(
         count = images.itemCount,
         key = { index -> images.peek(index)?.hashCode() ?: index },
       ) { index ->
-        images[index]?.let {
+        images[index]?.let { image ->
           Image(
-            url = it.url,
+            url = image.url,
             onClick = { onUiAction(ImageClick(index)) },
           )
         } ?: ImagePlaceholder(

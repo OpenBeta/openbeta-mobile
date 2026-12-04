@@ -32,6 +32,7 @@ internal val typeSenseModule = module {
     TypeSenseAuthProvider(get<String>(TypeSenseApiKey))
   }
 
+  @Suppress("detekt:MissingUseCall")
   single<HttpClient>(TypeSense) {
     HttpClient {
       addDefaultResponseValidation()

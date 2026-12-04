@@ -79,9 +79,9 @@ internal fun GradeGraph(
     yAxisModel = yAxisModel,
     xAxisContent = AxisContent(
       style = xAxisStyle,
-      labels = {
-        it.takeIf {
-          xAxisLabels.indexOf(it) % 2 == 0
+      labels = { labels ->
+        labels.takeIf {
+          xAxisLabels.indexOf(labels) % 2 == 0
         }?.let { label ->
           Text(
             text = label,

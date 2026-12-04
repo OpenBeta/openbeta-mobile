@@ -11,8 +11,8 @@ internal fun RemoteArea.toDomainModel() = Area(
   id = areaFragment.uuid,
   metadata = areaFragment.getMetadataDomainModel(),
   name = areaFragment.areaName,
-  description = areaFragment.content?.description ?: "",
-  areaLocation = areaFragment.content?.areaLocation ?: "",
+  description = areaFragment.content?.description.orEmpty(),
+  areaLocation = areaFragment.content?.areaLocation.orEmpty(),
   path = areaFragment.pathTokens.filterNotNull().toImmutableList(),
   ancestorIds = areaFragment.ancestors.filterNotNull().toImmutableList(),
   gradeMap = areaFragment.getGradeMap(),
@@ -25,7 +25,8 @@ internal fun RemoteArea.toDomainModel() = Area(
 )
 
 @JvmName("remoteChildrenToDomainModels")
-private fun List<RemoteAreaChild?>.toDomainModels() = filterNotNull()
+private fun List<RemoteAreaChild?>.toDomainModels() = asSequence()
+  .filterNotNull()
   .map { it.toDomainModel() }
   .sortedBy { it.name }
   .toImmutableList()

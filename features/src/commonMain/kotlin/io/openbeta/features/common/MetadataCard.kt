@@ -69,7 +69,7 @@ internal fun MetadataCard(
     location?.let {
       Location(
         modifier = Modifier.fillMaxWidth(),
-        location = it,
+        location = location,
         onClick = { onLocationClick() },
       )
     }
@@ -77,24 +77,24 @@ internal fun MetadataCard(
     Column(
       verticalArrangement = spacedBy(2.dp),
     ) {
-      createdAt?.let {
+      createdAt?.let { created ->
         CreatedDate(
-          created = it,
+          created = created,
         )
       }
 
-      updatedAt?.let {
+      updatedAt?.let { updated ->
         UpdatedDate(
-          updated = it,
+          updated = updated,
         )
       }
     }
 
-    firstAscent?.let {
-      if (it.isEmpty()) return@let
+    firstAscent?.let { fa ->
+      if (fa.isEmpty()) return@let
       FirstAscent(
         modifier = Modifier.fillMaxWidth(),
-        firstAscent = it,
+        firstAscent = fa,
       )
     }
   }
@@ -119,7 +119,7 @@ private fun Height(
       append(
         stringResource(
           resource = Res.string.metadata_card_height_meters_label,
-          formatArgs = arrayOf(it),
+          formatArgs = arrayOf(height),
         ),
       )
     } ?: append(stringResource(Res.string.metadata_card_height_unknown))
@@ -131,7 +131,7 @@ private fun Height(
         pluralStringResource(
           resource = Res.plurals.metadata_card_number_of_pitches,
           quantity = pitches,
-          formatArgs = arrayOf(it),
+          formatArgs = arrayOf(pitches),
         ),
       )
     }
@@ -203,7 +203,7 @@ private fun CreatedDate(
   val createdDateText = buildAnnotatedString {
     bold { append(stringResource(Res.string.metadata_card_created_title)) }
     append(" ")
-    append(created ?: "")
+    append(created.orEmpty())
   }
 
   Icon(
@@ -231,7 +231,7 @@ private fun UpdatedDate(
   val updatedDateText = buildAnnotatedString {
     bold { append(stringResource(Res.string.metadata_card_updated_title)) }
     append(" ")
-    append(updated ?: "")
+    append(updated.orEmpty())
   }
 
   Icon(

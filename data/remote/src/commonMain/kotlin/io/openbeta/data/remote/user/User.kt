@@ -4,10 +4,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Represents the user that we receive from the id token
+ * Represents the user that we receive from the id token.
  */
 @Serializable
-class User(
+data class User(
   @SerialName("userUuid")
   val id: String,
   @SerialName("displayName")

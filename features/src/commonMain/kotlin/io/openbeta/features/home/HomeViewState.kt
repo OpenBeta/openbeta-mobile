@@ -28,8 +28,10 @@ internal sealed interface HomeViewState {
     val hasNoResults = areaSearchResults.isEmpty() && climbSearchResults.isEmpty()
 
     val allResultsFiltered = noFiltersSelected ||
-      (!climbFilterSelected && areaSearchResults.isEmpty()) ||
-      (!areaFilterSelected && climbSearchResults.isEmpty())
+      !climbFilterSelected &&
+      areaSearchResults.isEmpty() ||
+      !areaFilterSelected &&
+      climbSearchResults.isEmpty()
   }
 
   @Immutable

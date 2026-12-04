@@ -12,6 +12,7 @@ import io.openbeta.util.common.result.Result
 /**
  * Moko backed permissions service.
  */
+@Suppress("detekt:StringLiteralDuplication")
 internal class MokoPermissionsService(
   private val permissionsController: PermissionsController,
 ) : PermissionsService {

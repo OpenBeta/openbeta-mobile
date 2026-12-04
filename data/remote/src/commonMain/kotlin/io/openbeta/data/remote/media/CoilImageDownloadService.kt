@@ -28,10 +28,8 @@ internal class CoilImageDownloadService(
     }
   }
 
-  private fun isImageCached(url: String): Boolean {
-    val snapshot = imageLoader.diskCache?.openSnapshot(url) ?: return false
-
-    snapshot.close()
-    return true
-  }
+  private fun isImageCached(url: String) = imageLoader.diskCache
+    ?.openSnapshot(url)
+    ?.use { true }
+    ?: false
 }

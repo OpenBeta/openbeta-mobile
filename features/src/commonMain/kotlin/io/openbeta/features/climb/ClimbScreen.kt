@@ -369,12 +369,12 @@ private fun Path(
   if (path.isEmpty()) return
 
   val pathString = buildAnnotatedString {
-    path.dropLast(1).forEach {
+    path.dropLast(1).forEach { pathSection ->
       clickable(
-        tag = it,
-        onClick = { onPathSectionClick(it) },
+        tag = pathSection,
+        onClick = { onPathSectionClick(pathSection) },
       ) {
-        append(it)
+        append(pathSection)
       }
       append(" / ")
     }

@@ -6,5 +6,5 @@ actual object SecureRandom {
 
   private val random = SecureRandom()
 
-  actual fun nextBytes(bytes: ByteArray) = random.nextBytes(bytes)
+  actual fun nextBytes(bytes: ByteArray): Unit = random.nextBytes(bytes)
 }

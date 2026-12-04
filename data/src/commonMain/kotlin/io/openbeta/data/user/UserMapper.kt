@@ -1,3 +1,5 @@
+@file:Suppress("detekt:StringLiteralDuplication")
+
 package io.openbeta.data.user
 
 import io.openbeta.data.media.MEDIA_BASE_URL
@@ -7,17 +9,17 @@ import io.openbeta.data.remote.UserQuery.GetUserPublicProfileByUuid as RemoteUse
 
 internal fun RemoteProfile.toDomainModel() = User(
   id = userUuid,
-  name = displayName ?: "",
+  name = displayName.orEmpty(),
   username = username,
-  bio = bio ?: "",
+  bio = bio.orEmpty(),
   profileImage = avatar?.let { "$MEDIA_BASE_URL$it" },
 )
 
 internal fun RemoteUser.toDomainModel() = User(
   id = userUuid,
-  name = displayName ?: "",
+  name = displayName.orEmpty(),
   username = username,
-  bio = bio ?: "",
+  bio = bio.orEmpty(),
   profileImage = avatar?.let { "$MEDIA_BASE_URL$it" },
 )
 

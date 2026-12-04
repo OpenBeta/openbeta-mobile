@@ -34,6 +34,7 @@ val remoteAuthModule = module {
 
   single<String>(Auth0Host) { "https://openbeta.io/" }
 
+  @Suppress("detekt:MissingUseCall")
   single<HttpClient> {
     HttpClient {
       addDefaultResponseValidation()
@@ -77,6 +78,7 @@ val remoteAuthModule = module {
     }
   }
 
+  @Suppress("detekt:MissingUseCall")
   single<HttpClient>(Unauthenticated) {
     HttpClient {
       addDefaultResponseValidation()

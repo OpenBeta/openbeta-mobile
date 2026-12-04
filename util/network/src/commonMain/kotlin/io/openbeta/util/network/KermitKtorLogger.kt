@@ -19,16 +19,16 @@ class KermitKtorLogger(
   private val errorTags = setOf("exception", "error", "timeout", "response: 4", "response: 5")
   private val warnTags = setOf("response: 3")
 
-  override fun log(message: String) = when {
-    errorTags.any {
+  override fun log(message: String): Unit = when {
+    errorTags.any { tag ->
       message.contains(
-        other = it,
+        other = tag,
         ignoreCase = true,
       )
     } -> logger.e { message }
-    warnTags.any {
+    warnTags.any { tag ->
       message.contains(
-        other = it,
+        other = tag,
         ignoreCase = true,
       )
     } -> logger.w { message }

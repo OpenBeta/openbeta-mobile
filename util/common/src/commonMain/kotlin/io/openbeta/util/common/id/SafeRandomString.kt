@@ -10,9 +10,9 @@ object SafeRandomString {
     val bytes = ByteArray(length)
     SecureRandom.nextBytes(bytes)
     return buildString(length) {
-      repeat(length) {
+      repeat(length) { n ->
         // Map byte to an index in the alphabet (0 to 61)
-        val index = bytes[it].toInt().and(0xFF) % ALPHABET.length
+        val index = bytes[n].toInt().and(0xFF) % ALPHABET.length
         append(ALPHABET[index])
       }
     }

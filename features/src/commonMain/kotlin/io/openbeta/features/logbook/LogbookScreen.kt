@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -99,7 +98,6 @@ data class LogbookScreen(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LogbookScaffold(
   viewState: LogbookViewState,
@@ -141,7 +139,6 @@ internal fun LogbookScaffold(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
   scrollBehavior: TopAppBarScrollBehavior,
@@ -159,7 +156,9 @@ private fun TopAppBar(
       AnimatedVisibility(
         visible = viewState is LogbookViewState.Content && viewState.ticks.isNotEmpty(),
       ) {
-        (viewState as? LogbookViewState.Content)?.let { Subtitle(viewState = viewState) }
+        if (viewState is LogbookViewState.Content) {
+          Subtitle(viewState = viewState)
+        }
       }
     }
   },
@@ -245,9 +244,9 @@ private fun LogBookContent(
     items(
       items = viewState.ticks,
       key = { it.id },
-    ) {
+    ) { tick ->
       TickListItem(
-        tick = it,
+        tick = tick,
         isCurrentUser = viewState.isCurrentUser,
         modifier = Modifier.animateItem(),
         onUiAction = onUiAction,
@@ -259,7 +258,6 @@ private fun LogBookContent(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TickListItem(
   tick: Tick,
@@ -333,7 +331,7 @@ private fun TickListItemSupportingContent(tick: Tick) {
     }
     notes?.let {
       appendLine()
-      append(it)
+      append(notes)
     }
   }
   Text(supportingText)

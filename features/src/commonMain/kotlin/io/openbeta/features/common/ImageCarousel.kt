@@ -113,7 +113,7 @@ fun Image(
   tagVisible: Boolean,
   onClick: () -> Unit,
   onTagClick: (Image.Tag) -> Unit,
-) = Box(
+): Unit = Box(
   modifier = modifier
     .fillMaxSize()
     .clickable { onClick() },

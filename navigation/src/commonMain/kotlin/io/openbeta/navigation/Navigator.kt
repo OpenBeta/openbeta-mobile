@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 
 /**
  * Navigation wrapper to allow navigating from outside the composable hierarchy. You can inject this class into
- * ViewModels and navigate without needing a reference to the the Compose NavController.
+ * ViewModels and navigate without needing a reference to the Compose NavController.
  */
 class Navigator {
 
@@ -63,7 +63,7 @@ class Navigator {
   }
 
   /**
-   * Pops [Screen]s off the backstack. By default this will only pop the last [Screen] off the backstack unless
+   * Pops [Screen]s off the backstack. By default, this will only pop the last [Screen] off the backstack unless
    * [popUpTo] is specified.
    *
    * @param popUpTo If this is not null, this will pop all [Screen]s off the backstack until it reaches [popUpTo].
@@ -77,10 +77,12 @@ class Navigator {
     savedStateValues: Map<String, Any> = emptyMap(),
   ) {
     log.i {
-      "Popping back stack\n" +
-        "popUpTo: $popUpTo\n" +
-        "inclusive: $inclusive\n" +
-        "savedStateValues: $savedStateValues"
+      """
+        Popping back stack
+        popUpTo: ${popUpTo?.toString() ?: "null"} 
+        inclusive: $inclusive
+        savedStateValues: $savedStateValues
+      """.trimIndent()
     }
 
     val navEvent = PopBackstack(

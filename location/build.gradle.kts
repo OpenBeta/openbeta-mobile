@@ -15,6 +15,7 @@ kotlin {
         api(libs.koin.core)
 
         implementation(project(":util:common"))
+        implementation(project(":util:coroutines"))
 
         implementation(libs.compass.geolocation)
         implementation(libs.compass.geolocation.mobile)

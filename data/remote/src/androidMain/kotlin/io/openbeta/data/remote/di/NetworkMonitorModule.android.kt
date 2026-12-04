@@ -8,6 +8,7 @@ import org.koin.dsl.module
 internal actual val networkMonitorModule = module {
 
   @OptIn(ApolloExperimental::class)
+  @Suppress("detekt:MissingUseCall")
   single<NetworkMonitor> {
     NetworkMonitor(androidContext())
   }

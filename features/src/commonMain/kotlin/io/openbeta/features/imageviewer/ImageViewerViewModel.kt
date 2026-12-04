@@ -56,7 +56,8 @@ internal class ImageViewerViewModel(
   val images = Pager(
     config = imagePagingConfig,
   ) { pagingSource }
-    .flow.cachedIn(viewModelScope)
+    .flow
+    .cachedIn(viewModelScope)
 
   fun onUiAction(action: ImageViewerUiAction) {
     log.i { "Ui Action: $action" }
@@ -96,9 +97,9 @@ internal class ImageViewerViewModel(
     viewModelScope.launch { navigator.navigate(screen) }
   }
 
-  private fun onScreenClick() = _viewState.update {
-    it.copy(
-      uiVisible = !it.uiVisible,
+  private fun onScreenClick() = _viewState.update { state ->
+    state.copy(
+      uiVisible = !state.uiVisible,
     )
   }
 }

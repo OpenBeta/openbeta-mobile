@@ -2,11 +2,41 @@ config:
   validation: true
   warningsAsErrors: false
   checkExhaustiveness: false
+standard-library:
+  active: true
+  excludes:
+    - '**/build/generated/**'
+    - '**/generated/**'
+    - '**/icons/**'
+  MultilineRawStringIndentation:
+    active: false
+  ArrayPrimitive:
+    active: false
+  ReplaceSafeCallChainWithRun:
+    active: false
 style:
-  UnusedPrivateMember:
-    ignoreAnnotated:
-      - 'Preview'
-      - 'PreviewLightDark'
+  active: true
+  excludes:
+    - '**/build/generated/**'
+    - '**/generated/**'
+    - '**/icons/**'
+  BracesOnWhenStatements:
+    active: false
+  UnnecessaryChainedSafeCall:
+    active: false
+  OneTopLevelClassOrObjectPerFile:
+    active: false
+  UnusedPrivateClass:
+    active: true
+  UnusedPrivateFunction:
+      active: true
+      ignoreAnnotated:
+        - 'Preview'
+        - 'PreviewLightDark'
+  UnusedPrivateProperty:
+      active: true
+  OptionalUnit:
+    active: false
   MagicNumber:
     ignorePropertyDeclaration: true
     ignoreExtensionFunctions: false
@@ -22,14 +52,28 @@ style:
   ForbiddenComment:
     active: false
 naming:
+  active: true
+  excludes:
+    - '**/build/generated/**'
+    - '**/generated/**'
+    - '**/icons/**'
   FunctionNaming:
     ignoreAnnotated:
       - 'Composable'
+  BooleanPropertyNaming:
+    active: false
   MatchingDeclarationName:
     excludes: ["**/*.ios.kt", "**/*.android.kt"]
   TopLevelPropertyNaming:
     constantPattern: '[A-Z][_A-Za-z0-9]*'
+  FunctionNameMaxLength:
+    maximumFunctionNameLength: 40
 complexity:
+  active: true
+  excludes:
+    - '**/build/generated/**'
+    - '**/generated/**'
+    - '**/icons/**'
   LongParameterList:
     ignoreAnnotated:
       - 'Composable'
@@ -39,4 +83,70 @@ complexity:
       - 'Preview'
       - 'PreviewLightDark'
   TooManyFunctions:
+    active: false
+  LabeledExpression:
+    active: false
+  CognitiveComplexMethod:
+    ignoreAnnotated:
+      - 'Composable'
+  NamedArguments:
+    active: true
+    allowedArguments: 1
+    ignoreMethods: [
+      'kotlin.math.min',
+      'kotlin.math.max',
+      'kotlinx.collections.immutable.ImmutableList.subList',
+      'kotlin.collections.List.subList',
+      'kotlinx.coroutines.flow.combine',
+      'kotlinx.coroutines.flow.zip',
+      'kotlin.Pair.<init>',
+      'kotlin.contracts.ContractBuilder.callsInPlace'
+    ]
+
+potential-bugs:
+  active: true
+  excludes:
+    - '**/build/generated/**'
+    - '**/generated/**'
+    - '**/icons/**'
+  Deprecation:
+    active: false
+  UnnamedParameterUse:
+    active: true
+    ignoreArgumentsMatchingNames: false
+    ignoreFunctionCall: [
+      'kotlin.math.min',
+      'kotlin.math.max',
+      'kotlinx.collections.immutable.ImmutableList.subList',
+      'kotlin.collections.List.subList',
+      'kotlinx.coroutines.flow.combine',
+      'kotlinx.coroutines.flow.zip',
+      'kotlin.Pair.<init>',
+      'kotlin.contracts.ContractBuilder.callsInPlace'
+    ]
+
+performance:
+  active: true
+  excludes:
+    - '**/build/generated/**'
+    - '**/generated/**'
+    - '**/icons/**'
+
+comments:
+  active: true
+  excludes:
+    - '**/build/generated/**'
+    - '**/generated/**'
+    - '**/icons/**'
+  UndocumentedPublicClass:
+    active: false
+  UndocumentedPublicFunction:
+    active: false
+  UndocumentedPublicProperty:
+    active: false
+  DocumentationOverPrivateFunction:
+    active: true
+  DocumentationOverPrivateProperty:
+    active: true
+  OutdatedDocumentation:
     active: false

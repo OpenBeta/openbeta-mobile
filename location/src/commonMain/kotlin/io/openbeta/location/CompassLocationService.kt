@@ -6,22 +6,23 @@ import dev.jordond.compass.geolocation.Geolocator
 import dev.jordond.compass.geolocation.LocationRequest
 import dev.jordond.compass.geolocation.currentLocationOrNull
 import io.openbeta.util.common.log.log
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 
 private const val LOCATION_UPDATE_INTERVAL = 10_000L
 
 internal class CompassLocationService(
   private val geolocator: Geolocator,
+  private val coroutineContext: CoroutineContext,
 ) : LocationService {
 
   override val deviceLocation = geolocator.locationUpdates
     .map { it.toLocationUpdate() }
     .onEach { log.d { "User location update: $it" } }
 
-  override suspend fun getLastKnownLocation() = withContext(Dispatchers.Default) {
+  override suspend fun getLastKnownLocation() = withContext(coroutineContext) {
     geolocator.currentLocationOrNull()?.toLocationUpdate()
   }
 
@@ -33,7 +34,7 @@ internal class CompassLocationService(
       interval = LOCATION_UPDATE_INTERVAL,
       ignoreAvailableCheck = true,
     )
-    withContext(Dispatchers.Default) {
+    withContext(coroutineContext) {
       geolocator.startTracking(request)
     }
   }
@@ -41,7 +42,7 @@ internal class CompassLocationService(
   override suspend fun stopLocationTracking() {
     log.i { "Stopping location tracking" }
 
-    withContext(Dispatchers.Default) {
+    withContext(coroutineContext) {
       geolocator.stopTracking()
     }
   }

@@ -76,49 +76,49 @@ internal class ClimbFilterViewModel(
     getString(Res.string.climb_filter_sheet_apply_error_message),
   )
 
-  private fun onTypeSelect(index: Int) = _viewState.update {
-    it.copy(
-      climbFilter = it.climbFilter.copy(
+  private fun onTypeSelect(index: Int) = _viewState.update { state ->
+    state.copy(
+      climbFilter = state.climbFilter.copy(
         type = ClimbFilter.Type.entries[index],
       ),
     )
   }
 
-  private fun onPitchSelect(index: Int) = _viewState.update {
-    it.copy(
-      climbFilter = it.climbFilter.copy(
+  private fun onPitchSelect(index: Int) = _viewState.update { state ->
+    state.copy(
+      climbFilter = state.climbFilter.copy(
         pitches = ClimbFilter.Pitch.entries[index],
       ),
     )
   }
 
-  private fun onMinRopeGradeSelect(minRopeGrade: YdsGrade) = _viewState.update {
-    it.copy(
-      climbFilter = it.climbFilter.copy(
+  private fun onMinRopeGradeSelect(minRopeGrade: YdsGrade) = _viewState.update { state ->
+    state.copy(
+      climbFilter = state.climbFilter.copy(
         minRopeGrade = minRopeGrade,
       ),
     )
   }
 
-  private fun onMaxRopeGradeSelect(maxRopeGrade: YdsGrade) = _viewState.update {
-    it.copy(
-      climbFilter = it.climbFilter.copy(
+  private fun onMaxRopeGradeSelect(maxRopeGrade: YdsGrade) = _viewState.update { state ->
+    state.copy(
+      climbFilter = state.climbFilter.copy(
         maxRopeGrade = maxRopeGrade,
       ),
     )
   }
 
-  private fun onMinBoulderGradeSelect(minBoulderGrade: VScaleGrade) = _viewState.update {
-    it.copy(
-      climbFilter = it.climbFilter.copy(
+  private fun onMinBoulderGradeSelect(minBoulderGrade: VScaleGrade) = _viewState.update { state ->
+    state.copy(
+      climbFilter = state.climbFilter.copy(
         minBoulderGrade = minBoulderGrade,
       ),
     )
   }
 
-  private fun onMaxBoulderGradeSelect(maxBoulderGrade: VScaleGrade) = _viewState.update {
-    it.copy(
-      climbFilter = it.climbFilter.copy(
+  private fun onMaxBoulderGradeSelect(maxBoulderGrade: VScaleGrade) = _viewState.update { state ->
+    state.copy(
+      climbFilter = state.climbFilter.copy(
         maxBoulderGrade = maxBoulderGrade,
       ),
     )

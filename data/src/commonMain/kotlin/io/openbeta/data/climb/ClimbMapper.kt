@@ -15,7 +15,7 @@ internal fun RemoteClimb.toDomainModel() = Climb(
   description = getDescriptionDomainModel(),
   length = length.takeIf { it > 0 },
   boltCount = boltsCount,
-  fa = fa ?: "",
+  fa = fa.orEmpty(),
   types = type.typeFragment.toDomainModels(),
   grade = grades?.gradesFragment?.toGradeString(type.typeFragment.bouldering == true),
   pitches = pitches.toDomainModels(),

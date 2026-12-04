@@ -18,7 +18,7 @@ class AreaImageApolloDataSource(
     numberPerPage: Int,
   ): Result<AreaImagesQuery.MediaPagination> {
     log.i {
-      val afterText = after?.let { "after $it " } ?: ""
+      val afterText = after?.let { "after $it " }.orEmpty()
       "Fetching images ${afterText}for area with id: $areaId"
     }
 
@@ -31,13 +31,14 @@ class AreaImageApolloDataSource(
       .doNotWriteToDisk()
       .execute()
 
-    response.exception?.let {
-      log.e(it) { "Error fetching images for area with id: $areaId" }
-      return Result.failure(it.toApiError())
+    response.exception?.let { e ->
+      log.e(e) { "Error fetching images for area with id: $areaId" }
+      return Result.failure(e.toApiError())
     }
 
     val data = response.dataAssertNoErrors
-    val pagination = requireNotNull(data.area?.mediaPagination) {
+    val area = data.area
+    val pagination = requireNotNull(area?.mediaPagination) {
       "No images found for area with id $areaId"
     }
 

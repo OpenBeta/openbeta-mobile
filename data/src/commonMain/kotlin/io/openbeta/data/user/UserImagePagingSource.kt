@@ -36,7 +36,7 @@ internal class UserImagePagingSource(
           it.node?.mediaFragment?.toDomainModel(targetId = userId)
         },
         prevKey = null,
-        nextKey = (cursor).takeIf { hasNextPage },
+        nextKey = cursor.takeIf { hasNextPage },
       )
     } else {
       val error = (response as Result.Failure).error

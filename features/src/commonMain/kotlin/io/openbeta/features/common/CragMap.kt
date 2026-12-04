@@ -67,12 +67,12 @@ import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
 import kotlin.time.Duration.Companion.seconds
 
-private val STYLE_URL_LIGHT = "https://api.maptiler.com/maps/3997c0df-f765-45fa-ae47-f3988aca8cd0/style.json" +
-  "?key=${BuildKonfig.MAP_TILER_KEY}"
-private val STYLE_URL_DARK = "https://api.maptiler.com/maps/c3a43774-ad98-490c-9668-2f93edc39a53/style.json" +
-  "?key=${BuildKonfig.MAP_TILER_KEY}"
-private val STYLE_URL_SATELLITE = "https://api.maptiler.com/maps/38310582-6b9c-499e-950d-87ec78e4d7b6/style.json" +
-  "?key=${BuildKonfig.MAP_TILER_KEY}"
+private val STYLE_URL_LIGHT =
+  "https://api.maptiler.com/maps/3997c0df-f765-45fa-ae47-f3988aca8cd0/style.json?key=${BuildKonfig.MAP_TILER_KEY}"
+private val STYLE_URL_DARK =
+  "https://api.maptiler.com/maps/c3a43774-ad98-490c-9668-2f93edc39a53/style.json?key=${BuildKonfig.MAP_TILER_KEY}"
+private val STYLE_URL_SATELLITE =
+  "https://api.maptiler.com/maps/38310582-6b9c-499e-950d-87ec78e4d7b6/style.json?key=${BuildKonfig.MAP_TILER_KEY}"
 
 private const val CRAG_LAYER_ID = "crags"
 private const val SELECTED_CRAG_LAYER_ID = "selected-crag"
@@ -136,7 +136,7 @@ internal fun CragMap(
       id = CRAG_LAYER_ID,
       source = cragVectorSource,
       sourceLayer = CRAG_LAYER_ID,
-      filter = feature["id"].asString().neq(const(selectedFeature?.id?.toString() ?: "")),
+      filter = feature["id"].asString().neq(const(selectedFeature?.id?.toString().orEmpty())),
       textField = feature["name"].asString(),
       textAllowOverlap = const(false),
       textIgnorePlacement = const(false),
@@ -145,7 +145,7 @@ internal fun CragMap(
       textHaloBlur = const(.25.dp),
       textColor = const(textColor),
       textHaloColor = const(haloColor),
-      textOffset = offset(0.em, .5.em),
+      textOffset = offset(x = 0.em, y = .5.em),
       textSize = const(MaterialTheme.typography.bodyMedium.fontSize),
       textOptional = const(true),
       iconImage = image("circle-dot"),
@@ -158,7 +158,7 @@ internal fun CragMap(
       iconOptional = const(false),
       onClick = { features ->
         val feature = features.first()
-        val areaJson = JsonObject(feature.properties ?: emptyMap())
+        val areaJson = JsonObject(feature.properties.orEmpty())
         selectedFeature = feature
 
         coroutineScope.launch {
@@ -193,7 +193,7 @@ internal fun CragMap(
       textFont = const(listOf("Open Sans Bold")),
       textColor = const(selectedAreaColor),
       textHaloColor = const(haloColor),
-      textOffset = offset(0.em, .5.em),
+      textOffset = offset(x = 0.em, y = .5.em),
       textSize = const(MaterialTheme.typography.bodyMedium.fontSize),
       textOptional = const(false),
       iconImage = image("circle-dot"),
@@ -287,7 +287,7 @@ private fun getTextColor(
   satelliteEnabled: Boolean,
 ) = when {
   !satelliteEnabled -> MaterialTheme.colorScheme.onBackground
-  theme == Theme.Dark || (theme == Theme.System && isSystemInDarkTheme()) -> MaterialTheme.colorScheme.onBackground
+  theme == Theme.Dark || theme == Theme.System && isSystemInDarkTheme() -> MaterialTheme.colorScheme.onBackground
   else -> MaterialTheme.colorScheme.background
 }
 
@@ -297,7 +297,7 @@ private fun getTextHaloColor(
   satelliteEnabled: Boolean,
 ) = when {
   !satelliteEnabled -> MaterialTheme.colorScheme.background
-  theme == Theme.Dark || (theme == Theme.System && isSystemInDarkTheme()) -> MaterialTheme.colorScheme.background
+  theme == Theme.Dark || theme == Theme.System && isSystemInDarkTheme() -> MaterialTheme.colorScheme.background
   else -> MaterialTheme.colorScheme.onBackground
 }
 

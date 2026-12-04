@@ -142,16 +142,16 @@ internal class ClimbViewModel(
     ) ?: state
   }
 
-  private fun onFetchClimbFailure(error: Error) = _viewState.update {
+  private fun onFetchClimbFailure(error: Error) = _viewState.update { state ->
     if (error is Error.Network) {
       ClimbViewState.NetworkError(
-        name = it.name,
-        path = it.path,
+        name = state.name,
+        path = state.path,
       )
     } else {
       ClimbViewState.UnknownError(
-        name = it.name,
-        path = it.path,
+        name = state.name,
+        path = state.path,
       )
     }
   }
@@ -201,8 +201,8 @@ internal class ClimbViewModel(
 
   private fun onBookmarkClick() {
     val isBookmarked = (viewState.value as ClimbViewState.Content).isBookmarked
-    _viewState.update {
-      (it as ClimbViewState.Content).copy(
+    _viewState.update { state ->
+      (state as ClimbViewState.Content).copy(
         isBookmarked = !isBookmarked,
       )
     }
@@ -253,7 +253,7 @@ internal class ClimbViewModel(
     val climb = (viewState.value as? ClimbViewState.Content)?.climb ?: return
     val pathIndex = climb.pathTokens.indexOf(pathSection)
     val ancestorId = climb.ancestorIds[pathIndex]
-    val ancestorPath = climb.pathTokens.subList(0, pathIndex + 1)
+    val ancestorPath = climb.pathTokens.subList(fromIndex = 0, toIndex = pathIndex + 1)
 
     val areaScreen = AreaScreen(
       id = ancestorId,
@@ -337,10 +337,10 @@ internal class ClimbViewModel(
   }
 
   private fun onRetryClick() {
-    _viewState.update {
+    _viewState.update { state ->
       ClimbViewState.Loading(
-        name = it.name,
-        path = it.path,
+        name = state.name,
+        path = state.path,
       )
     }
     fetchClimb(args.id)

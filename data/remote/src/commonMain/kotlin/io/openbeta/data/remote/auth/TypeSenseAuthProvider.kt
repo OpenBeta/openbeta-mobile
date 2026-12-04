@@ -17,7 +17,7 @@ internal class TypeSenseAuthProvider(
     request: HttpRequestBuilder,
     authHeader: HttpAuthHeader?,
   ) {
-    request.headers.append(TYPE_SENSE_AUTH_HEADER, apiKey)
+    request.headers.append(name = TYPE_SENSE_AUTH_HEADER, value = apiKey)
   }
 
   override fun isApplicable(auth: HttpAuthHeader) = true

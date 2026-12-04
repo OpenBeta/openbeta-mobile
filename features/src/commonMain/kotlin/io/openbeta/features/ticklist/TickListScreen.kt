@@ -176,9 +176,9 @@ private fun LogBookContent(
     items(
       items = viewState.ticks,
       key = { it.id },
-    ) {
+    ) { item ->
       TickListItem(
-        tick = it,
+        tick = item,
         onUiAction = onUiAction,
       )
     }
@@ -249,9 +249,9 @@ private fun TickListItemSupportingContent(tick: Tick) {
       append(" • ")
       append(styleAndGradeString)
     }
-    notes?.let {
+    notes?.let { notes ->
       appendLine()
-      append(it)
+      append(notes)
     }
   }
   Text(supportingText)

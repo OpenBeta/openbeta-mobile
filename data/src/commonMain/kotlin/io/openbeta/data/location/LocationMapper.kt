@@ -4,12 +4,16 @@ import io.openbeta.data.remote.fragment.AreaFragment.Metadata as RemoteAreaMetad
 import io.openbeta.data.remote.fragment.ClimbFragment.Metadata as RemoteClimbMetadata
 
 internal fun RemoteClimbMetadata.getLocationDomainModel(): Location? {
-  if (lat == null || lng == null) return null
-
-  return Location(
-    latitude = lat!!,
-    longitude = lng!!,
-  )
+  val latitude = lat
+  val longitude = lng
+  return if (latitude != null && longitude != null) {
+    Location(
+      latitude = latitude,
+      longitude = longitude,
+    )
+  } else {
+    null
+  }
 }
 
 internal fun RemoteAreaMetadata.getLocationDomainModel() = Location(
