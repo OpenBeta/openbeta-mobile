@@ -11,6 +11,7 @@ kotlin {
 
       api(project(":util:common"))
 
+      api(libs.apollo.api)
       api(libs.ktor.client.core)
       api(libs.ktor.client.logging)
       api(libs.koin.core)

@@ -19,7 +19,7 @@ interface SettingsRepository {
   val dynamicColorSchemeEnabled: StateFlow<Boolean>
 
   /**
-   * Updates the current theme with the value of [theme]
+   * Updates the current theme with the value of [theme].
    */
   suspend fun setTheme(theme: Theme): Result<Unit>
 

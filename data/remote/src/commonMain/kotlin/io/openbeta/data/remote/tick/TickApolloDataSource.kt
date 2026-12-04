@@ -8,6 +8,7 @@ import com.apollographql.apollo.cache.normalized.memoryCacheOnly
 import com.apollographql.apollo.cache.normalized.watch
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
+import com.apollographql.apollo.exception.CacheMissException
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.ClimbTicksQuery
 import io.openbeta.data.remote.DeleteTickMutation
@@ -17,8 +18,10 @@ import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
+import io.openbeta.util.network.toApiError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
 internal class TickApolloDataSource(
@@ -26,34 +29,28 @@ internal class TickApolloDataSource(
   private val apolloStore: ApolloStore,
 ) : TickRemoteDataSource {
 
-  override suspend fun addTick(tick: AddTickMutation) = try {
-    apolloClient.mutation(tick)
-      .execute()
-      .dataAssertNoErrors
-    Result.success(Unit)
-  } catch (e: ApolloNetworkException) {
-    log.e(e) { "Error ticking climb $tick" }
+  override suspend fun addTick(tick: AddTickMutation): Result<Unit> {
+    val response = apolloClient.mutation(tick).execute()
 
-    Result.failure(Error.Network)
-  } catch (e: ApolloException) {
-    log.e(e) { "Error ticking climb $tick" }
+    response.exception?.let {
+      log.e(it) { "Error ticking climb $tick" }
+      return Result.failure(it.toApiError())
+    }
 
-    Result.failure(Error.HttpError.UnknownError)
+    response.dataAssertNoErrors
+    return Result.success(Unit)
   }
 
-  override suspend fun updateTick(tickUpdate: UpdateTickMutation) = try {
-    apolloClient.mutation(tickUpdate)
-      .execute()
-      .dataAssertNoErrors
-    Result.success(Unit)
-  } catch (e: ApolloNetworkException) {
-    log.e(e) { "Error updating tick $tickUpdate" }
+  override suspend fun updateTick(tickUpdate: UpdateTickMutation): Result<Unit> {
+    val response = apolloClient.mutation(tickUpdate).execute()
 
-    Result.failure(Error.Network)
-  } catch (e: ApolloException) {
-    log.e(e) { "Error updating tick $tickUpdate" }
+    response.exception?.let {
+      log.e(it) { "Error updating tick $tickUpdate" }
+      return Result.failure(it.toApiError())
+    }
 
-    Result.failure(Error.HttpError.UnknownError)
+    response.dataAssertNoErrors
+    return Result.success(Unit)
   }
 
   override fun getTicksForUser(userId: String): Flow<Result<List<TickFragment>>> {
@@ -63,6 +60,7 @@ internal class TickApolloDataSource(
     return apolloClient.query(query)
       .memoryCacheOnly(true)
       .watch()
+      .filter { it.exception !is CacheMissException }
       .map { response ->
         response.exception?.let { throw it }
 
@@ -84,56 +82,45 @@ internal class TickApolloDataSource(
       }
   }
 
-  override suspend fun getTicksForClimb(climbId: String): Result<List<TickFragment>> = try {
+  override suspend fun getTicksForClimb(climbId: String): Result<List<TickFragment>> {
     val query = ClimbTicksQuery(climbId = Optional.present(climbId))
-    val climb = apolloClient.query(query)
+    val response = apolloClient.query(query)
       .memoryCacheOnly(true)
       .execute()
-      .dataAssertNoErrors
-      .climb
 
+    response.exception?.let {
+      log.e(it) { "Error fetching ticks for climb $climbId" }
+      return Result.failure(it.toApiError())
+    }
+
+    val climb = response.dataAssertNoErrors.climb
     requireNotNull(climb) { "No climb found with id $climbId" }
 
     val ticks = climb.ticks
       ?.mapNotNull { it?.tickFragment }
       ?: emptyList()
 
-    Result.success(ticks)
-  } catch (e: ApolloNetworkException) {
-    log.e(e) { "Error fetching ticks for climb $climbId" }
-
-    Result.failure(Error.Network)
-  } catch (e: ApolloException) {
-    log.e(e) { "Error fetching ticks for climb $climbId" }
-
-    Result.failure(Error.HttpError.UnknownError)
-  } catch (e: IllegalArgumentException) {
-    log.e(e) { "Error fetching climb with id $climbId" }
-
-    Result.failure(Error.HttpError.NotFoundError)
+    return Result.success(ticks)
   }
 
-  override suspend fun deleteTick(tickId: String) = try {
+  override suspend fun deleteTick(tickId: String): Result<Unit> {
     log.i { "Deleting tick $tickId" }
 
     val mutation = DeleteTickMutation(_id = tickId)
-    apolloClient.mutation(mutation)
-      .execute()
-      .dataAssertNoErrors
+    val response = apolloClient.mutation(mutation).execute()
+
+    response.exception?.let {
+      log.e(it) { "Error deleting tick $tickId" }
+      return Result.failure(it.toApiError())
+    }
+
+    response.dataAssertNoErrors
 
     // Evict the tick from normalized cache. This is not handled automatically by Apollo for deletions.
     apolloStore.remove(CacheKey("TickType", tickId))
 
     log.i { "Successfully deleted tick $tickId" }
-    Result.success(Unit)
-  } catch (e: ApolloNetworkException) {
-    log.e(e) { "Error deleting tick $tickId" }
-
-    Result.failure(Error.Network)
-  } catch (e: ApolloException) {
-    log.e(e) { "Error deleting tick $tickId" }
-
-    Result.failure(Error.HttpError.UnknownError)
+    return Result.success(Unit)
   }
 
   /*
