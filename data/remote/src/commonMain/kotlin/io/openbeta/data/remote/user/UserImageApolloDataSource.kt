@@ -2,7 +2,7 @@ package io.openbeta.data.remote.user
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.cache.normalized.memoryCacheOnly
+import com.apollographql.cache.normalized.memoryCacheOnly
 import io.openbeta.data.remote.UserMediaQuery
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result

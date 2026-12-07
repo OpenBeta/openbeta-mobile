@@ -10,6 +10,7 @@ androidx-room = "2.8.5"
 androidx-sqlite = "2.7.1"
 androidx-viewmodel = "2.11.0"
 apollo = "5.2.0"
+apollo-cache = "1.0.9"
 baselineprofile = "1.5.0"
 benchmarkMacroJunit4 = "1.5.0"
 coil = "3.6.3"
@@ -71,8 +72,9 @@ androidx-sqlite = { group = "androidx.sqlite", name = "sqlite-bundled", version.
 androidx-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 apollo-api = { group = "com.apollographql.apollo", name = "apollo-api", version.ref = "apollo" }
 apollo-engine-ktor = { group = "com.apollographql.ktor", name = "apollo-engine-ktor", version = "0.1.1" }
-apollo-normalizedCache = { group = "com.apollographql.apollo", name = "apollo-normalized-cache", version.ref = "apollo" }
-apollo-normalizedCacheSqlite = { group = "com.apollographql.apollo", name = "apollo-normalized-cache-sqlite", version.ref = "apollo" }
+apollo-normalizedCache = { group = "com.apollographql.cache", name = "normalized-cache", version.ref = "apollo-cache" }
+apollo-normalizedCacheSqlite = { group = "com.apollographql.cache", name = "normalized-cache-sqlite", version.ref = "apollo-cache" }
+apollo-normalizedCacheCompilerPlugin = { group = "com.apollographql.cache", name = "normalized-cache-apollo-compiler-plugin", version.ref = "apollo-cache"}
 apollo-runtime = { group = "com.apollographql.apollo", name = "apollo-runtime", version.ref = "apollo" }
 coil-bom = { group = "io.coil-kt.coil3", name = "coil-bom", version.ref = "coil" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }

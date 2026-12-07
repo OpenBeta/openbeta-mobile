@@ -10,7 +10,7 @@ internal class TypeSenseAuthProvider(
   private val apiKey: String,
 ) : AuthProvider {
 
-  @Deprecated("Please use sendWithoutRequest function instead")
+  @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
   override val sendWithoutRequest = true
 
   override suspend fun addRequestHeaders(

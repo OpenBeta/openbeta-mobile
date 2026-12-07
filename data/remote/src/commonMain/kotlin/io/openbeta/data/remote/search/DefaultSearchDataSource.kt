@@ -11,7 +11,7 @@ internal class DefaultSearchDataSource(
   @Suppress("detekt:TooGenericExceptionCaught", "detekt:SuspendFunSwallowedCancellation")
   override suspend fun searchForAreas(query: String) = try {
     val hits = searchApi.searchAreas(query).hits
-    Result.success(hits.map { it.document as AreaSearchResult })
+    Result.success(hits.map { it.document })
   } catch (e: Exception) {
     val error = e.toApiError()
     log.e(e) { "Error searching for areas: $error" }
@@ -22,7 +22,7 @@ internal class DefaultSearchDataSource(
   @Suppress("detekt:TooGenericExceptionCaught", "detekt:SuspendFunSwallowedCancellation")
   override suspend fun searchForClimbs(query: String) = try {
     val hits = searchApi.searchClimbs(query).hits
-    Result.success(hits.map { it.document as ClimbSearchResult })
+    Result.success(hits.map { it.document })
   } catch (e: Exception) {
     val error = e.toApiError()
     log.e(e) { "Error searching for climbs: $error" }
