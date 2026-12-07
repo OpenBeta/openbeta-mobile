@@ -1,16 +1,16 @@
 package io.openbeta.data.remote.di
 
 import com.apollographql.apollo.ApolloClient
-import com.apollographql.apollo.cache.normalized.ApolloStore
-import com.apollographql.apollo.cache.normalized.FetchPolicy.NetworkFirst
-import com.apollographql.apollo.cache.normalized.api.CacheResolver
-import com.apollographql.apollo.cache.normalized.api.MemoryCacheFactory
-import com.apollographql.apollo.cache.normalized.api.NormalizedCacheFactory
-import com.apollographql.apollo.cache.normalized.apolloStore
-import com.apollographql.apollo.cache.normalized.fetchPolicy
-import com.apollographql.apollo.cache.normalized.normalizedCache
-import com.apollographql.apollo.cache.normalized.sql.SqlNormalizedCacheFactory
-import com.apollographql.apollo.cache.normalized.writeToCacheAsynchronously
+import com.apollographql.cache.normalized.ApolloStore
+import com.apollographql.cache.normalized.FetchPolicy.NetworkFirst
+import com.apollographql.cache.normalized.api.CacheResolver
+import com.apollographql.cache.normalized.api.NormalizedCacheFactory
+import com.apollographql.cache.normalized.api.TypePolicyCacheKeyGenerator
+import com.apollographql.cache.normalized.apolloStore
+import com.apollographql.cache.normalized.fetchPolicy
+import com.apollographql.cache.normalized.memory.MemoryCacheFactory
+import com.apollographql.cache.normalized.normalizedCache
+import com.apollographql.cache.normalized.sql.SqlNormalizedCacheFactory
 import com.apollographql.ktor.ktorClient
 import de.jensklingenberg.ktorfit.Ktorfit
 import io.ktor.client.HttpClient
@@ -19,6 +19,7 @@ import io.openbeta.data.remote.area.AreaApolloDataSource
 import io.openbeta.data.remote.area.AreaImageApolloDataSource
 import io.openbeta.data.remote.area.AreaImageRemoteDataSource
 import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.data.remote.cache.Cache
 import io.openbeta.data.remote.cache.EntityRootCacheResolver
 import io.openbeta.data.remote.cache.ManagedSqlNormalizedCacheFactory
 import io.openbeta.data.remote.climb.ClimbApolloDataSource
@@ -76,11 +77,11 @@ val remoteDataModule = module {
     MemoryCacheFactory(MEMORY_CACHE_SIZE_BYTES)
   }
 
-  single<SqlNormalizedCacheFactory> {
-    SqlNormalizedCacheFactory()
+  single {
+    ManagedSqlNormalizedCacheFactory(
+      delegate = SqlNormalizedCacheFactory(),
+    )
   }
-
-  singleOf(::ManagedSqlNormalizedCacheFactory)
 
   single<NormalizedCacheFactory> {
     get<MemoryCacheFactory>()
@@ -95,10 +96,12 @@ val remoteDataModule = module {
       .ktorClient(get<HttpClient>())
       .normalizedCache(
         normalizedCacheFactory = get<NormalizedCacheFactory>(),
+        cacheKeyGenerator = TypePolicyCacheKeyGenerator(
+          typePolicies = Cache.typePolicies,
+        ),
         cacheResolver = get<CacheResolver>(),
       )
       .fetchPolicy(NetworkFirst)
-      .writeToCacheAsynchronously(true)
       .build()
   }
 

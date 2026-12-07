@@ -2,17 +2,10 @@ package io.openbeta.data.remote.cache
 
 import com.apollographql.apollo.api.CompiledField
 import com.apollographql.apollo.api.Executable
-import com.apollographql.apollo.cache.normalized.api.CacheKey
-import com.apollographql.apollo.cache.normalized.api.CacheResolver
-import com.apollographql.apollo.cache.normalized.api.FieldPolicyCacheResolver
-
-/*
- * Resolves selected root query lookups directly to normalized entity keys.
- *
- * This maps `Query.area(uuid)` and `Query.climb(uuid)` to entity records so
- * offline reads can succeed even when explicit root mappings are not present.
- */
-private const val QUERY_ROOT_ID = "QUERY_ROOT"
+import com.apollographql.cache.normalized.api.CacheKey
+import com.apollographql.cache.normalized.api.CacheResolver
+import com.apollographql.cache.normalized.api.DefaultCacheResolver
+import com.apollographql.cache.normalized.api.ResolverContext
 
 private val fieldNameToEntityType = mapOf(
   "area" to "Area",
@@ -27,13 +20,11 @@ private val mediaPaginationTypenameByParent = mapOf(
 @Suppress("detekt:ReturnCount", "detekt:StringLiteralDuplication")
 internal class EntityRootCacheResolver : CacheResolver {
 
-  override fun resolveField(
-    field: CompiledField,
-    variables: Executable.Variables,
-    parent: Map<String, Any?>,
-    parentId: String,
-  ): Any? {
-    if (parentId == QUERY_ROOT_ID) {
+  override fun resolveField(context: ResolverContext): Any? {
+    val field = context.field
+    val variables = context.variables
+
+    if (context.parentKey == CacheKey.QUERY_ROOT) {
       val uuid = field.argumentValue(
         name = "uuid",
         variables = variables,
@@ -46,20 +37,14 @@ internal class EntityRootCacheResolver : CacheResolver {
     }
 
     if (field.name == "mediaPagination") {
-      val resolvedMediaPagination = resolveMediaPagination(
+      resolveMediaPagination(
         field = field,
         variables = variables,
-        parent = parent,
-      )
-      if (resolvedMediaPagination != null) return resolvedMediaPagination
+        parent = context.parent,
+      )?.let { return it }
     }
 
-    return FieldPolicyCacheResolver.resolveField(
-      field = field,
-      variables = variables,
-      parent = parent,
-      parentId = parentId,
-    )
+    return DefaultCacheResolver.resolveField(context)
   }
 
   private fun resolveMediaPagination(

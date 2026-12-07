@@ -1,13 +1,14 @@
+
 package io.openbeta.data.remote.cache
 
 import com.apollographql.apollo.api.MutableExecutionOptions
-import com.apollographql.apollo.cache.normalized.api.CacheHeaders
-import com.apollographql.apollo.cache.normalized.api.CacheKey
-import com.apollographql.apollo.cache.normalized.api.NormalizedCache
-import com.apollographql.apollo.cache.normalized.api.NormalizedCacheFactory
-import com.apollographql.apollo.cache.normalized.api.Record
-import com.apollographql.apollo.cache.normalized.cacheHeaders
-import com.apollographql.apollo.cache.normalized.sql.SqlNormalizedCacheFactory
+import com.apollographql.cache.normalized.api.CacheHeaders
+import com.apollographql.cache.normalized.api.CacheKey
+import com.apollographql.cache.normalized.api.NormalizedCache
+import com.apollographql.cache.normalized.api.NormalizedCacheFactory
+import com.apollographql.cache.normalized.api.Record
+import com.apollographql.cache.normalized.api.RecordMerger
+import com.apollographql.cache.normalized.cacheHeaders
 
 /**
  * Request cache header used to skip disk writes while preserving memory writes.
@@ -35,10 +36,10 @@ internal fun <T> MutableExecutionOptions<T>.doNotWriteToDisk(): T {
  * A managed wrapper around the SQL normalized cache factory.
  *
  * The resulting cache can enforce per-request write policies while still
- * delegating reads and storage behavior to Apollo's SQL cache.
+ * delegating reads and storage behavior to the underlying SQL cache.
  */
 internal class ManagedSqlNormalizedCacheFactory(
-  private val delegate: SqlNormalizedCacheFactory,
+  private val delegate: NormalizedCacheFactory,
 ) : NormalizedCacheFactory() {
 
   override fun create(): NormalizedCache = ManagedSqlNormalizedCache(
@@ -54,51 +55,58 @@ internal class ManagedSqlNormalizedCacheFactory(
  */
 internal class ManagedSqlNormalizedCache(
   private val delegate: NormalizedCache,
-) : NormalizedCache() {
+) : NormalizedCache {
 
-  override fun loadRecord(
-    key: String,
+  override suspend fun loadRecord(
+    key: CacheKey,
     cacheHeaders: CacheHeaders,
   ) = delegate.loadRecord(
     key = key,
     cacheHeaders = cacheHeaders,
   )
 
-  override fun loadRecords(
-    keys: Collection<String>,
+  override suspend fun loadRecords(
+    keys: Collection<CacheKey>,
     cacheHeaders: CacheHeaders,
   ) = delegate.loadRecords(
     keys = keys,
     cacheHeaders = cacheHeaders,
   )
 
-  override fun merge(
+  @Suppress("detekt:SuspendFunWithFlowReturnType") // I don't own this interface
+  override suspend fun loadAllRecords(batchSize: Int) = delegate.loadAllRecords(batchSize = batchSize)
+
+  override suspend fun merge(
     record: Record,
     cacheHeaders: CacheHeaders,
+    recordMerger: RecordMerger,
   ): Set<String> {
     if (cacheHeaders.hasHeader(MEMORY_ONLY_WRITE_HEADER)) return emptySet()
 
     return delegate.merge(
       record = record,
       cacheHeaders = cacheHeaders,
+      recordMerger = recordMerger,
     )
   }
 
-  override fun merge(
+  override suspend fun merge(
     records: Collection<Record>,
     cacheHeaders: CacheHeaders,
+    recordMerger: RecordMerger,
   ): Set<String> {
     if (cacheHeaders.hasHeader(MEMORY_ONLY_WRITE_HEADER)) return emptySet()
 
     return delegate.merge(
       records = records,
       cacheHeaders = cacheHeaders,
+      recordMerger = recordMerger,
     )
   }
 
-  override fun clearAll() = delegate.clearAll()
+  override suspend fun clearAll() = delegate.clearAll()
 
-  override fun remove(
+  override suspend fun remove(
     cacheKey: CacheKey,
     cascade: Boolean,
   ) = delegate.remove(
@@ -106,7 +114,27 @@ internal class ManagedSqlNormalizedCache(
     cascade = cascade,
   )
 
-  override fun remove(pattern: String) = delegate.remove(pattern)
+  override suspend fun remove(
+    cacheKeys: Collection<CacheKey>,
+    cascade: Boolean,
+  ) = delegate.remove(
+    cacheKeys = cacheKeys,
+    cascade = cascade,
+  )
 
-  override fun dump() = delegate.dump()
+  override suspend fun dump() = delegate.dump()
+
+  override suspend fun close() = delegate.close()
+
+  override suspend fun size() = delegate.size()
+
+  override suspend fun trim(
+    maxSizeBytes: Long,
+    trimFactor: Float,
+  ) = delegate.trim(
+    maxSizeBytes = maxSizeBytes,
+    trimFactor = trimFactor,
+  )
+
+  override fun sizeOfRecord(record: Record) = delegate.sizeOfRecord(record)
 }

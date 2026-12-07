@@ -89,5 +89,7 @@ apollo {
       endpointUrl.set("https://api.openbeta.io/graphql")
       schemaFile.set(file("src/commonMain/graphql/schema.graphqls"))
     }
+    plugin(libs.apollo.normalizedCacheCompilerPlugin)
+    pluginArgument("com.apollographql.cache.packageName", packageName.get())
   }
 }

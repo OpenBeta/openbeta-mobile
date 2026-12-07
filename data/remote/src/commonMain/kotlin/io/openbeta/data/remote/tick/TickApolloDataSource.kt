@@ -2,13 +2,13 @@ package io.openbeta.data.remote.tick
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.cache.normalized.ApolloStore
-import com.apollographql.apollo.cache.normalized.api.CacheKey
-import com.apollographql.apollo.cache.normalized.memoryCacheOnly
-import com.apollographql.apollo.cache.normalized.watch
 import com.apollographql.apollo.exception.ApolloException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import com.apollographql.apollo.exception.CacheMissException
+import com.apollographql.cache.normalized.ApolloStore
+import com.apollographql.cache.normalized.api.CacheKey
+import com.apollographql.cache.normalized.memoryCacheOnly
+import com.apollographql.cache.normalized.watch
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.ClimbTicksQuery
 import io.openbeta.data.remote.DeleteTickMutation
@@ -137,7 +137,7 @@ internal class TickApolloDataSource(
 
     // Read the current UserTicksQuery cache
     val query = UserTicksQuery(userId = Optional.present(userId))
-    val currentData = apolloStore.readOperation(operation = query)
+    val currentData = apolloStore.readOperation(operation = query).dataAssertNoErrors
 
     // Find and remove the deleted tick
     val removedTick = currentData.userTicks?.find { it?._id == tickId }?.tickFragment
@@ -147,7 +147,7 @@ internal class TickApolloDataSource(
     // Write the updated query to cache
     apolloStore.writeOperation(
       operation = query,
-      operationData = updatedData,
+      data = updatedData,
     )
 
     log.d { "Removed tick $tickId from cache by updating UserTicksQuery" }
@@ -165,7 +165,7 @@ internal class TickApolloDataSource(
 
     // Read the current UserTicksQuery cache
     val query = UserTicksQuery(userId = Optional.present(userId))
-    val currentData = apolloStore.readOperation(query)
+    val currentData = apolloStore.readOperation(query).dataAssertNoErrors
 
     // Add the tick back to the list
     val restoredTicks = currentData.userTicks.orEmpty() + UserTicksQuery.UserTick(
@@ -178,7 +178,7 @@ internal class TickApolloDataSource(
     // Write the updated query to cache
     apolloStore.writeOperation(
       operation = query,
-      operationData = updatedData,
+      data = updatedData,
     )
 
     log.d { "Restored tick ${tick._id.orEmpty()} to cache" }
