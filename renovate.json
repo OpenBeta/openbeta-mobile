@@ -13,7 +13,6 @@
       "/gradle.properties/"
     ]
   },
-  "repositories": ["OpenBeta/openbeta-mobile"],
   "packageRules": [
     {
       "allowedVersions": "!/SNAPSHOT/",
@@ -21,5 +20,6 @@
         "*"
       ]
     }
-  ]
+  ],
+  "gitAuthor": "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
 }
