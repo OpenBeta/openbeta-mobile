@@ -1,8 +1,8 @@
+
 package io.openbeta.features.common
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -16,7 +16,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
@@ -26,12 +26,10 @@ import io.openbeta.features.BuildKonfig
 import io.openbeta.features.map.MapController
 import io.openbeta.features.map.MapEvent
 import io.openbeta.features.map.MapEvent.ResetBearing
+import io.openbeta.features.map.defaultMapCameraPosition
 import io.openbeta.features.map.emptyFeatureCollection
 import io.openbeta.features.map.locationPuckColor
-import io.openbeta.features.map.locationPuckDisabledColor
-import io.openbeta.features.map.locationPuckShadowColor
 import io.openbeta.features.map.moveToLocation
-import io.openbeta.features.map.moveToPosition
 import io.openbeta.features.map.position
 import io.openbeta.features.map.resetBearing
 import io.openbeta.features.map.selectedAreaColor
@@ -40,31 +38,34 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import openbeta.features.generated.resources.Res
 import org.koin.compose.koinInject
-import org.maplibre.compose.camera.CameraState
+import org.maplibre.compose.camera.CameraUpdate
 import org.maplibre.compose.expressions.dsl.asString
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.feature
 import org.maplibre.compose.expressions.dsl.image
+import org.maplibre.compose.expressions.dsl.meters
 import org.maplibre.compose.expressions.dsl.neq
-import org.maplibre.compose.expressions.dsl.offset
+import org.maplibre.compose.expressions.dsl.textOffset
 import org.maplibre.compose.expressions.value.SymbolAnchor
-import org.maplibre.compose.layers.CircleLayer
+import org.maplibre.compose.interaction.ClickResult
+import org.maplibre.compose.layers.LocationIndicatorDefaults.topImage
 import org.maplibre.compose.layers.SymbolLayer
-import org.maplibre.compose.map.MapOptions
+import org.maplibre.compose.map.CameraConstraints
+import org.maplibre.compose.map.LocalMapState
+import org.maplibre.compose.map.MapState
 import org.maplibre.compose.map.MaplibreMap
-import org.maplibre.compose.map.OrnamentOptions.Companion.AllDisabled
+import org.maplibre.compose.map.rememberMapState
 import org.maplibre.compose.material3.DisappearingScaleBar
+import org.maplibre.compose.material3.LocationIndicatorLayer
 import org.maplibre.compose.sources.GeoJsonData
-import org.maplibre.compose.sources.GeoJsonOptions
-import org.maplibre.compose.sources.Source
 import org.maplibre.compose.sources.rememberGeoJsonSource
-import org.maplibre.compose.sources.rememberVectorSource
+import org.maplibre.compose.sources.rememberVectorTileSource
 import org.maplibre.compose.style.BaseStyle
-import org.maplibre.compose.util.ClickResult
+import org.maplibre.compose.util.DpPadding
 import org.maplibre.spatialk.geojson.Feature
 import org.maplibre.spatialk.geojson.Geometry
-import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
+import org.maplibre.spatialk.units.extensions.meters
 import kotlin.time.Duration.Companion.seconds
 
 private val STYLE_URL_LIGHT =
@@ -83,29 +84,23 @@ private const val ACCURACY_THRESHOLD = 100
 @Composable
 internal fun CragMap(
   modifier: Modifier,
-  cameraState: CameraState,
   theme: Theme,
   satelliteEnabled: Boolean,
   displayCurrentLocation: Boolean,
   deviceLocation: DeviceLocation? = null,
+  onMapStateCreated: (MapState) -> Unit = {},
   onAreaClick: (JsonObject) -> Unit,
 ) = BoxWithConstraints(modifier = modifier) {
   // Maps are not supported in previews, so render nothing instead.
   if (LocalInspectionMode.current) return@BoxWithConstraints
 
-  // Offset for centering the camera on a feature to account for the bottom sheet
-  val cameraOffset = with(LocalDensity.current) { (constraints.maxHeight * .4f).toDp() }
+  // Offset for centering the camera on a feature to account for the bottom sheet.
+  val cameraOffset = with(LocalDensity.current) {
+    (constraints.maxHeight * .4f).toDp()
+  }
+
   val mapController = koinInject<MapController>()
   val coroutineScope = rememberCoroutineScope()
-
-  LaunchedEffect(Unit) {
-    mapController.mapEvents.collect { event ->
-      when (event) {
-        ResetBearing -> cameraState.resetBearing()
-        is MapEvent.CenterOnLocation -> cameraState.moveToLocation(event.location)
-      }
-    }
-  }
 
   val styleUrl = getMapStyleUrl(
     theme = theme,
@@ -119,18 +114,16 @@ internal fun CragMap(
     theme = theme,
     satelliteEnabled = satelliteEnabled,
   )
-  MaplibreMap(
-    modifier = Modifier.fillMaxSize(),
+  val mapState = rememberMapState(
     baseStyle = BaseStyle.Uri(styleUrl),
-    zoomRange = 3.0f..20.0f,
-    cameraState = cameraState,
-    options = MapOptions(ornamentOptions = AllDisabled),
+    initialCameraPosition = defaultMapCameraPosition,
   ) {
     var selectedFeature: Feature<Geometry?, JsonObject?>? by remember {
       mutableStateOf(null)
     }
 
-    val cragVectorSource = rememberVectorSource(Res.getUri("files/crag-tileset.json"))
+    val cragVectorSource = rememberVectorTileSource(Res.getUri("files/crag-tileset.json"))
+    val localMapState = checkNotNull(LocalMapState.current)
 
     SymbolLayer(
       id = CRAG_LAYER_ID,
@@ -145,7 +138,7 @@ internal fun CragMap(
       textHaloBlur = const(.25.dp),
       textColor = const(textColor),
       textHaloColor = const(haloColor),
-      textOffset = offset(x = 0.em, y = .5.em),
+      textOffset = textOffset(x = 0.em, y = .5.em),
       textSize = const(MaterialTheme.typography.bodyMedium.fontSize),
       textOptional = const(true),
       iconImage = image("circle-dot"),
@@ -157,29 +150,36 @@ internal fun CragMap(
       iconHaloWidth = const(1.dp),
       iconOptional = const(false),
       onClick = { features ->
-        val feature = features.first()
-        val areaJson = JsonObject(feature.properties.orEmpty())
-        selectedFeature = feature
+        val feature = features.firstOrNull()
 
-        coroutineScope.launch {
-          cameraState.moveToPosition(
-            position = feature.position,
-            padding = PaddingValues(bottom = cameraOffset),
-          )
+        if (feature == null) {
+          ClickResult.Pass
+        } else {
+          val areaJson = JsonObject(feature.properties.orEmpty())
+          selectedFeature = feature
+
+          coroutineScope.launch {
+            localMapState.animateCamera(
+              update = CameraUpdate(
+                center = feature.position,
+                padding = DpPadding(bottom = cameraOffset),
+              ),
+            )
+          }
+
+          onAreaClick(areaJson)
+          ClickResult.Consume
         }
-
-        onAreaClick(areaJson)
-        ClickResult.Consume
       },
     )
 
     val selectedCragSource = rememberGeoJsonSource(
-      data = selectedFeature?.let(GeoJsonData::Features) ?: emptyFeatureCollection,
-      options = GeoJsonOptions(
-        minZoom = 0,
-        maxZoom = 24,
-      ),
-    )
+      data = selectedFeature?.let(GeoJsonData::Features)
+        ?: emptyFeatureCollection,
+    ) {
+      minZoom = 0
+      maxZoom = 24
+    }
 
     SymbolLayer(
       id = SELECTED_CRAG_LAYER_ID,
@@ -193,7 +193,7 @@ internal fun CragMap(
       textFont = const(listOf("Open Sans Bold")),
       textColor = const(selectedAreaColor),
       textHaloColor = const(haloColor),
-      textOffset = offset(x = 0.em, y = .5.em),
+      textOffset = textOffset(x = 0.em, y = .5.em),
       textSize = const(MaterialTheme.typography.bodyMedium.fontSize),
       textOptional = const(false),
       iconImage = image("circle-dot"),
@@ -208,26 +208,45 @@ internal fun CragMap(
     )
 
     if (displayCurrentLocation && deviceLocation != null) {
-      val locationPoint = Point(
-        coordinates = Position(
+      LocationIndicatorLayer(
+        id = "location-indicator",
+        location = Position(
           latitude = deviceLocation.latitude,
           longitude = deviceLocation.longitude,
         ),
-      )
-      val locationFeature = Feature<Point, JsonObject?>(
-        geometry = locationPoint,
-        properties = null,
-      )
-      val locationSource = rememberGeoJsonSource(
-        data = GeoJsonData.Features(locationFeature),
-      )
-      LocationPuck(
-        locationSource = locationSource,
-        accuracy = deviceLocation.accuracy,
-        metersPerDp = cameraState.metersPerDpAtTarget,
+        accuracyRadius = deviceLocation.accuracy.takeIf { it <= ACCURACY_THRESHOLD }?.meters,
+        accuracyRadiusColor = locationPuckColor.copy(alpha = 0.15f),
+        accuracyRadiusBorderColor = locationPuckColor,
+        topImage = topImage(
+          color = locationPuckColor,
+          borderColor = White,
+        ),
       )
     }
   }
+
+  LaunchedEffect(mapState) {
+    onMapStateCreated(mapState)
+  }
+
+  LaunchedEffect(Unit) {
+    mapController.mapEvents.collect { event ->
+      when (event) {
+        ResetBearing -> mapState.resetBearing()
+        is MapEvent.CenterOnLocation -> mapState.moveToLocation(event.location)
+      }
+    }
+  }
+
+  MaplibreMap(
+    modifier = Modifier.fillMaxSize(),
+    state = mapState,
+    cameraConstraints = CameraConstraints {
+      minZoom = 3.0
+      maxZoom = 20.0
+    },
+    overlay = {},
+  )
 
   DisappearingScaleBar(
     modifier = Modifier.align(Alignment.BottomStart)
@@ -235,45 +254,9 @@ internal fun CragMap(
       .padding(16.dp),
     color = textColor,
     haloColor = haloColor,
-    metersPerDp = cameraState.metersPerDpAtTarget,
+    metersPerDp = { mapState.viewport?.metersPerDpAtCenter ?: 0.0 },
+    zoom = { mapState.cameraPosition.zoom },
     visibilityDuration = 10.seconds,
-    zoom = cameraState.position.zoom,
-  )
-}
-
-@Composable
-private fun LocationPuck(
-  locationSource: Source,
-  accuracy: Double,
-  metersPerDp: Double,
-) {
-  val isLocationAccurate = accuracy <= ACCURACY_THRESHOLD
-  CircleLayer(
-    id = "location-accuracy",
-    visible = isLocationAccurate,
-    source = locationSource,
-    radius = const((accuracy / metersPerDp).dp),
-    opacity = const(.5f),
-    color = const(locationPuckColor),
-    strokeColor = const(locationPuckColor),
-    strokeWidth = const(1.dp),
-  )
-
-  CircleLayer(
-    id = "location-puck-shadow",
-    source = locationSource,
-    radius = const(12.dp),
-    blur = const(.5f),
-    color = const(locationPuckShadowColor),
-  )
-
-  CircleLayer(
-    id = "location-puck",
-    source = locationSource,
-    radius = const(5.dp),
-    strokeWidth = const(3.dp),
-    strokeColor = const(Color.White),
-    color = const(if (isLocationAccurate) locationPuckColor else locationPuckDisabledColor),
   )
 }
 
@@ -287,7 +270,7 @@ private fun getTextColor(
   satelliteEnabled: Boolean,
 ) = when {
   !satelliteEnabled -> MaterialTheme.colorScheme.onBackground
-  theme == Theme.Dark || theme == Theme.System && isSystemInDarkTheme() -> MaterialTheme.colorScheme.onBackground
+  isDarkMode(theme) -> MaterialTheme.colorScheme.onBackground
   else -> MaterialTheme.colorScheme.background
 }
 
@@ -297,9 +280,12 @@ private fun getTextHaloColor(
   satelliteEnabled: Boolean,
 ) = when {
   !satelliteEnabled -> MaterialTheme.colorScheme.background
-  theme == Theme.Dark || theme == Theme.System && isSystemInDarkTheme() -> MaterialTheme.colorScheme.background
+  isDarkMode(theme) -> MaterialTheme.colorScheme.background
   else -> MaterialTheme.colorScheme.onBackground
 }
+
+@Composable
+private fun isDarkMode(theme: Theme) = theme == Theme.Dark || (theme == Theme.System && isSystemInDarkTheme())
 
 @Composable
 private fun getMapStyleUrl(

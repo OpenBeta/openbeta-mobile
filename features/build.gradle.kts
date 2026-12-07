@@ -46,6 +46,10 @@ kotlin {
     androidMain.dependencies {
       api(libs.compose.preview)
       api(libs.compose.uiTooling)
+
+      runtimeOnly(
+        "org.maplibre.compose:maplibre-compose-runtime-vulkan-android:0.21.0",
+      )
     }
     commonMain.dependencies {
       api(project(":data"))
