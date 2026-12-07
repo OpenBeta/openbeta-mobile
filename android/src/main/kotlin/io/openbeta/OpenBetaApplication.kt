@@ -11,15 +11,22 @@ import co.touchlab.kermit.crashlytics.CrashlyticsLogWriter
 import io.openbeta.di.androidAppModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import org.koin.core.context.startKoin
+import org.maplibre.compose.map.DefaultMapRuntime
+import org.maplibre.compose.resource.MapResourceProvider
 
-class OpenBetaApplication : Application() {
+class OpenBetaApplication : Application(), KoinComponent {
+
+  private val mapResourceProvider: MapResourceProvider by inject()
 
   override fun onCreate() {
     super.onCreate()
 
     configureLogging()
     setUpKoin()
+    configureMapLibre()
   }
 
   @OptIn(ExperimentalKermitApi::class)
@@ -42,5 +49,9 @@ class OpenBetaApplication : Application() {
     }
 
     modules(androidAppModule)
+  }
+
+  private fun configureMapLibre() = DefaultMapRuntime.configure {
+    resourceProvider = mapResourceProvider
   }
 }

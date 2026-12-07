@@ -73,6 +73,7 @@ kotlin {
       implementation(libs.ktor.client.logging)
       implementation(libs.ktor.serialization)
       implementation(libs.ktorfit)
+      implementation(libs.maplibre.compose)
     }
     iosMain.dependencies {
       implementation(libs.ktor.client.darwin)

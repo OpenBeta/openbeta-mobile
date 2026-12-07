@@ -25,6 +25,7 @@ import io.openbeta.data.remote.climb.ClimbApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageApolloDataSource
 import io.openbeta.data.remote.climb.ClimbImageRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
+import io.openbeta.data.remote.map.UserAgentMapResourceProvider
 import io.openbeta.data.remote.media.CoilImageDownloadService
 import io.openbeta.data.remote.media.DefaultSignedUrlService
 import io.openbeta.data.remote.media.ImageDownloadService
@@ -47,6 +48,7 @@ import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.maplibre.compose.resource.MapResourceProvider
 
 private const val MEMORY_CACHE_SIZE_BYTES = 30 * 1024 * 1024 // 30MB
 
@@ -136,4 +138,6 @@ val remoteDataModule = module {
       platformContext = get(),
     )
   }
+
+  singleOf(::UserAgentMapResourceProvider) bind MapResourceProvider::class
 }

@@ -44,8 +44,15 @@ internal fun Project.configureLibraryAndroid() {
     extensions.configure<KotlinMultiplatformExtension> {
       targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
         namespace = moduleNamespace
-        compileSdk = AndroidVersion.COMPILE_SDK
+        compileSdk {
+          version = release(37) {
+            minorApiLevel = 2
+          }
+        }
         minSdk = AndroidVersion.MIN_SDK
+        androidResources {
+          enable = true
+        }
       }
     }
   }

@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.ktor.client.request.invoke
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.CragMap
@@ -102,7 +103,6 @@ import io.openbeta.features.home.HomeUiAction.Search
 import io.openbeta.features.home.HomeUiAction.SearchExpandedChange
 import io.openbeta.features.home.HomeUiAction.SearchHistoryEntryClick
 import io.openbeta.features.home.HomeUiAction.UserLocationClick
-import io.openbeta.features.map.defaultMapCameraPosition
 import io.openbeta.features.navdrawer.NavDrawer
 import io.openbeta.features.navdrawer.NavDrawerUiAction
 import io.openbeta.features.navdrawer.NavDrawerViewState
@@ -124,7 +124,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import org.maplibre.compose.camera.rememberCameraState
+import org.maplibre.compose.map.MapState
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -245,14 +245,15 @@ internal fun HomeScreenContent(
     sheetShadowElevation = 8.dp,
   ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-      val mapCameraState = rememberCameraState(firstPosition = defaultMapCameraPosition)
+      var mapState by remember { mutableStateOf<MapState?>(null) }
+
       CragMap(
         modifier = Modifier.fillMaxSize(),
-        cameraState = mapCameraState,
         displayCurrentLocation = mapViewState.displayCurrentLocation,
         theme = mapViewState.theme,
         satelliteEnabled = mapViewState.satelliteEnabled,
         deviceLocation = mapViewState.deviceLocation,
+        onMapStateCreated = { mapState = it },
         onAreaClick = { onHomeUiAction(CragMapAreaClick(it)) },
       )
 
@@ -311,7 +312,7 @@ internal fun HomeScreenContent(
         ) {
           Compass(
             modifier = Modifier.padding(top = 8.dp),
-            mapBearing = mapCameraState.position.bearing,
+            mapBearing = mapState?.cameraPosition?.bearing ?: 0.0,
             onHomeUiAction = onHomeUiAction,
           )
         }
