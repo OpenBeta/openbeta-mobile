@@ -5,6 +5,10 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode.Companion.NoContent
+import io.ktor.http.HttpStatusCode.Companion.NotFound
+import io.ktor.http.HttpStatusCode.Companion.OK
+import io.ktor.http.HttpStatusCode.Companion.TooManyRequests
 import org.maplibre.compose.resource.MapResourceError
 import org.maplibre.compose.resource.MapResourceLoad
 import org.maplibre.compose.resource.MapResourceLoadRequest
@@ -28,16 +32,16 @@ internal class UserAgentMapResourceProvider(
       )
     }
 
-    return when (response.status.value) {
-      204 -> MapResourceLoad.NoContent()
-      200 -> MapResourceLoad.Bytes(response.body<ByteArray>())
-      404 -> MapResourceLoad.Failed(
+    return when (response.status) {
+      NoContent -> MapResourceLoad.NoContent()
+      OK -> MapResourceLoad.Bytes(response.body<ByteArray>())
+      NotFound -> MapResourceLoad.Failed(
         reason = MapResourceError.NotFound,
-        message = "HTTP 404",
+        message = "Not Found",
       )
-      429 -> MapResourceLoad.Failed(
+      TooManyRequests -> MapResourceLoad.Failed(
         reason = MapResourceError.RateLimit,
-        message = "HTTP 429",
+        message = "Too many requests",
       )
       else -> MapResourceLoad.Failed(
         reason = MapResourceError.Server,
