@@ -44,7 +44,6 @@ import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.home.HomeScreen
-import io.openbeta.features.home.SEARCH_EXPANDED_KEY
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.map.MapController
 import io.openbeta.features.organization.OrganizationDialog
@@ -230,12 +229,12 @@ internal class AreaViewModel(
 
   private fun onHomeClick() {
     viewModelScope.launch {
-      navigator.popBackStack(
-        popUpTo = HomeScreen(),
-        savedStateValues = mapOf(
-          SEARCH_EXPANDED_KEY to false,
-        ),
-      )
+      navigator.navigate(HomeScreen()) {
+        popUpTo<HomeScreen> {
+          inclusive = true
+          saveState = false
+        }
+      }
     }
   }
 
@@ -243,12 +242,12 @@ internal class AreaViewModel(
     val location = (viewState.value as AreaViewState.Content).area.location
     viewModelScope.launch {
       mapController.centerOnLocation(location)
-      navigator.popBackStack(
-        popUpTo = HomeScreen(),
-        savedStateValues = mapOf(
-          SEARCH_EXPANDED_KEY to false,
-        ),
-      )
+      navigator.navigate(HomeScreen()) {
+        popUpTo<HomeScreen> {
+          inclusive = true
+          saveState = false
+        }
+      }
     }
   }
 

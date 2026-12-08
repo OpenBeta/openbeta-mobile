@@ -40,12 +40,10 @@ sealed interface NavEvent {
    *
    * @param popUpTo If this is not null, this will pop all [Screen]s off the backstack until it reaches [popUpTo].
    * @param inclusive Whether [popUpTo] should also be popped from the backstack.
-   * @param savedStateValues Map of values to be applied to the [androidx.lifecycle.SavedStateHandle] of the current
    * backstack entry after popping the backstack. The values can be objects of any type that can be accepted by Bundle.
    */
   data class PopBackstack(
     val popUpTo: Screen? = null,
     val inclusive: Boolean = false,
-    val savedStateValues: Map<String, Any> = emptyMap(),
   ) : NavEvent
 }

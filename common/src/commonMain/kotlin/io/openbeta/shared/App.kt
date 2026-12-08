@@ -26,6 +26,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult.ActionPerformed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,7 +37,11 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
+import io.openbeta.data.map.MapSettingsRepository
 import io.openbeta.data.settings.SettingsRepository
+import io.openbeta.features.map.LocalCragMapState
+import io.openbeta.features.map.rememberCragMapState
+import io.openbeta.location.LocationService
 import io.openbeta.notification.banner.BannerManager
 import io.openbeta.notification.banner.BannerState
 import io.openbeta.notification.banner.BannerType
@@ -59,6 +64,16 @@ fun App() {
   val theme by settingsRepository.theme.collectAsState()
   val dynamicColorSchemeEnabled by settingsRepository.dynamicColorSchemeEnabled.collectAsState()
   val bannerState by bannerManager.bannerState.collectAsState()
+  val mapSettingsRepository = koinInject<MapSettingsRepository>()
+  val locationService = koinInject<LocationService>()
+
+  val satelliteEnabled by mapSettingsRepository.satelliteEnabled.collectAsState()
+  val deviceLocation by locationService.deviceLocation.collectAsState(null)
+
+  val cragMapState = rememberCragMapState(
+    satelliteEnabled = satelliteEnabled,
+    deviceLocation = deviceLocation,
+  )
 
   setSingletonImageLoaderFactory { imageLoader }
 
@@ -87,7 +102,9 @@ fun App() {
             topEnd = 24.dp,
           ),
         ) {
-          MainNavGraph(navController = navController)
+          CompositionLocalProvider(LocalCragMapState provides cragMapState) {
+            MainNavGraph(navController = navController)
+          }
         }
       }
 

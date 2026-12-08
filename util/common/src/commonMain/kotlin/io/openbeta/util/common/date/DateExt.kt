@@ -9,17 +9,13 @@ import kotlinx.datetime.format.char
 import kotlinx.datetime.offsetAt
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 fun today() = Clock.System.now().toLocalDateTime(TimeZone.UTC).date
 
-@OptIn(ExperimentalTime::class)
 fun Long.toLocalDate(timeZone: TimeZone = TimeZone.currentSystemDefault()) =
   Instant.fromEpochMilliseconds(this).toLocalDateTime(timeZone).date
 
-@OptIn(ExperimentalTime::class)
 fun LocalDate.toLong(timeZone: TimeZone = TimeZone.currentSystemDefault()) =
   atStartOfDayIn(timeZone).toEpochMilliseconds()
 
@@ -38,5 +34,4 @@ fun LocalDate.monthDayYearFormat() = LocalDate.Format {
 }.format(this)
 
 @Suppress("detekt:MagicNumber")
-@OptIn(ExperimentalTime::class)
 fun currentZoneOffsetMillis() = TimeZone.currentSystemDefault().offsetAt(Clock.System.now()).totalSeconds * 1000

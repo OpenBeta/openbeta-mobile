@@ -17,12 +17,13 @@ internal class MokoPermissionsService(
   private val permissionsController: PermissionsController,
 ) : PermissionsService {
 
+  override suspend fun isLocationPermissionGranted() = permissionsController.isPermissionGranted(LocationPermission)
+
   override suspend fun requestLocationPermission() = try {
     log.i { "Requesting location permission" }
 
     permissionsController.providePermission(LocationPermission)
 
-    log.i { "Location permission granted" }
     Result.success(Unit)
   } catch (e: DeniedAlwaysException) {
     log.w(e) { "Location Permission Denied" }

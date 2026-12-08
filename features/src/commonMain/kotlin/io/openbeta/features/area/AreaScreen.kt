@@ -97,6 +97,7 @@ import io.openbeta.features.common.icons.filled.Tune
 import io.openbeta.features.common.icons.outlined.Map
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.features.common.icons.rounded.WifiOff
+import io.openbeta.features.map.LocalCragMapState
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
@@ -631,6 +632,7 @@ private fun ButtonRow(
   isBookmarked: Boolean,
   onUiAction: (AreaUiAction) -> Unit,
 ) {
+  val cragMapState = LocalCragMapState.current
   LazyRow(
     modifier = modifier.padding(
       top = 8.dp,
@@ -642,7 +644,10 @@ private fun ButtonRow(
   ) {
     item {
       ViewOnMapButton(
-        onClick = { onUiAction(ViewOnMapClick) },
+        onClick = {
+          cragMapState.clearSelection()
+          onUiAction(ViewOnMapClick)
+        },
       )
     }
     item {

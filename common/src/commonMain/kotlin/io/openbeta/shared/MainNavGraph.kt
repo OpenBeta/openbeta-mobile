@@ -22,7 +22,6 @@ import io.openbeta.features.climb.edit.EditClimbContentDialog
 import io.openbeta.features.climbfilter.ClimbFilterSheet
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.home.HomeScreen
-import io.openbeta.features.home.SEARCH_EXPANDED_KEY
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.logbook.LogbookScreen
 import io.openbeta.features.organization.OrganizationDialog
@@ -95,10 +94,6 @@ internal fun MainNavGraph(
       },
     ) { backStackEntry ->
       val screen = backStackEntry.toRoute<HomeScreen>()
-      backStackEntry.savedStateHandle.get<Boolean>(SEARCH_EXPANDED_KEY)?.let { expanded ->
-        screen.getViewModelSavedStateHandle(backStackEntry)[SEARCH_EXPANDED_KEY] = expanded
-        backStackEntry.savedStateHandle[SEARCH_EXPANDED_KEY] = null
-      }
       screen.Content()
     }
     composable<AreaScreen>(
@@ -265,10 +260,6 @@ internal fun MainNavGraph(
               inclusive = event.inclusive,
             )
           } ?: navController.popBackStack()
-
-          event.savedStateValues.forEach { (key, value) ->
-            navController.currentBackStackEntry?.savedStateHandle?.set(key = key, value = value)
-          }
         }
       }
     }.launchIn(this)

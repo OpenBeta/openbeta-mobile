@@ -35,7 +35,7 @@ private const val MAX_CLIMBS_OVERFLOW = 3
 internal fun CragMapBottomSheet(
   modifier: Modifier = Modifier,
   area: CragMapArea,
-  onViewAreaClick: (String) -> Unit,
+  onViewAreaClick: (CragMapArea) -> Unit,
 ) = Column(
   modifier = modifier
     .fillMaxWidth()
@@ -70,7 +70,7 @@ internal fun CragMapBottomSheet(
       style = MaterialTheme.typography.headlineSmall,
     )
     TextButton(
-      onClick = { onViewAreaClick(area.id) },
+      onClick = { onViewAreaClick(area) },
     ) {
       Text(
         text = stringResource(Res.string.crag_map_view_area_button_label),

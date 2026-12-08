@@ -100,7 +100,9 @@ complexity:
       'kotlinx.coroutines.flow.combine',
       'kotlinx.coroutines.flow.zip',
       'kotlin.Pair.<init>',
-      'kotlin.contracts.ContractBuilder.callsInPlace'
+      'kotlin.contracts.ContractBuilder.callsInPlace',
+      'androidx.compose.runtime.remember',
+      'androidx.compose.runtime.LaunchedEffect',
     ]
 
 potential-bugs:
@@ -110,7 +112,7 @@ potential-bugs:
     - '**/generated/**'
     - '**/icons/**'
   Deprecation:
-    active: false
+    active: true
   UnnamedParameterUse:
     active: true
     ignoreArgumentsMatchingNames: false
@@ -122,7 +124,9 @@ potential-bugs:
       'kotlinx.coroutines.flow.combine',
       'kotlinx.coroutines.flow.zip',
       'kotlin.Pair.<init>',
-      'kotlin.contracts.ContractBuilder.callsInPlace'
+      'kotlin.contracts.ContractBuilder.callsInPlace',
+      'androidx.compose.runtime.remember',
+      'androidx.compose.runtime.LaunchedEffect',
     ]
 
 performance:

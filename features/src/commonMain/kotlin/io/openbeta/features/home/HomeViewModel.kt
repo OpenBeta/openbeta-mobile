@@ -4,25 +4,20 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshotFlow
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.openbeta.data.location.Location
-import io.openbeta.data.map.CragMapAreaParser
+import io.openbeta.data.map.CragMapArea
 import io.openbeta.data.map.MapSettingsRepository
 import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchResults
 import io.openbeta.data.search.SearchService
-import io.openbeta.data.settings.SettingsRepository
-import io.openbeta.data.settings.Theme
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.about.AboutScreen
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
-import io.openbeta.features.home.BottomSheetEvent.Hide
-import io.openbeta.features.home.BottomSheetEvent.Show
 import io.openbeta.features.home.HomeUiAction.AreaFilterClick
 import io.openbeta.features.home.HomeUiAction.AreaSearchResultClick
 import io.openbeta.features.home.HomeUiAction.BackClick
@@ -31,19 +26,16 @@ import io.openbeta.features.home.HomeUiAction.ClearClick
 import io.openbeta.features.home.HomeUiAction.ClimbFilterClick
 import io.openbeta.features.home.HomeUiAction.ClimbSearchResultClick
 import io.openbeta.features.home.HomeUiAction.CompassClick
-import io.openbeta.features.home.HomeUiAction.CragMapAreaClick
 import io.openbeta.features.home.HomeUiAction.MenuClick
 import io.openbeta.features.home.HomeUiAction.RetryClick
 import io.openbeta.features.home.HomeUiAction.SatelliteButtonClick
 import io.openbeta.features.home.HomeUiAction.Search
-import io.openbeta.features.home.HomeUiAction.SearchExpandedChange
 import io.openbeta.features.home.HomeUiAction.SearchHistoryEntryClick
 import io.openbeta.features.home.HomeUiAction.UserLocationClick
 import io.openbeta.features.home.HomeViewState.NetworkError
 import io.openbeta.features.home.HomeViewState.ShowingHistory
 import io.openbeta.features.home.HomeViewState.ShowingResults
 import io.openbeta.features.home.HomeViewState.UnknownError
-import io.openbeta.features.home.NavDrawerEvent.Close
 import io.openbeta.features.home.NavDrawerEvent.Open
 import io.openbeta.features.logbook.LogbookScreen
 import io.openbeta.features.map.MapController
@@ -78,29 +70,24 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonObject
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_feedback_email
 import openbeta.features.generated.resources.common_feedback_email_subject
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_forums
 import org.jetbrains.compose.resources.getString
+import kotlin.time.Duration.Companion.milliseconds
 
-const val SEARCH_EXPANDED_KEY = "search-expanded"
-
-private const val SEARCH_DEBOUNCE_MS = 200L
+private val SEARCH_DEBOUNCE = 200.milliseconds
 
 @Suppress("detekt:LongParameterList")
 internal class HomeViewModel(
-  val savedStateHandle: SavedStateHandle,
   private val searchService: SearchService,
   private val searchHistoryRepository: SearchHistoryRepository,
-  private val settingsRepository: SettingsRepository,
   private val mapSettingsRepository: MapSettingsRepository,
   private val navigator: Navigator,
   private val snackbarManager: SnackbarManager,
   private val permissionsService: PermissionsService,
-  private val cragMapAreaParser: CragMapAreaParser,
   private val userRepository: UserRepository,
   private val webLauncher: WebLauncher,
   private val mapController: MapController,
@@ -119,11 +106,6 @@ internal class HomeViewModel(
 
   val searchQuery = TextFieldState()
 
-  val searchExpanded = savedStateHandle.getStateFlow(
-    key = SEARCH_EXPANDED_KEY,
-    initialValue = false,
-  )
-
   private val _loading = MutableStateFlow(false)
   val loading = _loading.asStateFlow()
 
@@ -137,7 +119,6 @@ internal class HomeViewModel(
   private val _mapViewState = MutableStateFlow(
     MapViewState(
       satelliteEnabled = mapSettingsRepository.satelliteEnabled.value,
-      theme = settingsRepository.theme.value,
     ),
   )
   val mapViewState = _mapViewState.asStateFlow()
@@ -150,9 +131,6 @@ internal class HomeViewModel(
   )
   val navDrawerViewState = _navDrawerViewState.asStateFlow()
 
-  private val _bottomSheetEvents = MutableSharedFlow<BottomSheetEvent>()
-  val bottomSheetEvents = _bottomSheetEvents.asSharedFlow()
-
   private val _navDrawerEvents = MutableSharedFlow<NavDrawerEvent>()
   val navDrawerEvents = _navDrawerEvents.asSharedFlow()
 
@@ -161,15 +139,9 @@ internal class HomeViewModel(
   init {
     requestLocationPermission()
 
-    observeTheme()
     observeSearchQuery()
     observeCurrentUser()
-    observeDeviceLocation()
     collectSearchHistory()
-
-    searchExpanded
-      .onEach { searchQuery.clearText() }
-      .launchIn(viewModelScope)
   }
 
   @Suppress("detekt:CyclomaticComplexMethod")
@@ -179,17 +151,15 @@ internal class HomeViewModel(
       AreaFilterClick -> onAreaFilterClick()
       is AreaSearchResultClick -> onAreaSearchResultClick(action.id)
       BackClick -> onBackClick()
-      is BottomSheetAreaClick -> onBottomSheetAreaClick(action.id)
+      is BottomSheetAreaClick -> onBottomSheetAreaClick(action.area)
       ClearClick -> onClearClick()
       ClimbFilterClick -> onClimbFilterClick()
       is ClimbSearchResultClick -> onClimbSearchResultClick(action.id)
       CompassClick -> onCompassClick()
-      is CragMapAreaClick -> onCragMapAreaClick(action.json)
       MenuClick -> onMenuClick()
       RetryClick -> onRetryClick()
       SatelliteButtonClick -> onSatelliteButtonClick()
       is Search -> onSearch(action.query)
-      is SearchExpandedChange -> onSearchExpandedChange(action.expanded)
       is SearchHistoryEntryClick -> onSearchHistoryEntryClick(action.entry)
       UserLocationClick -> onUserLocationClick()
     }
@@ -210,19 +180,9 @@ internal class HomeViewModel(
     }
   }
 
-  private fun observeTheme() {
-    settingsRepository.theme
-      .onEach(::onThemeChange)
-      .launchIn(viewModelScope)
-  }
-
-  private fun onThemeChange(theme: Theme) = _mapViewState.update {
-    it.copy(theme = theme)
-  }
-
   @OptIn(FlowPreview::class)
   private fun observeSearchQuery() = snapshotFlow { searchQuery.text }
-    .debounce(SEARCH_DEBOUNCE_MS)
+    .debounce(SEARCH_DEBOUNCE)
     .map { it.toString() }
     .onEach(::onSearchQueryChange)
     .launchIn(viewModelScope)
@@ -238,6 +198,13 @@ internal class HomeViewModel(
   }
 
   private fun requestLocationPermission() = viewModelScope.launch {
+    if (permissionsService.isLocationPermissionGranted()) {
+      if (!locationService.isLocationTrackingActive()) {
+        onRequestLocationPermissionSuccess()
+      }
+      return@launch
+    }
+
     permissionsService.requestLocationPermission()
       .onSuccess { onRequestLocationPermissionSuccess() }
   }
@@ -250,14 +217,6 @@ internal class HomeViewModel(
       locationService.startLocationTracking()
       centerMapOnDeviceLocation()
     }
-  }
-
-  private fun observeDeviceLocation() = locationService.deviceLocation
-    .onEach(::onDeviceLocationChange)
-    .launchIn(viewModelScope)
-
-  private fun onDeviceLocationChange(location: DeviceLocation) = _mapViewState.update {
-    it.copy(deviceLocation = location)
   }
 
   private fun collectSearchHistory() = viewModelScope.launch {
@@ -327,14 +286,6 @@ internal class HomeViewModel(
     }
   }
 
-  private fun onSearchExpandedChange(expanded: Boolean) {
-    savedStateHandle[SEARCH_EXPANDED_KEY] = expanded
-
-    if (expanded) {
-      hideBottomSheet()
-    }
-  }
-
   private fun onMenuClick() {
     openNavDrawer()
   }
@@ -342,7 +293,6 @@ internal class HomeViewModel(
   private fun onBackClick() {
     searchQuery.clearText()
     _loading.value = false
-    savedStateHandle[SEARCH_EXPANDED_KEY] = false
     _viewState.update {
       ShowingHistory(searchHistory = currentSearchHistory.toImmutableList())
     }
@@ -399,22 +349,11 @@ internal class HomeViewModel(
     search(query = searchQuery.text.toString())
   }
 
-  private fun onCragMapAreaClick(json: JsonObject) {
-    val cragMapArea = cragMapAreaParser.parseCragMapArea(json)
-    _mapViewState.update { state ->
-      state.copy(
-        selectedArea = cragMapArea,
-      )
-    }
-    showBottomSheet()
-  }
-
-  private fun onBottomSheetAreaClick(id: String) {
-    val selectedArea = checkNotNull(mapViewState.value.selectedArea)
+  private fun onBottomSheetAreaClick(area: CragMapArea) {
     val areaScreen = AreaScreen(
-      id = id,
-      name = selectedArea.name,
-      path = selectedArea.path,
+      id = area.id,
+      name = area.name,
+      path = area.path,
     )
     viewModelScope.launch { navigator.navigate(areaScreen) }
   }
@@ -508,27 +447,9 @@ internal class HomeViewModel(
     snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
   }
 
-  private fun showBottomSheet() = viewModelScope.launch {
-    _bottomSheetEvents.emit(Show)
-  }
-
-  private fun hideBottomSheet() = viewModelScope.launch {
-    _bottomSheetEvents.emit(Hide)
-  }
-
   private fun openNavDrawer() = viewModelScope.launch {
     _navDrawerEvents.emit(Open)
   }
-
-  @Suppress("detekt:UnusedPrivateFunction", "detekt:UnusedPrivateMember")
-  private fun closeNavDrawer() = viewModelScope.launch {
-    _navDrawerEvents.emit(Close)
-  }
-}
-
-internal enum class BottomSheetEvent {
-  Show,
-  Hide,
 }
 
 internal enum class NavDrawerEvent {

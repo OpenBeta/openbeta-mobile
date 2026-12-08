@@ -68,27 +68,22 @@ class Navigator {
    *
    * @param popUpTo If this is not null, this will pop all [Screen]s off the backstack until it reaches [popUpTo].
    * @param inclusive Whether [popUpTo] should also be popped from the backstack.
-   * @param savedStateValues Map of values to be applied to the [androidx.lifecycle.SavedStateHandle] of the current
-   * backstack entry after popping the backstack. The values can be objects of any type that can be accepted by Bundle.
    */
   suspend fun popBackStack(
     popUpTo: Screen? = null,
     inclusive: Boolean = false,
-    savedStateValues: Map<String, Any> = emptyMap(),
   ) {
     log.i {
       """
         Popping back stack
         popUpTo: ${popUpTo?.toString() ?: "null"} 
         inclusive: $inclusive
-        savedStateValues: $savedStateValues
       """.trimIndent()
     }
 
     val navEvent = PopBackstack(
       popUpTo = popUpTo,
       inclusive = inclusive,
-      savedStateValues = savedStateValues,
     )
     _navEvents.send(navEvent)
   }

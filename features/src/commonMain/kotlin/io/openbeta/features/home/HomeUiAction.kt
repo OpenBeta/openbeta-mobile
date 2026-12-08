@@ -1,6 +1,6 @@
 package io.openbeta.features.home
 
-import kotlinx.serialization.json.JsonObject
+import io.openbeta.data.map.CragMapArea
 
 internal sealed interface HomeUiAction {
   data object MenuClick : HomeUiAction
@@ -8,8 +8,6 @@ internal sealed interface HomeUiAction {
   data object BackClick : HomeUiAction
 
   data object ClearClick : HomeUiAction
-
-  data class SearchExpandedChange(val expanded: Boolean) : HomeUiAction
 
   data class Search(val query: String) : HomeUiAction
 
@@ -31,7 +29,5 @@ internal sealed interface HomeUiAction {
 
   data object UserLocationClick : HomeUiAction
 
-  data class CragMapAreaClick(val json: JsonObject) : HomeUiAction
-
-  data class BottomSheetAreaClick(val id: String) : HomeUiAction
+  data class BottomSheetAreaClick(val area: CragMapArea) : HomeUiAction
 }
