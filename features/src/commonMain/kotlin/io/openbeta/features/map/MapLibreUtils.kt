@@ -1,8 +1,8 @@
 
 package io.openbeta.features.map
 
-import io.ktor.client.request.invoke
 import io.openbeta.data.location.Location
+import io.openbeta.location.DeviceLocation
 import org.maplibre.compose.camera.CameraAnimation.Ease
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraUpdate
@@ -56,26 +56,37 @@ internal suspend fun MapState.moveToLocation(
 internal suspend fun MapState.moveToPosition(
   position: Position,
   padding: DpPadding = DpPadding.Zero,
-) {
-  animateCamera(
-    update = CameraUpdate(
-      center = position,
-      zoom = max(
-        DEFAULT_ZOOM_AFTER_LOCATION_LOCK,
-        cameraPosition.zoom,
-      ),
-      padding = padding,
+) = animateCamera(
+  update = CameraUpdate(
+    center = position,
+    zoom = max(
+      DEFAULT_ZOOM_AFTER_LOCATION_LOCK,
+      cameraPosition.zoom,
     ),
-    animation = Ease {
-      duration = MOVE_DURATION
-    },
-  )
-}
+    padding = padding,
+  ),
+  animation = Ease {
+    duration = MOVE_DURATION
+  },
+)
 
 private fun Location.toPosition() = Position(
   longitude = longitude,
   latitude = latitude,
 )
 
+internal fun DeviceLocation.toPosition() = Position(
+  longitude = longitude,
+  latitude = latitude,
+)
+
+internal fun Position.toLocation() = Location(
+  longitude = longitude,
+  latitude = latitude,
+)
+
 internal val Feature<*, *>.position
   get() = ((geometry ?: error("geometry is null")) as Point).coordinates
+
+val Feature<*, *>.location
+  get() = position.toLocation()

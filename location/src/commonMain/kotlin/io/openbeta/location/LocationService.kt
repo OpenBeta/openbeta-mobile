@@ -8,6 +8,8 @@ interface LocationService {
 
   suspend fun getLastKnownLocation(): DeviceLocation?
 
+  suspend fun isLocationTrackingActive(): Boolean
+
   suspend fun startLocationTracking()
 
   suspend fun stopLocationTracking()

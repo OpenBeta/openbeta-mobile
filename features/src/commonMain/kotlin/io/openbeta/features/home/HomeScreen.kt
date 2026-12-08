@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -29,6 +31,7 @@ import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetScaffoldState
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -42,19 +45,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults.InputField
+import androidx.compose.material3.SearchBarState
+import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.SheetValue.Hidden
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.material3.rememberStandardBottomSheetState
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -68,12 +76,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.ktor.client.request.invoke
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
-import io.openbeta.features.common.CragMap
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
@@ -95,20 +100,21 @@ import io.openbeta.features.home.HomeUiAction.ClearClick
 import io.openbeta.features.home.HomeUiAction.ClimbFilterClick
 import io.openbeta.features.home.HomeUiAction.ClimbSearchResultClick
 import io.openbeta.features.home.HomeUiAction.CompassClick
-import io.openbeta.features.home.HomeUiAction.CragMapAreaClick
 import io.openbeta.features.home.HomeUiAction.MenuClick
 import io.openbeta.features.home.HomeUiAction.RetryClick
 import io.openbeta.features.home.HomeUiAction.SatelliteButtonClick
 import io.openbeta.features.home.HomeUiAction.Search
-import io.openbeta.features.home.HomeUiAction.SearchExpandedChange
 import io.openbeta.features.home.HomeUiAction.SearchHistoryEntryClick
 import io.openbeta.features.home.HomeUiAction.UserLocationClick
+import io.openbeta.features.map.CragMap
+import io.openbeta.features.map.LocalCragMapState
 import io.openbeta.features.navdrawer.NavDrawer
 import io.openbeta.features.navdrawer.NavDrawerUiAction
 import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.animation.fadeIn
 import io.openbeta.ui.common.systembar.SystemBarsController
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -124,17 +130,11 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import org.maplibre.compose.map.MapState
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 @Serializable
 class HomeScreen : Screen {
-
-  // This allows retrieval of HomeViewModel.savedStateHandle without exposing the internal HomeViewModel class
-  @Composable
-  fun getViewModelSavedStateHandle(viewModelStoreOwner: ViewModelStoreOwner) =
-    koinViewModel<HomeViewModel>(viewModelStoreOwner = viewModelStoreOwner).savedStateHandle
 
   @OptIn(ExperimentalMaterial3Api::class)
   @Composable
@@ -142,15 +142,14 @@ class HomeScreen : Screen {
     val viewModel = koinViewModel<HomeViewModel>()
     val systemBarsController = koinInject<SystemBarsController>()
 
-    val searchExpanded by viewModel.searchExpanded.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
     val navDrawerViewState by viewModel.navDrawerViewState.collectAsStateWithLifecycle()
 
-    val bottomSheetState = rememberStandardBottomSheetState(
+    val searchBarState = rememberSearchBarState()
+    val bottomSheetState = rememberBottomSheetState(
       initialValue = Hidden,
-      skipHiddenState = false,
     )
     val bottomSheetScaffoldState = rememberBottomSheetScaffoldState(
       bottomSheetState = bottomSheetState,
@@ -169,18 +168,12 @@ class HomeScreen : Screen {
       }
     }
 
-    LaunchedEffect("BottomSheetEvents") {
-      viewModel.bottomSheetEvents.collect { event ->
-        when (event) {
-          BottomSheetEvent.Show -> bottomSheetState.expand()
-          BottomSheetEvent.Hide -> bottomSheetState.hide()
-        }
-      }
-    }
-
     val lightStatusBars by remember {
       derivedStateOf {
-        mapViewState.satelliteEnabled && !searchExpanded && !navDrawerState.isOpen && !navDrawerState.isAnimationRunning
+        mapViewState.satelliteEnabled &&
+          searchBarState.currentValue != SearchBarValue.Expanded &&
+          !navDrawerState.isOpen &&
+          !navDrawerState.isAnimationRunning
       }
     }
     LaunchedEffect(lightStatusBars) {
@@ -196,7 +189,7 @@ class HomeScreen : Screen {
       bottomSheetScaffoldState = bottomSheetScaffoldState,
       loading = loading,
       searchQuery = viewModel.searchQuery,
-      searchExpanded = searchExpanded,
+      searchBarState = searchBarState,
       viewState = viewState,
       mapViewState = mapViewState,
       navDrawerViewState = navDrawerViewState,
@@ -212,8 +205,8 @@ internal fun HomeScreenContent(
   navDrawerState: DrawerState,
   bottomSheetScaffoldState: BottomSheetScaffoldState,
   loading: Boolean,
+  searchBarState: SearchBarState,
   searchQuery: TextFieldState,
-  searchExpanded: Boolean,
   viewState: HomeViewState,
   mapViewState: MapViewState,
   navDrawerViewState: NavDrawerViewState,
@@ -229,11 +222,32 @@ internal fun HomeScreenContent(
   },
   gesturesEnabled = navDrawerState.isOpen,
 ) {
+  val cragMapState = LocalCragMapState.current
+  val selectedArea by cragMapState.selectedArea
+
+  LaunchedEffect(selectedArea) {
+    if (selectedArea == null) {
+      bottomSheetScaffoldState.bottomSheetState.hide()
+    } else {
+      bottomSheetScaffoldState.bottomSheetState.show()
+    }
+  }
+
+  LaunchedEffect(bottomSheetScaffoldState, cragMapState) {
+    snapshotFlow {
+      bottomSheetScaffoldState.bottomSheetState.targetValue
+    }.collect { value ->
+      if (value == Hidden) {
+        cragMapState.clearSelection()
+      }
+    }
+  }
+
   BottomSheetScaffold(
     scaffoldState = bottomSheetScaffoldState,
     sheetPeekHeight = 0.dp,
     sheetContent = {
-      mapViewState.selectedArea?.let { area ->
+      selectedArea?.let { area ->
         CragMapBottomSheet(
           modifier = Modifier.animateContentSize(),
           area = area,
@@ -245,16 +259,9 @@ internal fun HomeScreenContent(
     sheetShadowElevation = 8.dp,
   ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-      var mapState by remember { mutableStateOf<MapState?>(null) }
-
       CragMap(
         modifier = Modifier.fillMaxSize(),
-        displayCurrentLocation = mapViewState.displayCurrentLocation,
-        theme = mapViewState.theme,
         satelliteEnabled = mapViewState.satelliteEnabled,
-        deviceLocation = mapViewState.deviceLocation,
-        onMapStateCreated = { mapState = it },
-        onAreaClick = { onHomeUiAction(CragMapAreaClick(it)) },
       )
 
       Column(
@@ -263,8 +270,10 @@ internal fun HomeScreenContent(
           .align(Alignment.TopCenter),
       ) {
         SearchBar(
+          modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars)
+            .padding(top = 16.dp),
+          searchBarState = searchBarState,
           queryState = searchQuery,
-          expanded = searchExpanded,
           onHomeUiAction = onHomeUiAction,
         ) {
           AnimatedVisibility(loading) {
@@ -295,30 +304,24 @@ internal fun HomeScreenContent(
           }
         }
 
-        AnimatedVisibility(
-          modifier = Modifier.align(Alignment.End),
-          visible = !searchExpanded,
-        ) {
-          SatelliteButton(
-            modifier = Modifier.padding(top = 16.dp),
-            enabled = mapViewState.satelliteEnabled,
-            onHomeUiAction = onHomeUiAction,
-          )
-        }
+        SatelliteButton(
+          modifier = Modifier
+            .align(Alignment.End)
+            .padding(top = 16.dp),
+          enabled = mapViewState.satelliteEnabled,
+          onHomeUiAction = onHomeUiAction,
+        )
 
-        AnimatedVisibility(
-          modifier = Modifier.align(Alignment.End),
-          visible = !searchExpanded,
-        ) {
-          Compass(
-            modifier = Modifier.padding(top = 8.dp),
-            mapBearing = mapState?.cameraPosition?.bearing ?: 0.0,
-            onHomeUiAction = onHomeUiAction,
-          )
-        }
+        Compass(
+          modifier = Modifier
+            .align(Alignment.End)
+            .padding(top = 8.dp),
+          mapBearing = cragMapState.mapState.cameraPosition.bearing,
+          onHomeUiAction = onHomeUiAction,
+        )
       }
 
-      AnimatedVisibility(mapViewState.displayCurrentLocation && !searchExpanded) {
+      AnimatedVisibility(mapViewState.displayCurrentLocation) {
         val bottomSheetState = bottomSheetScaffoldState.bottomSheetState
         val density = LocalDensity.current
         val navBarPadding = WindowInsets.navigationBars.getBottom(density)
@@ -345,62 +348,75 @@ internal fun HomeScreenContent(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchBar(
   modifier: Modifier = Modifier,
+  searchBarState: SearchBarState,
   queryState: TextFieldState,
-  expanded: Boolean,
   onHomeUiAction: (HomeUiAction) -> Unit,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   SearchBar(
+    state = searchBarState,
     inputField = {
       SearchBarInputField(
         state = queryState,
-        expanded = expanded,
+        searchBarState = searchBarState,
         onHomeUiAction = onHomeUiAction,
       )
     },
-    expanded = expanded,
-    onExpandedChange = { onHomeUiAction(SearchExpandedChange(it)) },
     modifier = modifier,
-    shadowElevation = 4.dp,
-    content = content,
   )
+
+  if (searchBarState.currentValue == SearchBarValue.Expanded) {
+    ExpandedFullScreenSearchBar(
+      state = searchBarState,
+      inputField = {
+        SearchBarInputField(
+          state = queryState,
+          searchBarState = searchBarState,
+          onHomeUiAction = onHomeUiAction,
+        )
+      },
+      content = content,
+    )
+  }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchBarInputField(
   modifier: Modifier = Modifier,
   state: TextFieldState,
-  expanded: Boolean,
+  searchBarState: SearchBarState,
   onHomeUiAction: (HomeUiAction) -> Unit,
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
+  val collapsed = searchBarState.targetValue == SearchBarValue.Expanded
+  val coroutineScope = rememberCoroutineScope()
 
   InputField(
     modifier = modifier,
-    state = state,
+    textFieldState = state,
+    searchBarState = searchBarState,
     onSearch = { query ->
       onHomeUiAction(Search(query))
       keyboardController?.hide()
     },
-    expanded = expanded,
-    onExpandedChange = { isExpanded -> onHomeUiAction(SearchExpandedChange(isExpanded)) },
     enabled = true,
     placeholder = { SearchPlaceholder() },
     leadingIcon = {
       AnimatedVisibility(
-        visible = expanded,
+        visible = collapsed,
         enter = fadeIn(),
         exit = fadeOut(),
       ) {
-        BackButton(onHomeUiAction = onHomeUiAction)
+        BackButton(onClick = {
+          coroutineScope.launch { searchBarState.animateToCollapsed() }
+          onHomeUiAction(BackClick)
+        })
       }
       AnimatedVisibility(
-        visible = !expanded,
+        visible = !collapsed,
         enter = fadeIn(),
         exit = fadeOut(),
       ) {
@@ -409,7 +425,7 @@ private fun SearchBarInputField(
     },
     trailingIcon = {
       AnimatedVisibility(
-        visible = expanded && state.text.isNotEmpty(),
+        visible = collapsed && state.text.isNotEmpty(),
         enter = fadeIn(),
         exit = fadeOut(),
       ) {
@@ -423,9 +439,9 @@ private fun SearchBarInputField(
 private fun SearchPlaceholder() = Text(stringResource(Res.string.search_screen_search_placeholder))
 
 @Composable
-private fun BackButton(onHomeUiAction: (HomeUiAction) -> Unit) {
+private fun BackButton(onClick: () -> Unit) {
   IconButton(
-    onClick = { onHomeUiAction(BackClick) },
+    onClick = onClick,
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,

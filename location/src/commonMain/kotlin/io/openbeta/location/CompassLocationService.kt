@@ -6,6 +6,7 @@ import dev.jordond.compass.geolocation.Geolocator
 import dev.jordond.compass.geolocation.LocationRequest
 import dev.jordond.compass.geolocation.currentLocationOrNull
 import io.openbeta.util.common.log.log
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
@@ -24,6 +25,10 @@ internal class CompassLocationService(
 
   override suspend fun getLastKnownLocation() = withContext(coroutineContext) {
     geolocator.currentLocationOrNull()?.toLocationUpdate()
+  }
+
+  override suspend fun isLocationTrackingActive() = withContext(coroutineContext) {
+    return@withContext geolocator.trackingStatus.first().isActive
   }
 
   override suspend fun startLocationTracking() {

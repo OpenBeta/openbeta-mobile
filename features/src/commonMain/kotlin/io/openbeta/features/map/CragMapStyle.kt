@@ -1,0 +1,28 @@
+package io.openbeta.features.map
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import io.openbeta.data.settings.Theme.Dark
+import io.openbeta.data.settings.Theme.Light
+import io.openbeta.data.settings.Theme.System
+import io.openbeta.features.BuildKonfig
+import io.openbeta.ui.common.theme.LocalTheme
+
+private val STYLE_URL_LIGHT =
+  "https://api.maptiler.com/maps/3997c0df-f765-45fa-ae47-f3988aca8cd0/style.json?key=${BuildKonfig.MAP_TILER_KEY}"
+private val STYLE_URL_DARK =
+  "https://api.maptiler.com/maps/c3a43774-ad98-490c-9668-2f93edc39a53/style.json?key=${BuildKonfig.MAP_TILER_KEY}"
+private val STYLE_URL_SATELLITE =
+  "https://api.maptiler.com/maps/38310582-6b9c-499e-950d-87ec78e4d7b6/style.json?key=${BuildKonfig.MAP_TILER_KEY}"
+
+@Composable
+internal fun getMapStyleUrl(satelliteEnabled: Boolean): String {
+  val theme = LocalTheme.current
+  return when {
+    satelliteEnabled -> STYLE_URL_SATELLITE
+    theme == Light -> STYLE_URL_LIGHT
+    theme == Dark -> STYLE_URL_DARK
+    theme == System -> if (isSystemInDarkTheme()) STYLE_URL_DARK else STYLE_URL_LIGHT
+    else -> STYLE_URL_LIGHT
+  }
+}
