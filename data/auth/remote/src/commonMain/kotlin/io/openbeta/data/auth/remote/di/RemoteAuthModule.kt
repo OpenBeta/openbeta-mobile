@@ -102,14 +102,20 @@ val remoteAuthModule = module {
   single<Ktorfit>(Unauthenticated) {
     Ktorfit.Builder()
       .httpClient(get<HttpClient>(Unauthenticated))
-      .baseUrl(get<String>(Auth0Host))
+      .baseUrl(
+        url = get<String>(Auth0Host),
+        checkUrl = false,
+      )
       .build()
   }
 
   single<Ktorfit> {
     Ktorfit.Builder()
       .httpClient(get<HttpClient>())
-      .baseUrl(get<String>(Auth0Host))
+      .baseUrl(
+        url = get<String>(Auth0Host),
+        checkUrl = false,
+      )
       .build()
   }
 
