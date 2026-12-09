@@ -45,6 +45,7 @@ include(
   ":data:local",
   ":data:remote",
   ":deeplink",
+  ":feature-flags",
   ":features",
   ":file",
   ":location",
