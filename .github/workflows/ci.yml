@@ -100,7 +100,7 @@ jobs:
       # Gradle — skipping commonizeNativeDistribution, cinterop, and link (~4 min).
       - name: Cache Kotlin/Native framework
         id: kmp-cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: common/build/xcode-frameworks
           key: kmp-framework-${{ runner.os }}-${{ hashFiles('common/src/**/*.kt', 'common/build.gradle.kts', 'gradle/libs.versions.toml', 'build-logic/**/*.kt', 'build-logic/**/*.kts') }}
@@ -113,7 +113,7 @@ jobs:
       # in that case and the .build directory will not exist.
       - name: Cache MapLibre Package
         if: steps.kmp-cache.outputs.cache-hit != 'true'
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: common/build/spmKmpPlugin/spmMapLibre/.build
           key: maplibre-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
@@ -124,7 +124,7 @@ jobs:
       # No restore-keys: a cross-version hit causes old toolchain files to
       # accumulate in the cache and can confuse the compiler on major K/N upgrades.
       - name: Cache Kotlin/Native toolchain
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
@@ -134,7 +134,7 @@ jobs:
       # instead of inside a random DerivedData hash directory.
       # Invalidated when Package.resolved changes.
       - name: Cache Swift package sources
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .spm
           key: swiftpm-src-${{ runner.os }}-${{ hashFiles('ios/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
@@ -147,7 +147,7 @@ jobs:
       # even on a full Products cache hit. Xcode version is included in the key
       # because Swift module artifacts are not binary-compatible across toolchains.
       - name: Cache Swift package build products
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             DerivedData/Build/Products
