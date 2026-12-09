@@ -53,6 +53,7 @@ kotlin {
     }
     commonMain.dependencies {
       api(project(":data"))
+      api(project(":feature-flags"))
       api(project(":file"))
       api(project(":location"))
       api(project(":navigation"))

@@ -57,6 +57,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Type
 import io.openbeta.data.media.Image
+import io.openbeta.featureflags.FeatureFlags
 import io.openbeta.features.area.AreaUiAction.AddImageClick
 import io.openbeta.features.area.AreaUiAction.AreaClick
 import io.openbeta.features.area.AreaUiAction.BackClick
@@ -650,10 +651,12 @@ private fun ButtonRow(
         },
       )
     }
-    item {
-      DownloadButton(
-        onClick = { onUiAction(DownloadClick) },
-      )
+    if (FeatureFlags.AREA_DOWNLOAD) {
+      item {
+        DownloadButton(
+          onClick = { onUiAction(DownloadClick) },
+        )
+      }
     }
     item {
       BookmarkButton(
