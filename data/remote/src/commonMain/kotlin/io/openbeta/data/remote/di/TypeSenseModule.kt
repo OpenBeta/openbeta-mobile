@@ -59,7 +59,10 @@ internal val typeSenseModule = module {
   single<Ktorfit>(TypeSense) {
     Ktorfit.Builder()
       .httpClient(get<HttpClient>(TypeSense))
-      .baseUrl(get<String>(TypeSenseHost))
+      .baseUrl(
+        url = get<String>(TypeSenseHost),
+        checkUrl = false,
+      )
       .build()
   }
 
