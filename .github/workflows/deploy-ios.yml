@@ -57,7 +57,7 @@ jobs:
           echo "### Version: $VERSION_NAME" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ steps.version.outputs.tag }}
 
