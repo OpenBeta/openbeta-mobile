@@ -1,3 +1,5 @@
+[![License](https://img.shields.io/github/license/OpenBeta/openbeta-mobile)](LICENSE)
+
 ### Project Overview
 OpenBeta Mobile a mobile client for the [OpenBeta Climbing Route Catalog](https://github.com/OpenBeta/openbeta-graphql). The project is a [Kotlin Multiplatform](https://www.jetbrains.com/kotlin-multiplatform/) project using [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) for the UI. The codebase is written entirely in Kotlin and apart from the map view, nearly all the code is shared between iOS and Android. 
 
