@@ -22,7 +22,6 @@ import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -48,7 +47,7 @@ internal class TickViewModel(
       styleVisible = !args.isBoulder,
       selectedStyle = if (args.isBoulder) TickStyle.Boulder else args.style,
       attemptTypeVisible = args.style == TickStyle.Lead || args.isBoulder,
-      attemptTypes = (if (args.isBoulder) BoulderingAttemptTypes else RopedAttemptTypes).toImmutableList(),
+      attemptTypes = (if (args.isBoulder) BoulderingAttemptTypes else RopedAttemptTypes).toList(),
       attemptType = args.attemptType,
       notes = args.notes,
     ),

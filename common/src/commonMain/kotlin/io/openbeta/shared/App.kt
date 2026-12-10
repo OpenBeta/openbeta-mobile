@@ -1,3 +1,5 @@
+@file:Suppress("UsingMaterialAndMaterial3Libraries", "ComposableTargetInference")
+
 package io.openbeta.shared
 
 import androidx.compose.animation.AnimatedVisibility
@@ -28,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -55,6 +58,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.koin.compose.koinInject
 
+@Suppress("ComposeModifierMissing", "UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun App() {
   val imageLoader = koinInject<ImageLoader>()
@@ -152,16 +156,18 @@ private fun Banner(bannerState: BannerState.Visible) = Row(
   }
 }
 
-@get:Composable
 private val BannerType.backgroundColor
+  @Composable
+  @ReadOnlyComposable
   get() = when (this) {
     Info -> MaterialTheme.colorScheme.primaryContainer
     Warning -> MaterialTheme.colorScheme.tertiaryContainer
     Error -> MaterialTheme.colorScheme.errorContainer
   }
 
-@get:Composable
 private val BannerType.contentColor
+  @ReadOnlyComposable
+  @Composable
   get() = when (this) {
     Info -> MaterialTheme.colorScheme.onPrimaryContainer
     Warning -> MaterialTheme.colorScheme.onTertiaryContainer

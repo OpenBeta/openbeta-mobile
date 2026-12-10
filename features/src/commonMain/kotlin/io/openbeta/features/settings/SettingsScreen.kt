@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -86,7 +85,6 @@ internal fun SettingsScreenContent(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(onUiAction: (SettingsUiAction) -> Unit) = TopAppBar(
   title = { Text(stringResource(Res.string.settings_screen_title)) },
@@ -115,9 +113,9 @@ private fun AppearanceHeader(modifier: Modifier = Modifier) = Text(
 
 @Composable
 private fun ThemeOptions(
-  modifier: Modifier = Modifier,
   viewState: SettingsViewState,
   onUiAction: (SettingsUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(modifier = modifier) {
   LightThemeRadioButton(viewState = viewState, onUiAction = onUiAction)
   DarkThemeRadioButton(viewState = viewState, onUiAction = onUiAction)
@@ -126,9 +124,9 @@ private fun ThemeOptions(
 
 @Composable
 private fun LightThemeRadioButton(
-  modifier: Modifier = Modifier,
   viewState: SettingsViewState,
   onUiAction: (SettingsUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,
@@ -146,9 +144,9 @@ private fun LightThemeRadioButton(
 
 @Composable
 private fun DarkThemeRadioButton(
-  modifier: Modifier = Modifier,
   viewState: SettingsViewState,
   onUiAction: (SettingsUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,
@@ -166,9 +164,9 @@ private fun DarkThemeRadioButton(
 
 @Composable
 private fun SystemThemeRadioButton(
-  modifier: Modifier = Modifier,
   viewState: SettingsViewState,
   onUiAction: (SettingsUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,
@@ -194,9 +192,9 @@ private fun ColorHeader(modifier: Modifier = Modifier) = Text(
 
 @Composable
 private fun DynamicColorSchemeOption(
-  modifier: Modifier = Modifier,
   viewState: SettingsViewState,
   onUiAction: (SettingsUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,

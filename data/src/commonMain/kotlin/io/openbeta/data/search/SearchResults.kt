@@ -1,19 +1,14 @@
 package io.openbeta.data.search
 
-import androidx.compose.runtime.Immutable
-import kotlinx.collections.immutable.ImmutableList
-
-@Immutable
 data class SearchResults(
-  val areaSearchResults: ImmutableList<AreaSearchResult>,
-  val climbSearchResults: ImmutableList<ClimbSearchResult>,
+  val areaSearchResults: List<AreaSearchResult>,
+  val climbSearchResults: List<ClimbSearchResult>,
 )
 
-@Immutable
 data class ClimbSearchResult(
   val id: String,
   val name: String,
-  val path: ImmutableList<String>,
+  val path: List<String>,
   val grade: String,
   val type: String,
 ) {
@@ -24,11 +19,10 @@ data class ClimbSearchResult(
     .joinToString(" • ")
 }
 
-@Immutable
 data class AreaSearchResult(
   val id: String,
   val name: String,
-  val pathTokens: ImmutableList<String>,
+  val pathTokens: List<String>,
   val totalClimbs: Int,
 ) {
   val pathText = pathTokens.drop(1).joinToString(" / ")

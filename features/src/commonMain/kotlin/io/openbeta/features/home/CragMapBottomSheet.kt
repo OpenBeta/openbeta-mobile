@@ -33,9 +33,9 @@ private const val MAX_CLIMBS_OVERFLOW = 3
 
 @Composable
 internal fun CragMapBottomSheet(
-  modifier: Modifier = Modifier,
   area: CragMapArea,
   onViewAreaClick: (CragMapArea) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier
     .fillMaxWidth()

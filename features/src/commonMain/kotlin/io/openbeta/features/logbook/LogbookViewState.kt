@@ -1,7 +1,6 @@
 package io.openbeta.features.logbook
 
 import io.openbeta.data.tick.Tick
-import kotlinx.collections.immutable.ImmutableList
 
 internal sealed interface LogbookViewState {
 
@@ -12,7 +11,7 @@ internal sealed interface LogbookViewState {
   data class Content(
     override val username: String? = null,
     val isCurrentUser: Boolean,
-    val ticks: ImmutableList<Tick>,
+    val ticks: List<Tick>,
     val totalTicks: Int,
     val lastTickDate: Long?,
   ) : LogbookViewState

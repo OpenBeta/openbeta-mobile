@@ -16,7 +16,6 @@ kotlin {
 
       api(libs.compose.runtime)
       api(libs.koin.core)
-      api(libs.kotlinx.collections.immutable)
       api(libs.kotlinx.coroutines.core)
       api(libs.kotlinx.datetime)
       api(libs.kotlinx.serialization)

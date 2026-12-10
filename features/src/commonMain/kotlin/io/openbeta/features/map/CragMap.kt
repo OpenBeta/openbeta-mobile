@@ -24,8 +24,8 @@ import kotlin.time.Duration.Companion.seconds
 
 @Composable
 internal fun CragMap(
-  modifier: Modifier,
   satelliteEnabled: Boolean,
+  modifier: Modifier = Modifier,
 ) = BoxWithConstraints(modifier = modifier) {
   // Maps are not supported in previews, so render nothing instead.
   if (LocalInspectionMode.current) return@BoxWithConstraints

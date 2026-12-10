@@ -2,7 +2,6 @@ package io.openbeta.features.home
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberDrawerState
@@ -13,9 +12,7 @@ import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.collections.immutable.persistentListOf
 
-@OptIn(ExperimentalMaterial3Api::class)
 @PreviewLightDark
 @Composable
 private fun InactivePreview() = OpenBetaTheme {
@@ -68,26 +65,26 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
     loading = false,
     searchQuery = TextFieldState("Atlantis"),
     viewState = HomeViewState.ShowingResults(
-      climbSearchResults = persistentListOf(
+      climbSearchResults = emptyList(
         ClimbSearchResult(
           id = "c1",
           name = "Atlantis",
-          path = persistentListOf("USA", "Utah", "Southwest Utah", "Saint George", "Black Rocks", "Shady Side"),
+          path = emptyList("USA", "Utah", "Southwest Utah", "Saint George", "Black Rocks", "Shady Side"),
           grade = "5.10b",
           type = "sport",
         ),
       ),
-      areaSearchResults = persistentListOf(
+      areaSearchResults = emptyList(
         AreaSearchResult(
           id = "a1",
           name = "Atlantis",
-          pathTokens = persistentListOf("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis"),
+          pathTokens = emptyList("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis"),
           totalClimbs = 50,
         ),
         AreaSearchResult(
           id = "a2",
           name = "Atlantis Area",
-          pathTokens = persistentListOf(
+          pathTokens = emptyList(
             "USA",
             "California",
             "Joshua Tree National Park",
@@ -118,7 +115,7 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
     loading = false,
     searchQuery = TextFieldState(),
     viewState = HomeViewState.ShowingHistory(
-      searchHistory = persistentListOf(
+      searchHistory = emptyList(
         "Atlantis",
         "The Pond",
         "Yosemite",

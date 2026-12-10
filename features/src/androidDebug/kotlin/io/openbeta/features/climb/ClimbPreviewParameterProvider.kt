@@ -4,7 +4,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Type
 import io.openbeta.data.location.Location
-import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.emptyList
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 
@@ -27,7 +27,7 @@ internal class ClimbPreviewParameterProvider : PreviewParameterProvider<Climb> {
         ),
       ),
       name = "The Totem Pole",
-      pathTokens = persistentListOf(
+      pathTokens = emptyList(
         "USA",
         "Arizona",
         "Central Arizona",
@@ -39,7 +39,7 @@ internal class ClimbPreviewParameterProvider : PreviewParameterProvider<Climb> {
         latitude = 31.12,
         longitude = 32.13,
       ),
-      ancestorIds = persistentListOf(),
+      ancestorIds = emptyList(),
       description = Climb.Description(
         general = """
             A tall, slender tower in a scenic location with good climbing and a tiny summit make for a great route. 
@@ -57,9 +57,9 @@ internal class ClimbPreviewParameterProvider : PreviewParameterProvider<Climb> {
       length = 700,
       boltCount = null,
       fa = "Joe Williams",
-      types = persistentListOf(Type.TRAD),
+      types = emptyList(Type.TRAD),
       grade = "5.9",
-      pitches = persistentListOf(),
+      pitches = emptyList(),
     ),
   )
 }

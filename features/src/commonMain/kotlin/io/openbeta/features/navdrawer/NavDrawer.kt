@@ -19,6 +19,7 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
@@ -69,6 +70,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
+@NonRestartableComposable
 internal fun NavDrawer(
   onUiAction: (NavDrawerUiAction) -> Unit,
   viewState: NavDrawerViewState,
@@ -170,8 +172,8 @@ private fun Header(modifier: Modifier = Modifier) = Row(
 
 @Composable
 private fun UserHeader(
-  modifier: Modifier = Modifier,
   user: User,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
   verticalAlignment = CenterVertically,
@@ -345,8 +347,8 @@ private fun SignInButton(
 
 @Composable
 private fun VersionText(
-  modifier: Modifier = Modifier,
   version: String,
+  modifier: Modifier = Modifier,
 ) = Text(
   modifier = modifier,
   text = stringResource(

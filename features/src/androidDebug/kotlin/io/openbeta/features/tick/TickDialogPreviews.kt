@@ -9,7 +9,7 @@ import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.RopedAttemptTypes
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toList
 
 @PreviewLightDark
 @Composable
@@ -20,7 +20,7 @@ private fun TickDialogEmptyPreview() = OpenBetaTheme {
         editing = false,
         date = 0L,
         attemptTypeVisible = true,
-        attemptTypes = RopedAttemptTypes.toImmutableList(),
+        attemptTypes = RopedAttemptTypes.toList(),
       ),
       onUiAction = {},
     )
@@ -38,7 +38,7 @@ private fun TickDialogPreview() = OpenBetaTheme {
         selectedStyle = TickStyle.Lead,
         styleVisible = true,
         attemptTypeVisible = true,
-        attemptTypes = RopedAttemptTypes.toImmutableList(),
+        attemptTypes = RopedAttemptTypes.toList(),
         attemptType = AttemptType.FellHung,
         notes = "Redpoint attempt, fell at the third bolt.",
       ),
@@ -55,7 +55,7 @@ private fun TickDialogLoadingPreview() = OpenBetaTheme {
       viewState = TickViewState(
         editing = false,
         date = 0L,
-        attemptTypes = RopedAttemptTypes.toImmutableList(),
+        attemptTypes = RopedAttemptTypes.toList(),
         selectedStyle = TickStyle.Lead,
         styleVisible = true,
         attemptTypeVisible = true,

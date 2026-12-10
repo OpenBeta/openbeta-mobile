@@ -1,4 +1,4 @@
-import java.util.Properties
+import io.openbeta.convention.registerBuildKonfig
 
 plugins {
   id("io.openbeta.androidLibrary")
@@ -9,40 +9,15 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
-val generateBuildKonfig by tasks.registering {
-  val outputDir = layout.buildDirectory.dir("generated/buildkonfig/commonMain/io/openbeta/data/remote")
-  outputs.dir(outputDir)
-
-  val propsFile = project.rootProject.file("local.properties")
-  val props = Properties().apply { if (propsFile.exists()) load(propsFile.inputStream()) }
-  val typeSenseApiKey = props.getProperty("TYPE_SENSE_API_KEY") ?: ""
-
-  inputs.property("typeSenseApiKey", typeSenseApiKey)
-
-  doLast {
-    val tsKey = inputs.properties["typeSenseApiKey"] as String
-    outputDir.get().asFile.apply {
-      mkdirs()
-      resolve("BuildKonfig.kt").writeText(
-        """
-        package io.openbeta.`data`.remote
-
-        import kotlin.String
-
-        internal object BuildKonfig {
-          val TYPE_SENSE_API_KEY: String = "$tsKey"
-        }
-        """.trimIndent(),
-      )
-    }
-  }
-}
+registerBuildKonfig(
+  packageName = "io.openbeta.data.remote",
+  fields = mapOf("TYPE_SENSE_API_KEY" to "TYPE_SENSE_API_KEY"),
+)
 
 kotlin {
 
   sourceSets {
     commonMain {
-      kotlin.srcDir(generateBuildKonfig.map { layout.buildDirectory.dir("generated/buildkonfig/commonMain") })
     }
     androidMain.dependencies {
       implementation(libs.ktor.client.cio)

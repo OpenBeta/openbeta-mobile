@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -133,7 +132,7 @@ private fun GalleryScreenContent(
     ) {
       items(
         count = images.itemCount,
-        key = { index -> images.peek(index)?.hashCode() ?: index },
+        key = { index -> images.peek(index)?.id ?: index },
       ) { index ->
         images[index]?.let { image ->
           Image(
@@ -148,7 +147,6 @@ private fun GalleryScreenContent(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
   onUiAction: (GalleryUiAction) -> Unit,

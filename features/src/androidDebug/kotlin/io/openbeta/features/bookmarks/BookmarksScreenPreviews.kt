@@ -7,7 +7,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.bookmark.Bookmark
 import io.openbeta.data.climb.Type
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.emptyList
 
 @PreviewLightDark
 @Composable
@@ -26,32 +26,32 @@ private class BookmarksPreviewParameterProvider : PreviewParameterProvider<Bookm
     BookmarksViewState.Loading,
     BookmarksViewState.Content(),
     BookmarksViewState.Content(
-      areaBookmarks = persistentListOf(
+      areaBookmarks = emptyList(
         Bookmark.AreaBookmark(
           id = "1",
           name = "Atlantis",
-          path = persistentListOf("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis"),
+          path = emptyList("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis"),
         ),
         Bookmark.AreaBookmark(
           id = "1",
           name = "Lower Devil's Canyon",
-          path = persistentListOf("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Lower Devils Canyon"),
+          path = emptyList("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Lower Devils Canyon"),
         ),
       ),
-      climbBookmarks = persistentListOf(
+      climbBookmarks = emptyList(
         Bookmark.ClimbBookmark(
           id = "1",
           name = "Water Wings",
-          path = persistentListOf("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis", "Kitty Pool"),
+          path = emptyList("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis", "Kitty Pool"),
           grade = "5.8",
-          types = persistentListOf(Type.SPORT),
+          types = emptyList(Type.SPORT),
         ),
         Bookmark.ClimbBookmark(
           id = "1",
           name = "For Some Reason",
-          path = persistentListOf("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis", "Kitty Pool"),
+          path = emptyList("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis", "Kitty Pool"),
           grade = "5.7+",
-          types = persistentListOf(Type.TRAD),
+          types = emptyList(Type.TRAD),
         ),
       ),
     ),

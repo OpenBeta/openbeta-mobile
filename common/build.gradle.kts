@@ -9,6 +9,11 @@ plugins {
   alias(libs.plugins.compose)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.spm)
+  id(libs.plugins.androidLint.get().pluginId)
+}
+
+dependencies {
+  lintChecks(libs.compose.lint.checks)
 }
 
 kotlin {

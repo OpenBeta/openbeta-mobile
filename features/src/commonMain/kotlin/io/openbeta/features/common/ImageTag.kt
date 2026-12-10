@@ -14,10 +14,10 @@ import io.openbeta.features.common.icons.outlined.Sell
 
 @Composable
 internal fun ImageTag(
-  modifier: Modifier = Modifier,
   name: String,
-  icon: ImageVector? = null,
   onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  icon: ImageVector? = null,
 ) = FilterChip(
   modifier = modifier,
   selected = true,

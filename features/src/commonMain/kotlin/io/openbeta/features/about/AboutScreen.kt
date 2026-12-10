@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -68,7 +67,6 @@ class AboutScreen : Screen {
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AboutScreenScaffold(onUiAction: (AboutUiAction) -> Unit) {
   val scrollState = rememberScrollState()
@@ -102,7 +100,6 @@ internal fun AboutScreenScaffold(onUiAction: (AboutUiAction) -> Unit) {
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
   scrollBehavior: TopAppBarScrollBehavior,
@@ -127,9 +124,9 @@ private fun BackButton(onUiAction: (AboutUiAction) -> Unit) {
 
 @Composable
 private fun AboutScreenContent(
-  modifier: Modifier = Modifier,
   scrollState: ScrollState,
   onUiAction: (AboutUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier
     .padding(horizontal = 16.dp)

@@ -5,6 +5,10 @@ plugins {
   alias(libs.plugins.compose.compiler)
 }
 
+dependencies {
+  lintChecks(libs.compose.lint.checks)
+}
+
 kotlin {
 
   sourceSets {

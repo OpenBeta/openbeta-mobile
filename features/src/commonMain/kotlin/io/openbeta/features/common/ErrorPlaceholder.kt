@@ -17,12 +17,12 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ErrorPlaceholder(
-  modifier: Modifier = Modifier,
   image: ImageVector,
   message: String,
+  modifier: Modifier = Modifier,
+  onRetryClick: () -> Unit = { },
   enabled: Boolean = true,
   showRetry: Boolean = false,
-  onRetryClick: () -> Unit = { },
 ) = Column(
   modifier = modifier,
   verticalArrangement = Arrangement.spacedBy(

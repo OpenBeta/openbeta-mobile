@@ -17,12 +17,12 @@ import androidx.compose.ui.Modifier
 
 @Composable
 internal fun MenuTextField(
-  modifier: Modifier = Modifier,
   label: @Composable (() -> Unit),
-  enabled: Boolean = true,
   options: List<String>,
   selectedIndex: Int?,
   onSelectedIndexChange: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+  enabled: Boolean = true,
 ) {
   var expanded by remember { mutableStateOf(false) }
 

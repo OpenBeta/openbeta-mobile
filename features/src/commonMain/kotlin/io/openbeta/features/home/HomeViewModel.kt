@@ -57,7 +57,6 @@ import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
 import io.openbeta.util.common.version.VersionProvider
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -111,7 +110,7 @@ internal class HomeViewModel(
 
   private val _viewState = MutableStateFlow<HomeViewState>(
     ShowingHistory(
-      searchHistory = currentSearchHistory.toImmutableList(),
+      searchHistory = currentSearchHistory.toList(),
     ),
   )
   val viewState = _viewState.asStateFlow()
@@ -226,7 +225,7 @@ internal class HomeViewModel(
 
   private fun onSearchHistoryChange(searchHistory: List<String>) = _viewState.update { state ->
     (state as? ShowingHistory)?.copy(
-      searchHistory = searchHistory.toImmutableList(),
+      searchHistory = searchHistory.toList(),
     ) ?: state
   }
 
@@ -260,7 +259,7 @@ internal class HomeViewModel(
   private fun cancelOngoingSearch() = searchJob?.cancel()
 
   private fun clearSearchResults() = _viewState.update {
-    ShowingHistory(searchHistory = currentSearchHistory.toImmutableList())
+    ShowingHistory(searchHistory = currentSearchHistory.toList())
   }
 
   private fun onSearchSuccess(searchResults: SearchResults) {
@@ -294,7 +293,7 @@ internal class HomeViewModel(
     searchQuery.clearText()
     _loading.value = false
     _viewState.update {
-      ShowingHistory(searchHistory = currentSearchHistory.toImmutableList())
+      ShowingHistory(searchHistory = currentSearchHistory.toList())
     }
   }
 

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -44,8 +43,6 @@ import io.openbeta.features.tick.TickUiAction.StyleChange
 import io.openbeta.navigation.Screen
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_save_button_label
@@ -107,7 +104,6 @@ data class TickDialog(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TickDialogContent(
   viewState: TickViewState,
@@ -140,7 +136,7 @@ internal fun TickDialogContent(
     ) {
       StyleField(
         modifier = Modifier.padding(top = 16.dp),
-        styles = (TickStyle.entries - TickStyle.Boulder).toImmutableList(),
+        styles = (TickStyle.entries - TickStyle.Boulder).toList(),
         selectedStyle = viewState.selectedStyle,
         enabled = !viewState.loading,
         onUiAction = onUiAction,
@@ -170,7 +166,6 @@ internal fun TickDialogContent(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
   editing: Boolean,
@@ -247,11 +242,11 @@ private fun DateField(
 
 @Composable
 private fun StyleField(
-  modifier: Modifier = Modifier,
-  styles: ImmutableList<TickStyle>,
+  styles: List<TickStyle>,
   selectedStyle: TickStyle?,
   enabled: Boolean,
   onUiAction: (TickUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   MenuTextField(
     modifier = modifier.fillMaxWidth(),
@@ -265,11 +260,11 @@ private fun StyleField(
 
 @Composable
 private fun AttemptTypeField(
-  modifier: Modifier = Modifier,
-  attemptTypes: ImmutableList<AttemptType>,
+  attemptTypes: List<AttemptType>,
   selectedAttemptType: AttemptType?,
   enabled: Boolean,
   onUiAction: (TickUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   MenuTextField(
     modifier = modifier.fillMaxWidth(),
@@ -283,10 +278,10 @@ private fun AttemptTypeField(
 
 @Composable
 private fun NotesField(
-  modifier: Modifier = Modifier,
   notes: String,
   enabled: Boolean,
   onUiAction: (TickUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   OutlinedTextField(
     modifier = modifier.fillMaxWidth()

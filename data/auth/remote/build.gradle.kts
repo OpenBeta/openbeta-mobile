@@ -1,4 +1,4 @@
-import java.util.Properties
+import io.openbeta.convention.registerBuildKonfig
 
 plugins {
   id("io.openbeta.androidLibrary")
@@ -8,34 +8,10 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
-val generateBuildKonfig by tasks.registering {
-  val outputDir = layout.buildDirectory.dir("generated/buildkonfig/commonMain/io/openbeta/data/auth/remote")
-  outputs.dir(outputDir)
-
-  val propsFile = project.rootProject.file("local.properties")
-  val props = Properties().apply { if (propsFile.exists()) load(propsFile.inputStream()) }
-  val authSecret = props.getProperty("AUTH_PROD_SECRET") ?: ""
-
-  inputs.property("authSecret", authSecret)
-
-  doLast {
-    val secret = inputs.properties["authSecret"] as String
-    outputDir.get().asFile.apply {
-      mkdirs()
-      resolve("BuildKonfig.kt").writeText(
-        """
-        package io.openbeta.`data`.auth.remote
-
-        import kotlin.String
-
-        internal object BuildKonfig {
-          val AUTH_SECRET: String = "$secret"
-        }
-        """.trimIndent(),
-      )
-    }
-  }
-}
+registerBuildKonfig(
+  packageName = "io.openbeta.data.auth.remote",
+  fields = mapOf("AUTH_SECRET" to "AUTH_PROD_SECRET"),
+)
 
 kotlin {
 
@@ -44,7 +20,6 @@ kotlin {
   }
   sourceSets {
     commonMain {
-      kotlin.srcDir(generateBuildKonfig.map { layout.buildDirectory.dir("generated/buildkonfig/commonMain") })
     }
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))

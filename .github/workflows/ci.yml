@@ -48,6 +48,29 @@ jobs:
       - name: Run Detekt
         run: ./gradlew detektMainAndroid --continue
 
+  android-lint:
+    name: Android Lint Check
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+
+      - name: Run Android Lint
+        run: ./gradlew lintAndroidMain --console=plain --continue
+
+      - name: Print Android Lint Reports
+        if: always()
+        run: ./scripts/print-android-lint-reports.sh
+
   build-android:
     name: Build Android Debug
     runs-on: blacksmith-2vcpu-ubuntu-2404

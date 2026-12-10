@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -86,7 +85,6 @@ class BookmarksScreen : Screen {
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BookmarksScaffold(
   viewState: BookmarksViewState,
@@ -126,7 +124,6 @@ internal fun BookmarksScaffold(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
   onUiAction: (BookmarksUiAction) -> Unit,
@@ -151,10 +148,10 @@ private fun BackButton(onUiAction: (BookmarksUiAction) -> Unit) {
 
 @Composable
 private fun BookmarksScreenContent(
-  modifier: Modifier = Modifier,
   lazyListState: LazyListState,
   viewState: BookmarksViewState.Content,
   onUiAction: (BookmarksUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = LazyColumn(
   modifier = modifier,
   state = lazyListState,
@@ -242,12 +239,11 @@ private fun AreaBookmarksHeader() = Text(
   color = MaterialTheme.colorScheme.primary,
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AreaBookmark(
-  modifier: Modifier = Modifier,
   bookmark: Bookmark.AreaBookmark,
   onUiAction: (BookmarksUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = SwipeToDismissBox(
   modifier = modifier,
   state = rememberSwipeToDismissBoxState(),
@@ -298,12 +294,11 @@ private fun ClimbBookmarksHeader() = Text(
   color = MaterialTheme.colorScheme.primary,
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ClimbBookmark(
-  modifier: Modifier = Modifier,
   bookmark: Bookmark.ClimbBookmark,
   onUiAction: (BookmarksUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = SwipeToDismissBox(
   modifier = modifier,
   state = rememberSwipeToDismissBoxState(),

@@ -1,4 +1,4 @@
-import java.util.Properties
+import io.openbeta.convention.registerBuildKonfig
 
 plugins {
   id("io.openbeta.androidLibrary")
@@ -6,50 +6,27 @@ plugins {
   alias(libs.plugins.compose)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+  id(libs.plugins.androidLint.get().pluginId)
 }
 
-val generateBuildKonfig by tasks.registering {
-  val outputDir = layout.buildDirectory.dir("generated/buildkonfig/commonMain/io/openbeta/features")
-  outputs.dir(outputDir)
+registerBuildKonfig(
+  packageName = "io.openbeta.features",
+  fields = mapOf("MAP_TILER_KEY" to "MAP_TILER_KEY"),
+)
 
-  val propsFile = project.rootProject.file("local.properties")
-  val props = Properties().apply { if (propsFile.exists()) load(propsFile.inputStream()) }
-  val mapTilerKey = props.getProperty("MAP_TILER_KEY") ?: ""
-
-  inputs.property("mapTilerKey", mapTilerKey)
-
-  doLast {
-    val key = inputs.properties["mapTilerKey"] as String
-    outputDir.get().asFile.apply {
-      mkdirs()
-      resolve("BuildKonfig.kt").writeText(
-        """
-        package io.openbeta.features
-
-        import kotlin.String
-
-        internal object BuildKonfig {
-          val MAP_TILER_KEY: String = "$key"
-        }
-        """.trimIndent(),
-      )
-    }
-  }
+dependencies {
+  lintChecks(libs.compose.lint.checks)
 }
 
 kotlin {
-
   sourceSets {
     commonMain {
-      kotlin.srcDir(generateBuildKonfig.map { layout.buildDirectory.dir("generated/buildkonfig/commonMain") })
     }
     androidMain.dependencies {
       api(libs.compose.preview)
       api(libs.compose.uiTooling)
 
-      runtimeOnly(
-        "org.maplibre.compose:maplibre-compose-runtime-vulkan-android:0.21.0",
-      )
+      runtimeOnly(libs.maplibre.compose.runtimeVulkanAndroid)
     }
     commonMain.dependencies {
       api(project(":data"))

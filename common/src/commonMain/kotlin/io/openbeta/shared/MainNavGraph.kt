@@ -1,3 +1,5 @@
+@file:Suppress("UsingMaterialAndMaterial3Libraries")
+
 package io.openbeta.shared
 
 import androidx.compose.material.navigation.bottomSheet
@@ -52,9 +54,9 @@ private val navigationLogger = Logger.withTag("Navigation")
 @Suppress("detekt:CyclomaticComplexMethod")
 @Composable
 internal fun MainNavGraph(
+  navController: NavHostController,
   navigator: Navigator = koinInject(),
   systemBarsController: SystemBarsController = koinInject<SystemBarsController>(),
-  navController: NavHostController,
 ) {
   val currentBackStackEntry by navController.currentBackStackEntryAsState()
   LaunchedEffect(currentBackStackEntry) {

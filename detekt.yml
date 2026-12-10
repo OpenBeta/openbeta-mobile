@@ -95,7 +95,7 @@ complexity:
     ignoreMethods: [
       'kotlin.math.min',
       'kotlin.math.max',
-      'kotlinx.collections.immutable.ImmutableList.subList',
+      'kotlinx.collections.immutable.List.subList',
       'kotlin.collections.List.subList',
       'kotlinx.coroutines.flow.combine',
       'kotlinx.coroutines.flow.zip',
@@ -119,7 +119,7 @@ potential-bugs:
     ignoreFunctionCall: [
       'kotlin.math.min',
       'kotlin.math.max',
-      'kotlinx.collections.immutable.ImmutableList.subList',
+      'kotlinx.collections.immutable.List.subList',
       'kotlin.collections.List.subList',
       'kotlinx.coroutines.flow.combine',
       'kotlinx.coroutines.flow.zip',

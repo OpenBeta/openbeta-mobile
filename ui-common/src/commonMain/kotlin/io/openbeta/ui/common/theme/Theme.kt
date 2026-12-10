@@ -28,7 +28,7 @@ fun OpenBetaTheme(
   ) {
     MaterialTheme(
       colorScheme = colorScheme,
-      typography = OpenBetaTypography(),
+      typography = openBetaTypography,
       content = content,
     )
   }
@@ -40,7 +40,10 @@ expect fun openBetaColorScheme(
   dynamicColorSchemeEnabled: Boolean,
 ): ColorScheme
 
+@Suppress("ComposeCompositionLocalUsage")
 val LocalTheme = compositionLocalOf { Theme.System }
+
+@Suppress("ComposeCompositionLocalUsage")
 val LocalDarkMode = compositionLocalOf { false }
 
 internal val lightColorScheme = lightColorScheme(

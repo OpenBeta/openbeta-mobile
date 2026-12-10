@@ -47,7 +47,7 @@ internal sealed interface BookmarksViewState {
   data object Loading : BookmarksViewState
 
   data class Content(
-    val bookmarks: ImmutableList<Bookmark>,
+    val bookmarks: List<Bookmark>,
   ) : BookmarksViewState
 
   data object Error : BookmarksViewState

@@ -68,11 +68,11 @@ data class OrganizationDialog(
 
 @Composable
 internal fun OrganizationDialogContent(
-  modifier: Modifier = Modifier,
   viewState: OrganizationViewState,
   onDismissRequest: () -> Unit,
   onFacebookClick: () -> Unit,
   onInstagramClick: () -> Unit,
+  modifier: Modifier = Modifier,
 ) = Dialog(
   onDismissRequest = { onDismissRequest() },
 ) {
@@ -138,8 +138,8 @@ internal fun OrganizationDialogContent(
 
 @Composable
 private fun WebsiteText(
-  modifier: Modifier = Modifier,
   text: String,
+  modifier: Modifier = Modifier,
 ) {
   val locationString = buildAnnotatedString {
     underline {
