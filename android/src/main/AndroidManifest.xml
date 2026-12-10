@@ -27,6 +27,7 @@
         android:exported="true"
         android:screenOrientation="portrait"
         android:launchMode="singleTask"
+        android:enableOnBackInvokedCallback="false"
         tools:ignore="DiscouragedApi,LockedOrientationActivity">
 
       <intent-filter>
