@@ -69,7 +69,7 @@ jobs:
 
       - name: Print Android Lint Reports
         if: always()
-        run: ./scripts/print-android-lint-reports.sh
+        run: bash ./scripts/print-android-lint-reports.sh
 
   build-android:
     name: Build Android Debug

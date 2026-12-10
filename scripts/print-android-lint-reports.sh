@@ -1,4 +1,3 @@
-```bash
 #!/usr/bin/env bash
 
 set -euo pipefail
@@ -22,4 +21,3 @@ for report in "${reports[@]}"; do
   printf '\n\n========== MODULE: %s ==========\n' "$module"
   cat "$report"
 done
-```
