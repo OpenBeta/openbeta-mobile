@@ -1,17 +1,14 @@
 package io.openbeta.data.map
 
-import androidx.compose.runtime.Immutable
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-@Immutable
 data class CragMapArea(
   val id: String,
   val name: String,
-  val path: ImmutableList<String>,
+  val path: List<String>,
   val description: String,
-  val climbs: ImmutableList<Climb>,
+  val climbs: List<Climb>,
 ) {
 
   @Serializable

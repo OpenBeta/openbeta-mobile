@@ -195,14 +195,13 @@ internal fun ClimbFilterSheetContent(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun YdsGradeSlider(
-  modifier: Modifier = Modifier,
   filterId: String,
   minRopeGrade: YdsGrade,
   maxRopeGrade: YdsGrade,
   onUiAction: (ClimbFilterUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,
@@ -269,11 +268,11 @@ private fun YdsGradeSlider(
 
 @Composable
 private fun VScaleGradeSlider(
-  modifier: Modifier = Modifier,
   filterId: String,
   minBoulderGrade: VScaleGrade,
   maxBoulderGrade: VScaleGrade,
   onUiAction: (ClimbFilterUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.CenterVertically,

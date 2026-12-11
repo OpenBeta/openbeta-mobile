@@ -12,7 +12,6 @@ import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -45,7 +44,7 @@ internal class TickListViewModel(
 
   private fun onFetchTicksSuccess(ticks: List<Tick>) = _viewState.update {
     TickListViewState.Content(
-      ticks = ticks.toImmutableList(),
+      ticks = ticks.toList(),
     )
   }
 

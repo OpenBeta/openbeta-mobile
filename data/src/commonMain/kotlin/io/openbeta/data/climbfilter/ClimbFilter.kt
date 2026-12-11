@@ -1,13 +1,10 @@
 package io.openbeta.data.climbfilter
 
-import androidx.compose.runtime.Immutable
 import io.openbeta.data.area.Area
 import io.openbeta.data.grade.VScaleGrade
 import io.openbeta.data.grade.YdsGrade
-import kotlinx.collections.immutable.toImmutableList
 import kotlin.uuid.Uuid
 
-@Immutable
 data class ClimbFilter(
   val id: String = Uuid.random().toString(),
   val minRopeGrade: YdsGrade = YdsGrade.FIVE_ZERO,
@@ -64,4 +61,4 @@ fun List<Area.Climb>.filter(filter: ClimbFilter) = asSequence()
       filter.type == ClimbFilter.Type.ALL ||
       climb.types.map { it.name }.contains(filter.type.name)
   }
-  .toImmutableList()
+  .toList()

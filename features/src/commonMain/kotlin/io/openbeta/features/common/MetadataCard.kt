@@ -41,7 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MetadataCard(
-  modifier: Modifier,
+  modifier: Modifier = Modifier,
   isBoulder: Boolean = false,
   height: Int? = null,
   pitches: Int? = null,
@@ -102,10 +102,10 @@ internal fun MetadataCard(
 
 @Composable
 private fun Height(
-  modifier: Modifier = Modifier,
   isBoulder: Boolean,
   height: Int?,
   pitches: Int?,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.Top,
@@ -155,9 +155,9 @@ private fun Height(
 
 @Composable
 private fun Location(
-  modifier: Modifier = Modifier,
   location: Location,
   onClick: () -> Unit,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.Top,
@@ -195,8 +195,8 @@ private fun Location(
 
 @Composable
 private fun CreatedDate(
-  modifier: Modifier = Modifier,
   created: String?,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
 ) {
@@ -223,8 +223,8 @@ private fun CreatedDate(
 
 @Composable
 private fun UpdatedDate(
-  modifier: Modifier = Modifier,
   updated: String?,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
 ) {
@@ -251,8 +251,8 @@ private fun UpdatedDate(
 
 @Composable
 private fun FirstAscent(
-  modifier: Modifier = Modifier,
   firstAscent: String,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
   verticalAlignment = Alignment.Top,

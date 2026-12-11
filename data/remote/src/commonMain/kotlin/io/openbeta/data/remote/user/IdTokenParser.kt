@@ -4,7 +4,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 
 /**
  * Parses user information from a jwt id token received from authentication.
@@ -16,7 +15,6 @@ class IdTokenParser(
   /**
    * Decodes and parses the user id from the jwt [idToken].
    */
-  @OptIn(ExperimentalEncodingApi::class)
   fun parseUserIdFromIdToken(idToken: String): String {
     val base64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
     // We only care about the jwt body.

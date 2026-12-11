@@ -1,33 +1,28 @@
 package io.openbeta.data.area
 
-import androidx.compose.runtime.Immutable
 import io.openbeta.data.climb.Type
 import io.openbeta.data.location.Location
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.datetime.LocalDate
 
-@Immutable
 data class Area(
   val id: String,
   val metadata: Metadata,
   val name: String,
   val description: String,
   val areaLocation: String,
-  val path: ImmutableList<String>,
-  val ancestorIds: ImmutableList<String>,
-  val gradeMap: ImmutableMap<String, Int>,
+  val path: List<String>,
+  val ancestorIds: List<String>,
+  val gradeMap: Map<String, Int>,
   val location: Location,
   val climbCount: ClimbCount,
-  val children: ImmutableList<Child>,
-  val climbs: ImmutableList<Climb>,
-  val organizations: ImmutableList<Organization>,
+  val children: List<Child>,
+  val climbs: List<Climb>,
+  val organizations: List<Organization>,
   val imageByteSum: Long,
 ) {
 
   val isBoulderingArea: Boolean = climbCount.bouldering > climbCount.roped
 
-  @Immutable
   data class ClimbCount(
     val total: Int,
     val sport: Int,
@@ -38,7 +33,6 @@ data class Area(
     val roped = sport + trad + tr
   }
 
-  @Immutable
   data class Metadata(
     val createdAt: LocalDate,
     val updatedAt: LocalDate,
@@ -46,7 +40,6 @@ data class Area(
     val leftRightIndex: Int?,
   )
 
-  @Immutable
   data class Child(
     val id: String,
     val name: String,
@@ -55,7 +48,6 @@ data class Area(
     val leftRightIndex: Int?,
   )
 
-  @Immutable
   data class Climb(
     val id: String,
     val grade: String?,
@@ -67,7 +59,6 @@ data class Area(
     val isBoulder: Boolean = types.contains(Type.BOULDERING)
   }
 
-  @Immutable
   data class Organization(
     val id: String,
     val name: String,

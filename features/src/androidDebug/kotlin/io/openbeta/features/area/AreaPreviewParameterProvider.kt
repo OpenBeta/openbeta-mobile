@@ -4,7 +4,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Type
 import io.openbeta.data.location.Location
-import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.emptyList
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -37,14 +37,14 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
       name = "Lower Devil's Canyon",
       description = "",
       areaLocation = "",
-      path = persistentListOf(
+      path = emptyList(
         "USA",
         "Arizona",
         "Central Arizona",
         "Queen Creek Canyon",
         "Lower Devil's Canyon",
       ),
-      ancestorIds = persistentListOf(),
+      ancestorIds = emptyList(),
       gradeMap = persistentMapOf(
         "5.4" to 1,
         "5.5" to 3,
@@ -65,8 +65,8 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
         tr = 3,
         bouldering = 0,
       ),
-      climbs = persistentListOf(),
-      children = persistentListOf(
+      climbs = emptyList(),
+      children = emptyList(
         Area.Child(
           id = "1",
           name = "Totem-Proto Area",
@@ -96,7 +96,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
           leftRightIndex = null,
         ),
       ),
-      organizations = persistentListOf(
+      organizations = emptyList(
         Area.Organization(
           id = "1",
           name = "Central Arizona Bolt Replacement Program",
@@ -137,7 +137,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
         "Glitter Box" area, but it's easiest to have it listed as a new area within Lower Devils.
       """.trimIndent(),
       areaLocation = "",
-      path = persistentListOf(
+      path = emptyList(
         "USA",
         "Arizona",
         "Central Arizona",
@@ -145,7 +145,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
         "Lower Devil's Canyon",
         "Lion's Den",
       ),
-      ancestorIds = persistentListOf(),
+      ancestorIds = emptyList(),
       gradeMap = persistentMapOf(
         "5.7" to 1,
         "5.8" to 1,
@@ -158,7 +158,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
         tr = 0,
         bouldering = 0,
       ),
-      climbs = persistentListOf(
+      climbs = emptyList(
         Area.Climb(
           id = "1",
           name = "[Redacted]",
@@ -176,8 +176,8 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
           leftRightIndex = null,
         ),
       ),
-      children = persistentListOf(),
-      organizations = persistentListOf(),
+      children = emptyList(),
+      organizations = emptyList(),
       imageByteSum = 6_300_000L,
     ),
     Area(
@@ -186,14 +186,14 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
       name = "Lower Devil's Canyon",
       description = "",
       areaLocation = "",
-      path = persistentListOf(
+      path = emptyList(
         "USA",
         "Arizona",
         "Central Arizona",
         "Queen Creek Canyon",
         "Lower Devil's Canyon",
       ),
-      ancestorIds = persistentListOf(),
+      ancestorIds = emptyList(),
       gradeMap = persistentMapOf(),
       location = location,
       climbCount = Area.ClimbCount(
@@ -203,9 +203,9 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
         tr = 0,
         bouldering = 0,
       ),
-      climbs = persistentListOf(),
-      children = persistentListOf(),
-      organizations = persistentListOf(),
+      climbs = emptyList(),
+      children = emptyList(),
+      organizations = emptyList(),
       imageByteSum = 0L,
     ),
   )

@@ -20,7 +20,6 @@ import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -81,7 +80,7 @@ internal class LogbookViewModel(
     LogbookViewState.Content(
       username = username,
       isCurrentUser = userId == currentlyLoggedInUser?.id,
-      ticks = ticks.toImmutableList(),
+      ticks = ticks.toList(),
       totalTicks = ticks.size,
       lastTickDate = ticks.maxOfOrNull { tick -> tick.dateClimbed },
     )

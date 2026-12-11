@@ -89,6 +89,7 @@ class CragMapState(
   }
 }
 
+@Suppress("ComposeCompositionLocalUsage")
 val LocalCragMapState = staticCompositionLocalOf<CragMapState> {
   error("CragMapState not provided")
 }

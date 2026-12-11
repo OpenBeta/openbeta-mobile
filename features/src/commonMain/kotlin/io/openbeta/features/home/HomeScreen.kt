@@ -58,7 +58,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -325,7 +325,7 @@ internal fun HomeScreenContent(
         val bottomSheetState = bottomSheetScaffoldState.bottomSheetState
         val density = LocalDensity.current
         val navBarPadding = WindowInsets.navigationBars.getBottom(density)
-        var fabHeight by remember { mutableStateOf(0) }
+        var fabHeight by remember { mutableIntStateOf(0) }
 
         UserLocationButton(
           modifier = Modifier
@@ -350,10 +350,10 @@ internal fun HomeScreenContent(
 
 @Composable
 private fun SearchBar(
-  modifier: Modifier = Modifier,
   searchBarState: SearchBarState,
   queryState: TextFieldState,
   onHomeUiAction: (HomeUiAction) -> Unit,
+  modifier: Modifier = Modifier,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   SearchBar(
@@ -385,10 +385,10 @@ private fun SearchBar(
 
 @Composable
 private fun SearchBarInputField(
-  modifier: Modifier = Modifier,
   state: TextFieldState,
   searchBarState: SearchBarState,
   onHomeUiAction: (HomeUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
   val collapsed = searchBarState.targetValue == SearchBarValue.Expanded
@@ -476,9 +476,9 @@ private fun ClearButton(onHomeUiAction: (HomeUiAction) -> Unit) {
 
 @Composable
 private fun ShowingResults(
-  modifier: Modifier,
   viewState: HomeViewState.ShowingResults,
   onHomeUiAction: (HomeUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Box {
   if (viewState.hasNoResults || viewState.allResultsFiltered) {
     NoResultsError()
@@ -492,9 +492,9 @@ private fun ShowingResults(
 
 @Composable
 private fun SearchResultsList(
-  modifier: Modifier,
   viewState: HomeViewState.ShowingResults,
   onHomeUiAction: (HomeUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = LazyColumn(modifier = modifier) {
   item(key = "filters") {
     FilterRow(
@@ -556,9 +556,9 @@ private fun SearchResultsList(
 
 @Composable
 private fun SearchHistoryList(
-  modifier: Modifier,
   history: List<String>,
   onHomeUiAction: (HomeUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = LazyColumn(modifier = modifier) {
   items(history) {
     SearchHistoryEntry(text = it, onHomeUiAction = onHomeUiAction)
@@ -573,9 +573,9 @@ private fun SearchHistoryList(
 
 @Composable
 private fun SearchHistoryEntry(
-  modifier: Modifier = Modifier,
   text: String,
   onHomeUiAction: (HomeUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -665,9 +665,9 @@ private fun AreaSearchResultsHeader(modifier: Modifier = Modifier) = Text(
 
 @Composable
 private fun AreaSearchResult(
-  modifier: Modifier,
   result: AreaSearchResult,
   onHomeUiAction: (HomeUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -721,9 +721,9 @@ private fun ClimbSearchResultsHeader(modifier: Modifier = Modifier) = Text(
 
 @Composable
 private fun ClimbSearchResult(
-  modifier: Modifier,
   result: ClimbSearchResult,
   onHomeUiAction: (HomeUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -750,9 +750,9 @@ private fun ClimbSearchResult(
 
 @Composable
 private fun SatelliteButton(
-  modifier: Modifier = Modifier,
   enabled: Boolean,
   onHomeUiAction: (HomeUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   SmallFloatingActionButton(
     modifier = modifier,
@@ -768,9 +768,9 @@ private fun SatelliteButton(
 
 @Composable
 private fun Compass(
-  modifier: Modifier = Modifier,
   mapBearing: Double,
   onHomeUiAction: (HomeUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   SmallFloatingActionButton(
     modifier = modifier,

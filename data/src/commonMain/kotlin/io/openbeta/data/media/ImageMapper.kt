@@ -1,19 +1,17 @@
 package io.openbeta.data.media
 
 import io.openbeta.data.remote.fragment.MediaFragment.EntityTag
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlin.jvm.JvmName
 import io.openbeta.data.remote.fragment.MediaFragment as RemoteImage
 
 internal fun RemoteImage.toDomainModel(targetId: String) = Image(
+  id = id,
   url = "$MEDIA_BASE_URL$mediaUrl",
   username = user?.username.orEmpty(),
   userId = user?.userUuid.orEmpty(),
   tags = entityTags?.toDomainModels()
     ?.filter { it.targetId != targetId }
-    ?.toImmutableList()
-    ?: persistentListOf(),
+    .orEmpty(),
 )
 
 @JvmName("remoteTagsToDomainModels")
@@ -28,6 +26,6 @@ internal fun EntityTag.toDomainModel(): Image.Tag {
     targetId = targetId,
     type = type,
     name = name,
-    path = persistentListOf(),
+    path = emptyList(),
   )
 }

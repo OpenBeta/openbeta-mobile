@@ -89,6 +89,7 @@ data class ImageViewerScreen(
   }
 }
 
+@Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 private fun ImageViewerScreenScaffold(
   viewState: ImageViewerViewState,
@@ -215,11 +216,11 @@ private fun ImageViewerScreenContent(
 
 @Composable
 private fun Tags(
-  modifier: Modifier = Modifier,
   userId: String,
   username: String,
   tags: List<Image.Tag>,
   onUiAction: (ImageViewerUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier
     .systemBarsPadding()

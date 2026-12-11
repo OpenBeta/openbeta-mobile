@@ -7,11 +7,13 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalContext
 import io.openbeta.data.settings.Theme
 import io.openbeta.util.common.platform.Platform
 
 @Composable
+@Suppress("NewApi")
 actual fun openBetaColorScheme(
   theme: Theme,
   dynamicColorSchemeEnabled: Boolean,
@@ -23,6 +25,7 @@ actual fun openBetaColorScheme(
 
 @RequiresApi(VERSION_CODES.S)
 @Composable
+@ReadOnlyComposable
 private fun dynamicColorScheme(theme: Theme): ColorScheme {
   val context = LocalContext.current
   return when (theme) {
@@ -33,6 +36,7 @@ private fun dynamicColorScheme(theme: Theme): ColorScheme {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun nonDynamicColorScheme(theme: Theme) = when (theme) {
   Theme.Light -> lightColorScheme
   Theme.Dark -> darkColorScheme

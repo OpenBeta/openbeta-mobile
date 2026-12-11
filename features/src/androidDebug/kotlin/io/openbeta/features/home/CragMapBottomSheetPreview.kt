@@ -7,13 +7,13 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.map.CragMapArea
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.emptyList
 
 internal val fakeCragMapAreas = sequenceOf(
   CragMapArea(
     id = "2",
     name = "Lower Devil's Canyon",
-    path = persistentListOf(
+    path = emptyList(
       "USA",
       "Arizona",
       "Central Arizona",
@@ -21,12 +21,12 @@ internal val fakeCragMapAreas = sequenceOf(
       "Lower Devil's Canyon",
     ),
     description = "",
-    climbs = persistentListOf(),
+    climbs = emptyList(),
   ),
   CragMapArea(
     id = "1",
     name = "Atlantis South Side",
-    path = persistentListOf(
+    path = emptyList(
       "USA",
       "Arizona",
       "Central Arizona",
@@ -35,7 +35,7 @@ internal val fakeCragMapAreas = sequenceOf(
       "Atlantis South Side",
     ),
     description = "Small crag just with lots of pockets and deep edges.",
-    climbs = persistentListOf(
+    climbs = emptyList(
       CragMapArea.Climb(
         name = "Slap and Tickle",
         grade = CragMapArea.Climb.Grade(

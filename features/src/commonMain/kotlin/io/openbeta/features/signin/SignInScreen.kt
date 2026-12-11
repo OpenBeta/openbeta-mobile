@@ -14,7 +14,6 @@ import androidx.compose.foundation.text.input.TextObfuscationMode.Companion.Visi
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +26,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.ColorFilter
@@ -126,7 +124,6 @@ internal fun SignInScreenContent(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(onUiAction: (SignInUiAction) -> Unit) = TopAppBar(
   title = { },
@@ -171,12 +168,11 @@ private fun Subtitle(modifier: Modifier = Modifier) = Text(
   style = MaterialTheme.typography.bodyMedium,
 )
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun EmailField(
-  modifier: Modifier = Modifier,
   emailState: TextFieldState,
   viewState: SignInViewState,
+  modifier: Modifier = Modifier,
 ) = OutlinedTextField(
   modifier = modifier.width(280.dp)
     .semantics { contentType = ContentType.EmailAddress },
@@ -187,13 +183,12 @@ private fun EmailField(
   isError = viewState.error.isNotEmpty(),
 )
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun PasswordField(
-  modifier: Modifier = Modifier,
   passwordState: TextFieldState,
   viewState: SignInViewState,
   onUiAction: (SignInUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = OutlinedSecureTextField(
   modifier = modifier.width(280.dp)
     .semantics { contentType = ContentType.Password },
@@ -223,9 +218,9 @@ private fun PasswordVisibilityButton(
 
 @Composable
 private fun SignInButton(
-  modifier: Modifier = Modifier,
   viewState: SignInViewState,
   onUiAction: (SignInUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   Button(
     modifier = modifier.width(280.dp),

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -119,7 +118,6 @@ internal fun ProfileScreenScaffold(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(onUiAction: (ProfileUiAction) -> Unit) = TopAppBar(
   title = { },
@@ -157,13 +155,12 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
   CircularProgressIndicator()
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProfileScreenContent(
-  modifier: Modifier = Modifier,
   viewState: ProfileViewState.Content,
   images: LazyPagingItems<Image>,
   onUiAction: (ProfileUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier.fillMaxSize()
     .padding(16.dp),
@@ -236,8 +233,8 @@ private fun ProfileScreenContent(
 
 @Composable
 private fun ProfileImage(
-  modifier: Modifier = Modifier,
   url: String?,
+  modifier: Modifier = Modifier,
 ) {
   val defaultProfileImagePainter = rememberVectorPainter(Icons.Filled.AccountCircle)
   val profileImageRequest = ImageRequest.Builder(LocalPlatformContext.current)
@@ -270,9 +267,9 @@ private fun ProfileImage(
 
 @Composable
 private fun UserImages(
-  modifier: Modifier = Modifier,
   images: LazyPagingItems<Image>,
   onUiAction: (ProfileUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(modifier = modifier) {
   ImageCarousel(
     modifier = Modifier

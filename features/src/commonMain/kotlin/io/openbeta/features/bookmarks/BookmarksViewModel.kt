@@ -22,7 +22,6 @@ import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,8 +56,8 @@ internal class BookmarksViewModel(
 
   private fun onFetchBookmarksSuccess(bookmarks: List<Bookmark>) = _viewState.update {
     Content(
-      areaBookmarks = bookmarks.filterIsInstance<AreaBookmark>().toImmutableList(),
-      climbBookmarks = bookmarks.filterIsInstance<ClimbBookmark>().toImmutableList(),
+      areaBookmarks = bookmarks.filterIsInstance<AreaBookmark>().toList(),
+      climbBookmarks = bookmarks.filterIsInstance<ClimbBookmark>().toList(),
     )
   }
 

@@ -1,6 +1,5 @@
 package io.openbeta.data.search
 
-import kotlinx.collections.immutable.toImmutableList
 import kotlin.jvm.JvmName
 import io.openbeta.data.remote.search.AreaSearchResult as RemoteAreaSearchResult
 import io.openbeta.data.remote.search.ClimbSearchResult as RemoteClimbSearchResult
@@ -8,12 +7,12 @@ import io.openbeta.data.remote.search.ClimbSearchResult as RemoteClimbSearchResu
 @JvmName("mapToDomainModelsClimbSearchResult")
 internal fun List<RemoteClimbSearchResult>.mapToDomainModels() = map {
   it.toDomainModel()
-}.toImmutableList()
+}.toList()
 
 internal fun RemoteClimbSearchResult.toDomainModel() = ClimbSearchResult(
   id = id,
   name = name,
-  path = path.toImmutableList(),
+  path = path.toList(),
   grade = grade,
   type = types.joinToString(", "),
 )
@@ -21,11 +20,11 @@ internal fun RemoteClimbSearchResult.toDomainModel() = ClimbSearchResult(
 @JvmName("mapToDomainModelsAreaSearchResult")
 internal fun List<RemoteAreaSearchResult>.mapToDomainModels() = map {
   it.toDomainModel()
-}.toImmutableList()
+}.toList()
 
 internal fun RemoteAreaSearchResult.toDomainModel() = AreaSearchResult(
   id = id,
   name = name,
-  pathTokens = pathTokens.toImmutableList(),
+  pathTokens = pathTokens.toList(),
   totalClimbs = totalClimbs,
 )

@@ -62,7 +62,6 @@ import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -230,12 +229,12 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 
 @Composable
 private fun LogBookContent(
-  modifier: Modifier = Modifier,
   lazyListState: LazyListState,
   viewState: LogbookViewState.Content,
   onUiAction: (LogbookUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = if (viewState.ticks.isEmpty()) {
-  EmptyContent()
+  EmptyContent(modifier = modifier)
 } else {
   LazyColumn(
     modifier = modifier.fillMaxSize(),
@@ -306,7 +305,7 @@ private fun SwipeToDismissBackground() = Box(
 }
 
 @Composable
-private fun TickListItemOverlineContent(path: ImmutableList<String>) {
+private fun TickListItemOverlineContent(path: List<String>) {
   if (path.isEmpty()) return
 
   Text(path.joinToString(" / "))

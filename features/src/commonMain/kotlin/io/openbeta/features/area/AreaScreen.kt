@@ -28,7 +28,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -106,7 +105,6 @@ import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.util.common.date.monthYearFormat
 import io.openbeta.util.common.numbers.toMb
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_description_header
@@ -202,11 +200,10 @@ data class AreaScreen(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AreaScreenScaffold(
   scrollable: Boolean,
-  path: ImmutableList<String>,
+  path: List<String>,
   name: String,
   onBackClick: () -> Unit,
   onHomeClick: () -> Unit,
@@ -272,10 +269,10 @@ internal fun Loading(modifier: Modifier = Modifier) = Box(
 
 @Composable
 internal fun Content(
-  modifier: Modifier = Modifier,
   viewState: AreaViewState.Content,
   images: LazyPagingItems<Image>,
   onUiAction: (AreaUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier
     .padding(top = 16.dp)
@@ -429,7 +426,6 @@ internal fun Content(
   )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
   scrollBehavior: TopAppBarScrollBehavior,
@@ -467,9 +463,9 @@ private fun NavigationButton(onClick: () -> Unit) = IconButton(
 
 @Composable
 private fun Path(
-  modifier: Modifier = Modifier,
-  path: ImmutableList<String>,
+  path: List<String>,
   onPathSectionClick: (String) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   // The path should never be empty except when clicking an image tag. Tags don't yet have a path.
   if (path.isEmpty()) return
@@ -493,10 +489,10 @@ private fun Path(
 
 @Composable
 private fun Description(
-  modifier: Modifier = Modifier,
   text: String,
   canEdit: Boolean,
   onUiAction: (AreaUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier,
 ) {
@@ -528,7 +524,7 @@ private fun Description(
 }
 
 @Composable
-private fun DescriptionHeader(modifier: Modifier) = Text(
+private fun DescriptionHeader(modifier: Modifier = Modifier) = Text(
   modifier = modifier,
   text = stringResource(Res.string.area_screen_description_header),
   style = MaterialTheme.typography.titleLarge,
@@ -546,10 +542,10 @@ private fun DescriptionPlaceholder(canEdit: Boolean) = Text(
 
 @Composable
 private fun Location(
-  modifier: Modifier = Modifier,
   text: String,
   canEdit: Boolean,
   onUiAction: (AreaUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier,
 ) {
@@ -581,7 +577,7 @@ private fun Location(
 }
 
 @Composable
-private fun LocationHeader(modifier: Modifier) = Text(
+private fun LocationHeader(modifier: Modifier = Modifier) = Text(
   modifier = modifier,
   text = stringResource(Res.string.area_screen_location_header),
   style = MaterialTheme.typography.titleLarge,
@@ -599,9 +595,9 @@ private fun LocationPlaceholder(canEdit: Boolean) = Text(
 
 @Composable
 private fun Organizations(
-  modifier: Modifier = Modifier,
-  organizations: ImmutableList<Area.Organization>,
+  organizations: List<Area.Organization>,
   onUiAction: (AreaUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(modifier = modifier) {
   OrganizationsHeader(
     modifier = Modifier.padding(
@@ -629,9 +625,9 @@ private fun Organizations(
 
 @Composable
 private fun ButtonRow(
-  modifier: Modifier = Modifier,
   isBookmarked: Boolean,
   onUiAction: (AreaUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val cragMapState = LocalCragMapState.current
   LazyRow(
@@ -794,9 +790,9 @@ private fun OrganizationsHeader(modifier: Modifier = Modifier) = Text(
 
 @Composable
 private fun OrganizationCard(
-  modifier: Modifier = Modifier,
   organization: Area.Organization,
   onUiAction: (AreaUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   ElevatedCard(
     modifier = modifier.widthIn(
@@ -829,10 +825,10 @@ private fun OrganizationCard(
 
 @Composable
 private fun ListContent(
-  modifier: Modifier = Modifier,
   area: Area,
-  filteredClimbIds: ImmutableList<String>,
+  filteredClimbIds: List<String>,
   onUiAction: (AreaUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = if (area.children.isEmpty() && area.climbs.isNotEmpty()) {
   ClimbList(
     modifier = modifier,
@@ -854,9 +850,9 @@ private fun ListContent(
 
 @Composable
 private fun AreaList(
-  modifier: Modifier = Modifier,
   area: Area,
   onUiAction: (AreaUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier,
 ) {
@@ -923,10 +919,10 @@ private fun AreaListItemSubtitle(area: Area.Child) {
 
 @Composable
 private fun ClimbList(
-  modifier: Modifier = Modifier,
   area: Area,
-  filteredClimbIds: ImmutableList<String>,
+  filteredClimbIds: List<String>,
   onUiAction: (AreaUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier,
 ) {
@@ -951,9 +947,9 @@ private fun ClimbList(
 
 @Composable
 private fun ClimbListHeader(
-  modifier: Modifier = Modifier,
   area: Area,
   onUiAction: (AreaUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier.fillMaxWidth(),
   horizontalArrangement = Arrangement.SpaceBetween,

@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -77,7 +76,6 @@ import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
 import io.openbeta.util.common.date.monthYearFormat
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
@@ -148,11 +146,10 @@ data class ClimbScreen(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ClimbScreenScaffold(
   scrollable: Boolean,
-  path: ImmutableList<String>,
+  path: List<String>,
   name: String,
   onBackClick: () -> Unit,
   onPathSectionClick: (String) -> Unit,
@@ -211,10 +208,10 @@ internal fun Loading(modifier: Modifier = Modifier) = Box(
 
 @Composable
 internal fun Content(
-  modifier: Modifier = Modifier,
   viewState: ClimbViewState.Content,
   images: LazyPagingItems<Image>,
   onUiAction: (ClimbUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier.fillMaxWidth()
     .wrapContentHeight()
@@ -344,7 +341,6 @@ private fun NavigationButton(onClick: () -> Unit) = IconButton(
   )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
   scrollBehavior: TopAppBarScrollBehavior,
@@ -361,9 +357,9 @@ private fun TopAppBar(
 
 @Composable
 private fun Path(
-  modifier: Modifier = Modifier,
   path: List<String>,
   onPathSectionClick: (String) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   // The path should never be empty except when clicking an image tag. Tags don't yet have a path.
   if (path.isEmpty()) return
@@ -396,10 +392,10 @@ private fun Path(
 
 @Composable
 private fun ButtonRow(
-  modifier: Modifier,
   isBookmarked: Boolean,
   isUserLoggedIn: Boolean,
   onUiAction: (ClimbUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   LazyRow(
     modifier = modifier,
@@ -507,10 +503,10 @@ private fun ShareButton(onClick: () -> Unit) = AssistChip(
 
 @Composable
 private fun Description(
-  modifier: Modifier = Modifier,
   text: String,
   canEdit: Boolean,
   onUiAction: (ClimbUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier,
 ) {
@@ -543,10 +539,10 @@ private fun Description(
 
 @Composable
 private fun Location(
-  modifier: Modifier = Modifier,
   text: String,
   canEdit: Boolean,
   onUiAction: (ClimbUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier,
 ) {
@@ -579,10 +575,10 @@ private fun Location(
 
 @Composable
 private fun Protection(
-  modifier: Modifier = Modifier,
   text: String,
   canEdit: Boolean,
   onUiAction: (ClimbUiAction) -> Unit,
+  modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier,
 ) {
@@ -614,14 +610,14 @@ private fun Protection(
 }
 
 @Composable
-private fun DescriptionHeader(modifier: Modifier) = Text(
+private fun DescriptionHeader(modifier: Modifier = Modifier) = Text(
   modifier = modifier,
   text = stringResource(Res.string.climb_screen_description_header),
   style = MaterialTheme.typography.titleLarge,
 )
 
 @Composable
-private fun LocationHeader(modifier: Modifier) = Text(
+private fun LocationHeader(modifier: Modifier = Modifier) = Text(
   modifier = modifier,
   text = stringResource(Res.string.climb_screen_location_header),
   style = MaterialTheme.typography.titleLarge,
@@ -638,7 +634,7 @@ private fun LocationPlaceholder(canEdit: Boolean) = Text(
 )
 
 @Composable
-private fun ProtectionHeader(modifier: Modifier) = Text(
+private fun ProtectionHeader(modifier: Modifier = Modifier) = Text(
   modifier = modifier,
   text = stringResource(Res.string.climb_screen_protection_header),
   style = MaterialTheme.typography.titleLarge,

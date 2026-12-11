@@ -1,9 +1,7 @@
 package io.openbeta.data.map
 
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
@@ -26,9 +24,9 @@ class CragMapAreaParser(
     return CragMapArea(
       id = jsonObject.getStringValue("id"),
       name = jsonObject.getStringValue("name"),
-      path = path.toImmutableList(),
+      path = path.toList(),
       description = content.description,
-      climbs = climbs.toImmutableList(),
+      climbs = climbs.toList(),
     )
   }
 

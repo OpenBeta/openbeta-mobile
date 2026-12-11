@@ -3,8 +3,6 @@ package io.openbeta.data.tick
 import com.apollographql.apollo.api.Optional
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.UpdateTickMutation
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import io.openbeta.data.remote.fragment.TickFragment as RemoteTick
 import io.openbeta.data.remote.type.TickAttemptType as RemoteAttemptType
 import io.openbeta.data.remote.type.TickStyle as RemoteTickStyle
@@ -66,7 +64,7 @@ internal fun RemoteTick.toDomainModel(): Tick {
     id = requireNotNull(_id),
     climbId = climb?.uuid,
     isBoulder = isBoulder,
-    path = climb?.pathTokens?.toImmutableList() ?: persistentListOf(),
+    path = climb?.pathTokens.orEmpty(),
     name = name.orEmpty(),
     dateClimbed = (dateClimbed ?: error("dateClimbed is null")) as Long,
     grade = grade,

@@ -25,13 +25,12 @@ import io.github.koalaplot.core.xygraph.TickPosition
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberAxisStyle
 import io.github.koalaplot.core.xygraph.rememberGridStyle
-import kotlinx.collections.immutable.ImmutableMap
 
 @OptIn(ExperimentalKoalaPlotApi::class)
 @Composable
 internal fun GradeGraph(
+  gradeToCountMap: Map<String, Int>,
   modifier: Modifier = Modifier,
-  gradeToCountMap: ImmutableMap<String, Int>,
 ) = ChartLayout(
   modifier = modifier,
 ) {

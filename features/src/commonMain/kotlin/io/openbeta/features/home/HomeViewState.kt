@@ -3,21 +3,19 @@ package io.openbeta.features.home
 import androidx.compose.runtime.Immutable
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 internal sealed interface HomeViewState {
 
   @Immutable
   data class ShowingHistory(
-    val searchHistory: ImmutableList<String> = persistentListOf(),
+    val searchHistory: List<String> = emptyList(),
   ) : HomeViewState
 
   @Immutable
   data class ShowingResults(
-    val areaSearchResults: ImmutableList<AreaSearchResult> = persistentListOf(),
-    val climbSearchResults: ImmutableList<ClimbSearchResult> = persistentListOf(),
+    val areaSearchResults: List<AreaSearchResult> = emptyList(),
+    val climbSearchResults: List<ClimbSearchResult> = emptyList(),
     val areaFilterSelected: Boolean = true,
     val climbFilterSelected: Boolean = true,
   ) : HomeViewState {

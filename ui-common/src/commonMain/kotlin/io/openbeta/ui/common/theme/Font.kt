@@ -19,60 +19,61 @@ import openbeta.ui_common.generated.resources.vctr_mono_thin
 import openbeta.ui_common.generated.resources.vctr_mono_thinitalic
 import org.jetbrains.compose.resources.Font
 
-@Composable
-internal fun VctrMonoFontFamily() = FontFamily(
-  Font(
-    resource = Res.font.vctr_mono_thin,
-    weight = FontWeight.Thin,
-  ),
-  Font(
-    resource = Res.font.vctr_mono_thinitalic,
-    weight = FontWeight.Thin,
-    style = Italic,
-  ),
-  Font(
-    resource = Res.font.vctr_mono_light,
-    weight = FontWeight.Light,
-  ),
-  Font(
-    resource = Res.font.vctr_mono_lightitalic,
-    weight = FontWeight.Light,
-    style = Italic,
-  ),
-  Font(
-    resource = Res.font.vctr_mono_regular,
-    weight = FontWeight.Normal,
-  ),
-  Font(
-    resource = Res.font.vctr_mono_regularitalic,
-    weight = FontWeight.Normal,
-    style = Italic,
-  ),
-  Font(
-    resource = Res.font.vctr_mono_medium,
-    weight = FontWeight.Medium,
-  ),
-  Font(
-    resource = Res.font.vctr_mono_mediumitalic,
-    weight = FontWeight.Medium,
-    style = Italic,
-  ),
-  Font(
-    resource = Res.font.vctr_mono_bold,
-    weight = FontWeight.Bold,
-  ),
-  Font(
-    resource = Res.font.vctr_mono_bolditalic,
-    weight = FontWeight.Bold,
-    style = Italic,
-  ),
-  Font(
-    resource = Res.font.vctr_mono_black,
-    weight = FontWeight.Black,
-  ),
-  Font(
-    resource = Res.font.vctr_mono_blackitalic,
-    weight = FontWeight.Black,
-    style = Italic,
-  ),
-)
+internal val vctrMonoFontFamily: FontFamily
+  @Composable
+  get() = FontFamily(
+    Font(
+      resource = Res.font.vctr_mono_thin,
+      weight = FontWeight.Thin,
+    ),
+    Font(
+      resource = Res.font.vctr_mono_thinitalic,
+      weight = FontWeight.Thin,
+      style = Italic,
+    ),
+    Font(
+      resource = Res.font.vctr_mono_light,
+      weight = FontWeight.Light,
+    ),
+    Font(
+      resource = Res.font.vctr_mono_lightitalic,
+      weight = FontWeight.Light,
+      style = Italic,
+    ),
+    Font(
+      resource = Res.font.vctr_mono_regular,
+      weight = FontWeight.Normal,
+    ),
+    Font(
+      resource = Res.font.vctr_mono_regularitalic,
+      weight = FontWeight.Normal,
+      style = Italic,
+    ),
+    Font(
+      resource = Res.font.vctr_mono_medium,
+      weight = FontWeight.Medium,
+    ),
+    Font(
+      resource = Res.font.vctr_mono_mediumitalic,
+      weight = FontWeight.Medium,
+      style = Italic,
+    ),
+    Font(
+      resource = Res.font.vctr_mono_bold,
+      weight = FontWeight.Bold,
+    ),
+    Font(
+      resource = Res.font.vctr_mono_bolditalic,
+      weight = FontWeight.Bold,
+      style = Italic,
+    ),
+    Font(
+      resource = Res.font.vctr_mono_black,
+      weight = FontWeight.Black,
+    ),
+    Font(
+      resource = Res.font.vctr_mono_blackitalic,
+      weight = FontWeight.Black,
+      style = Italic,
+    ),
+  )

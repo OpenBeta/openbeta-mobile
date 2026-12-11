@@ -3,21 +3,19 @@ package io.openbeta.features.common
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import kotlinx.collections.immutable.ImmutableMap
-import kotlinx.collections.immutable.toImmutableMap
 
 @Composable
 internal fun YdsGradeGraph(
+  gradeToCountMap: Map<String, Int>,
   modifier: Modifier = Modifier,
-  gradeToCountMap: ImmutableMap<String, Int>,
 ) {
   val gradeBucketToCountMap = remember(gradeToCountMap) {
     gradeToCountMap.toGradeBucketMap()
-      .toImmutableMap()
+      .toMap()
   }
 
   // If there are no grades, don't show the graph.
-  gradeBucketToCountMap.values.maxOrNull()?.takeIf { it > 0 } ?: return
+  gradeBucketToCountMap.values.maxOrNull()?.let { if (it <= 0) return }
   GradeGraph(
     modifier = modifier,
     gradeToCountMap = gradeBucketToCountMap,

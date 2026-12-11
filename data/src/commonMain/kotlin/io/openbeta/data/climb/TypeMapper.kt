@@ -1,10 +1,8 @@
 package io.openbeta.data.climb
 
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import io.openbeta.data.remote.fragment.TypeFragment as RemoteType
 
-internal fun RemoteType.toDomainModels(): ImmutableList<Type> {
+internal fun RemoteType.toDomainModels(): List<Type> {
   val types = mutableListOf<Type>()
 
   if (bouldering == true) types.add(Type.BOULDERING)
@@ -18,9 +16,9 @@ internal fun RemoteType.toDomainModels(): ImmutableList<Type> {
   if (tr == true) types.add(Type.TR)
   if (aid == true) types.add(Type.AID)
 
-  return types.toImmutableList()
+  return types.toList()
 }
 
 internal fun String.toType() = Type.valueOf(this)
 
-fun List<String>.toTypes() = map { it.toType() }.toImmutableList()
+fun List<String>.toTypes() = map { it.toType() }.toList()

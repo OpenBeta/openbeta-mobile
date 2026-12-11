@@ -8,7 +8,7 @@ import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.emptyList
 import kotlin.time.Clock
 
 @PreviewLightDark
@@ -28,14 +28,14 @@ private class LogbookPreviewParameterProvider : PreviewParameterProvider<Logbook
     LogbookViewState.Content(
       username = null,
       isCurrentUser = true,
-      ticks = persistentListOf(),
+      ticks = emptyList(),
       totalTicks = 0,
       lastTickDate = null,
     ),
     LogbookViewState.Content(
       username = "madam honda",
       isCurrentUser = true,
-      ticks = persistentListOf(
+      ticks = emptyList(
         Tick(
           id = "1",
           climbId = "1",
@@ -44,7 +44,7 @@ private class LogbookPreviewParameterProvider : PreviewParameterProvider<Logbook
           userName = "Madam Honda",
           userAvatar = null,
           name = "Easy Route",
-          path = persistentListOf(),
+          path = emptyList(),
           grade = "5.10a",
           style = TickStyle.Lead,
           attemptType = AttemptType.FellHung,
@@ -59,7 +59,7 @@ private class LogbookPreviewParameterProvider : PreviewParameterProvider<Logbook
           userName = "Madam Honda",
           userAvatar = null,
           name = "Harder Route",
-          path = persistentListOf(),
+          path = emptyList(),
           grade = "5.12b",
           style = TickStyle.TopRope,
           attemptType = null,
@@ -74,7 +74,7 @@ private class LogbookPreviewParameterProvider : PreviewParameterProvider<Logbook
           userName = "Madam Honda",
           userAvatar = null,
           name = "Boulder",
-          path = persistentListOf(),
+          path = emptyList(),
           grade = "V3",
           style = null,
           attemptType = AttemptType.Send,

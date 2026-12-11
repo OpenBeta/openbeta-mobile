@@ -2,7 +2,6 @@ package io.openbeta.data.area
 
 import io.openbeta.data.climb.toDomainModels
 import io.openbeta.data.climb.toGradeString
-import kotlinx.collections.immutable.toImmutableList
 import kotlin.jvm.JvmName
 import io.openbeta.data.remote.fragment.AreaFragment as RemoteArea
 
@@ -11,7 +10,7 @@ internal fun List<RemoteArea.Climb?>.toDomainModels() = asSequence()
   .filterNotNull()
   .map { it.toDomainModel() }
   .sortedBy { it.leftRightIndex }
-  .toImmutableList()
+  .toList()
 
 internal fun RemoteArea.Climb.toDomainModel() = Area.Climb(
   id = uuid,

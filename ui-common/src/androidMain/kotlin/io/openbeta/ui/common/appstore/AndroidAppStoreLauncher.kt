@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.net.toUri
 import io.openbeta.ui.common.web.WebLauncher
 import io.openbeta.util.common.log.log
 import openbeta.ui_common.generated.resources.Res
@@ -20,8 +20,7 @@ internal class AndroidAppStoreLauncher(
   override suspend fun launchAppStore() {
     log.i { "Opening Google Play Store listing" }
 
-    val uri = Uri.parse("market://details?id=io.openbeta")
-    val intent = Intent(Intent.ACTION_VIEW, uri)
+    val intent = Intent(Intent.ACTION_VIEW, "market://details?id=io.openbeta".toUri())
     val url = getString(Res.string.common_urls_open_beta_google_play_store)
 
     intent.resolveActivity(packageManager)?.let {

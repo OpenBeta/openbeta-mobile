@@ -2,6 +2,7 @@ package io.openbeta.features.map
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import io.openbeta.data.settings.Theme.Dark
 import io.openbeta.data.settings.Theme.Light
 import io.openbeta.data.settings.Theme.System
@@ -16,6 +17,7 @@ private val STYLE_URL_SATELLITE =
   "https://api.maptiler.com/maps/38310582-6b9c-499e-950d-87ec78e4d7b6/style.json?key=${BuildKonfig.MAP_TILER_KEY}"
 
 @Composable
+@ReadOnlyComposable
 internal fun getMapStyleUrl(satelliteEnabled: Boolean): String {
   val theme = LocalTheme.current
   return when {

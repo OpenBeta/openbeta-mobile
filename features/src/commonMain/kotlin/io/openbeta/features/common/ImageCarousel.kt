@@ -28,14 +28,14 @@ import io.openbeta.util.common.log.ImageRequestLogger
 /**
  * A composable to show either a carousel of images or a placeholder if no images are present.
  */
-@Suppress("CyclomaticComplexMethod")
+@Suppress("CyclomaticComplexMethod", "ComposeModifierReused")
 @Composable
 internal fun ImageCarousel(
-  modifier: Modifier = Modifier,
   images: LazyPagingItems<Image>,
   shouldDisplayTags: Boolean,
   canAddImage: Boolean,
   onImageClick: (Int) -> Unit,
+  modifier: Modifier = Modifier,
   onTagClick: (Image.Tag) -> Unit = { },
   onAddImageClick: () -> Unit = { },
 ) = when {
@@ -108,11 +108,11 @@ internal fun ImageCarousel(
 
 @Composable
 fun Image(
-  modifier: Modifier = Modifier,
   image: Image,
   tagVisible: Boolean,
   onClick: () -> Unit,
   onTagClick: (Image.Tag) -> Unit,
+  modifier: Modifier = Modifier,
 ): Unit = Box(
   modifier = modifier
     .fillMaxSize()

@@ -58,7 +58,6 @@ import io.openbeta.util.common.result.Result
 import io.openbeta.util.common.result.getOrDefault
 import io.openbeta.util.common.result.onFailure
 import io.openbeta.util.common.result.onSuccess
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -99,7 +98,7 @@ internal class AreaViewModel(
   private val _viewState = MutableStateFlow<AreaViewState>(
     AreaViewState.Loading(
       name = args.name,
-      path = args.path.toImmutableList(),
+      path = args.path.toList(),
     ),
   )
   val viewState = _viewState.asStateFlow()
@@ -157,7 +156,7 @@ internal class AreaViewModel(
     val isUserLoggedIn = userRepository.currentlyLoggedInUser.value != null
     val filteredClimbIds = area.climbs.filter(filter)
       .map { climb -> climb.id }
-      .toImmutableList()
+      .toList()
 
     _viewState.value = AreaViewState.Content(
       area = area,

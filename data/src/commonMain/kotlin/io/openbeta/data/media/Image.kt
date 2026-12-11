@@ -1,23 +1,19 @@
 package io.openbeta.data.media
 
-import androidx.compose.runtime.Immutable
-import kotlinx.collections.immutable.ImmutableList
-
-@Immutable
 data class Image(
+  val id: String,
   val url: String,
   val username: String,
   val userId: String,
-  val tags: ImmutableList<Tag>,
+  val tags: List<Tag>,
 ) {
 
-  @Immutable
   data class Tag(
     val id: String,
     val targetId: String,
     val type: Type,
     val name: String,
-    val path: ImmutableList<String>,
+    val path: List<String>,
   ) {
 
     enum class Type {

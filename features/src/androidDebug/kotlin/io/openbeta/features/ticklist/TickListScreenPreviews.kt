@@ -8,7 +8,7 @@ import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.emptyList
 import kotlin.time.Clock
 
 @PreviewLightDark
@@ -24,9 +24,9 @@ private class TickListPreviewParameterProvider : PreviewParameterProvider<TickLi
 
   override val values: Sequence<TickListViewState> = sequenceOf(
     TickListViewState.Loading,
-    TickListViewState.Content(ticks = persistentListOf()),
+    TickListViewState.Content(ticks = emptyList()),
     TickListViewState.Content(
-      ticks = persistentListOf(
+      ticks = emptyList(
         Tick(
           id = "1",
           climbId = "1",
@@ -35,7 +35,7 @@ private class TickListPreviewParameterProvider : PreviewParameterProvider<TickLi
           userName = "Madam Honda",
           userAvatar = null,
           name = "",
-          path = persistentListOf(),
+          path = emptyList(),
           grade = "5.10a",
           style = TickStyle.Lead,
           attemptType = AttemptType.FellHung,
@@ -50,7 +50,7 @@ private class TickListPreviewParameterProvider : PreviewParameterProvider<TickLi
           userName = "Madam Honda",
           userAvatar = null,
           name = "",
-          path = persistentListOf(),
+          path = emptyList(),
           grade = "5.10b",
           style = TickStyle.TopRope,
           attemptType = null,
@@ -65,7 +65,7 @@ private class TickListPreviewParameterProvider : PreviewParameterProvider<TickLi
           userName = "Madam Honda",
           userAvatar = null,
           name = "",
-          path = persistentListOf(),
+          path = emptyList(),
           grade = null,
           style = TickStyle.Lead,
           attemptType = AttemptType.Flash,

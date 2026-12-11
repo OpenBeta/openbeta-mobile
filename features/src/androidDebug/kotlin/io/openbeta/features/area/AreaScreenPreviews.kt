@@ -9,7 +9,7 @@ import app.cash.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.Area
 import io.openbeta.data.media.Image
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.emptyList
 import kotlinx.coroutines.flow.MutableStateFlow
 
 @PreviewLightDark
@@ -19,7 +19,7 @@ private fun LoadingPreview() = OpenBetaTheme {
     AreaScreenScaffold(
       scrollable = false,
       name = "Lower Devil's Canyon",
-      path = persistentListOf(
+      path = emptyList(
         "USA",
         "Arizona",
         "Central Arizona",
@@ -70,7 +70,7 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
     AreaScreenScaffold(
       scrollable = false,
       name = "Lower Devil's Canyon",
-      path = persistentListOf(
+      path = emptyList(
         "USA",
         "Arizona",
         "Central Arizona",
@@ -93,7 +93,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
     AreaScreenScaffold(
       scrollable = false,
       name = "Lower Devil's Canyon",
-      path = persistentListOf(
+      path = emptyList(
         "USA",
         "Arizona",
         "Central Arizona",
