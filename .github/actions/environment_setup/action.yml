@@ -18,20 +18,18 @@ runs:
   steps:
     - name: Save secrets into local.properties
       shell: bash
+      env:
+        TYPE_SENSE_API_KEY: ${{ inputs.type_sense_api_key }}
+        MAP_TILER_KEY: ${{ inputs.map_tiler_key }}
+        AUTH_STAGE_SECRET: ${{ inputs.auth_stage_secret }}
+        AUTH_PROD_SECRET: ${{ inputs.auth_prod_secret }}
       run: |
         touch ./local.properties
-        if [ -n "${{ inputs.type_sense_api_key }}" ]; then
-          echo TYPE_SENSE_API_KEY=${{ inputs.type_sense_api_key }} >> ./local.properties
-        fi
-        if [ -n "${{ inputs.map_tiler_key }}" ]; then
-          echo MAP_TILER_KEY=${{ inputs.map_tiler_key }} >> ./local.properties
-        fi
-        if [ -n "${{ inputs.auth_stage_secret }}" ]; then
-          echo AUTH_STAGE_SECRET=${{ inputs.auth_stage_secret }} >> ./local.properties
-        fi
-        if [ -n "${{ inputs.auth_prod_secret }}" ]; then
-          echo AUTH_PROD_SECRET=${{ inputs.auth_prod_secret }} >> ./local.properties
-        fi
+        for key in TYPE_SENSE_API_KEY MAP_TILER_KEY AUTH_STAGE_SECRET AUTH_PROD_SECRET; do
+          if [ -n "${!key}" ]; then
+            echo "${key}=${!key}" >> ./local.properties
+          fi
+        done
 
     - name: Set JDK environment
       uses: actions/setup-java@v6
