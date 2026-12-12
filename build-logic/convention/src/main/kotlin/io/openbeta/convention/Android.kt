@@ -1,7 +1,9 @@
 package io.openbeta.convention
 
 import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.CompileOptions
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
+import com.android.build.api.dsl.Packaging
 import com.android.build.api.dsl.TestExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
@@ -22,17 +24,8 @@ internal fun Project.configureAppAndroid(action: ApplicationExtension.() -> Unit
       targetSdk = AndroidVersion.TARGET_SDK
     }
 
-    compileOptions {
-      sourceCompatibility = JavaVersion.VERSION_21
-      targetCompatibility = JavaVersion.VERSION_21
-    }
-
-    packaging {
-      resources {
-        excludes.add("/META-INF/AL2.0")
-        excludes.add("/META-INF/LGPL2.1")
-      }
-    }
+    compileOptions { configureJavaVersion() }
+    packaging { excludeLicenseFiles() }
 
     action()
   }
@@ -71,16 +64,19 @@ internal fun Project.configureTestAndroid() {
       targetSdk = AndroidVersion.TARGET_SDK
     }
 
-    compileOptions {
-      sourceCompatibility = JavaVersion.VERSION_21
-      targetCompatibility = JavaVersion.VERSION_21
-    }
+    compileOptions { configureJavaVersion() }
+    packaging { excludeLicenseFiles() }
+  }
+}
 
-    packaging {
-      resources {
-        excludes.add("/META-INF/AL2.0")
-        excludes.add("/META-INF/LGPL2.1")
-      }
-    }
+private fun CompileOptions.configureJavaVersion() {
+  sourceCompatibility = JavaVersion.VERSION_21
+  targetCompatibility = JavaVersion.VERSION_21
+}
+
+private fun Packaging.excludeLicenseFiles() {
+  resources {
+    excludes.add("/META-INF/AL2.0")
+    excludes.add("/META-INF/LGPL2.1")
   }
 }
