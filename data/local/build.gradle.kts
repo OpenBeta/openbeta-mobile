@@ -6,7 +6,6 @@ plugins {
 }
 
 kotlin {
-
   sourceSets {
     androidMain.dependencies {
       implementation(libs.koin.android)

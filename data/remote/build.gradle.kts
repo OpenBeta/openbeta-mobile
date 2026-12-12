@@ -15,10 +15,7 @@ registerBuildKonfig(
 )
 
 kotlin {
-
   sourceSets {
-    commonMain {
-    }
     androidMain.dependencies {
       implementation(libs.ktor.client.cio)
       implementation(libs.koin.android)

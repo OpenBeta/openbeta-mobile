@@ -20,8 +20,6 @@ dependencies {
 
 kotlin {
   sourceSets {
-    commonMain {
-    }
     androidMain.dependencies {
       api(libs.compose.uiTooling)
 

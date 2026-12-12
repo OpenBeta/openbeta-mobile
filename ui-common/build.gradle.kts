@@ -10,7 +10,6 @@ dependencies {
 }
 
 kotlin {
-
   sourceSets {
     androidMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
