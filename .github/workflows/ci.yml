@@ -30,6 +30,7 @@ jobs:
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
           auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Run Ktlint
         run: ./gradlew ktlintcheck
@@ -49,6 +50,7 @@ jobs:
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
           auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Run Detekt
         run: ./gradlew detektMainAndroid --continue
@@ -68,6 +70,7 @@ jobs:
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
           auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Run Dependency Analysis
         run: ./gradlew buildHealth
@@ -91,6 +94,7 @@ jobs:
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
           auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Run Android Lint
         run: ./gradlew lintAndroidMain --console=plain --continue
@@ -114,6 +118,7 @@ jobs:
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
           auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Build
         run: ./gradlew :android:assembleDebug
@@ -133,6 +138,7 @@ jobs:
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
           auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       # Capture the Xcode version so it can be included in Swift package build
       # cache keys. Swift module artifacts are not binary-compatible across
