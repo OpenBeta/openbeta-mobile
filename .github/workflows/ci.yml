@@ -15,6 +15,34 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ios: ${{ steps.filter.outputs.ios }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Filter paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          predicate-quantifier: every
+          filters: |
+            ios:
+              - '**'
+              - '!android/**'
+              - '!**/src/androidMain/**'
+              - '!**/*.md'
+              - '!detekt.yml'
+              - '!renovate.json'
+              - '!scripts/**'
+
   build-android:
     name: Build Android Debug
     runs-on: ubuntu-26.04
@@ -155,6 +183,8 @@ jobs:
 
   build-ios:
     name: Build iOS Debug
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.ios == 'true'
     runs-on: macos-26
     timeout-minutes: 30
     steps:
