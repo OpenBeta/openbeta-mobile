@@ -19,6 +19,7 @@ kotlin {
 
         implementation(libs.compass.geolocation)
         implementation(libs.compass.geolocation.mobile)
+        implementation(libs.kermit)
       }
     }
   }

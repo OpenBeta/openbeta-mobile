@@ -10,10 +10,13 @@ kotlin {
       api(project.dependencies.platform(libs.koin.bom))
 
       api(libs.koin.core)
-      api(libs.kotlinx.coroutines.core)
 
       api(project(":navigation"))
-      api(project(":features"))
+
+      implementation(project(":features"))
+      implementation(project(":util:common"))
+
+      implementation(libs.kermit)
     }
   }
 }

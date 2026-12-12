@@ -24,13 +24,18 @@ kotlin {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
 
-      api(project(":data:auth:local"))
       api(project(":util:common"))
-      api(project(":util:coroutines"))
-      api(project(":util:network"))
       api(libs.koin.core)
+      api(libs.kotlin.result)
 
+      implementation(project(":data:auth:local"))
+      implementation(project(":util:coroutines"))
+      implementation(project(":util:network"))
+
+      implementation(libs.kermit)
+      implementation(libs.kotlinx.coroutines.core)
       implementation(libs.kotlinx.serialization)
+      implementation(libs.ktor.client.core)
       implementation(libs.ktor.client.auth)
       implementation(libs.ktor.client.logging)
       implementation(libs.ktor.client.contentNegotiation)

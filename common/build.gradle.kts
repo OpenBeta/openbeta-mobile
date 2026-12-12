@@ -76,18 +76,24 @@ kotlin {
       api(project.dependencies.platform(libs.koin.bom))
 
       api(libs.androidx.material.navigation)
-      api(libs.androidx.material.navigation)
       api(libs.androidx.navigation.compose)
       api(libs.coil.compose.core)
+      api(libs.compose.foundation)
       api(libs.compose.runtime)
-      api(libs.kermit.crashlytics)
       api(libs.koin.compose)
       api(libs.koin.core)
       api(libs.kotlin.stdlib)
 
+      implementation(project(":file"))
+      implementation(project(":location"))
+
+      implementation(libs.androidx.lifecycle.runtime.compose)
+      implementation(libs.coil.compose)
       implementation(libs.compose.components.resources)
       implementation(libs.compose.material3)
       implementation(libs.compose.ui)
+      implementation(libs.kermit)
+      implementation(libs.kotlinx.coroutines.core)
     }
   }
 }

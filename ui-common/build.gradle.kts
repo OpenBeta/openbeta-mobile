@@ -16,6 +16,9 @@ kotlin {
       api(project.dependencies.platform(libs.koin.bom))
 
       api(libs.koin.android)
+
+      implementation(libs.androidx.annotation)
+      implementation(libs.androidx.core.ktx)
     }
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
@@ -30,9 +33,12 @@ kotlin {
       api(libs.compose.ui)
       api(libs.koin.compose)
       api(libs.koin.core)
+      api(libs.kotlin.result)
       api(libs.kotlin.stdlib)
+      api(libs.kotlinx.coroutines.core)
       api(libs.moko.permissions)
 
+      implementation(libs.kermit)
       implementation(libs.moko.permissions.location)
     }
   }
