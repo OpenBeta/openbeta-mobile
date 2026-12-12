@@ -4,10 +4,6 @@ plugins {
 }
 
 kotlin {
-  android {
-    namespace = "io.openbeta.util.common"
-  }
-
   sourceSets {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.coil.bom))
