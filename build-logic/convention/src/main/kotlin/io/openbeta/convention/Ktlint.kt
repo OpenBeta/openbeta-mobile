@@ -25,4 +25,24 @@ internal fun Project.configureKtlint() {
   }
 }
 
+/**
+ * Root-level `ktlintCheck` / `ktlintFormat` tasks that also run on the `build-logic` included build,
+ * which tasks invoked from the root would otherwise skip.
+ */
+internal fun Project.configureRootKtlint() {
+  val buildLogic = gradle.includedBuild("build-logic")
+
+  tasks.register("ktlintCheck") {
+    group = "verification"
+    description = "Runs ktlint on the build-logic included build."
+    dependsOn(buildLogic.task(":convention:ktlintCheck"))
+  }
+
+  tasks.register("ktlintFormat") {
+    group = "formatting"
+    description = "Formats the build-logic included build with ktlint."
+    dependsOn(buildLogic.task(":convention:ktlintFormat"))
+  }
+}
+
 private fun Project.ktlint(action: KtlintExtension.() -> Unit) = extensions.configure<KtlintExtension>(action)
