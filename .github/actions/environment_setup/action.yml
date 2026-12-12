@@ -1,14 +1,19 @@
 name: Setup Environment
+description: 'Writes secrets to local.properties and sets up the JDK and Gradle'
 
 inputs:
   type_sense_api_key:
     required: false
+    description: 'Typesense API key'
   map_tiler_key:
     required: false
+    description: 'MapTiler API key'
   auth_stage_secret:
     required: false
+    description: 'Auth secret for the staging environment'
   auth_prod_secret:
     required: false
+    description: 'Auth secret for the production environment'
   cache_encryption_key:
     required: false
     description: 'Optional key to encrypt Gradle cache for security'
