@@ -40,24 +40,6 @@ kotlin {
       // Android is unaffected — this flag only applies to Kotlin Native
       // targets; Android produces an AAR with no concept of static/dynamic.
       isStatic = true
-
-      export(project(":data"))
-      export(project(":data:auth"))
-      export(project(":data:auth:local"))
-      export(project(":data:auth:remote"))
-      export(project(":data:local"))
-      export(project(":data:remote"))
-      export(project(":deeplink"))
-      export(project(":features"))
-      export(project(":file"))
-      export(project(":location"))
-      export(project(":navigation"))
-      export(project(":notification"))
-      export(project(":ui-common"))
-      export(project(":util"))
-      export(project(":util:common"))
-      export(project(":util:coroutines"))
-      export(project(":util:network"))
     }
   }
   sourceSets {
