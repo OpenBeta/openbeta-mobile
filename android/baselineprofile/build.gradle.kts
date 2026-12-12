@@ -2,7 +2,7 @@ import com.android.build.api.dsl.ManagedVirtualDevice
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-  id("io.openbeta.androidTest")
+  alias(libs.plugins.openbeta.androidTest)
   alias(libs.plugins.baselineprofile)
 }
 

@@ -176,7 +176,7 @@ room = { id = "androidx.room", version.ref = "androidx-room" }
 spm = { id = "io.github.frankois944.spmForKmp", version.ref = "spm" }
 
 # Project Plugins
-openbeta-android-application = { id = "io.openbeta.androidApplication" }
+openbeta-androidApplication = { id = "io.openbeta.androidApplication" }
 openbeta-androidLibrary = { id = "io.openbeta.androidLibrary" }
 openbeta-androidTest = { id = "io.openbeta.androidTest" }
 openbeta-kotlinMultiplatform = { id = "io.openbeta.kotlinMultiplatform" }

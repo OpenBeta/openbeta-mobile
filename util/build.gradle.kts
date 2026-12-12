@@ -1,4 +1,4 @@
 plugins {
-  id("io.openbeta.androidLibrary")
-  id("io.openbeta.kotlinMultiplatform")
+  alias(libs.plugins.openbeta.androidLibrary)
+  alias(libs.plugins.openbeta.kotlinMultiplatform)
 }
