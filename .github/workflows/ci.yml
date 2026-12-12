@@ -2,98 +2,19 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches: [develop]
   workflow_dispatch:
 
 # Automatically cancel in-progress workflows on the same PR when a new commit is pushed
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
-  ktlint:
-    name: Ktlint Check
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Setup environment
-        uses: ./.github/actions/environment_setup
-        with:
-          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
-          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
-          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
-          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
-
-      - name: Run Ktlint
-        run: ./gradlew ktlintcheck
-
-  detekt:
-    name: Detekt Check
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Setup environment
-        uses: ./.github/actions/environment_setup
-        with:
-          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
-          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
-          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
-          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
-
-      - name: Run Detekt
-        run: ./gradlew detektMainAndroid --continue
-
-  dependency-analysis:
-    name: Dependency Analysis Check
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Setup environment
-        uses: ./.github/actions/environment_setup
-        with:
-          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
-          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
-          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
-          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
-
-      - name: Run Dependency Analysis
-        run: ./gradlew buildHealth
-
-      - name: Print Dependency Analysis Report
-        if: failure()
-        run: cat build/reports/dependency-analysis/build-health-report.txt
-
-  android-lint:
-    name: Android Lint Check
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Setup environment
-        uses: ./.github/actions/environment_setup
-        with:
-          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
-          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
-          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
-          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
-
-      - name: Run Android Lint
-        run: ./gradlew lintAndroidMain --console=plain --continue
-
-      - name: Print Android Lint Reports
-        if: always()
-        run: bash ./scripts/print-android-lint-reports.sh
-
   build-android:
     name: Build Android Debug
     runs-on: ubuntu-26.04
@@ -109,9 +30,128 @@ jobs:
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
           auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Build
         run: ./gradlew :android:assembleDebug
+
+      - name: Upload build cache
+        uses: actions/upload-artifact@v7
+        with:
+          name: gradle-build-cache
+          path: ~/.gradle/caches/build-cache-1
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: warn
+
+  ktlint:
+    name: Ktlint Check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Run Ktlint
+        run: ./gradlew ktlintcheck
+
+  detekt:
+    name: Detekt Check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    needs: build-android
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Restore build cache from build-android
+        uses: actions/download-artifact@v7
+        with:
+          name: gradle-build-cache
+          path: ~/.gradle/caches/build-cache-1
+
+      - name: Run Detekt
+        run: ./gradlew detektMainAndroid --continue
+
+  android-lint:
+    name: Android Lint Check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    needs: build-android
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Restore build cache from build-android
+        uses: actions/download-artifact@v7
+        with:
+          name: gradle-build-cache
+          path: ~/.gradle/caches/build-cache-1
+
+      - name: Run Android Lint
+        run: ./gradlew lintAndroidMain --console=plain --continue
+
+      - name: Print Android Lint Reports
+        if: always()
+        run: bash ./scripts/print-android-lint-reports.sh
+
+  dependency-analysis:
+    name: Dependency Analysis Check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    needs: build-android
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Restore build cache from build-android
+        uses: actions/download-artifact@v7
+        with:
+          name: gradle-build-cache
+          path: ~/.gradle/caches/build-cache-1
+
+      - name: Run Dependency Analysis
+        run: ./gradlew buildHealth
+
+      - name: Print Dependency Analysis Report
+        if: failure()
+        run: cat build/reports/dependency-analysis/build-health-report.txt
 
   build-ios:
     name: Build iOS Debug
@@ -128,6 +168,7 @@ jobs:
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
           auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       # Capture the Xcode version so it can be included in Swift package build
       # cache keys. Swift module artifacts are not binary-compatible across
