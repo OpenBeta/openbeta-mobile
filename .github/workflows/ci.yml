@@ -48,6 +48,29 @@ jobs:
       - name: Run Detekt
         run: ./gradlew detektMainAndroid --continue
 
+  dependency-analysis:
+    name: Dependency Analysis Check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+
+      - name: Run Dependency Analysis
+        run: ./gradlew buildHealth
+
+      - name: Print Dependency Analysis Report
+        if: failure()
+        run: cat build/reports/dependency-analysis/build-health-report.txt
+
   android-lint:
     name: Android Lint Check
     runs-on: ubuntu-26.04

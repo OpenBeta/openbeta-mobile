@@ -72,23 +72,32 @@ dependencies {
   implementation(platform(libs.koin.bom))
 
   implementation(project(":common"))
+  implementation(project(":data"))
+  implementation(project(":deeplink"))
+  implementation(project(":ui-common"))
+  implementation(project(":util:common"))
 
   implementation(libs.androidx.activity)
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.compose.runtime)
-  implementation(libs.androidx.compose.preview)
-  implementation(libs.androidx.profileInstaller)
+  implementation(libs.androidx.core)
+  implementation(libs.androidx.lifecycle.common)
   implementation(libs.filekit.dialogs)
   implementation(libs.firebase.crashlytics)
   implementation(libs.firebase.crashlytics.ndk)
   implementation(libs.firebase.analytics)
+  implementation(libs.kermit)
   implementation(libs.kermit.crashlytics)
   implementation(libs.koin.android)
   implementation(libs.koin.core)
   implementation(libs.kotlin.stdlib)
+  implementation(libs.kotlinx.coroutines.core)
+  implementation(libs.maplibre.compose)
   implementation(libs.moko.permissions)
 
-  debugImplementation(libs.leakcanary)
+  runtimeOnly(libs.androidx.profileInstaller)
+
+  debugRuntimeOnly(libs.leakcanary)
 
   baselineProfile(project(":android:baselineprofile"))
 }

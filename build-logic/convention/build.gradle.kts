@@ -27,6 +27,11 @@ ktlint {
 
 gradlePlugin {
   plugins {
+    register("root") {
+      id = "io.openbeta.root"
+      implementationClass = "io.openbeta.convention.plugin.RootPlugin"
+    }
+
     register("kotlinMultiplatform") {
       id = "io.openbeta.kotlinMultiplatform"
       implementationClass = "io.openbeta.convention.plugin.KotlinMultiplatformPlugin"

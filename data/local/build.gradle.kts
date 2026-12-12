@@ -15,8 +15,11 @@ kotlin {
       api(project.dependencies.platform(libs.koin.bom))
 
       api(project(":util:common"))
-      api(project(":util:coroutines"))
       api(libs.koin.core)
+      api(libs.kotlin.result)
+      api(libs.kotlinx.coroutines.core)
+
+      implementation(project(":util:coroutines"))
 
       implementation(libs.androidx.datastore)
       implementation(libs.androidx.datastore.preferences)
@@ -24,7 +27,7 @@ kotlin {
       implementation(libs.androidx.sqlite)
       implementation(libs.kermit)
       implementation(libs.kotlin.stdlib)
-      implementation(libs.kotlinx.coroutines.core)
+      implementation(libs.okio)
     }
   }
 }

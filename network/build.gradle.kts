@@ -18,6 +18,7 @@ kotlin {
         implementation(project(":util:coroutines"))
 
         implementation(libs.apollo.runtime)
+        implementation(libs.kermit)
       }
     }
   }

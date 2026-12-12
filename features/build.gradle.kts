@@ -23,20 +23,20 @@ kotlin {
     commonMain {
     }
     androidMain.dependencies {
-      api(libs.compose.preview)
       api(libs.compose.uiTooling)
 
       runtimeOnly(libs.maplibre.compose.runtimeVulkanAndroid)
     }
     commonMain.dependencies {
       api(project(":data"))
-      api(project(":feature-flags"))
-      api(project(":file"))
       api(project(":location"))
       api(project(":navigation"))
-      api(project(":notification"))
-      api(project(":ui-common"))
-      api(project(":util:common"))
+
+      implementation(project(":feature-flags"))
+      implementation(project(":file"))
+      implementation(project(":notification"))
+      implementation(project(":ui-common"))
+      implementation(project(":util:common"))
 
       api(project.dependencies.platform(libs.coil.bom))
       api(project.dependencies.platform(libs.koin.bom))
@@ -46,6 +46,7 @@ kotlin {
       api(libs.coil.compose.core)
       api(libs.coil.network.ktor)
       api(libs.compose.components.resources)
+      api(libs.compose.foundation)
       api(libs.compose.material3)
       api(libs.compose.runtime)
       api(libs.compose.ui)
@@ -55,11 +56,19 @@ kotlin {
       api(libs.koalaplot.core)
       api(libs.mikepenz.markdown.renderer.m3)
       api(libs.kotlin.stdlib)
+      api(libs.kotlinx.coroutines.core)
       api(libs.kotlinx.serialization)
       api(libs.maplibre.compose)
       api(libs.maplibre.compose.material3)
       api(libs.paging.compose)
       api(libs.zoomable)
+
+      implementation(libs.androidx.compose.viewmodel)
+      implementation(libs.androidx.navigation.compose)
+      implementation(libs.kermit)
+      implementation(libs.kotlin.result)
+      implementation(libs.kotlinx.datetime)
+      implementation(libs.kotlinx.io.core)
     }
   }
 }
