@@ -44,5 +44,5 @@ runs:
       with:
         cache-read-only: false
         cache-encryption-key: ${{ inputs.cache_encryption_key }}
-        gradle-home-cache-cleanup: true
+        cache-cleanup: on-success
         dependency-graph: generate-and-submit
