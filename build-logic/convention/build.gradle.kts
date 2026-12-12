@@ -15,7 +15,6 @@ dependencies {
 }
 
 ktlint {
-  debug = true
   android = false
 
   filter {
