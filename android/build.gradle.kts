@@ -98,11 +98,6 @@ dependencies {
   baselineProfile(project(":android:baselineprofile"))
 }
 
-afterEvaluate {
-  tasks.named("assembleRelease").configure {
-    finalizedBy("uploadCrashlyticsSymbolFileRelease")
-  }
-  tasks.named("bundleRelease").configure {
-    finalizedBy("uploadCrashlyticsSymbolFileRelease")
-  }
+tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach {
+  finalizedBy("uploadCrashlyticsSymbolFileRelease")
 }
