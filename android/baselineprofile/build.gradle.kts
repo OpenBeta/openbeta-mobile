@@ -1,5 +1,4 @@
 import com.android.build.api.dsl.ManagedVirtualDevice
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
   alias(libs.plugins.openbeta.androidTest)
@@ -8,11 +7,6 @@ plugins {
 
 android {
   namespace = "io.openbeta.android.baselineprofile"
-  kotlin {
-    compilerOptions {
-      jvmTarget = JvmTarget.JVM_21
-    }
-  }
   defaultConfig {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
