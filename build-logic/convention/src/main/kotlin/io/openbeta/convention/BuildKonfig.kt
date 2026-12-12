@@ -18,7 +18,9 @@ fun Project.registerBuildKonfig(
     outputs.dir(outputDir)
 
     val propsFile = rootProject.file("local.properties")
-    val props = Properties().apply { if (propsFile.exists()) load(propsFile.inputStream()) }
+    val props = Properties().apply {
+      if (propsFile.exists()) propsFile.inputStream().use(::load)
+    }
 
     val resolvedFields = fields.mapValues { (_, propertyKey) ->
       props.getProperty(propertyKey) ?: ""
@@ -34,7 +36,7 @@ fun Project.registerBuildKonfig(
       }
       val fieldsCode = resolvedFields.entries.joinToString("\n") { (fieldName, _) ->
         val valValue = inputs.properties[fieldName] as String
-        "  val $fieldName: String = \"$valValue\""
+        "  val $fieldName: String = \"${valValue.escapeForKotlinString()}\""
       }
 
       outputDir.get().asFile.apply {
@@ -62,3 +64,9 @@ fun Project.registerBuildKonfig(
 
   return task
 }
+
+/** Escapes a value so it can be embedded in a double-quoted Kotlin string literal. */
+private fun String.escapeForKotlinString(): String = replace("\\", "\\\\")
+  .replace("\"", "\\\"")
+  .replace("\$", "\\\$")
+  .replace("\n", "\\n")
