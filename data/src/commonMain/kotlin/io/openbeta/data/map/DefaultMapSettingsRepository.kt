@@ -1,9 +1,9 @@
 package io.openbeta.data.map
 
+import com.github.michaelbull.result.Err
 import io.openbeta.data.local.map.MapSettingsDataSource
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
 import kotlinx.coroutines.flow.stateIn
@@ -32,7 +32,7 @@ internal class DefaultMapSettingsRepository(
     } catch (e: IOException) {
       log.e(e) { "Error setting satellite enabled: $enabled" }
 
-      Result.failure(Error.DbError.WriteError)
+      Err(Error.DbError.WriteError)
     }
   }
 }

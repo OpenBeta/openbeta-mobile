@@ -1,15 +1,15 @@
 package io.openbeta.data.local.bookmark
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
 interface AreaBookmarkLocalDataSource {
 
-  val bookmarks: Flow<Result<List<AreaBookmark>>>
+  val bookmarks: Flow<ErrorOr<List<AreaBookmark>>>
 
-  suspend fun isAreaBookmarked(id: String): Result<Boolean>
+  suspend fun isAreaBookmarked(id: String): ErrorOr<Boolean>
 
-  suspend fun putAreaBookmark(bookmark: AreaBookmark): Result<Unit>
+  suspend fun putAreaBookmark(bookmark: AreaBookmark): ErrorOr<Unit>
 
-  suspend fun deleteAreaBookmark(id: String): Result<Unit>
+  suspend fun deleteAreaBookmark(id: String): ErrorOr<Unit>
 }

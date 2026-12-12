@@ -1,6 +1,6 @@
 package io.openbeta.ui.common.email
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 
 /**
  * Launches the external email client.
@@ -12,10 +12,10 @@ interface EmailLauncher {
    *
    * @param subject The subject line of the email.
    * @param recipient The email address of the recipient.
-   * @return [Result] indicating if the email client was launched successfully.
+   * @return [ErrorOr] indicating if the email client was launched successfully.
    */
   suspend fun launchEmailClient(
     subject: String,
     recipient: String,
-  ): Result<Unit>
+  ): ErrorOr<Unit>
 }

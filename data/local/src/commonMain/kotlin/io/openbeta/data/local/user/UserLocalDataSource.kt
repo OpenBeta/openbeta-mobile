@@ -1,13 +1,13 @@
 package io.openbeta.data.local.user
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
 interface UserLocalDataSource {
 
-  val user: Flow<Result<User?>>
+  val user: Flow<ErrorOr<User?>>
 
-  suspend fun setUser(user: User): Result<Unit>
+  suspend fun setUser(user: User): ErrorOr<Unit>
 
-  suspend fun deleteUser(): Result<Unit>
+  suspend fun deleteUser(): ErrorOr<Unit>
 }

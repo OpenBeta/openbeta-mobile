@@ -1,14 +1,16 @@
 package io.openbeta.ui.common.web
 
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 
 internal class IosWebLauncher : WebLauncher {
 
-  override fun openUrl(url: String): Result<Unit> {
+  override fun openUrl(url: String): ErrorOr<Unit> {
     val nsUrl = NSURL(string = url)
     val application = UIApplication.sharedApplication
 
@@ -19,10 +21,10 @@ internal class IosWebLauncher : WebLauncher {
         options = emptyMap<Any?, String>(),
         completionHandler = null,
       )
-      Result.success(Unit)
+      Ok(Unit)
     } else {
       log.e { "Unable to open url: $url" }
-      Result.failure(Error.AppNotFoundError)
+      Err(Error.AppNotFoundError)
     }
   }
 }

@@ -2,10 +2,12 @@ package io.openbeta.data.remote.climb
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.ClimbImagesQuery
 import io.openbeta.data.remote.cache.doNotWriteToDisk
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 
 @Suppress("detekt:StringLiteralDuplication")
@@ -17,7 +19,7 @@ class ClimbImageApolloDataSource(
     climbId: String,
     after: String?,
     numberPerPage: Int,
-  ): Result<ClimbImagesQuery.MediaPagination> {
+  ): ErrorOr<ClimbImagesQuery.MediaPagination> {
     val afterText = after?.let { "after $it" }.orEmpty()
     log.i {
       "Fetching images $afterText for climb with id: $climbId"
@@ -36,13 +38,13 @@ class ClimbImageApolloDataSource(
       log.e(e) {
         "Error fetching images $afterText for climb with id: $climbId"
       }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     val pagination = requireNotNull(response.dataAssertNoErrors.climb?.mediaPagination) {
       "No images found for climb with id $climbId"
     }
 
-    return Result.success(pagination)
+    return Ok(pagination)
   }
 }

@@ -1,7 +1,7 @@
 package io.openbeta.data.climb
 
+import com.github.michaelbull.result.map
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
-import io.openbeta.util.common.result.map
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlin.coroutines.CoroutineContext

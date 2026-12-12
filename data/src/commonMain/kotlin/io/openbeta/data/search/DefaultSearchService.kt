@@ -1,7 +1,7 @@
 package io.openbeta.data.search
 
+import com.github.michaelbull.result.zip
 import io.openbeta.data.remote.search.SearchDataSource
-import io.openbeta.util.common.result.combine
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
@@ -15,7 +15,10 @@ internal class DefaultSearchService(
     val areas = async { searchDataSource.searchForAreas(query) }.await()
     val climbs = async { searchDataSource.searchForClimbs(query) }.await()
 
-    return@withContext areas.combine(climbs) { areasSearchResults, climbSearchResults ->
+    return@withContext zip(
+      { areas },
+      { climbs },
+    ) { areasSearchResults, climbSearchResults ->
       SearchResults(
         areaSearchResults = areasSearchResults
           .distinctBy { it.id }

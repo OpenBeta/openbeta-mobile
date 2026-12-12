@@ -1,15 +1,15 @@
 package io.openbeta.data.local.bookmark
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
 interface ClimbBookmarkLocalDataSource {
 
-  val bookmarks: Flow<Result<List<ClimbBookmark>>>
+  val bookmarks: Flow<ErrorOr<List<ClimbBookmark>>>
 
-  suspend fun isClimbBookmarked(id: String): Result<Boolean>
+  suspend fun isClimbBookmarked(id: String): ErrorOr<Boolean>
 
-  suspend fun putClimbBookmark(bookmark: ClimbBookmark): Result<Unit>
+  suspend fun putClimbBookmark(bookmark: ClimbBookmark): ErrorOr<Unit>
 
-  suspend fun deleteClimbBookmark(id: String): Result<Unit>
+  suspend fun deleteClimbBookmark(id: String): ErrorOr<Unit>
 }

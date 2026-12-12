@@ -2,6 +2,8 @@ package io.openbeta.features.bookmarks
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.bookmark.Bookmark
 import io.openbeta.data.bookmark.Bookmark.AreaBookmark
 import io.openbeta.data.bookmark.Bookmark.ClimbBookmark
@@ -19,9 +21,7 @@ import io.openbeta.features.bookmarks.BookmarksViewState.Loading
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,8 +51,8 @@ internal class BookmarksViewModel(
       .launchIn(viewModelScope)
   }
 
-  private fun onBookmarkResults(result: Result<List<Bookmark>>) = result.onSuccess(::onFetchBookmarksSuccess)
-    .onFailure { onFetchBookmarksFailure() }
+  private fun onBookmarkResults(result: ErrorOr<List<Bookmark>>) = result.onOk(::onFetchBookmarksSuccess)
+    .onErr { onFetchBookmarksFailure() }
 
   private fun onFetchBookmarksSuccess(bookmarks: List<Bookmark>) = _viewState.update {
     Content(

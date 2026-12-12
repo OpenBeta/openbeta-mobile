@@ -1,7 +1,7 @@
 package io.openbeta.data.area
 
+import com.github.michaelbull.result.map
 import io.openbeta.data.remote.area.AreaRemoteDataSource
-import io.openbeta.util.common.result.map
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext

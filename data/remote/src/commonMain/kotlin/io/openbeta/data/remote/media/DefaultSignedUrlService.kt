@@ -1,9 +1,10 @@
 package io.openbeta.data.remote.media
 
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
 import io.ktor.utils.io.ByteReadChannel
 import io.openbeta.util.common.id.SafeRandomString
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
 import io.openbeta.util.network.toApiError
 
 internal class DefaultSignedUrlService(
@@ -16,12 +17,12 @@ internal class DefaultSignedUrlService(
   override suspend fun getSignedUrl() = try {
     val fileName = SafeRandomString.generate() + ".jpg"
     val response = signedUrlApi.getSignedUrl(fileName)
-    Result.success(response)
+    Ok(response)
   } catch (e: Exception) {
     val error = e.toApiError()
     logger.e(e) { "Error getting signed URL: $error" }
 
-    Result.failure(error)
+    Err(error)
   }
 
   @Suppress("detekt:TooGenericExceptionCaught", "detekt:SuspendFunSwallowedCancellation")
@@ -33,11 +34,11 @@ internal class DefaultSignedUrlService(
       signedUrl = signedUrl,
       body = body,
     )
-    Result.success(Unit)
+    Ok(Unit)
   } catch (e: Exception) {
     val error = e.toApiError()
     logger.e(e) { "Error uploading file: $error" }
 
-    Result.failure(error)
+    Err(error)
   }
 }

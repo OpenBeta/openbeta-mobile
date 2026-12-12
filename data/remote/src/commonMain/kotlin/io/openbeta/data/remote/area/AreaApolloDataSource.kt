@@ -6,6 +6,8 @@ import com.apollographql.apollo.exception.CacheMissException
 import com.apollographql.cache.normalized.FetchPolicy.CacheFirst
 import com.apollographql.cache.normalized.fetchPolicy
 import com.apollographql.cache.normalized.watch
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.BulkAreaQuery
@@ -13,7 +15,7 @@ import io.openbeta.data.remote.UpdateAreaDescriptionMutation
 import io.openbeta.data.remote.UpdateAreaLocationMutation
 import io.openbeta.data.remote.cache.doNotWriteToDisk
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -25,7 +27,7 @@ internal class AreaApolloDataSource(
   private val apolloClient: ApolloClient,
 ) : AreaRemoteDataSource {
 
-  override fun getArea(id: String): Flow<Result<AreaQuery.Area>> {
+  override fun getArea(id: String): Flow<ErrorOr<AreaQuery.Area>> {
     log.i { "Fetching area with id $id" }
 
     val query = AreaQuery(Optional.present(id))
@@ -41,16 +43,16 @@ internal class AreaApolloDataSource(
         val area = requireNotNull(data?.area) {
           "No area found with id $id"
         }
-        Result.success(area) as Result<AreaQuery.Area>
+        Ok(area) as ErrorOr<AreaQuery.Area>
       }
       .catch { e ->
         log.e(e) { "Error fetching area with id $id" }
         val error = e.toApiError()
-        emit(Result.failure(error))
+        emit(Err(error))
       }
   }
 
-  override suspend fun downloadArea(ancestors: List<String>): Result<Unit> {
+  override suspend fun downloadArea(ancestors: List<String>): ErrorOr<Unit> {
     log.i { "Downloading area with ancestors: $ancestors" }
 
     val query = BulkAreaQuery(ancestors)
@@ -58,20 +60,20 @@ internal class AreaApolloDataSource(
 
     response.exception?.let { e ->
       log.e(e) { "Error downloading area with ancestors $ancestors" }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     val areas = response.dataAssertNoErrors.bulkAreas?.filterNotNull()
     require(!areas.isNullOrEmpty()) { "No area found with ancestors $ancestors" }
 
     log.i { "Successfully downloaded area with ancestors: $ancestors" }
-    return Result.success(Unit)
+    return Ok(Unit)
   }
 
   override suspend fun downloadAreaMediaMetadata(
     ancestors: List<String>,
     areaId: String,
-  ): Result<List<AreaMediaQuery.Medium>> {
+  ): ErrorOr<List<AreaMediaQuery.Medium>> {
     log.i { "Downloading media metadata for area $areaId" }
 
     val query = AreaMediaQuery(ancestors = ancestors)
@@ -79,7 +81,7 @@ internal class AreaApolloDataSource(
 
     response.exception?.let { e ->
       log.e(e) { "Error downloading media metadata for area $areaId" }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     val areas = response.dataAssertNoErrors.bulkAreas?.filterNotNull()
@@ -88,13 +90,13 @@ internal class AreaApolloDataSource(
     log.i { "Successfully downloaded media metadata for area $areaId" }
 
     val media = areas.flatMap { area -> area.mediaFilterNotNull().orEmpty() }
-    return Result.success(media)
+    return Ok(media)
   }
 
   override suspend fun updateAreaDescription(
     id: String,
     description: String,
-  ): Result<Unit> {
+  ): ErrorOr<Unit> {
     log.i { "Updating description for area $id" }
 
     val mutation = UpdateAreaDescriptionMutation(
@@ -106,20 +108,20 @@ internal class AreaApolloDataSource(
 
     result.exception?.let { e ->
       log.e(e) { "Error updating description of area $id" }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     val updatedArea = result.dataAssertNoErrors.updateArea
     requireNotNull(updatedArea) { "No area found with id $id" }
 
     log.i { "Successfully updated description of area $id" }
-    return Result.success(Unit)
+    return Ok(Unit)
   }
 
   override suspend fun updateAreaLocation(
     id: String,
     location: String,
-  ): Result<Unit> {
+  ): ErrorOr<Unit> {
     log.i { "Updating location for area $id" }
 
     val mutation = UpdateAreaLocationMutation(
@@ -131,13 +133,13 @@ internal class AreaApolloDataSource(
 
     result.exception?.let { e ->
       log.e(e) { "Error updating location of area $id" }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     val updatedArea = result.dataAssertNoErrors.updateArea
     requireNotNull(updatedArea) { "No area found with id $id" }
 
     log.i { "Successfully updated location of area $id" }
-    return Result.success(Unit)
+    return Ok(Unit)
   }
 }

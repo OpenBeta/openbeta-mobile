@@ -1,7 +1,7 @@
 package io.openbeta.data.remote.area
 
 import io.openbeta.data.remote.AreaImagesQuery
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 
 interface AreaImageRemoteDataSource {
 
@@ -9,5 +9,5 @@ interface AreaImageRemoteDataSource {
     areaId: String,
     after: String? = null,
     numberPerPage: Int,
-  ): Result<AreaImagesQuery.MediaPagination>
+  ): ErrorOr<AreaImagesQuery.MediaPagination>
 }

@@ -2,6 +2,7 @@ package io.openbeta.features.about
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.michaelbull.result.onErr
 import io.openbeta.features.about.AboutUiAction.BackClick
 import io.openbeta.features.about.AboutUiAction.DiscordClick
 import io.openbeta.features.about.AboutUiAction.DonateClick
@@ -11,7 +12,6 @@ import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.web.WebLauncher
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.onFailure
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -46,7 +46,7 @@ internal class AboutViewModel(
     viewModelScope.launch {
       val url = getString(Res.string.common_urls_open_beta_instagram)
       webLauncher.openUrl(url)
-        .onFailure { showErrorSnackbar() }
+        .onErr { showErrorSnackbar() }
     }
   }
 
@@ -54,7 +54,7 @@ internal class AboutViewModel(
     viewModelScope.launch {
       val url = getString(Res.string.common_urls_open_beta_discord)
       webLauncher.openUrl(url)
-        .onFailure { showErrorSnackbar() }
+        .onErr { showErrorSnackbar() }
     }
   }
 
@@ -62,7 +62,7 @@ internal class AboutViewModel(
     viewModelScope.launch {
       val url = getString(Res.string.common_urls_open_beta_github)
       webLauncher.openUrl(url)
-        .onFailure { showErrorSnackbar() }
+        .onErr { showErrorSnackbar() }
     }
   }
 
@@ -70,7 +70,7 @@ internal class AboutViewModel(
     viewModelScope.launch {
       val url = getString(Res.string.common_urls_open_beta_donate)
       webLauncher.openUrl(url)
-        .onFailure { showErrorSnackbar() }
+        .onErr { showErrorSnackbar() }
     }
   }
 

@@ -4,6 +4,8 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.features.signin.SignInUiAction.BackClick
 import io.openbeta.features.signin.SignInUiAction.CreateAccountClick
@@ -14,8 +16,6 @@ import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.web.WebLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -97,8 +97,8 @@ internal class SignInViewModel(
     authenticationService.signIn(
       email = emailState.text.toString(),
       password = passwordState.text.toString(),
-    ).onSuccess { onSignInSuccess() }
-      .onFailure(::onSignInFailure)
+    ).onOk { onSignInSuccess() }
+      .onErr(::onSignInFailure)
 
     _viewState.update {
       it.copy(loading = false)
@@ -140,7 +140,7 @@ internal class SignInViewModel(
     viewModelScope.launch {
       val url = getString(Res.string.common_urls_open_beta)
       webLauncher.openUrl(url)
-        .onFailure { showGenericErrorSnackbar() }
+        .onErr { showGenericErrorSnackbar() }
     }
   }
 }

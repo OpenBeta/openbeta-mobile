@@ -2,7 +2,7 @@ package io.openbeta.data.user
 
 import androidx.paging.PagingData
 import io.openbeta.data.media.Image
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -19,29 +19,29 @@ interface UserRepository {
   /**
    * Gets the [User] for the given [id].
    */
-  suspend fun getUserWithId(id: String): Result<User>
+  suspend fun getUserWithId(id: String): ErrorOr<User>
 
   /**
    * Get the [User] for the given [username].
    */
-  suspend fun getUserWithUsername(username: String): Result<User>
+  suspend fun getUserWithUsername(username: String): ErrorOr<User>
 
   /**
    * Fetches the [User] with the given [id] and saves it as the currently logged in user.
    */
-  suspend fun setCurrentUser(id: String): Result<Unit>
+  suspend fun setCurrentUser(id: String): ErrorOr<Unit>
 
   /**
    * Sets the currently signed in [User].
    *
    * @param user Currently signed in user
    */
-  suspend fun setCurrentUser(user: User): Result<Unit>
+  suspend fun setCurrentUser(user: User): ErrorOr<Unit>
 
   /**
    * Deletes the currently signed in user from local storage.
    */
-  suspend fun deleteUser(): Result<Unit>
+  suspend fun deleteUser(): ErrorOr<Unit>
 
   fun getUserImagesPaginated(userId: String): Flow<PagingData<Image>>
 }

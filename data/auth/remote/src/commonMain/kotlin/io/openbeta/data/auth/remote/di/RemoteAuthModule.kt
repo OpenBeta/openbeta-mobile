@@ -1,5 +1,6 @@
 package io.openbeta.data.auth.remote.di
 
+import com.github.michaelbull.result.get
 import de.jensklingenberg.ktorfit.Ktorfit
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
@@ -18,7 +19,6 @@ import io.openbeta.data.auth.remote.TokenApi
 import io.openbeta.data.auth.remote.TokenService
 import io.openbeta.data.auth.remote.createTokenApi
 import io.openbeta.data.auth.remote.toBearerTokens
-import io.openbeta.util.common.result.getOrNull
 import io.openbeta.util.coroutines.di.IoContext
 import io.openbeta.util.network.KermitKtorLogger
 import kotlinx.serialization.json.Json
@@ -67,7 +67,7 @@ val remoteAuthModule = module {
           }
           refreshTokens {
             val bearerTokens = get<TokenService>().refreshToken()
-              .getOrNull()
+              .get()
               ?.toBearerTokens()
 
             return@refreshTokens bearerTokens

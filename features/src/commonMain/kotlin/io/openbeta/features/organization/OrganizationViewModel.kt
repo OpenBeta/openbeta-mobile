@@ -2,10 +2,10 @@ package io.openbeta.features.organization
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.michaelbull.result.onErr
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.web.WebLauncher
-import io.openbeta.util.common.result.onFailure
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -35,7 +35,7 @@ internal class OrganizationViewModel(
     val url = requireNotNull(viewState.value.facebookUrl)
     viewModelScope.launch {
       webLauncher.openUrl(url)
-        .onFailure { showErrorSnackbar() }
+        .onErr { showErrorSnackbar() }
     }
   }
 
@@ -43,7 +43,7 @@ internal class OrganizationViewModel(
     val url = requireNotNull(viewState.value.instagramUrl)
     viewModelScope.launch {
       webLauncher.openUrl(url)
-        .onFailure { showErrorSnackbar() }
+        .onErr { showErrorSnackbar() }
     }
   }
 

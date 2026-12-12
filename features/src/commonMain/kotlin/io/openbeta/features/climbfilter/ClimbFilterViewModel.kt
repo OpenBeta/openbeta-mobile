@@ -2,6 +2,8 @@ package io.openbeta.features.climbfilter
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.climbfilter.ClimbFilter
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.grade.VScaleGrade
@@ -18,8 +20,6 @@ import io.openbeta.features.climbfilter.ClimbFilterUiAction.TypeSelect
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -66,8 +66,8 @@ internal class ClimbFilterViewModel(
 
   private suspend fun saveClimbFilter() {
     climbFilterRepository.saveClimbFilter(_viewState.value.climbFilter)
-      .onSuccess { onSaveClimbFilterSuccess() }
-      .onFailure { onSaveClimbFilterFailure() }
+      .onOk { onSaveClimbFilterSuccess() }
+      .onErr { onSaveClimbFilterFailure() }
   }
 
   private suspend fun onSaveClimbFilterSuccess() = navigator.popBackStack()

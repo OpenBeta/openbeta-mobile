@@ -1,19 +1,19 @@
 package io.openbeta.data.area
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
 interface AreaRepository {
 
-  fun getArea(id: String): Flow<Result<Area>>
+  fun getArea(id: String): Flow<ErrorOr<Area>>
 
   suspend fun updateAreaDescription(
     id: String,
     description: String,
-  ): Result<Unit>
+  ): ErrorOr<Unit>
 
   suspend fun updateAreaLocation(
     id: String,
     location: String,
-  ): Result<Unit>
+  ): ErrorOr<Unit>
 }

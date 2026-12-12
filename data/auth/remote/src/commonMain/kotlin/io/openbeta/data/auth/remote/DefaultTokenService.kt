@@ -1,8 +1,10 @@
 package io.openbeta.data.auth.remote
 
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
 import io.openbeta.data.auth.local.TokensDataSource
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
@@ -29,19 +31,19 @@ internal class DefaultTokenService(
         .toToken()
         .also { saveToken(it) }
 
-      Result.success(token)
+      Ok(token)
     } catch (e: Exception) {
       val error = e.toApiError()
       logger.e(e) { "Error getting token: $error" }
 
-      Result.failure(error)
+      Err(error)
     }
   }
 
   @Suppress("detekt:TooGenericExceptionCaught", "detekt:SuspendFunSwallowedCancellation")
-  override suspend fun refreshToken(): Result<Token?> = withContext(coroutineContext) {
+  override suspend fun refreshToken(): ErrorOr<Token?> = withContext(coroutineContext) {
     val refreshToken = tokensDataSource.getRefreshToken()
-    if (refreshToken.isNullOrEmpty()) return@withContext Result.success(null)
+    if (refreshToken.isNullOrEmpty()) return@withContext Ok(null)
 
     return@withContext try {
       val request = RefreshRequest(refreshToken = refreshToken)
@@ -49,12 +51,12 @@ internal class DefaultTokenService(
         .toToken()
         .also { saveToken(it) }
 
-      Result.success(token)
+      Ok(token)
     } catch (e: Exception) {
       val error = e.toApiError()
       logger.e(e) { "Error refreshing token: $error" }
 
-      Result.failure(error)
+      Err(error)
     }
   }
 

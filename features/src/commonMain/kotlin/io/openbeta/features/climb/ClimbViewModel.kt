@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
+import com.github.michaelbull.result.getOr
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
@@ -42,10 +45,7 @@ import io.openbeta.util.common.date.toLong
 import io.openbeta.util.common.date.today
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
-import io.openbeta.util.common.result.getOrDefault
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -113,14 +113,14 @@ internal class ClimbViewModel(
       .launchIn(viewModelScope)
   }
 
-  private suspend fun onFetchClimbResult(result: Result<Climb>) {
-    result.onSuccess { onFetchClimbSuccess(it) }
-      .onFailure(::onFetchClimbFailure)
+  private suspend fun onFetchClimbResult(result: ErrorOr<Climb>) {
+    result.onOk { onFetchClimbSuccess(it) }
+      .onErr(::onFetchClimbFailure)
   }
 
   private suspend fun onFetchClimbSuccess(climb: Climb) {
     val isBookmarked = bookmarkRepository.isClimbBookmarked(climb.id)
-      .getOrDefault(false)
+      .getOr(false)
     val isUserLoggedIn = userRepository.currentlyLoggedInUser.value != null
     _viewState.update {
       ClimbViewState.Content(
@@ -211,7 +211,7 @@ internal class ClimbViewModel(
   private fun bookmarkClimb() = viewModelScope.launch {
     val climb = (viewState.value as ClimbViewState.Content).climb
     bookmarkRepository.bookmarkClimb(climb)
-      .onFailure { onBookmarkFailure() }
+      .onErr { onBookmarkFailure() }
   }
 
   private suspend fun onBookmarkFailure() {
@@ -223,7 +223,7 @@ internal class ClimbViewModel(
 
   private fun removeBookmark() = viewModelScope.launch {
     bookmarkRepository.removeClimbBookmark(args.id)
-      .onFailure { onRemoveBookmarkFailure() }
+      .onErr { onRemoveBookmarkFailure() }
   }
 
   private suspend fun onRemoveBookmarkFailure() {
@@ -244,7 +244,7 @@ internal class ClimbViewModel(
         formatArgs = arrayOf(args.id),
       )
       shareLauncher.launchShareMenu(url)
-        .onFailure { showErrorSnackbar() }
+        .onErr { showErrorSnackbar() }
     }
   }
 
@@ -268,7 +268,7 @@ internal class ClimbViewModel(
     mapLauncher.openMap(
       location = location,
       name = climb.name,
-    ).onFailure { showErrorSnackbar() }
+    ).onErr { showErrorSnackbar() }
   } ?: Unit
 
   private fun onShowAllImagesClick() {

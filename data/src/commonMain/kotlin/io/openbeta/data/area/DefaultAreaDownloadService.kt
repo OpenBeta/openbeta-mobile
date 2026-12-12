@@ -1,16 +1,16 @@
 package io.openbeta.data.area
 
+import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.andThen
+import com.github.michaelbull.result.map
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.media.MEDIA_BASE_URL
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.media.ImageDownloadService
 import io.openbeta.notification.banner.BannerManager
 import io.openbeta.notification.banner.BannerType
 import io.openbeta.notification.snackbar.SnackbarManager
-import io.openbeta.util.common.result.Result
-import io.openbeta.util.common.result.flatMap
-import io.openbeta.util.common.result.map
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -40,18 +40,18 @@ internal class DefaultAreaDownloadService(
 
     coroutineScope.launch {
       areaRemoteDataSource.downloadArea(ancestors)
-        .flatMap {
+        .andThen {
           if (includeImages) {
             downloadImages(
               ancestors = ancestors,
               areaId = areaId,
             )
           } else {
-            Result.success(Unit)
+            Ok(Unit)
           }
         }
-        .onFailure { showDownloadFailedSnackbar() }
-        .onSuccess { showDownloadSuccessSnackbar() }
+        .onErr { showDownloadFailedSnackbar() }
+        .onOk { showDownloadSuccessSnackbar() }
 
       hideDownloadBanner()
     }

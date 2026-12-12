@@ -1,13 +1,13 @@
 package io.openbeta.data.tick
 
+import com.github.michaelbull.result.map
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.data.remote.tick.TickRemoteDataSource
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.map
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -79,12 +79,12 @@ internal class DefaultTickRepository(
 
         log.d { "Executing deletion for tick $tickId" }
         remoteDataSource.deleteTick(tickId)
-          .onSuccess {
+          .onOk {
             pendingDeletions.remove(tickId)
 
             log.i { "Successfully deleted tick $tickId" }
           }
-          .onFailure {
+          .onErr {
             remoteDataSource.restoreTickToCache(
               tick = removedTick,
               userId = currentlyLoggedInUser.id,

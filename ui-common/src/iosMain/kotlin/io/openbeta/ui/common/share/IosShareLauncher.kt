@@ -1,19 +1,21 @@
 package io.openbeta.ui.common.share
 
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.popoverPresentationController
 
 internal class IosShareLauncher : ShareLauncher {
 
-  override fun launchShareMenu(content: String): Result<Unit> {
+  override fun launchShareMenu(content: String): ErrorOr<Unit> {
     // Prepare the content to share
     val rootViewController = UIApplication.sharedApplication.keyWindow?.rootViewController ?: run {
       log.e { "Unable to find root view controller for share menu" }
-      return Result.failure(Error.AppNotFoundError)
+      return Err(Error.AppNotFoundError)
     }
 
     val activityController = UIActivityViewController(
@@ -31,6 +33,6 @@ internal class IosShareLauncher : ShareLauncher {
       completion = null,
     )
 
-    return Result.success(Unit)
+    return Ok(Unit)
   }
 }

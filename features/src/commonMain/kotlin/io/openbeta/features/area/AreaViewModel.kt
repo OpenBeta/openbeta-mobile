@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
+import com.github.michaelbull.result.getOr
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.area.Area
 import io.openbeta.data.area.AreaDownloadService
 import io.openbeta.data.area.AreaImagePagingSourceFactory
@@ -54,10 +57,7 @@ import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
-import io.openbeta.util.common.result.getOrDefault
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -138,21 +138,21 @@ internal class AreaViewModel(
   }
 
   private suspend fun onFetchAreaResult(
-    result: Result<Area>,
+    result: ErrorOr<Area>,
     filter: ClimbFilter,
-  ) = result.onSuccess { area ->
+  ) = result.onOk { area ->
     onFetchAreaSuccess(
       area = area,
       filter = filter,
     )
-  }.onFailure(::onFetchAreaFailure)
+  }.onErr(::onFetchAreaFailure)
 
   private suspend fun onFetchAreaSuccess(
     area: Area,
     filter: ClimbFilter,
   ) {
     val isBookmarked = bookmarkRepository.isAreaBookmarked(area.id)
-      .getOrDefault(false)
+      .getOr(false)
     val isUserLoggedIn = userRepository.currentlyLoggedInUser.value != null
     val filteredClimbIds = area.climbs.filter(filter)
       .map { climb -> climb.id }
@@ -263,7 +263,7 @@ internal class AreaViewModel(
   private fun bookmarkArea() = viewModelScope.launch {
     val area = (viewState.value as AreaViewState.Content).area
     bookmarkRepository.bookmarkArea(area)
-      .onFailure { onBookmarkFailure() }
+      .onErr { onBookmarkFailure() }
   }
 
   private suspend fun onBookmarkFailure() {
@@ -275,7 +275,7 @@ internal class AreaViewModel(
 
   private fun removeBookmark() = viewModelScope.launch {
     bookmarkRepository.removeAreaBookmark(args.id)
-      .onFailure { onRemoveBookmarkFailure() }
+      .onErr { onRemoveBookmarkFailure() }
   }
 
   private suspend fun onRemoveBookmarkFailure() {
@@ -327,7 +327,7 @@ internal class AreaViewModel(
         formatArgs = arrayOf(args.id),
       )
       shareLauncher.launchShareMenu(url)
-        .onFailure { showErrorSnackbar() }
+        .onErr { showErrorSnackbar() }
     }
   }
 
@@ -353,7 +353,7 @@ internal class AreaViewModel(
     mapLauncher.openMap(
       location = area.location,
       name = area.name,
-    ).onFailure { viewModelScope.launch { showErrorSnackbar() } }
+    ).onErr { viewModelScope.launch { showErrorSnackbar() } }
   } ?: Unit
 
   private fun onOrganizationClick(organization: Area.Organization) {

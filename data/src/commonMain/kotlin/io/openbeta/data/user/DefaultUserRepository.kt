@@ -2,11 +2,11 @@ package io.openbeta.data.user
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import com.github.michaelbull.result.andThen
+import com.github.michaelbull.result.get
+import com.github.michaelbull.result.map
 import io.openbeta.data.local.user.UserLocalDataSource
 import io.openbeta.data.remote.user.UserRemoteDataSource
-import io.openbeta.util.common.result.flatMap
-import io.openbeta.util.common.result.getOrNull
-import io.openbeta.util.common.result.map
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flowOn
@@ -30,7 +30,7 @@ internal class DefaultUserRepository(
 
   override val currentlyLoggedInUser = localDataSource.user
     .flowOn(coroutineContext)
-    .map { it.getOrNull()?.toDomainModel() }
+    .map { it.get()?.toDomainModel() }
     .stateIn(
       initialValue = null,
       scope = coroutineScope,
@@ -39,7 +39,7 @@ internal class DefaultUserRepository(
 
   override suspend fun setCurrentUser(id: String) = withContext(coroutineContext) {
     getUserWithId(id)
-      .flatMap { setCurrentUser(it) }
+      .andThen { setCurrentUser(it) }
   }
 
   override suspend fun getUserWithId(id: String) = withContext(coroutineContext) {
