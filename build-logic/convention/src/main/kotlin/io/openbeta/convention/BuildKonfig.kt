@@ -1,9 +1,11 @@
 package io.openbeta.convention
 
-import java.util.Properties
 import org.gradle.api.Project
 import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import java.util.Properties
+
+private val KOTLIN_KEYWORDS = setOf("data", "in", "is", "as", "object", "typealias", "val", "var", "fun", "package")
 
 fun Project.registerBuildKonfig(
   packageName: String,
@@ -28,7 +30,7 @@ fun Project.registerBuildKonfig(
 
     doLast {
       val packageEscaped = packageName.split('.').joinToString(".") { segment ->
-        if (segment in setOf("data", "in", "is", "as", "object", "typealias", "val", "var", "fun", "package")) "`$segment`" else segment
+        if (segment in KOTLIN_KEYWORDS) "`$segment`" else segment
       }
       val fieldsCode = resolvedFields.entries.joinToString("\n") { (fieldName, _) ->
         val valValue = inputs.properties[fieldName] as String

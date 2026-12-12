@@ -64,6 +64,9 @@ jobs:
       - name: Run Ktlint
         run: ./gradlew ktlintcheck
 
+      - name: Run Ktlint on build-logic
+        run: ./gradlew -p build-logic ktlintCheck
+
   detekt:
     name: Detekt Check
     runs-on: ubuntu-26.04

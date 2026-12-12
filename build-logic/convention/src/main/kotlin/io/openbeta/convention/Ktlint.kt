@@ -9,7 +9,6 @@ import org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask
 internal fun Project.configureKtlint() {
   pluginManager.apply("org.jlleitschuh.gradle.ktlint")
   ktlint {
-
     filter {
       exclude { element ->
         val path = element.file.invariantSeparatorsPath
