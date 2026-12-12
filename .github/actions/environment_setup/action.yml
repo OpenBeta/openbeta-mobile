@@ -43,4 +43,3 @@ runs:
         cache-read-only: false
         cache-encryption-key: ${{ inputs.cache_encryption_key }}
         cache-cleanup: on-success
-        dependency-graph: generate-and-submit
