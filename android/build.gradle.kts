@@ -41,7 +41,6 @@ android {
       signingConfig = signingConfigs.getByName("release")
       isShrinkResources = true
       isMinifyEnabled = true
-      isDebuggable = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 
       ndk {
@@ -54,9 +53,6 @@ android {
     }
 
     debug {
-      isShrinkResources = false
-      isMinifyEnabled = false
-      isDebuggable = true
       applicationIdSuffix = ".debug"
 
       ndk {
