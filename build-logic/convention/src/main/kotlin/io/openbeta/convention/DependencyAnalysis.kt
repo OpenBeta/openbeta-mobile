@@ -46,22 +46,6 @@ private fun IssueHandler.configureIssues() {
       exclude("org.jspecify:jspecify")
     }
   }
-  project(":common") {
-    onIncorrectConfiguration {
-      // :common is the iOS umbrella framework. Kotlin/Native `export(...)` requires these to
-      // be `api` dependencies, which DAGP (JVM/Android only) has no way of knowing.
-      exclude(
-        ":data",
-        ":deeplink",
-        ":features",
-        ":navigation",
-        ":network",
-        ":notification",
-        ":ui-common",
-        ":util:coroutines",
-      )
-    }
-  }
 }
 
 private fun DependenciesHandler.configureStructure(project: Project) {

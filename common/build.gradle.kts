@@ -44,36 +44,35 @@ kotlin {
   }
   sourceSets {
     commonMain.dependencies {
-      api(project(":data"))
-      api(project(":deeplink"))
-      api(project(":features"))
-      api(project(":navigation"))
-      api(project(":network"))
-      api(project(":notification"))
-      api(project(":ui-common"))
-      api(project(":util:coroutines"))
+      implementation(project(":data"))
+      implementation(project(":deeplink"))
+      implementation(project(":features"))
+      implementation(project(":file"))
+      implementation(project(":location"))
+      implementation(project(":navigation"))
+      implementation(project(":network"))
+      implementation(project(":notification"))
+      implementation(project(":ui-common"))
+      implementation(project(":util:coroutines"))
 
-      api(project.dependencies.platform(libs.coil.bom))
-      api(project.dependencies.platform(libs.koin.bom))
-
-      api(libs.androidx.material.navigation)
       api(libs.androidx.navigation.compose)
-      api(libs.coil.compose.core)
       api(libs.compose.foundation)
       api(libs.compose.runtime)
       api(libs.koin.compose)
-      api(libs.koin.core)
-      api(libs.kotlin.stdlib)
 
-      implementation(project(":file"))
-      implementation(project(":location"))
+      implementation(project.dependencies.platform(libs.coil.bom))
+      implementation(project.dependencies.platform(libs.koin.bom))
 
       implementation(libs.androidx.lifecycle.runtime.compose)
+      implementation(libs.androidx.material.navigation)
       implementation(libs.coil.compose)
+      implementation(libs.coil.compose.core)
       implementation(libs.compose.components.resources)
       implementation(libs.compose.material3)
       implementation(libs.compose.ui)
       implementation(libs.kermit)
+      implementation(libs.koin.core)
+      implementation(libs.kotlin.stdlib)
       implementation(libs.kotlinx.coroutines.core)
     }
   }
