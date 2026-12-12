@@ -1,8 +1,8 @@
 import io.openbeta.convention.registerBuildKonfig
 
 plugins {
-  id("io.openbeta.androidLibrary")
-  id("io.openbeta.kotlinMultiplatform")
+  alias(libs.plugins.openbeta.androidLibrary)
+  alias(libs.plugins.openbeta.kotlinMultiplatform)
   alias(libs.plugins.apollo)
   alias(libs.plugins.ksp)
   alias(libs.plugins.ktorfit)

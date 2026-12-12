@@ -1,7 +1,7 @@
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 
 plugins {
-  id("io.openbeta.androidApplication")
+  alias(libs.plugins.openbeta.androidApplication)
   alias(libs.plugins.baselineprofile)
   alias(libs.plugins.compose)
   alias(libs.plugins.compose.compiler)
@@ -98,11 +98,6 @@ dependencies {
   baselineProfile(project(":android:baselineprofile"))
 }
 
-afterEvaluate {
-  tasks.named("assembleRelease").configure {
-    finalizedBy("uploadCrashlyticsSymbolFileRelease")
-  }
-  tasks.named("bundleRelease").configure {
-    finalizedBy("uploadCrashlyticsSymbolFileRelease")
-  }
+tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach {
+  finalizedBy("uploadCrashlyticsSymbolFileRelease")
 }

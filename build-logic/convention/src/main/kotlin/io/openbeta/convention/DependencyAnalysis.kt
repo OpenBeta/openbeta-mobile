@@ -73,7 +73,7 @@ private fun DependenciesHandler.configureStructure(project: Project) {
 private fun DependenciesHandler.mapVersionCatalogAliases(project: Project) = with(project.libs) {
   libraryAliases.forEach { alias ->
     val library = findLibrary(alias).get()
-    map.put(library.get().toString(), "${name}.$alias")
+    map.put(library.get().toString(), "$name.$alias")
   }
 }
 
