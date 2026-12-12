@@ -3,6 +3,8 @@ package io.openbeta.features.area.edit
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.features.area.edit.EditAreaContentType.Description
 import io.openbeta.features.area.edit.EditAreaContentType.Location
@@ -11,8 +13,6 @@ import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -53,9 +53,9 @@ internal class EditAreaContentViewModel(
 
     viewModelScope.launch {
       _viewState.update { it.copy(loading = true) }
-      saveChanges().onSuccess {
+      saveChanges().onOk {
         navigator.popBackStack()
-      }.onFailure {
+      }.onErr {
         snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
       }
       _viewState.update { it.copy(loading = false) }

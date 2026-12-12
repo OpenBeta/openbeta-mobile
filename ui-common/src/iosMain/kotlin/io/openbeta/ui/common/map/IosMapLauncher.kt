@@ -1,9 +1,11 @@
 package io.openbeta.ui.common.map
 
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
 import io.openbeta.data.location.Location
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 
@@ -14,7 +16,7 @@ internal class IosMapLauncher : MapLauncher {
   override fun openMap(
     location: Location,
     name: String,
-  ): Result<Unit> {
+  ): ErrorOr<Unit> {
     val url = NSURL(
       string = "$APPLE_MAPS_URL?ll=${location.latitude},${location.longitude}&q=$name",
     )
@@ -23,10 +25,10 @@ internal class IosMapLauncher : MapLauncher {
     return if (application.canOpenURL(url)) {
       log.i { "Opening maps at location: $location" }
       application.openURL(url)
-      Result.success(Unit)
+      Ok(Unit)
     } else {
       log.e { "Unable to open maps for location: $location" }
-      Result.failure(Error.AppNotFoundError)
+      Err(Error.AppNotFoundError)
     }
   }
 }

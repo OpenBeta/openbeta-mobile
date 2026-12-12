@@ -1,6 +1,6 @@
 package io.openbeta.data.auth.remote
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 
 /**
  * Service get or refresh tokens.
@@ -13,13 +13,12 @@ interface TokenService {
   suspend fun getToken(
     username: String,
     password: String,
-  ): Result<Token>
+  ): ErrorOr<Token>
 
   /**
    * Refreshes the access token and saves the refreshed token in storage.
    *
-   * @return a [Result] with the refreshed token, or returns a [Result] with null if there is no saved token to refresh.
-   * with.
+   * @return an [ErrorOr] with the refreshed token, or with null if there is no saved token to refresh.
    */
-  suspend fun refreshToken(): Result<Token?>
+  suspend fun refreshToken(): ErrorOr<Token?>
 }

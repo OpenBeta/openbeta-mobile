@@ -1,10 +1,10 @@
 package io.openbeta.data.bookmark
 
+import com.github.michaelbull.result.zip
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.local.bookmark.AreaBookmarkLocalDataSource
 import io.openbeta.data.local.bookmark.ClimbBookmarkLocalDataSource
-import io.openbeta.util.common.result.combine
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
@@ -20,7 +20,10 @@ internal class DefaultBookmarkRepository(
     areaBookmarkLocalDataSource.bookmarks,
     climbBookmarkLocalDataSource.bookmarks,
   ) { areaBookmarksResult, climbBookmarksResult ->
-    areaBookmarksResult.combine(climbBookmarksResult) { areaBookmarks, climbBookmarks ->
+    zip(
+      { areaBookmarksResult },
+      { climbBookmarksResult },
+    ) { areaBookmarks, climbBookmarks ->
       areaBookmarks.map { it.toDomainModel() } + climbBookmarks.map { it.toDomainModel() }
     }
   }.flowOn(coroutineContext)

@@ -2,11 +2,11 @@ package io.openbeta.ui.common.map
 
 import android.content.Intent.URI_ALLOW_UNSAFE
 import android.content.Intent.parseUri
+import com.github.michaelbull.result.onErr
 import io.openbeta.data.location.Location
 import io.openbeta.ui.common.intent.IntentLauncher
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
-import io.openbeta.util.common.result.onFailure
+import io.openbeta.util.common.result.ErrorOr
 
 internal class AndroidMapLauncher(
   private val intentLauncher: IntentLauncher,
@@ -15,7 +15,7 @@ internal class AndroidMapLauncher(
   override fun openMap(
     location: Location,
     name: String,
-  ): Result<Unit> {
+  ): ErrorOr<Unit> {
     log.i { "Opening map at $name $location" }
 
     val intent = parseUri(
@@ -23,6 +23,6 @@ internal class AndroidMapLauncher(
       URI_ALLOW_UNSAFE,
     )
     return intentLauncher.launchIntent(intent)
-      .onFailure { log.e { "Failed to open map at $name $location" } }
+      .onErr { log.e { "Failed to open map at $name $location" } }
   }
 }

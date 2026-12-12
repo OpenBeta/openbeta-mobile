@@ -9,6 +9,8 @@ import com.apollographql.cache.normalized.ApolloStore
 import com.apollographql.cache.normalized.api.CacheKey
 import com.apollographql.cache.normalized.memoryCacheOnly
 import com.apollographql.cache.normalized.watch
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.ClimbTicksQuery
 import io.openbeta.data.remote.DeleteTickMutation
@@ -17,7 +19,7 @@ import io.openbeta.data.remote.UserTicksQuery
 import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -29,31 +31,31 @@ internal class TickApolloDataSource(
   private val apolloStore: ApolloStore,
 ) : TickRemoteDataSource {
 
-  override suspend fun addTick(tick: AddTickMutation): Result<Unit> {
+  override suspend fun addTick(tick: AddTickMutation): ErrorOr<Unit> {
     val response = apolloClient.mutation(tick).execute()
 
     response.exception?.let { e ->
       log.e(e) { "Error ticking climb $tick" }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     response.dataAssertNoErrors
-    return Result.success(Unit)
+    return Ok(Unit)
   }
 
-  override suspend fun updateTick(tickUpdate: UpdateTickMutation): Result<Unit> {
+  override suspend fun updateTick(tickUpdate: UpdateTickMutation): ErrorOr<Unit> {
     val response = apolloClient.mutation(tickUpdate).execute()
 
     response.exception?.let { e ->
       log.e(e) { "Error updating tick $tickUpdate" }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     response.dataAssertNoErrors
-    return Result.success(Unit)
+    return Ok(Unit)
   }
 
-  override fun getTicksForUser(userId: String): Flow<Result<List<TickFragment>>> {
+  override fun getTicksForUser(userId: String): Flow<ErrorOr<List<TickFragment>>> {
     log.i { "Fetching ticks for user $userId" }
 
     val query = UserTicksQuery(userId = Optional.present(userId))
@@ -68,7 +70,7 @@ internal class TickApolloDataSource(
           ?.mapNotNull { it?.tickFragment }
           .orEmpty()
 
-        Result.success(ticks) as Result<List<TickFragment>>
+        Ok(ticks) as ErrorOr<List<TickFragment>>
       }
       .catch { e ->
         log.e(e) { "Error fetching ticks for user $userId" }
@@ -78,11 +80,11 @@ internal class TickApolloDataSource(
           is ApolloException -> Error.HttpError.UnknownError
           else -> throw e
         }
-        emit(Result.failure(error))
+        emit(Err(error))
       }
   }
 
-  override suspend fun getTicksForClimb(climbId: String): Result<List<TickFragment>> {
+  override suspend fun getTicksForClimb(climbId: String): ErrorOr<List<TickFragment>> {
     val query = ClimbTicksQuery(climbId = Optional.present(climbId))
     val response = apolloClient.query(query)
       .memoryCacheOnly(true)
@@ -90,7 +92,7 @@ internal class TickApolloDataSource(
 
     response.exception?.let { e ->
       log.e(e) { "Error fetching ticks for climb $climbId" }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     val climb = response.dataAssertNoErrors.climb
@@ -100,10 +102,10 @@ internal class TickApolloDataSource(
       ?.mapNotNull { it?.tickFragment }
       .orEmpty()
 
-    return Result.success(ticks)
+    return Ok(ticks)
   }
 
-  override suspend fun deleteTick(tickId: String): Result<Unit> {
+  override suspend fun deleteTick(tickId: String): ErrorOr<Unit> {
     log.i { "Deleting tick $tickId" }
 
     val mutation = DeleteTickMutation(_id = tickId)
@@ -111,7 +113,7 @@ internal class TickApolloDataSource(
 
     response.exception?.let { e ->
       log.e(e) { "Error deleting tick $tickId" }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     response.dataAssertNoErrors
@@ -120,7 +122,7 @@ internal class TickApolloDataSource(
     apolloStore.remove(CacheKey("TickType", tickId))
 
     log.i { "Successfully deleted tick $tickId" }
-    return Result.success(Unit)
+    return Ok(Unit)
   }
 
   /*

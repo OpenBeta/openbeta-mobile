@@ -4,7 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import io.openbeta.util.common.result.Result
+import com.github.michaelbull.result.Ok
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.mapNotNull
 
 internal class MapSettingsDataStore(
@@ -16,10 +17,10 @@ internal class MapSettingsDataStore(
   override val satelliteEnabled = dataStore.data
     .mapNotNull { it[satelliteEnabledKey] }
 
-  override suspend fun setSatelliteEnabled(enabled: Boolean): Result<Unit> {
+  override suspend fun setSatelliteEnabled(enabled: Boolean): ErrorOr<Unit> {
     dataStore.edit {
       it[satelliteEnabledKey] = enabled
     }
-    return Result.success(Unit)
+    return Ok(Unit)
   }
 }

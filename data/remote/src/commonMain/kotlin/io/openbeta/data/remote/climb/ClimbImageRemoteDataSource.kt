@@ -1,7 +1,7 @@
 package io.openbeta.data.remote.climb
 
 import io.openbeta.data.remote.ClimbImagesQuery
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 
 interface ClimbImageRemoteDataSource {
 
@@ -9,5 +9,5 @@ interface ClimbImageRemoteDataSource {
     climbId: String,
     after: String? = null,
     numberPerPage: Int,
-  ): Result<ClimbImagesQuery.MediaPagination>
+  ): ErrorOr<ClimbImagesQuery.MediaPagination>
 }

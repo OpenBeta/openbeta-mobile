@@ -1,6 +1,6 @@
 package io.openbeta.ui.common.permissions
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 
 /**
  * Service to request system permissions.
@@ -10,7 +10,7 @@ interface PermissionsService {
   /**
    * Request precise location permission if it is not already granted.
    */
-  suspend fun requestLocationPermission(): Result<Unit>
+  suspend fun requestLocationPermission(): ErrorOr<Unit>
 
   /**
    * @return true if location permissions are granted, false otherwise.

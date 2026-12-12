@@ -1,8 +1,8 @@
 package io.openbeta.data.user
 
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.local.user.User
 import io.openbeta.data.local.user.UserLocalDataSource
-import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -26,7 +26,7 @@ internal class UserUpdater(
   private fun fetchUser() = coroutineScope.launch {
     userLocalDataSource.user.first()
       // We don't really care about a failure. If it fails, we just update the user on the next app launch.
-      .onSuccess { onFetchUserSuccess(it) }
+      .onOk { onFetchUserSuccess(it) }
   }
 
   private suspend fun onFetchUserSuccess(user: User?) {

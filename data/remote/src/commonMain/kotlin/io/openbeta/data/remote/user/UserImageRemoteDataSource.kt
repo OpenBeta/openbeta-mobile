@@ -1,7 +1,7 @@
 package io.openbeta.data.remote.user
 
 import io.openbeta.data.remote.UserMediaQuery
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 
 interface UserImageRemoteDataSource {
 
@@ -9,5 +9,5 @@ interface UserImageRemoteDataSource {
     userId: String,
     after: String? = null,
     numberPerPage: Int,
-  ): Result<UserMediaQuery.GetUserMediaPagination>
+  ): ErrorOr<UserMediaQuery.GetUserMediaPagination>
 }

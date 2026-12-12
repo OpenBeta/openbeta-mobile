@@ -1,8 +1,10 @@
 package io.openbeta.ui.common.email
 
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import platform.Foundation.NSCharacterSet
 import platform.Foundation.NSString
 import platform.Foundation.NSURL
@@ -15,14 +17,14 @@ class IosEmailLauncher : EmailLauncher {
   override suspend fun launchEmailClient(
     subject: String,
     recipient: String,
-  ): Result<Unit> {
+  ): ErrorOr<Unit> {
     log.i { "Opening email client for recipient $recipient with subject $subject" }
 
     val encodedSubject = (subject as NSString).stringByAddingPercentEncodingWithAllowedCharacters(
       NSCharacterSet.URLQueryAllowedCharacterSet,
     ) ?: run {
       log.e { "Failed to encode email subject" }
-      return Result.failure(Error.InputValidationError)
+      return Err(Error.InputValidationError)
     }
 
     val mailto = "mailto:$recipient?subject=$encodedSubject"
@@ -30,12 +32,12 @@ class IosEmailLauncher : EmailLauncher {
     return when {
       url == null -> {
         log.e { "Invalid mailto url $mailto" }
-        Result.failure(Error.InputValidationError)
+        Err(Error.InputValidationError)
       }
 
       !UIApplication.sharedApplication.canOpenURL(url) -> {
         log.e { "No email client available for url: $mailto" }
-        Result.failure(Error.AppNotFoundError)
+        Err(Error.AppNotFoundError)
       }
 
       else -> {
@@ -44,7 +46,7 @@ class IosEmailLauncher : EmailLauncher {
           options = emptyMap<Any?, String>(),
           completionHandler = null,
         )
-        Result.success(Unit)
+        Ok(Unit)
       }
     }
   }

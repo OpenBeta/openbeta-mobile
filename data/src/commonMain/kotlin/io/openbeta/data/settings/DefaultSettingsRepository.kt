@@ -1,10 +1,10 @@
 package io.openbeta.data.settings
 
+import com.github.michaelbull.result.Err
 import io.openbeta.data.local.settings.SettingsDataSource
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.platform.Platform
-import io.openbeta.util.common.result.Result
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
 import kotlinx.coroutines.flow.map
@@ -43,7 +43,7 @@ internal class DefaultSettingsRepository(
     } catch (e: IOException) {
       log.e(e) { "Error updating theme $theme" }
 
-      Result.failure(Error.DbError.WriteError)
+      Err(Error.DbError.WriteError)
     }
   }
 
@@ -55,7 +55,7 @@ internal class DefaultSettingsRepository(
     } catch (e: IOException) {
       log.e(e) { "Error setting dynamic color scheme enabled: $enabled" }
 
-      Result.failure(Error.DbError.WriteError)
+      Err(Error.DbError.WriteError)
     }
   }
 }

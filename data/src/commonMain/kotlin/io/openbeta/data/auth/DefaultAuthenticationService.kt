@@ -1,12 +1,12 @@
 package io.openbeta.data.auth
 
+import com.github.michaelbull.result.andThen
+import com.github.michaelbull.result.map
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.auth.local.TokensDataSource
 import io.openbeta.data.auth.remote.TokenService
 import io.openbeta.data.remote.user.IdTokenParser
 import io.openbeta.data.user.UserRepository
-import io.openbeta.util.common.result.flatMap
-import io.openbeta.util.common.result.map
-import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
@@ -28,11 +28,11 @@ internal class DefaultAuthenticationService(
     ).map { token ->
       val idToken = token.idToken
       idTokenParser.parseUserIdFromIdToken(idToken)
-    }.flatMap { userId ->
+    }.andThen { userId ->
       userRepository.setCurrentUser(userId)
     }
   }
 
   override suspend fun signOut() = userRepository.deleteUser()
-    .onSuccess { tokensDataSource.clearTokens() }
+    .onOk { tokensDataSource.clearTokens() }
 }

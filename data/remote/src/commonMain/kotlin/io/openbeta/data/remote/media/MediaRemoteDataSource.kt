@@ -1,6 +1,6 @@
 package io.openbeta.data.remote.media
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 
 interface MediaRemoteDataSource {
 
@@ -12,12 +12,12 @@ interface MediaRemoteDataSource {
    * @param entityId Entity ID (climb or area) to tag.
    * @param entityType Entity type (0 for climb, 1 for area).
    *
-   * @return [Result] indicating whether the operation was successful.
+   * @return [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun addImage(
     userId: String,
     url: String,
     entityId: String,
     entityType: Int,
-  ): Result<Unit>
+  ): ErrorOr<Unit>
 }

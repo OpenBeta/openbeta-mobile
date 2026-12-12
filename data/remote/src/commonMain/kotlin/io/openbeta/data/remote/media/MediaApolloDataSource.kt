@@ -2,11 +2,13 @@ package io.openbeta.data.remote.media
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AddMediaMutation
 import io.openbeta.data.remote.type.EmbeddedEntityInput
 import io.openbeta.data.remote.type.NewMediaObjectInput
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 
 class MediaApolloDataSource(
@@ -18,7 +20,7 @@ class MediaApolloDataSource(
     url: String,
     entityId: String,
     entityType: Int,
-  ): Result<Unit> {
+  ): ErrorOr<Unit> {
     log.i { "Adding image to entity $entityId with type $entityType" }
 
     val input = NewMediaObjectInput(
@@ -42,13 +44,13 @@ class MediaApolloDataSource(
 
     response.exception?.let { e ->
       log.e(e) { "Error adding image to entity $entityId with type $entityType" }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     response.dataAssertNoErrors
 
     log.i { "Adding image to entity $entityId with type $entityType" }
 
-    return Result.success(Unit)
+    return Ok(Unit)
   }
 }

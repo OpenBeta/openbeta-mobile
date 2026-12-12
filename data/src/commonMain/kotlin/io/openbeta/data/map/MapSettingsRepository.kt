@@ -1,6 +1,6 @@
 package io.openbeta.data.map
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -16,5 +16,5 @@ interface MapSettingsRepository {
   /**
    * Enables or disables satellite layer based on the value of [enabled].
    */
-  suspend fun setSatelliteEnabled(enabled: Boolean): Result<Unit>
+  suspend fun setSatelliteEnabled(enabled: Boolean): ErrorOr<Unit>
 }

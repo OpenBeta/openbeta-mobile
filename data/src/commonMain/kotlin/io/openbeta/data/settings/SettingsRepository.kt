@@ -1,6 +1,6 @@
 package io.openbeta.data.settings
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -21,10 +21,10 @@ interface SettingsRepository {
   /**
    * Updates the current theme with the value of [theme].
    */
-  suspend fun setTheme(theme: Theme): Result<Unit>
+  suspend fun setTheme(theme: Theme): ErrorOr<Unit>
 
   /**
    * Enables or disables dynamic color scheme based on the value of [enabled].
    */
-  suspend fun setDynamicColorSchemeEnabled(enabled: Boolean): Result<Unit>
+  suspend fun setDynamicColorSchemeEnabled(enabled: Boolean): ErrorOr<Unit>
 }

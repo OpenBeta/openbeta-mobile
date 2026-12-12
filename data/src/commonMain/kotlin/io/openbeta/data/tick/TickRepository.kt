@@ -1,19 +1,19 @@
 package io.openbeta.data.tick
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 interface TickRepository {
 
-  suspend fun addTick(tickUpdate: TickUpdate): Result<Unit>
+  suspend fun addTick(tickUpdate: TickUpdate): ErrorOr<Unit>
 
-  suspend fun updateTick(tickUpdate: TickUpdate): Result<Unit>
+  suspend fun updateTick(tickUpdate: TickUpdate): ErrorOr<Unit>
 
-  fun getTicksForUser(userId: String): Flow<Result<List<Tick>>>
+  fun getTicksForUser(userId: String): Flow<ErrorOr<List<Tick>>>
 
-  suspend fun getTicksForClimb(climbId: String): Result<List<Tick>>
+  suspend fun getTicksForClimb(climbId: String): ErrorOr<List<Tick>>
 
   /**
    * Schedules a tick for deletion with a delay. The tick removed from the cache optimistically, but the actual

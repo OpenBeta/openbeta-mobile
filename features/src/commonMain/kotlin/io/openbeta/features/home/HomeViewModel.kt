@@ -6,6 +6,8 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.location.Location
 import io.openbeta.data.map.CragMapArea
 import io.openbeta.data.map.MapSettingsRepository
@@ -54,8 +56,6 @@ import io.openbeta.ui.common.permissions.PermissionsService
 import io.openbeta.ui.common.web.WebLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
 import io.openbeta.util.common.version.VersionProvider
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -205,7 +205,7 @@ internal class HomeViewModel(
     }
 
     permissionsService.requestLocationPermission()
-      .onSuccess { onRequestLocationPermissionSuccess() }
+      .onOk { onRequestLocationPermissionSuccess() }
   }
 
   private fun onRequestLocationPermissionSuccess() {
@@ -247,8 +247,8 @@ internal class HomeViewModel(
     _loading.value = true
     searchJob = viewModelScope.launch {
       searchService.search(query)
-        .onSuccess(::onSearchSuccess)
-        .onFailure(::onSearchFailure)
+        .onOk(::onSearchSuccess)
+        .onErr(::onSearchFailure)
     }
   }
 
@@ -363,7 +363,7 @@ internal class HomeViewModel(
     }
     viewModelScope.launch {
       mapSettingsRepository.setSatelliteEnabled(mapViewState.value.satelliteEnabled)
-        .onFailure { onSetSatelliteEnabledFailure() }
+        .onErr { onSetSatelliteEnabledFailure() }
     }
   }
 
@@ -404,7 +404,7 @@ internal class HomeViewModel(
     viewModelScope.launch {
       val forumsUrl = getString(Res.string.common_urls_open_beta_forums)
       webLauncher.openUrl(forumsUrl)
-        .onFailure { showErrorSnackbar() }
+        .onErr { showErrorSnackbar() }
     }
   }
 
@@ -438,7 +438,7 @@ internal class HomeViewModel(
       emailLauncher.launchEmailClient(
         recipient = getString(Res.string.common_feedback_email),
         subject = getString(Res.string.common_feedback_email_subject),
-      ).onFailure { showErrorSnackbar() }
+      ).onErr { showErrorSnackbar() }
     }
   }
 

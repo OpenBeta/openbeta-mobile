@@ -3,6 +3,8 @@ package io.openbeta.features.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.media.Image
 import io.openbeta.data.user.User
@@ -25,8 +27,6 @@ import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -64,8 +64,8 @@ internal class ProfileViewModel(
 
   private fun fetchUser() = viewModelScope.launch {
     userRepository.getUserWithId(userId)
-      .onSuccess(::onFetchUserSuccess)
-      .onFailure(::onFetchUserFailure)
+      .onOk(::onFetchUserSuccess)
+      .onErr(::onFetchUserFailure)
   }
 
   private fun onFetchUserSuccess(user: User) = _viewState.update {
@@ -106,7 +106,7 @@ internal class ProfileViewModel(
         formatArgs = arrayOf(user.id),
       )
       shareLauncher.launchShareMenu(url)
-        .onFailure { showErrorSnackbar() }
+        .onErr { showErrorSnackbar() }
     }
   }
 
@@ -160,8 +160,8 @@ internal class ProfileViewModel(
 
   private fun onSignOutClick() = viewModelScope.launch {
     authenticationService.signOut()
-      .onSuccess { onSignOutSuccess() }
-      .onFailure { onSignOutFailure() }
+      .onOk { onSignOutSuccess() }
+      .onErr { onSignOutFailure() }
   }
 
   private suspend fun onSignOutSuccess() {

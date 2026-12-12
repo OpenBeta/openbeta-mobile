@@ -1,5 +1,8 @@
 package io.openbeta.data.media
 
+import com.github.michaelbull.result.andThen
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.ktor.utils.io.ByteReadChannel
 import io.openbeta.data.remote.media.MediaRemoteDataSource
 import io.openbeta.data.remote.media.SignedUrlService
@@ -8,9 +11,6 @@ import io.openbeta.data.user.UserRepository
 import io.openbeta.notification.banner.BannerManager
 import io.openbeta.notification.banner.BannerType
 import io.openbeta.notification.snackbar.SnackbarManager
-import io.openbeta.util.common.result.flatMap
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -51,11 +51,11 @@ internal class DefaultImageUploadService(
       }
 
       signedUrlService.getSignedUrl()
-        .flatMap { response ->
+        .andThen { response ->
           uploadFile(
             signedUrl = response.url,
             source = source,
-          ).flatMap {
+          ).andThen {
             addImage(
               userId = userId,
               url = response.fullFileName,
@@ -64,8 +64,8 @@ internal class DefaultImageUploadService(
             )
           }
         }
-        .onSuccess { showUploadSuccessSnackbar() }
-        .onFailure { showUploadFailedSnackbar() }
+        .onOk { showUploadSuccessSnackbar() }
+        .onErr { showUploadFailedSnackbar() }
 
       hideUploadBanner()
     }

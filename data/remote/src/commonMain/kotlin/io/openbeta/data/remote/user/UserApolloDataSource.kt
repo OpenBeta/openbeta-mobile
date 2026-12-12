@@ -1,17 +1,19 @@
 package io.openbeta.data.remote.user
 
 import com.apollographql.apollo.ApolloClient
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.UserByUsernameQuery
 import io.openbeta.data.remote.UserQuery
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 
 internal class UserApolloDataSource(
   private val apolloClient: ApolloClient,
 ) : UserRemoteDataSource {
 
-  override suspend fun getUserById(id: String): Result<UserQuery.GetUserPublicProfileByUuid> {
+  override suspend fun getUserById(id: String): ErrorOr<UserQuery.GetUserPublicProfileByUuid> {
     log.i { "Fetching user with id: $id" }
 
     val query = UserQuery(id)
@@ -19,17 +21,17 @@ internal class UserApolloDataSource(
 
     response.exception?.let { e ->
       log.e(e) { "Error fetching user with id: $id" }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     val user = requireNotNull(response.dataAssertNoErrors.getUserPublicProfileByUuid) {
       "No user found with id $id"
     }
 
-    return Result.success(user)
+    return Ok(user)
   }
 
-  override suspend fun getUserByUsername(username: String): Result<UserByUsernameQuery.Profile> {
+  override suspend fun getUserByUsername(username: String): ErrorOr<UserByUsernameQuery.Profile> {
     log.i { "Fetching user with username: $username" }
 
     val query = UserByUsernameQuery(username)
@@ -37,7 +39,7 @@ internal class UserApolloDataSource(
 
     response.exception?.let { e ->
       log.e(e) { "Error fetching user with username: $username" }
-      return Result.failure(e.toApiError())
+      return Err(e.toApiError())
     }
 
     val profile = response.dataAssertNoErrors.getUserPublicPage?.profile
@@ -45,6 +47,6 @@ internal class UserApolloDataSource(
       "No user found with username $username"
     }
 
-    return Result.success(userPage)
+    return Ok(userPage)
   }
 }

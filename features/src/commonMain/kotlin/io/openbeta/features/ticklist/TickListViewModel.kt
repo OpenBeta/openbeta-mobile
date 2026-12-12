@@ -2,6 +2,8 @@ package io.openbeta.features.ticklist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.features.profile.ProfileScreen
@@ -10,8 +12,6 @@ import io.openbeta.features.ticklist.TickListUiAction.RetryClick
 import io.openbeta.features.ticklist.TickListUiAction.UserClick
 import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.error.Error
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -38,8 +38,8 @@ internal class TickListViewModel(
 
   private fun fetchTicks() = viewModelScope.launch {
     tickRepository.getTicksForClimb(climbId)
-      .onSuccess(::onFetchTicksSuccess)
-      .onFailure(::onFetchTicksFailure)
+      .onOk(::onFetchTicksSuccess)
+      .onErr(::onFetchTicksFailure)
   }
 
   private fun onFetchTicksSuccess(ticks: List<Tick>) = _viewState.update {

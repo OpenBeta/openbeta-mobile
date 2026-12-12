@@ -2,6 +2,8 @@ package io.openbeta.features.tick
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.BoulderingAttemptTypes
 import io.openbeta.data.tick.RopedAttemptTypes
@@ -20,8 +22,6 @@ import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -129,8 +129,8 @@ internal class TickViewModel(
       notes = viewState.value.notes,
     )
     tickRepository.addTick(tickUpdate)
-      .onSuccess { onRecordTickSuccess() }
-      .onFailure(::onRecordTickFailure)
+      .onOk { onRecordTickSuccess() }
+      .onErr(::onRecordTickFailure)
   }
 
   private fun onRecordTickSuccess() = viewModelScope.launch {
@@ -157,8 +157,8 @@ internal class TickViewModel(
       notes = viewState.value.notes,
     )
     tickRepository.updateTick(tickUpdate)
-      .onSuccess { onUpdateTickSuccess() }
-      .onFailure(::onUpdateTickFailure)
+      .onOk { onUpdateTickSuccess() }
+      .onErr(::onUpdateTickFailure)
   }
 
   private fun onUpdateTickSuccess() = viewModelScope.launch {

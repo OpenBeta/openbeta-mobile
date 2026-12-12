@@ -2,6 +2,7 @@ package io.openbeta.features.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.michaelbull.result.onErr
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.settings.SettingsUiAction.BackClick
@@ -10,7 +11,6 @@ import io.openbeta.features.settings.SettingsUiAction.ThemeSelected
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.onFailure
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -51,7 +51,7 @@ internal class SettingsViewModel(
     }
     viewModelScope.launch {
       settingsRepository.setTheme(theme)
-        .onFailure { onSetThemeFailure() }
+        .onErr { onSetThemeFailure() }
     }
   }
 
@@ -68,7 +68,7 @@ internal class SettingsViewModel(
 
     viewModelScope.launch {
       settingsRepository.setDynamicColorSchemeEnabled(enabled)
-        .onFailure { onToggleDynamicColorSchemeFailure() }
+        .onErr { onToggleDynamicColorSchemeFailure() }
     }
   }
 

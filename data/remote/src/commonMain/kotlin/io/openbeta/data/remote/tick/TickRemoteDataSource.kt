@@ -3,27 +3,27 @@ package io.openbeta.data.remote.tick
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.UpdateTickMutation
 import io.openbeta.data.remote.fragment.TickFragment
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
 interface TickRemoteDataSource {
 
-  suspend fun addTick(tick: AddTickMutation): Result<Unit>
+  suspend fun addTick(tick: AddTickMutation): ErrorOr<Unit>
 
-  suspend fun updateTick(tickUpdate: UpdateTickMutation): Result<Unit>
+  suspend fun updateTick(tickUpdate: UpdateTickMutation): ErrorOr<Unit>
 
-  fun getTicksForUser(userId: String): Flow<Result<List<TickFragment>>>
+  fun getTicksForUser(userId: String): Flow<ErrorOr<List<TickFragment>>>
 
-  suspend fun getTicksForClimb(climbId: String): Result<List<TickFragment>>
+  suspend fun getTicksForClimb(climbId: String): ErrorOr<List<TickFragment>>
 
   /**
    * Deletes tick with the given [tickId].
    *
    * @param tickId id of the tick to be deleted.
    *
-   * @return [Result] indicating whether the deletion was successful or not.
+   * @return [ErrorOr] indicating whether the deletion was successful or not.
    */
-  suspend fun deleteTick(tickId: String): Result<Unit>
+  suspend fun deleteTick(tickId: String): ErrorOr<Unit>
 
   /**
    * Removes a tick from the local cache.

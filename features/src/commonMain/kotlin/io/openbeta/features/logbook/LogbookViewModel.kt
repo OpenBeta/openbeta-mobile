@@ -2,6 +2,8 @@ package io.openbeta.features.logbook
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.user.UserRepository
@@ -17,9 +19,7 @@ import io.openbeta.notification.snackbar.SnackbarAction
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.Result
-import io.openbeta.util.common.result.onFailure
-import io.openbeta.util.common.result.onSuccess
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -72,9 +72,9 @@ internal class LogbookViewModel(
       .launchIn(viewModelScope)
   }
 
-  private fun onFetchTicksResult(result: Result<List<Tick>>) = result
-    .onSuccess(::onFetchTicksSuccess)
-    .onFailure(::onFetchTicksFailure)
+  private fun onFetchTicksResult(result: ErrorOr<List<Tick>>) = result
+    .onOk(::onFetchTicksSuccess)
+    .onErr(::onFetchTicksFailure)
 
   private fun onFetchTicksSuccess(ticks: List<Tick>) = _viewState.update {
     LogbookViewState.Content(

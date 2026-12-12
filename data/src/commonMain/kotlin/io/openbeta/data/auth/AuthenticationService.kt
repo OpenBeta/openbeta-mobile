@@ -1,6 +1,6 @@
 package io.openbeta.data.auth
 
-import io.openbeta.util.common.result.Result
+import io.openbeta.util.common.result.ErrorOr
 
 /**
  * Service for signing in or out.
@@ -13,10 +13,10 @@ interface AuthenticationService {
   suspend fun signIn(
     email: String,
     password: String,
-  ): Result<Unit>
+  ): ErrorOr<Unit>
 
   /**
    * Signs the user out and deletes all tokens and user data.
    */
-  suspend fun signOut(): Result<Unit>
+  suspend fun signOut(): ErrorOr<Unit>
 }
