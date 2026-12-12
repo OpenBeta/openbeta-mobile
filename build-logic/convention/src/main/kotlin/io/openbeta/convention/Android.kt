@@ -12,8 +12,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 internal fun Project.configureAppAndroid(action: ApplicationExtension.() -> Unit = {}) {
   extensions.configure<ApplicationExtension> {
     compileSdk {
-      version = release(37) {
-        minorApiLevel = 2
+      version = release(AndroidVersion.COMPILE_SDK) {
+        minorApiLevel = AndroidVersion.COMPILE_SDK_MINOR
       }
     }
 
@@ -45,8 +45,8 @@ internal fun Project.configureLibraryAndroid() {
       targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
         namespace = moduleNamespace
         compileSdk {
-          version = release(37) {
-            minorApiLevel = 2
+          version = release(AndroidVersion.COMPILE_SDK) {
+            minorApiLevel = AndroidVersion.COMPILE_SDK_MINOR
           }
         }
         minSdk = AndroidVersion.MIN_SDK
@@ -60,7 +60,11 @@ internal fun Project.configureLibraryAndroid() {
 
 internal fun Project.configureTestAndroid() {
   extensions.configure<TestExtension> {
-    compileSdk = AndroidVersion.COMPILE_SDK
+    compileSdk {
+      version = release(AndroidVersion.COMPILE_SDK) {
+        minorApiLevel = AndroidVersion.COMPILE_SDK_MINOR
+      }
+    }
 
     defaultConfig {
       minSdk = AndroidVersion.MIN_SDK
