@@ -1,15 +1,14 @@
-
 package io.openbeta.convention
 
 import dev.detekt.gradle.Detekt
+import dev.detekt.gradle.extensions.DetektExtension
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.withType
-import dev.detekt.gradle.extensions.DetektExtension
 
 internal fun Project.configureDetekt() {
   pluginManager.apply("dev.detekt")
 
-  extensions.configure<DetektExtension>("detekt"){
+  extensions.configure<DetektExtension>("detekt") {
     parallel.set(true)
     allRules.set(true)
     buildUponDefaultConfig.set(true)

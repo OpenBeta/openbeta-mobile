@@ -4,7 +4,6 @@ plugins {
 }
 
 kotlin {
-
   sourceSets {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
