@@ -190,8 +190,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: common/build/xcode-frameworks
-          key: kmp-framework-${{ runner.os }}-${{ hashFiles('common/src/**/*.kt', 'common/build.gradle.kts', 'gradle/libs.versions.toml', 'build-logic/**/*.kt', 'build-logic/**/*.kts') }}
-          restore-keys: kmp-framework-${{ runner.os }}-
+          key: kmp-framework-${{ runner.os }}-${{ hashFiles('**/src/**', '**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'build-logic/**') }}
 
       # Cache the MapLibre XCFramework downloaded by spmForKmp. Invalidated when
       # common/build.gradle.kts changes (contains the MapLibre version). No
