@@ -35,7 +35,6 @@ kotlin {
       implementation(projects.uiCommon)
       implementation(projects.util.common)
 
-      api(libs.androidx.lifecycle.runtime.compose)
       api(libs.coil.compose)
       api(libs.coil.compose.core)
       api(libs.coil.network.ktor)
@@ -44,6 +43,7 @@ kotlin {
       api(libs.compose.material3)
       api(libs.compose.runtime)
       api(libs.compose.ui)
+      api(libs.jetbrains.lifecycle.runtime.compose)
       api(libs.koin.compose)
       api(libs.koin.core)
       api(libs.koin.viewmodel)
@@ -56,9 +56,9 @@ kotlin {
       api(libs.paging.compose)
       api(libs.zoomable)
 
-      implementation(libs.androidx.compose.viewmodel)
-      implementation(libs.androidx.navigation.compose)
       implementation(libs.compose.preview)
+      implementation(libs.jetbrains.lifecycle.viewmodel.compose)
+      implementation(libs.jetbrains.navigation.compose)
       implementation(libs.kermit)
       implementation(libs.kotlin.result)
       implementation(libs.kotlinx.datetime)

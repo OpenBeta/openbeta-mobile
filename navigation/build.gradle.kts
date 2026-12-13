@@ -9,9 +9,9 @@ kotlin {
   sourceSets {
     commonMain {
       dependencies {
-        api(libs.androidx.navigation.compose)
         api(libs.compose.runtime)
         api(libs.compose.runtime.saveable)
+        api(libs.jetbrains.navigation.compose)
         api(libs.koin.core)
         api(libs.kotlinx.coroutines.core)
 

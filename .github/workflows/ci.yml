@@ -114,7 +114,7 @@ jobs:
           path: ~/.gradle/caches/build-cache-1
 
       - name: Run Detekt
-        run: ./gradlew detektMainAndroid --continue
+        run: ./gradlew detektMainAndroid detektIosMainSourceSet --continue
 
   android-lint:
     name: Android Lint Check
