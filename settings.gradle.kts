@@ -43,7 +43,6 @@ include(
   ":network",
   ":notification",
   ":ui-common",
-  ":util",
   ":util:common",
   ":util:coroutines",
   ":util:network",
