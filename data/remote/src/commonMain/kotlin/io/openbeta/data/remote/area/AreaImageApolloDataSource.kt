@@ -10,6 +10,9 @@ import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 
+/**
+ * Implementation of [AreaImageRemoteDataSource] backed by Apollo.
+ */
 class AreaImageApolloDataSource(
   private val apolloClient: ApolloClient,
 ) : AreaImageRemoteDataSource {

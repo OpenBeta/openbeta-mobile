@@ -10,6 +10,9 @@ import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 
+/**
+ * Implementation of [ClimbImageRemoteDataSource] backed by Apollo.
+ */
 @Suppress("detekt:StringLiteralDuplication")
 class ClimbImageApolloDataSource(
   private val apolloClient: ApolloClient,

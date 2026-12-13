@@ -29,6 +29,12 @@ internal interface SignedUrlApi {
   )
 }
 
+/**
+ * Response containing a signed url that an image can be uploaded to.
+ *
+ * @property url Signed url to upload the image to.
+ * @property fullFileName Path the image will be stored at once uploaded.
+ */
 @Serializable
 data class SignedUrlResponse(
   @SerialName("url") val url: String,

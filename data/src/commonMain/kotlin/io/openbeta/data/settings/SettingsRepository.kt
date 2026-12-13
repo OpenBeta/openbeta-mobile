@@ -20,11 +20,15 @@ interface SettingsRepository {
 
   /**
    * Updates the current theme with the value of [theme].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun setTheme(theme: Theme): ErrorOr<Unit>
 
   /**
    * Enables or disables dynamic color scheme based on the value of [enabled].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun setDynamicColorSchemeEnabled(enabled: Boolean): ErrorOr<Unit>
 }

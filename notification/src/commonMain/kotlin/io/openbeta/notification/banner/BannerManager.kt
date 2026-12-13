@@ -26,6 +26,10 @@ import kotlinx.coroutines.flow.update
 class BannerManager {
 
   private val _bannerState = MutableStateFlow<BannerState>(Hidden)
+
+  /**
+   * Current state of the banner.
+   */
   val bannerState: StateFlow<BannerState> = _bannerState.asStateFlow()
 
   /**

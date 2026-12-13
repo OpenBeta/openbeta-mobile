@@ -2,6 +2,9 @@ package io.openbeta.data.remote.media
 
 import io.openbeta.util.common.result.ErrorOr
 
+/**
+ * Remote source for creating image objects.
+ */
 interface MediaRemoteDataSource {
 
   /**

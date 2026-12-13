@@ -11,11 +11,15 @@ interface UserRemoteDataSource {
 
   /**
    * Fetches the user object with the given [id] from the server.
+   *
+   * @return an [ErrorOr] with the user.
    */
   suspend fun getUserById(id: String): ErrorOr<UserQuery.GetUserPublicProfileByUuid>
 
   /**
    * Get the user object for the given [username].
+   *
+   * @return an [ErrorOr] with the user.
    */
   suspend fun getUserByUsername(username: String): ErrorOr<UserByUsernameQuery.Profile>
 }

@@ -9,6 +9,8 @@ interface AuthenticationService {
 
   /**
    * Signs the user in with [email] and [password].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun signIn(
     email: String,
@@ -17,6 +19,8 @@ interface AuthenticationService {
 
   /**
    * Signs the user out and deletes all tokens and user data.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun signOut(): ErrorOr<Unit>
 }

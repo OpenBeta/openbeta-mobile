@@ -21,4 +21,7 @@ internal fun RemoteType.toDomainModels(): List<Type> {
 
 internal fun String.toType() = Type.valueOf(this)
 
+/**
+ * @return the [Type]s with the given names.
+ */
 fun List<String>.toTypes() = map { it.toType() }.toList()

@@ -15,6 +15,8 @@ interface MapSettingsRepository {
 
   /**
    * Enables or disables satellite layer based on the value of [enabled].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun setSatelliteEnabled(enabled: Boolean): ErrorOr<Unit>
 }

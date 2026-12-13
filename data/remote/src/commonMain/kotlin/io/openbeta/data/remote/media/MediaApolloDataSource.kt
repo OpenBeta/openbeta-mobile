@@ -11,6 +11,9 @@ import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 
+/**
+ * Implementation of [MediaRemoteDataSource] backed by Apollo.
+ */
 class MediaApolloDataSource(
   private val apolloClient: ApolloClient,
 ) : MediaRemoteDataSource {

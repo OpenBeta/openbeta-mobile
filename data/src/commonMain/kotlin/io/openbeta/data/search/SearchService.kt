@@ -9,6 +9,8 @@ interface SearchService {
 
   /**
    * Searches for areas and climbs that match the given [query].
+   *
+   * @return an [ErrorOr] with the matching areas and climbs.
    */
   suspend fun search(query: String): ErrorOr<SearchResults>
 }

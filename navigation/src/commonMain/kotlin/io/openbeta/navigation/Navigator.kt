@@ -17,6 +17,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 class Navigator {
 
   private val _navEvents = Channel<NavEvent>(capacity = 1)
+
+  /**
+   * Flow of navigation events.
+   */
   val navEvents = _navEvents.receiveAsFlow()
 
   /**

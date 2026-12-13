@@ -5,6 +5,9 @@ import androidx.navigation.NavOptions
 import io.openbeta.navigation.Dialog
 import io.openbeta.navigation.Screen
 
+/**
+ * Navigates to [screen] with the given [navOptions].
+ */
 fun NavController.navigate(
   screen: Screen,
   navOptions: NavOptions? = null,
@@ -13,4 +16,7 @@ fun NavController.navigate(
   navOptions = navOptions,
 )
 
+/**
+ * Shows [dialog].
+ */
 fun NavController.showDialog(dialog: Dialog): Unit = navigate(route = dialog)

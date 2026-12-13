@@ -1,5 +1,9 @@
 package io.openbeta.data.climb
 
+/**
+ * Discipline a climb can be climbed in.
+ */
+@Suppress("UndocumentedPublicProperty")
 enum class Type {
   AID,
   BOULDERING,

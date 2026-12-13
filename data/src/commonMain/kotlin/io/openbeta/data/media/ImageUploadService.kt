@@ -2,6 +2,9 @@ package io.openbeta.data.media
 
 import kotlinx.io.RawSource
 
+/**
+ * Service for uploading images of climbs and areas.
+ */
 interface ImageUploadService {
 
   /**

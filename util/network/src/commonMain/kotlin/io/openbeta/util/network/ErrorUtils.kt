@@ -14,6 +14,11 @@ import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.error.Error.HttpError
 import kotlinx.io.IOException
 
+/**
+ * @return the [Error] for an exception thrown while making a network request.
+ *
+ * @throws Throwable this exception if it is not a known network exception.
+ */
 fun Throwable.toApiError(): Error = when (this) {
   is ApolloNetworkException -> Error.Network
   is ApolloHttpException -> toHttpError()

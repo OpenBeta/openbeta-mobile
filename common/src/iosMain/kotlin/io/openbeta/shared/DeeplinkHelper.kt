@@ -13,6 +13,9 @@ private object DeeplinkHelper : KoinComponent {
   val scope = MainScope()
 }
 
+/**
+ * Parses [url] as a [io.openbeta.deeplink.Deeplink] and navigates to it. Does nothing if [url] is not a deeplink.
+ */
 fun handleDeeplink(url: NSURL) {
   val deeplink = url.toDeeplink() ?: return
   DeeplinkHelper.scope.launch { DeeplinkHelper.deeplinkHandler.handleDeeplink(deeplink) }

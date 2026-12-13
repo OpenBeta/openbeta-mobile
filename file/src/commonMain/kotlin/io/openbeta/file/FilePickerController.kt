@@ -2,6 +2,9 @@ package io.openbeta.file
 
 import kotlinx.io.RawSource
 
+/**
+ * Controls the system file picker.
+ */
 interface FilePickerController {
 
   /**

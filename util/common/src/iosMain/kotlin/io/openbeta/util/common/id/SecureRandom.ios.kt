@@ -6,8 +6,14 @@ import kotlinx.cinterop.usePinned
 import platform.Security.SecRandomCopyBytes
 import platform.Security.kSecRandomDefault
 
+/**
+ * Source of cryptographically secure random bytes backed by the Security framework.
+ */
 actual object SecureRandom {
 
+  /**
+   * Fills [bytes] with random bytes.
+   */
   @OptIn(ExperimentalForeignApi::class)
   actual fun nextBytes(bytes: ByteArray) {
     bytes.usePinned {
