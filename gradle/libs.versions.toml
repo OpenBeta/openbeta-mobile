@@ -170,7 +170,6 @@ spm = { id = "io.github.frankois944.spmForKmp", version.ref = "spm" }
 
 # Project Plugins
 openbeta-androidApplication = { id = "io.openbeta.androidApplication" }
-openbeta-androidLibrary = { id = "io.openbeta.androidLibrary" }
 openbeta-androidTest = { id = "io.openbeta.androidTest" }
-openbeta-kotlinMultiplatform = { id = "io.openbeta.kotlinMultiplatform" }
+openbeta-kmpLibrary = { id = "io.openbeta.kmpLibrary" }
 openbeta-root = { id = "io.openbeta.root" }

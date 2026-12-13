@@ -29,19 +29,14 @@ gradlePlugin {
       implementationClass = "io.openbeta.convention.plugin.RootPlugin"
     }
 
-    register("kotlinMultiplatform") {
-      id = "io.openbeta.kotlinMultiplatform"
-      implementationClass = "io.openbeta.convention.plugin.KotlinMultiplatformPlugin"
-    }
-
     register("androidApplication") {
       id = "io.openbeta.androidApplication"
       implementationClass = "io.openbeta.convention.plugin.AndroidApplicationPlugin"
     }
 
-    register("androidLibrary") {
-      id = "io.openbeta.androidLibrary"
-      implementationClass = "io.openbeta.convention.plugin.AndroidLibraryPlugin"
+    register("kmpLibrary") {
+      id = "io.openbeta.kmpLibrary"
+      implementationClass = "io.openbeta.convention.plugin.KmpLibraryPlugin"
     }
 
     register("androidTest") {
