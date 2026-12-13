@@ -63,7 +63,6 @@ android {
 }
 
 dependencies {
-  implementation(platform(libs.androidx.compose.bom))
   implementation(platform(libs.firebase.bom))
 
   implementation(projects.common)
@@ -74,9 +73,9 @@ dependencies {
 
   implementation(libs.androidx.activity)
   implementation(libs.androidx.activity.compose)
-  implementation(libs.androidx.compose.runtime)
   implementation(libs.androidx.core)
   implementation(libs.androidx.lifecycle.common)
+  implementation(libs.compose.runtime)
   implementation(libs.filekit.dialogs)
   implementation(libs.firebase.crashlytics)
   implementation(libs.firebase.crashlytics.ndk)
