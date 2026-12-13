@@ -20,10 +20,8 @@ kotlin {
     iosArm64(),
     iosSimulatorArm64(),
   ).forEach {
-    it.compilations {
-      val main by getting {
-        cinterops.create(spmPackageName)
-      }
+    it.compilations.getByName("main") {
+      cinterops.create(spmPackageName)
     }
   }
 
