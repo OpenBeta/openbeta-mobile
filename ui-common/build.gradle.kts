@@ -20,8 +20,8 @@ kotlin {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
 
-      api(project(":data"))
-      api(project(":util:common"))
+      api(projects.data)
+      api(projects.util.common)
 
       api(libs.compose.components.resources)
       api(libs.compose.foundation)

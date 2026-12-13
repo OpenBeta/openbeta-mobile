@@ -13,7 +13,7 @@ kotlin {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
 
-      api(project(":util:common"))
+      api(projects.util.common)
 
       api(libs.compose.components.resources)
       api(libs.compose.runtime)
@@ -25,12 +25,12 @@ kotlin {
       api(libs.kotlinx.serialization)
       api(libs.paging.common)
 
-      implementation(project(":data:auth:local"))
-      implementation(project(":data:auth:remote"))
-      implementation(project(":data:local"))
-      implementation(project(":data:remote"))
-      implementation(project(":notification"))
-      implementation(project(":util:coroutines"))
+      implementation(projects.data.auth.local)
+      implementation(projects.data.auth.remote)
+      implementation(projects.data.local)
+      implementation(projects.data.remote)
+      implementation(projects.notification)
+      implementation(projects.util.coroutines)
       implementation(libs.apollo.api)
       implementation(libs.kermit)
       implementation(libs.ktor.client.core)

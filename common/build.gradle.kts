@@ -44,16 +44,16 @@ kotlin {
   }
   sourceSets {
     commonMain.dependencies {
-      implementation(project(":data"))
-      implementation(project(":deeplink"))
-      implementation(project(":features"))
-      implementation(project(":file"))
-      implementation(project(":location"))
-      implementation(project(":navigation"))
-      implementation(project(":network"))
-      implementation(project(":notification"))
-      implementation(project(":ui-common"))
-      implementation(project(":util:coroutines"))
+      implementation(projects.data)
+      implementation(projects.deeplink)
+      implementation(projects.features)
+      implementation(projects.file)
+      implementation(projects.location)
+      implementation(projects.navigation)
+      implementation(projects.network)
+      implementation(projects.notification)
+      implementation(projects.uiCommon)
+      implementation(projects.util.coroutines)
 
       api(libs.androidx.navigation.compose)
       api(libs.compose.foundation)

@@ -10,10 +10,10 @@ kotlin {
 
       api(libs.koin.core)
 
-      api(project(":navigation"))
+      api(projects.navigation)
 
-      implementation(project(":features"))
-      implementation(project(":util:common"))
+      implementation(projects.features)
+      implementation(projects.util.common)
 
       implementation(libs.kermit)
     }

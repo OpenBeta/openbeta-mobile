@@ -23,7 +23,7 @@ kotlin {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
 
-      api(project(":util:common"))
+      api(projects.util.common)
       api(libs.apollo.api)
       api(libs.apollo.normalizedCache)
       api(libs.apollo.runtime)
@@ -34,8 +34,8 @@ kotlin {
       api(libs.ktor.client.core)
       api(libs.ktor.serialization)
 
-      implementation(project(":data:auth"))
-      implementation(project(":util:network"))
+      implementation(projects.data.auth)
+      implementation(projects.util.network)
       implementation(libs.apollo.engine.ktor)
       implementation(libs.apollo.normalizedCacheSqlite)
       implementation(libs.coil.network.ktor)
