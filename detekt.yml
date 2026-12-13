@@ -152,11 +152,23 @@ comments:
     - '**/generated/**'
     - '**/icons/**'
   UndocumentedPublicClass:
-    active: false
+    active: true
+    ignoreDefaultCompanionObject: true
+    excludes: &undocumentedExcludes
+      - '**/android/src/**'
+      - '**/android/baselineprofile/**'
+      - '**/build-logic/**'
+      - '**/features/src/**'
+      - '**/ui-common/src/**'
+      - '**/*Test/**'
+      - '**/*Module.kt'
+      - '**/*Module.*.kt'
   UndocumentedPublicFunction:
-    active: false
+    active: true
+    excludes: *undocumentedExcludes
   UndocumentedPublicProperty:
-    active: false
+    active: true
+    excludes: *undocumentedExcludes
   DocumentationOverPrivateFunction:
     active: true
   DocumentationOverPrivateProperty:
