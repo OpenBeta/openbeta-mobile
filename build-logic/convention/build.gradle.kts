@@ -34,6 +34,11 @@ gradlePlugin {
       implementationClass = "io.openbeta.convention.plugin.AndroidApplicationPlugin"
     }
 
+    register("compose") {
+      id = "io.openbeta.compose"
+      implementationClass = "io.openbeta.convention.plugin.ComposePlugin"
+    }
+
     register("kmpLibrary") {
       id = "io.openbeta.kmpLibrary"
       implementationClass = "io.openbeta.convention.plugin.KmpLibraryPlugin"

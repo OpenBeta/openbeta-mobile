@@ -6,13 +6,8 @@ private val spmPackageName = "spmMapLibre"
 
 plugins {
   alias(libs.plugins.openbeta.kmpLibrary)
-  alias(libs.plugins.compose)
-  alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.openbeta.compose)
   alias(libs.plugins.spm)
-}
-
-dependencies {
-  lintChecks(libs.compose.lint.checks)
 }
 
 kotlin {

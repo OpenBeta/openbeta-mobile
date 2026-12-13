@@ -41,6 +41,9 @@ private fun IssueHandler.configureIssues() {
       // which isn't possible since it has no common variant.
       exclude("io.insert-koin:koin-android")
     }
+    onUnusedDependencies {
+      exclude("org.jetbrains.compose.ui:ui-tooling-preview")
+    }
     onUsedTransitiveDependencies {
       // Nullness annotations surfaced through androidx APIs; never referenced directly.
       exclude("org.jspecify:jspecify")

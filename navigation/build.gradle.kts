@@ -1,7 +1,6 @@
 plugins {
   alias(libs.plugins.openbeta.kmpLibrary)
-  alias(libs.plugins.compose)
-  alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.openbeta.compose)
 }
 
 kotlin {

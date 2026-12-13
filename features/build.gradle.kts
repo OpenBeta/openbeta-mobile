@@ -2,8 +2,7 @@ import io.openbeta.convention.registerBuildKonfig
 
 plugins {
   alias(libs.plugins.openbeta.kmpLibrary)
-  alias(libs.plugins.compose)
-  alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.openbeta.compose)
   alias(libs.plugins.kotlin.serialization)
 }
 
@@ -11,12 +10,6 @@ registerBuildKonfig(
   packageName = "io.openbeta.features",
   fields = mapOf("MAP_TILER_KEY" to "MAP_TILER_KEY"),
 )
-
-dependencies {
-  lintChecks(libs.compose.lint.checks)
-
-  androidRuntimeClasspath(libs.compose.uiTooling)
-}
 
 kotlin {
   sourceSets {
@@ -55,7 +48,6 @@ kotlin {
       api(libs.paging.compose)
       api(libs.zoomable)
 
-      implementation(libs.compose.preview)
       implementation(libs.jetbrains.lifecycle.viewmodel.compose)
       implementation(libs.jetbrains.navigation.compose)
       implementation(libs.kermit)
