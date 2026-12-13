@@ -21,8 +21,6 @@ kotlin {
       implementation(libs.koin.android)
     }
     commonMain.dependencies {
-      api(project.dependencies.platform(libs.koin.bom))
-
       api(projects.util.common)
       api(libs.apollo.api)
       api(libs.apollo.normalizedCache)
@@ -41,7 +39,6 @@ kotlin {
       implementation(libs.coil.network.ktor)
       implementation(libs.coil.core)
       implementation(libs.kermit)
-      implementation(libs.kotlin.stdlib)
       implementation(libs.ktor.client.auth)
       implementation(libs.ktor.client.contentNegotiation)
       implementation(libs.ktor.client.logging)

@@ -20,10 +20,8 @@ kotlin {
     iosArm64(),
     iosSimulatorArm64(),
   ).forEach {
-    it.compilations {
-      val main by getting {
-        cinterops.create(spmPackageName)
-      }
+    it.compilations.getByName("main") {
+      cinterops.create(spmPackageName)
     }
   }
 
@@ -60,9 +58,6 @@ kotlin {
       api(libs.compose.runtime)
       api(libs.koin.compose)
 
-      implementation(project.dependencies.platform(libs.coil.bom))
-      implementation(project.dependencies.platform(libs.koin.bom))
-
       implementation(libs.androidx.lifecycle.runtime.compose)
       implementation(libs.androidx.material.navigation)
       implementation(libs.coil.compose)
@@ -72,7 +67,6 @@ kotlin {
       implementation(libs.compose.ui)
       implementation(libs.kermit)
       implementation(libs.koin.core)
-      implementation(libs.kotlin.stdlib)
       implementation(libs.kotlinx.coroutines.core)
     }
   }
@@ -94,30 +88,4 @@ swiftPackageConfig {
       )
     }
   }
-}
-
-// Workaround for a spmForKmp bug where `./gradlew clean` removes the scratch/
-// directory but leaves .build/ intact. On the next build, `swift build
-// --scratch-path scratch` cannot find binary artifacts (e.g. the MapLibre
-// XCFramework) because it looks in scratch/artifacts/ — not .build/artifacts/
-// where `swift package resolve` originally downloaded them.
-//
-// This task restores scratch/artifacts/ from .build/artifacts/ before any
-// Swift compile step runs, making post-clean builds transparent to contributors.
-//
-// Upstream issue: https://github.com/frankois944/spm4Kmp
-val spmPluginDir = layout.buildDirectory.dir("spmKmpPlugin/$spmPackageName")
-
-tasks.register<Copy>("prepareSpmArtifacts") {
-  val buildArtifacts = spmPluginDir.map { it.dir(".build/artifacts") }
-  val scratchArtifacts = spmPluginDir.map { it.dir("scratch/artifacts") }
-  onlyIf {
-    buildArtifacts.get().asFile.exists() && !scratchArtifacts.get().asFile.exists()
-  }
-  from(buildArtifacts)
-  into(scratchArtifacts)
-}
-
-tasks.matching { it.name.startsWith("SwiftPackageConfigApple") }.configureEach {
-  dependsOn("prepareSpmArtifacts")
 }

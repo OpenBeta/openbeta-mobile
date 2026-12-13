@@ -86,7 +86,6 @@ jobs:
         with:
           type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
-          auth_stage_secret: ${{ secrets.AUTH_STAGE_SECRET }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
 
       - name: Decode keystore

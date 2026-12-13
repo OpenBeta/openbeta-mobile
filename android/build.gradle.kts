@@ -63,9 +63,7 @@ android {
 }
 
 dependencies {
-  implementation(platform(libs.androidx.compose.bom))
   implementation(platform(libs.firebase.bom))
-  implementation(platform(libs.koin.bom))
 
   implementation(projects.common)
   implementation(projects.data)
@@ -75,9 +73,9 @@ dependencies {
 
   implementation(libs.androidx.activity)
   implementation(libs.androidx.activity.compose)
-  implementation(libs.androidx.compose.runtime)
   implementation(libs.androidx.core)
   implementation(libs.androidx.lifecycle.common)
+  implementation(libs.compose.runtime)
   implementation(libs.filekit.dialogs)
   implementation(libs.firebase.crashlytics)
   implementation(libs.firebase.crashlytics.ndk)
@@ -86,7 +84,6 @@ dependencies {
   implementation(libs.kermit.crashlytics)
   implementation(libs.koin.android)
   implementation(libs.koin.core)
-  implementation(libs.kotlin.stdlib)
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.maplibre.compose)
   implementation(libs.moko.permissions)

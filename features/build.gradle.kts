@@ -35,9 +35,6 @@ kotlin {
       implementation(projects.uiCommon)
       implementation(projects.util.common)
 
-      api(project.dependencies.platform(libs.coil.bom))
-      api(project.dependencies.platform(libs.koin.bom))
-
       api(libs.androidx.lifecycle.runtime.compose)
       api(libs.coil.compose)
       api(libs.coil.compose.core)
@@ -52,7 +49,6 @@ kotlin {
       api(libs.koin.viewmodel)
       api(libs.koalaplot.core)
       api(libs.mikepenz.markdown.renderer.m3)
-      api(libs.kotlin.stdlib)
       api(libs.kotlinx.coroutines.core)
       api(libs.kotlinx.serialization)
       api(libs.maplibre.compose)

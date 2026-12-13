@@ -18,8 +18,6 @@ kotlin {
       implementation(libs.androidx.core.ktx)
     }
     commonMain.dependencies {
-      api(project.dependencies.platform(libs.koin.bom))
-
       api(projects.data)
       api(projects.util.common)
 
@@ -31,7 +29,6 @@ kotlin {
       api(libs.koin.compose)
       api(libs.koin.core)
       api(libs.kotlin.result)
-      api(libs.kotlin.stdlib)
       api(libs.kotlinx.coroutines.core)
       api(libs.moko.permissions)
 

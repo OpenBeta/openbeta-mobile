@@ -8,9 +8,6 @@ inputs:
   map_tiler_key:
     required: false
     description: 'MapTiler API key'
-  auth_stage_secret:
-    required: false
-    description: 'Auth secret for the staging environment'
   auth_prod_secret:
     required: false
     description: 'Auth secret for the production environment'
@@ -26,11 +23,10 @@ runs:
       env:
         TYPE_SENSE_API_KEY: ${{ inputs.type_sense_api_key }}
         MAP_TILER_KEY: ${{ inputs.map_tiler_key }}
-        AUTH_STAGE_SECRET: ${{ inputs.auth_stage_secret }}
         AUTH_PROD_SECRET: ${{ inputs.auth_prod_secret }}
       run: |
         touch ./local.properties
-        for key in TYPE_SENSE_API_KEY MAP_TILER_KEY AUTH_STAGE_SECRET AUTH_PROD_SECRET; do
+        for key in TYPE_SENSE_API_KEY MAP_TILER_KEY AUTH_PROD_SECRET; do
           if [ -n "${!key}" ]; then
             echo "${key}=${!key}" >> ./local.properties
           fi

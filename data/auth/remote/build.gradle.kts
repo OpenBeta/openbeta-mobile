@@ -14,13 +14,8 @@ registerBuildKonfig(
 )
 
 kotlin {
-  compilerOptions {
-    freeCompilerArgs.set(listOf("-module-name", "auth_remote"))
-  }
   sourceSets {
     commonMain.dependencies {
-      api(project.dependencies.platform(libs.koin.bom))
-
       api(projects.util.common)
       api(libs.koin.core)
       api(libs.kotlin.result)
