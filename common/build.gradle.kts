@@ -1,3 +1,4 @@
+import io.github.frankois944.spmForKmp.swiftPackageConfig
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import java.net.URI
 
@@ -20,8 +21,20 @@ kotlin {
     iosArm64(),
     iosSimulatorArm64(),
   ).forEach {
-    it.compilations.getByName("main") {
-      cinterops.create(spmPackageName)
+    it.swiftPackageConfig(cinteropName = spmPackageName) {
+      dependency {
+        remotePackageVersion(
+          url = URI("https://github.com/maplibre/maplibre-gl-native-distribution.git"),
+          products = {
+            add(
+              names = arrayOf("MapLibre"),
+              exportToKotlin = true,
+            )
+          },
+          packageName = "maplibre-gl-native-distribution",
+          version = "6.17.1",
+        )
+      }
     }
   }
 
@@ -68,24 +81,6 @@ kotlin {
       implementation(libs.kermit)
       implementation(libs.koin.core)
       implementation(libs.kotlinx.coroutines.core)
-    }
-  }
-}
-
-swiftPackageConfig {
-  create(spmPackageName) {
-    dependency {
-      remotePackageVersion(
-        url = URI("https://github.com/maplibre/maplibre-gl-native-distribution.git"),
-        products = {
-          add(
-            names = arrayOf("MapLibre"),
-            exportToKotlin = true,
-          )
-        },
-        packageName = "maplibre-gl-native-distribution",
-        version = "6.17.1",
-      )
     }
   }
 }
