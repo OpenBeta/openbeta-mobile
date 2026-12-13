@@ -40,58 +40,39 @@ kotlin {
       // Android is unaffected — this flag only applies to Kotlin Native
       // targets; Android produces an AAR with no concept of static/dynamic.
       isStatic = true
-
-      export(project(":data"))
-      export(project(":data:auth"))
-      export(project(":data:auth:local"))
-      export(project(":data:auth:remote"))
-      export(project(":data:local"))
-      export(project(":data:remote"))
-      export(project(":deeplink"))
-      export(project(":features"))
-      export(project(":file"))
-      export(project(":location"))
-      export(project(":navigation"))
-      export(project(":notification"))
-      export(project(":ui-common"))
-      export(project(":util"))
-      export(project(":util:common"))
-      export(project(":util:coroutines"))
-      export(project(":util:network"))
     }
   }
   sourceSets {
     commonMain.dependencies {
-      api(project(":data"))
-      api(project(":deeplink"))
-      api(project(":features"))
-      api(project(":navigation"))
-      api(project(":network"))
-      api(project(":notification"))
-      api(project(":ui-common"))
-      api(project(":util:coroutines"))
+      implementation(project(":data"))
+      implementation(project(":deeplink"))
+      implementation(project(":features"))
+      implementation(project(":file"))
+      implementation(project(":location"))
+      implementation(project(":navigation"))
+      implementation(project(":network"))
+      implementation(project(":notification"))
+      implementation(project(":ui-common"))
+      implementation(project(":util:coroutines"))
 
-      api(project.dependencies.platform(libs.coil.bom))
-      api(project.dependencies.platform(libs.koin.bom))
-
-      api(libs.androidx.material.navigation)
       api(libs.androidx.navigation.compose)
-      api(libs.coil.compose.core)
       api(libs.compose.foundation)
       api(libs.compose.runtime)
       api(libs.koin.compose)
-      api(libs.koin.core)
-      api(libs.kotlin.stdlib)
 
-      implementation(project(":file"))
-      implementation(project(":location"))
+      implementation(project.dependencies.platform(libs.coil.bom))
+      implementation(project.dependencies.platform(libs.koin.bom))
 
       implementation(libs.androidx.lifecycle.runtime.compose)
+      implementation(libs.androidx.material.navigation)
       implementation(libs.coil.compose)
+      implementation(libs.coil.compose.core)
       implementation(libs.compose.components.resources)
       implementation(libs.compose.material3)
       implementation(libs.compose.ui)
       implementation(libs.kermit)
+      implementation(libs.koin.core)
+      implementation(libs.kotlin.stdlib)
       implementation(libs.kotlinx.coroutines.core)
     }
   }

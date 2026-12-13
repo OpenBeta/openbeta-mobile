@@ -15,6 +15,34 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ios: ${{ steps.filter.outputs.ios }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Filter paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          predicate-quantifier: every
+          filters: |
+            ios:
+              - '**'
+              - '!android/**'
+              - '!**/src/androidMain/**'
+              - '!**/*.md'
+              - '!detekt.yml'
+              - '!renovate.json'
+              - '!scripts/**'
+
   build-android:
     name: Build Android Debug
     runs-on: ubuntu-26.04
@@ -155,7 +183,9 @@ jobs:
 
   build-ios:
     name: Build iOS Debug
-    runs-on: macos-26
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.ios == 'true'
+    runs-on: blacksmith-6vcpu-macos-26
     timeout-minutes: 30
     steps:
       - name: Checkout code
@@ -190,8 +220,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: common/build/xcode-frameworks
-          key: kmp-framework-${{ runner.os }}-${{ hashFiles('common/src/**/*.kt', 'common/build.gradle.kts', 'gradle/libs.versions.toml', 'build-logic/**/*.kt', 'build-logic/**/*.kts') }}
-          restore-keys: kmp-framework-${{ runner.os }}-
+          key: kmp-framework-${{ runner.os }}-${{ hashFiles('**/src/**', '**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'build-logic/**') }}
 
       # Cache the MapLibre XCFramework downloaded by spmForKmp. Invalidated when
       # common/build.gradle.kts changes (contains the MapLibre version). No
@@ -202,7 +231,7 @@ jobs:
         if: steps.kmp-cache.outputs.cache-hit != 'true'
         uses: actions/cache@v6
         with:
-          path: common/build/spmKmpPlugin/spmMapLibre/.build
+          path: common/build/spmKmpPlugin
           key: maplibre-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
 
       # Cache the Kotlin/Native toolchain (LLVM, sysroot, etc.) stored in ~/.konan.
@@ -255,7 +284,10 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -clonedSourcePackagesDirPath .spm \
             -derivedDataPath DerivedData \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -showBuildTimingSummary \
             ARCHS=arm64 \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
