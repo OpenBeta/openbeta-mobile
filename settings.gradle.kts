@@ -5,11 +5,6 @@ pluginManagement {
     google()
     mavenCentral()
     gradlePluginPortal()
-
-    maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
-    maven("https://maven.pkg.jetbrains.space/public/p/compose/releases")
-    maven("https://packages.jetbrains.team/maven/p/compose/dev")
-    maven("https://packages.jetbrains.team/maven/p/compose/releases")
   }
 }
 
@@ -22,13 +17,6 @@ dependencyResolutionManagement {
   repositories {
     google()
     mavenCentral()
-
-    maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
-    maven("https://maven.pkg.jetbrains.space/public/p/compose/releases")
-    maven("https://packages.jetbrains.team/maven/p/compose/dev")
-    maven("https://packages.jetbrains.team/maven/p/compose/releases")
-    maven("https://oss.sonatype.org/content/repositories/snapshots/")
-    maven("https://jogamp.org/deployment/maven")
   }
 }
 
