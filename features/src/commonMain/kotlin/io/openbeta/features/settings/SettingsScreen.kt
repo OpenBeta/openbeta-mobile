@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.settings.Theme
@@ -27,6 +28,7 @@ import io.openbeta.features.settings.SettingsUiAction.BackClick
 import io.openbeta.features.settings.SettingsUiAction.DynamicColorSchemeCheckChange
 import io.openbeta.features.settings.SettingsUiAction.ThemeSelected
 import io.openbeta.navigation.Screen
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.platform.Platform
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
@@ -208,4 +210,10 @@ private fun DynamicColorSchemeOption(
     checked = viewState.dynamicColorSchemeEnabled,
     onCheckedChange = { onUiAction(DynamicColorSchemeCheckChange(it)) },
   )
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsScreenPreview() = OpenBetaTheme {
+  SettingsScreenContent(viewState = SettingsViewState(), onUiAction = {})
 }

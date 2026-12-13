@@ -37,6 +37,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -56,6 +58,7 @@ import io.openbeta.features.ticklist.TickListUiAction.RetryClick
 import io.openbeta.features.ticklist.TickListUiAction.UserClick
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
 import kotlinx.serialization.Serializable
@@ -309,4 +312,13 @@ private fun UnknownError(
     showRetry = true,
     onRetryClick = { onUiAction(RetryClick) },
   )
+}
+
+@PreviewLightDark
+@Composable
+private fun TickListScreenPreview(
+  @PreviewParameter(TickListPreviewParameterProvider::class)
+  viewState: TickListViewState,
+) = OpenBetaTheme {
+  TickListScaffold(viewState = viewState, onUiAction = {})
 }

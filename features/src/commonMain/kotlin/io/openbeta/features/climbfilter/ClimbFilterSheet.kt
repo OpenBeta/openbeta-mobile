@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberRangeSliderState
@@ -28,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.climbfilter.ClimbFilter
@@ -44,6 +47,7 @@ import io.openbeta.features.climbfilter.ClimbFilterUiAction.PitchSelect
 import io.openbeta.features.climbfilter.ClimbFilterUiAction.TypeSelect
 import io.openbeta.features.common.MenuTextField
 import io.openbeta.navigation.BottomSheet
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_filter_pitches
@@ -336,4 +340,36 @@ private fun VScaleGradeSlider(
     textAlign = TextAlign.End,
     maxLines = 1,
   )
+}
+
+@PreviewLightDark
+@Composable
+private fun ClimbFilterSheetClimbingPreview() = OpenBetaTheme {
+  Surface(modifier = Modifier.fillMaxSize()) {
+    ClimbFilterSheetContent(
+      climbFilter = ClimbFilter(
+        minRopeGrade = YdsGrade.FIVE_SIX,
+        maxRopeGrade = YdsGrade.FIVE_ELEVEN_B,
+        type = ClimbFilter.Type.TRAD,
+        pitches = ClimbFilter.Pitch.TWO,
+      ),
+      isBoulderingArea = false,
+      onUiAction = {},
+    )
+  }
+}
+
+@PreviewLightDark
+@Composable
+private fun ClimbFilterSheetBoulderPreview() = OpenBetaTheme {
+  Surface(modifier = Modifier.fillMaxSize()) {
+    ClimbFilterSheetContent(
+      climbFilter = ClimbFilter(
+        minBoulderGrade = VScaleGrade.V_TWO_PLUS,
+        maxBoulderGrade = VScaleGrade.V_ELEVEN,
+      ),
+      isBoulderingArea = true,
+      onUiAction = {},
+    )
+  }
 }

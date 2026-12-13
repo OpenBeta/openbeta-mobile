@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -26,9 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.tick.AttemptType
+import io.openbeta.data.tick.RopedAttemptTypes
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.features.common.DatePickerDialog
 import io.openbeta.features.common.MenuTextField
@@ -41,6 +44,7 @@ import io.openbeta.features.tick.TickUiAction.NotesChange
 import io.openbeta.features.tick.TickUiAction.SaveClick
 import io.openbeta.features.tick.TickUiAction.StyleChange
 import io.openbeta.navigation.Screen
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
 import kotlinx.serialization.Serializable
@@ -291,4 +295,61 @@ private fun NotesField(
     onValueChange = { onUiAction(NotesChange(it)) },
     label = { Text(stringResource(Res.string.tick_dialog_notes_label)) },
   )
+}
+
+@PreviewLightDark
+@Composable
+private fun TickDialogEmptyPreview() = OpenBetaTheme {
+  Surface(modifier = Modifier.fillMaxSize()) {
+    TickDialogContent(
+      viewState = TickViewState(
+        editing = false,
+        date = 0L,
+        attemptTypeVisible = true,
+        attemptTypes = RopedAttemptTypes.toList(),
+      ),
+      onUiAction = {},
+    )
+  }
+}
+
+@PreviewLightDark
+@Composable
+private fun TickDialogPreview() = OpenBetaTheme {
+  Surface(modifier = Modifier.fillMaxSize()) {
+    TickDialogContent(
+      viewState = TickViewState(
+        editing = false,
+        date = 0L,
+        selectedStyle = TickStyle.Lead,
+        styleVisible = true,
+        attemptTypeVisible = true,
+        attemptTypes = RopedAttemptTypes.toList(),
+        attemptType = AttemptType.FellHung,
+        notes = "Redpoint attempt, fell at the third bolt.",
+      ),
+      onUiAction = {},
+    )
+  }
+}
+
+@PreviewLightDark
+@Composable
+private fun TickDialogLoadingPreview() = OpenBetaTheme {
+  Surface(modifier = Modifier.fillMaxSize()) {
+    TickDialogContent(
+      viewState = TickViewState(
+        editing = false,
+        date = 0L,
+        attemptTypes = RopedAttemptTypes.toList(),
+        selectedStyle = TickStyle.Lead,
+        styleVisible = true,
+        attemptTypeVisible = true,
+        attemptType = AttemptType.FellHung,
+        notes = "Redpoint attempt, fell at the third bolt.",
+        loading = true,
+      ),
+      onUiAction = {},
+    )
+  }
 }

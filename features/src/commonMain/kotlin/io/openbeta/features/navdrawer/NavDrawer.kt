@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
@@ -53,6 +54,7 @@ import io.openbeta.features.navdrawer.NavDrawerUiAction.RateAppClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.SettingsClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.SignInClick
 import io.openbeta.ui.common.compose.color
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_app_title
 import openbeta.features.generated.resources.nav_drawer_about_button_label
@@ -383,4 +385,30 @@ private fun RateAndFeedbackRow(
   ) {
     Text(stringResource(Res.string.nav_drawer_feedback_button_label))
   }
+}
+
+@PreviewLightDark
+@Composable
+private fun SearchScreenNavDrawerPreview() = OpenBetaTheme {
+  NavDrawer(
+    onUiAction = {},
+    viewState = NavDrawerViewState(version = "1.0.0"),
+  )
+}
+
+@PreviewLightDark
+@Composable
+private fun AuthenticatedNavDrawerPreview() = OpenBetaTheme {
+  NavDrawer(
+    onUiAction = {},
+    viewState = NavDrawerViewState(
+      User(
+        id = "",
+        name = "Madam Honda",
+        username = "madam.honda@gmail.com",
+        bio = "",
+        profileImage = "",
+      ),
+    ),
+  )
 }

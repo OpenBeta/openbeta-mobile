@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.tick.Tick
@@ -60,6 +62,7 @@ import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
 import kotlinx.serialization.Serializable
@@ -420,4 +423,13 @@ private fun UnknownError(
     showRetry = true,
     onRetryClick = { onUiAction(RetryClick) },
   )
+}
+
+@PreviewLightDark
+@Composable
+private fun LogbookScreenPreview(
+  @PreviewParameter(LogbookPreviewParameterProvider::class)
+  viewState: LogbookViewState,
+) = OpenBetaTheme {
+  LogbookScaffold(viewState = viewState, onUiAction = {})
 }

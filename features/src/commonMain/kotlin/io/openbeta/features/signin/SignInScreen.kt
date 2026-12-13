@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.features.common.TosAndPrivacyPolicyText
@@ -44,11 +45,13 @@ import io.openbeta.features.signin.SignInUiAction.CreateAccountClick
 import io.openbeta.features.signin.SignInUiAction.PasswordVisibilityClick
 import io.openbeta.features.signin.SignInUiAction.SignInClick
 import io.openbeta.navigation.Screen
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.openbeta_logo
 import openbeta.features.generated.resources.sign_in_screen_create_account_button_label
 import openbeta.features.generated.resources.sign_in_screen_email_label
+import openbeta.features.generated.resources.sign_in_screen_forbidden_error_message
 import openbeta.features.generated.resources.sign_in_screen_header
 import openbeta.features.generated.resources.sign_in_screen_password_label
 import openbeta.features.generated.resources.sign_in_screen_sign_in_button_label
@@ -250,4 +253,75 @@ private fun CreateAccountButton(onUiAction: (SignInUiAction) -> Unit) {
   ) {
     Text(stringResource(Res.string.sign_in_screen_create_account_button_label))
   }
+}
+
+@PreviewLightDark
+@Composable
+private fun SignInScreenPreview() = OpenBetaTheme {
+  val emailState = TextFieldState()
+  val passwordState = TextFieldState()
+  SignInScreenContent(
+    emailState = emailState,
+    passwordState = passwordState,
+    viewState = SignInViewState(),
+    onUiAction = {},
+  )
+}
+
+@PreviewLightDark
+@Composable
+private fun SignInScreenWithEmailAndPasswordPreview() = OpenBetaTheme {
+  SignInScreenContent(
+    emailState = TextFieldState("123@gmail.com"),
+    passwordState = TextFieldState("password"),
+    viewState = SignInViewState(
+      signInButtonEnabled = true,
+    ),
+    onUiAction = {},
+  )
+}
+
+@PreviewLightDark
+@Composable
+private fun SignInScreenWithVisiblePasswordPreview() = OpenBetaTheme {
+  SignInScreenContent(
+    emailState = TextFieldState("123@gmail.com"),
+    passwordState = TextFieldState("password"),
+    viewState = SignInViewState(
+      showPassword = true,
+      signInButtonEnabled = true,
+    ),
+    onUiAction = {},
+  )
+}
+
+@PreviewLightDark
+@Composable
+private fun SignInScreenSigningInPreview() = OpenBetaTheme {
+  SignInScreenContent(
+    emailState = TextFieldState("123@gmail.com"),
+    passwordState = TextFieldState("password"),
+    viewState = SignInViewState(
+      showPassword = true,
+      signInButtonEnabled = false,
+      loading = true,
+    ),
+    onUiAction = {},
+  )
+}
+
+@PreviewLightDark
+@Composable
+private fun SignInScreenErrorPreview() = OpenBetaTheme {
+  SignInScreenContent(
+    emailState = TextFieldState("123@gmail.com"),
+    passwordState = TextFieldState("password"),
+    viewState = SignInViewState(
+      showPassword = true,
+      signInButtonEnabled = true,
+      loading = false,
+      error = stringResource(Res.string.sign_in_screen_forbidden_error_message),
+    ),
+    onUiAction = {},
+  )
 }
