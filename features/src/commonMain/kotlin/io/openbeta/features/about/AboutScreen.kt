@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.openbeta.features.about.AboutUiAction.BackClick
 import io.openbeta.features.about.AboutUiAction.DiscordClick
@@ -38,6 +39,7 @@ import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.about_screen_body
@@ -265,4 +267,10 @@ private fun DonateButton(
   ) {
     Text(stringResource(Res.string.about_screen_donate_button_label))
   }
+}
+
+@PreviewLightDark
+@Composable
+private fun AboutScreenPreview() = OpenBetaTheme {
+  AboutScreenScaffold(onUiAction = {})
 }

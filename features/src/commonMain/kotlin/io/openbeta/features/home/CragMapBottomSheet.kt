@@ -8,14 +8,18 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import io.openbeta.data.map.CragMapArea
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.crag_map_climbs_header
 import openbeta.features.generated.resources.crag_map_description_placeholder
@@ -131,6 +135,19 @@ internal fun CragMapBottomSheet(
         formatArgs = arrayOf(remainingClimbs),
       ),
       style = MaterialTheme.typography.titleSmall,
+    )
+  }
+}
+
+@PreviewLightDark
+@Composable
+private fun CragMapBottomSheetPreview(
+  @PreviewParameter(CragMapAreaPreviewParameterProvider::class) cragMapArea: CragMapArea,
+) = OpenBetaTheme {
+  Surface {
+    CragMapBottomSheet(
+      area = cragMapArea,
+      onViewAreaClick = { },
     )
   }
 }

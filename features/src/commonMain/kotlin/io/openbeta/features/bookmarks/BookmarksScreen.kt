@@ -41,6 +41,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.bookmark.Bookmark
@@ -57,6 +59,7 @@ import io.openbeta.features.common.icons.filled.Delete
 import io.openbeta.features.common.icons.outlined.Bookmarks
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.navigation.Screen
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.bookmarks_screen_areas_header
@@ -367,5 +370,16 @@ private fun SwipeToDismissBackground() = Box(
     modifier = Modifier
       .wrapContentSize()
       .padding(end = 32.dp),
+  )
+}
+
+@PreviewLightDark
+@Composable
+private fun BookmarksPreview(
+  @PreviewParameter(BookmarksPreviewParameterProvider::class) viewState: BookmarksViewState,
+) = OpenBetaTheme {
+  BookmarksScaffold(
+    viewState = viewState,
+    onUiAction = { },
   )
 }

@@ -74,6 +74,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -114,6 +115,7 @@ import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.animation.fadeIn
 import io.openbeta.ui.common.systembar.SystemBarsController
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
@@ -842,5 +844,161 @@ private fun UnknownError(
     enabled = !loading,
     showRetry = true,
     onRetryClick = { onHomeUiAction(RetryClick) },
+  )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@PreviewLightDark
+@Composable
+private fun InactivePreview() = OpenBetaTheme {
+  HomeScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
+    searchBarState = rememberSearchBarState(),
+    loading = false,
+    searchQuery = TextFieldState(),
+    viewState = HomeViewState.ShowingHistory(),
+    mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
+  )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@PreviewLightDark
+@Composable
+private fun NoResultsPreview() = OpenBetaTheme {
+  HomeScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
+    searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
+    loading = false,
+    searchQuery = TextFieldState("Atlantis"),
+    viewState = HomeViewState.ShowingResults(),
+    mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
+  )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@PreviewLightDark
+@Composable
+private fun ShowingSearchResultsPreview() = OpenBetaTheme {
+  HomeScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
+    searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
+    loading = false,
+    searchQuery = TextFieldState("Atlantis"),
+    viewState = HomeViewState.ShowingResults(
+      climbSearchResults = listOf(
+        ClimbSearchResult(
+          id = "c1",
+          name = "Atlantis",
+          path = listOf("USA", "Utah", "Southwest Utah", "Saint George", "Black Rocks", "Shady Side"),
+          grade = "5.10b",
+          type = "sport",
+        ),
+      ),
+      areaSearchResults = listOf(
+        AreaSearchResult(
+          id = "a1",
+          name = "Atlantis",
+          pathTokens = listOf("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis"),
+          totalClimbs = 50,
+        ),
+        AreaSearchResult(
+          id = "a2",
+          name = "Atlantis Area",
+          pathTokens = listOf(
+            "USA",
+            "California",
+            "Joshua Tree National Park",
+            "Lost Horse Area",
+            "Atlantis Area",
+          ),
+          totalClimbs = 50,
+        ),
+      ),
+    ),
+    mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
+  )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@PreviewLightDark
+@Composable
+private fun ShowingHistoryPreview() = OpenBetaTheme {
+  HomeScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
+    searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
+    loading = false,
+    searchQuery = TextFieldState(),
+    viewState = HomeViewState.ShowingHistory(
+      searchHistory = listOf(
+        "Atlantis",
+        "The Pond",
+        "Yosemite",
+      ),
+    ),
+    mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
+  )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@PreviewLightDark
+@Composable
+private fun NetworkErrorPreview() = OpenBetaTheme {
+  HomeScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
+    searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
+    loading = false,
+    searchQuery = TextFieldState(),
+    viewState = HomeViewState.NetworkError,
+    mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
+  )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@PreviewLightDark
+@Composable
+private fun UnknownErrorPreview() = OpenBetaTheme {
+  HomeScreenContent(
+    navDrawerState = rememberDrawerState(
+      initialValue = DrawerValue.Closed,
+    ),
+    bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
+    searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
+    loading = false,
+    searchQuery = TextFieldState(),
+    viewState = HomeViewState.UnknownError,
+    mapViewState = MapViewState(),
+    navDrawerViewState = NavDrawerViewState(),
+    onHomeUiAction = {},
+    onNavDrawerUiAction = {},
   )
 }

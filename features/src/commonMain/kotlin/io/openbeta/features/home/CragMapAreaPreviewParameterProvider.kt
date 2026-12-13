@@ -1,19 +1,13 @@
 package io.openbeta.features.home
 
-import androidx.compose.material3.Surface
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.map.CragMapArea
-import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.collections.immutable.emptyList
 
 internal val fakeCragMapAreas = sequenceOf(
   CragMapArea(
     id = "2",
     name = "Lower Devil's Canyon",
-    path = emptyList(
+    path = listOf(
       "USA",
       "Arizona",
       "Central Arizona",
@@ -26,7 +20,7 @@ internal val fakeCragMapAreas = sequenceOf(
   CragMapArea(
     id = "1",
     name = "Atlantis South Side",
-    path = emptyList(
+    path = listOf(
       "USA",
       "Arizona",
       "Central Arizona",
@@ -35,7 +29,7 @@ internal val fakeCragMapAreas = sequenceOf(
       "Atlantis South Side",
     ),
     description = "Small crag just with lots of pockets and deep edges.",
-    climbs = emptyList(
+    climbs = listOf(
       CragMapArea.Climb(
         name = "Slap and Tickle",
         grade = CragMapArea.Climb.Grade(
@@ -70,20 +64,7 @@ internal val fakeCragMapAreas = sequenceOf(
   ),
 )
 
-private class CragMapAreaParameterProvider : PreviewParameterProvider<CragMapArea> {
+internal class CragMapAreaPreviewParameterProvider : PreviewParameterProvider<CragMapArea> {
 
   override val values = fakeCragMapAreas
-}
-
-@PreviewLightDark
-@Composable
-private fun CragMapBottomSheetPreview(
-  @PreviewParameter(CragMapAreaParameterProvider::class) cragMapArea: CragMapArea,
-) = OpenBetaTheme {
-  Surface {
-    CragMapBottomSheet(
-      area = cragMapArea,
-      onViewAreaClick = { },
-    )
-  }
 }

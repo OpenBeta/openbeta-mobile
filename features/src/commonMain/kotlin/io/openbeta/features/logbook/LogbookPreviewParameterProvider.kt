@@ -1,26 +1,12 @@
 package io.openbeta.features.logbook
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickStyle
-import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.collections.immutable.emptyList
 import kotlin.time.Clock
 
-@PreviewLightDark
-@Composable
-private fun LogbookScreenPreview(
-  @PreviewParameter(LogbookPreviewParameterProvider::class)
-  viewState: LogbookViewState,
-) = OpenBetaTheme {
-  LogbookScaffold(viewState = viewState, onUiAction = {})
-}
-
-private class LogbookPreviewParameterProvider : PreviewParameterProvider<LogbookViewState> {
+internal class LogbookPreviewParameterProvider : PreviewParameterProvider<LogbookViewState> {
 
   override val values: Sequence<LogbookViewState> = sequenceOf(
     LogbookViewState.Loading(username = null),
@@ -35,7 +21,7 @@ private class LogbookPreviewParameterProvider : PreviewParameterProvider<Logbook
     LogbookViewState.Content(
       username = "madam honda",
       isCurrentUser = true,
-      ticks = emptyList(
+      ticks = listOf(
         Tick(
           id = "1",
           climbId = "1",

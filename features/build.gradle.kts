@@ -15,13 +15,13 @@ registerBuildKonfig(
 
 dependencies {
   lintChecks(libs.compose.lint.checks)
+
+  androidRuntimeClasspath(libs.compose.uiTooling)
 }
 
 kotlin {
   sourceSets {
     androidMain.dependencies {
-      api(libs.compose.uiTooling)
-
       runtimeOnly(libs.maplibre.compose.runtimeVulkanAndroid)
     }
     commonMain.dependencies {
@@ -62,6 +62,7 @@ kotlin {
 
       implementation(libs.androidx.compose.viewmodel)
       implementation(libs.androidx.navigation.compose)
+      implementation(libs.compose.preview)
       implementation(libs.kermit)
       implementation(libs.kotlin.result)
       implementation(libs.kotlinx.datetime)

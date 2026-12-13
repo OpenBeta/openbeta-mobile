@@ -82,6 +82,13 @@ complexity:
       - 'Composable'
       - 'Preview'
       - 'PreviewLightDark'
+  StringLiteralDuplication:
+    ignoreAnnotated:
+      - 'Preview'
+      - 'PreviewLightDark'
+    excludes:
+      - '**/icons/**'
+      - '**/*PreviewParameterProvider.kt'
   TooManyFunctions:
     active: false
   LabeledExpression:

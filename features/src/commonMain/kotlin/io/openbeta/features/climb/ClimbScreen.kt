@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -38,10 +39,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Type
 import io.openbeta.data.media.Image
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
@@ -75,7 +80,9 @@ import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthYearFormat
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
@@ -686,4 +693,52 @@ private fun UnknownError(
     showRetry = true,
     onRetryClick = { onUiAction(RetryClick) },
   )
+}
+
+@PreviewLightDark
+@Composable
+private fun LoadingPreview(
+  @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
+) = OpenBetaTheme {
+  Surface {
+    ClimbScreenScaffold(
+      scrollable = false,
+      path = climb.pathTokens,
+      name = climb.name,
+      onBackClick = {},
+      onPathSectionClick = {},
+    ) {
+      Loading()
+    }
+  }
+}
+
+@PreviewLightDark
+@Composable
+private fun ClimbScreenPreview(
+  @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
+) = OpenBetaTheme {
+  val images = MutableStateFlow(PagingData.empty<Image>())
+    .collectAsLazyPagingItems()
+
+  Surface {
+    ClimbScreenScaffold(
+      scrollable = false,
+      path = climb.pathTokens,
+      name = climb.name,
+      onBackClick = {},
+      onPathSectionClick = {},
+    ) {
+      Content(
+        viewState = ClimbViewState.Content(
+          climb = climb,
+          isBookmarked = false,
+          isUserLoggedIn = true,
+          canEdit = true,
+        ),
+        images = images,
+        onUiAction = {},
+      )
+    }
+  }
 }

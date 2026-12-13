@@ -1,32 +1,18 @@
 package io.openbeta.features.ticklist
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickStyle
-import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.collections.immutable.emptyList
 import kotlin.time.Clock
 
-@PreviewLightDark
-@Composable
-private fun TickListScreenPreview(
-  @PreviewParameter(TickListPreviewParameterProvider::class)
-  viewState: TickListViewState,
-) = OpenBetaTheme {
-  TickListScaffold(viewState = viewState, onUiAction = {})
-}
-
-private class TickListPreviewParameterProvider : PreviewParameterProvider<TickListViewState> {
+internal class TickListPreviewParameterProvider : PreviewParameterProvider<TickListViewState> {
 
   override val values: Sequence<TickListViewState> = sequenceOf(
     TickListViewState.Loading,
     TickListViewState.Content(ticks = emptyList()),
     TickListViewState.Content(
-      ticks = emptyList(
+      ticks = listOf(
         Tick(
           id = "1",
           climbId = "1",

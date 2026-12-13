@@ -35,6 +35,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -49,8 +50,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.Area
@@ -103,8 +107,10 @@ import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthYearFormat
 import io.openbeta.util.common.numbers.toMb
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_description_header
@@ -1093,4 +1099,101 @@ internal fun UnknownError(
     showRetry = true,
     onRetryClick = { onUiAction(RetryClick) },
   )
+}
+
+@PreviewLightDark
+@Composable
+private fun LoadingPreview() = OpenBetaTheme {
+  Surface {
+    AreaScreenScaffold(
+      scrollable = false,
+      name = "Lower Devil's Canyon",
+      path = listOf(
+        "USA",
+        "Arizona",
+        "Central Arizona",
+        "Queen Creek Canyon",
+        "Lower Devil's Canyon",
+      ),
+      onBackClick = {},
+      onHomeClick = {},
+      onPathSectionClick = {},
+    ) {
+      Loading()
+    }
+  }
+}
+
+@PreviewLightDark
+@Composable
+private fun AreaScreenPreview(
+  @PreviewParameter(AreaPreviewParameterProvider::class) area: Area,
+) = OpenBetaTheme {
+  val images = MutableStateFlow(PagingData.empty<Image>())
+    .collectAsLazyPagingItems()
+  Surface {
+    AreaScreenScaffold(
+      scrollable = true,
+      path = area.path,
+      name = area.name,
+      onBackClick = {},
+      onHomeClick = {},
+      onPathSectionClick = {},
+    ) {
+      Content(
+        viewState = AreaViewState.Content(
+          area = area,
+          isBookmarked = false,
+        ),
+        images = images,
+        onUiAction = {},
+      )
+    }
+  }
+}
+
+@PreviewLightDark
+@Composable
+private fun NetworkErrorPreview() = OpenBetaTheme {
+  Surface {
+    AreaScreenScaffold(
+      scrollable = false,
+      name = "Lower Devil's Canyon",
+      path = listOf(
+        "USA",
+        "Arizona",
+        "Central Arizona",
+        "Queen Creek Canyon",
+        "Lower Devil's Canyon",
+      ),
+      onBackClick = {},
+      onHomeClick = {},
+      onPathSectionClick = {},
+    ) {
+      NetworkError(onUiAction = {})
+    }
+  }
+}
+
+@PreviewLightDark
+@Composable
+private fun UnknownErrorPreview() = OpenBetaTheme {
+  Surface {
+    AreaScreenScaffold(
+      scrollable = false,
+      name = "Lower Devil's Canyon",
+      path = listOf(
+        "USA",
+        "Arizona",
+        "Central Arizona",
+        "Queen Creek Canyon",
+        "Lower Devil's Canyon",
+      ),
+      onBackClick = {},
+      onHomeClick = {},
+      onPathSectionClick = {},
+    ) {
+      UnknownError(onUiAction = {})
+    }
+  }
 }
