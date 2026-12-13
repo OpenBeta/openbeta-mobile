@@ -15,16 +15,16 @@ android {
 
   @Suppress("UnstableApiUsage")
   testOptions.managedDevices.allDevices {
-    create<ManagedVirtualDevice>("pixel6Api34") {
+    create<ManagedVirtualDevice>("pixel6") {
       device = "Pixel 6"
-      apiLevel = 34
+      apiLevel = requireNotNull(defaultConfig.targetSdk)
       systemImageSource = "google"
     }
   }
 }
 
 baselineProfile {
-  managedDevices += "pixel6Api34"
+  managedDevices += "pixel6"
   useConnectedDevices = false
 }
 
