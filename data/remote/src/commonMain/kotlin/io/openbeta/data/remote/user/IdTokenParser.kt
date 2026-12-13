@@ -14,6 +14,8 @@ class IdTokenParser(
 
   /**
    * Decodes and parses the user id from the jwt [idToken].
+   *
+   * @return the user id.
    */
   fun parseUserIdFromIdToken(idToken: String): String {
     val base64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)

@@ -1,5 +1,11 @@
 package io.openbeta.data.grade
 
+/**
+ * Grade on the Yosemite Decimal System used for roped climbs, ordered from easiest to hardest.
+ *
+ * @property displayName Grade formatted for display.
+ */
+@Suppress("UndocumentedPublicProperty")
 enum class YdsGrade(
   val displayName: String,
 ) {

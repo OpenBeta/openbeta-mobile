@@ -1,5 +1,11 @@
 package io.openbeta.data.grade
 
+/**
+ * Grade on the V-scale used for boulder problems, ordered from easiest to hardest.
+ *
+ * @property displayName Grade formatted for display.
+ */
+@Suppress("UndocumentedPublicProperty")
 enum class VScaleGrade(
   val displayName: String,
 ) {

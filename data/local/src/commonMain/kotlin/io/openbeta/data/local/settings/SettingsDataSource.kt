@@ -20,11 +20,15 @@ interface SettingsDataSource {
 
   /**
    * Updates the theme.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun setTheme(theme: String): ErrorOr<Unit>
 
   /**
    * Enables or disables dynamic color scheme.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun setDynamicColorSchemeEnabled(enabled: Boolean): ErrorOr<Unit>
 }

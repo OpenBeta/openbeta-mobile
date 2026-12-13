@@ -11,6 +11,9 @@ import openbeta.data.generated.resources.attempt_type_redpoint
 import openbeta.data.generated.resources.attempt_type_send
 import org.jetbrains.compose.resources.StringResource
 
+/**
+ * [AttemptType]s that apply to roped climbs.
+ */
 val RopedAttemptTypes = listOf(
   AttemptType.Onsight,
   AttemptType.Flash,
@@ -19,12 +22,21 @@ val RopedAttemptTypes = listOf(
   AttemptType.FellHung,
 )
 
+/**
+ * [AttemptType]s that apply to boulder problems.
+ */
 val BoulderingAttemptTypes = listOf(
   AttemptType.Flash,
   AttemptType.Send,
   AttemptType.Attempt,
 )
 
+/**
+ * How a climb was ascended for a recorded tick.
+ *
+ * @property displayName Name of the attempt type to show to the user.
+ */
+@Suppress("UndocumentedPublicProperty")
 enum class AttemptType(val displayName: StringResource) {
   Onsight(Res.string.attempt_type_onsight),
   Flash(Res.string.attempt_type_flash),

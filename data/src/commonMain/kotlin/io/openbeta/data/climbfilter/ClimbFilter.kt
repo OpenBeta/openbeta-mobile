@@ -5,6 +5,17 @@ import io.openbeta.data.grade.VScaleGrade
 import io.openbeta.data.grade.YdsGrade
 import kotlin.uuid.Uuid
 
+/**
+ * Filter for which climbs to show.
+ *
+ * @property id Unique id of the filter.
+ * @property minRopeGrade Lowest grade of roped climbs to show.
+ * @property maxRopeGrade Highest grade of roped climbs to show.
+ * @property minBoulderGrade Lowest grade of boulder problems to show.
+ * @property maxBoulderGrade Highest grade of boulder problems to show.
+ * @property type Discipline of roped climbs to show.
+ * @property pitches Number of pitches of roped climbs to show.
+ */
 data class ClimbFilter(
   val id: String = Uuid.random().toString(),
   val minRopeGrade: YdsGrade = YdsGrade.FIVE_ZERO,
@@ -15,6 +26,10 @@ data class ClimbFilter(
   val pitches: Pitch = Pitch.ANY,
 ) {
 
+  /**
+   * Discipline of roped climbs to show.
+   */
+  @Suppress("UndocumentedPublicProperty")
   enum class Type {
     ALL,
     AID,
@@ -23,6 +38,11 @@ data class ClimbFilter(
     TRAD,
   }
 
+  /**
+   * Number of pitches of roped climbs to show. The ordinal of each value is its number of pitches, except
+   * [FIVE] which also matches climbs with more than five pitches.
+   */
+  @Suppress("UndocumentedPublicProperty")
   enum class Pitch {
     ANY,
     ONE,
@@ -33,6 +53,10 @@ data class ClimbFilter(
   }
 }
 
+/**
+ * @return the climbs that match the given [filter]. Grade filters apply to all climbs while the type and pitch
+ * filters only apply to roped climbs.
+ */
 fun List<Area.Climb>.filter(filter: ClimbFilter) = asSequence()
   .filter { climb ->
     if (climb.isBoulder) {

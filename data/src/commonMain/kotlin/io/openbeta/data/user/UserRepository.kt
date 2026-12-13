@@ -18,16 +18,22 @@ interface UserRepository {
 
   /**
    * Gets the [User] for the given [id].
+   *
+   * @return an [ErrorOr] with the user.
    */
   suspend fun getUserWithId(id: String): ErrorOr<User>
 
   /**
    * Get the [User] for the given [username].
+   *
+   * @return an [ErrorOr] with the user.
    */
   suspend fun getUserWithUsername(username: String): ErrorOr<User>
 
   /**
    * Fetches the [User] with the given [id] and saves it as the currently logged in user.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun setCurrentUser(id: String): ErrorOr<Unit>
 
@@ -35,13 +41,20 @@ interface UserRepository {
    * Sets the currently signed in [User].
    *
    * @param user Currently signed in user
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun setCurrentUser(user: User): ErrorOr<Unit>
 
   /**
    * Deletes the currently signed in user from local storage.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun deleteUser(): ErrorOr<Unit>
 
+  /**
+   * @return a [Flow] of pages of the images uploaded by the user with the given [userId].
+   */
   fun getUserImagesPaginated(userId: String): Flow<PagingData<Image>>
 }

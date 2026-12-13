@@ -9,6 +9,8 @@ interface TokenService {
 
   /**
    * Authenticate with username and password and return the token. This saves the resulting token in storage.
+   *
+   * @return an [ErrorOr] with the token.
    */
   suspend fun getToken(
     username: String,

@@ -13,6 +13,11 @@ class CragMapAreaParser(
   private val json: Json,
 ) {
 
+  /**
+   * Parses a [CragMapArea] from the properties of a map feature.
+   *
+   * @return the parsed [CragMapArea].
+   */
   fun parseCragMapArea(jsonObject: JsonObject): CragMapArea {
     val pathString = jsonObject.getStringValue("pathTokens")
     val path: List<String> = json.decodeFromString(pathString)

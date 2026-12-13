@@ -5,14 +5,33 @@ import kotlinx.coroutines.flow.Flow
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
+/**
+ * Repository for fetching, recording, updating and deleting [Tick]s.
+ */
 interface TickRepository {
 
+  /**
+   * Records a new tick for the signed in user from [tickUpdate].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
   suspend fun addTick(tickUpdate: TickUpdate): ErrorOr<Unit>
 
+  /**
+   * Updates the existing tick with the id in [tickUpdate].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
   suspend fun updateTick(tickUpdate: TickUpdate): ErrorOr<Unit>
 
+  /**
+   * @return a [Flow] of the ticks recorded by the user with the given [userId].
+   */
   fun getTicksForUser(userId: String): Flow<ErrorOr<List<Tick>>>
 
+  /**
+   * @return the ticks recorded by all users for the climb with the given [climbId], most recent first.
+   */
   suspend fun getTicksForClimb(climbId: String): ErrorOr<List<Tick>>
 
   /**

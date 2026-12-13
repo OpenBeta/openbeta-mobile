@@ -6,14 +6,33 @@ import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Remote source for fetching, recording, updating and deleting ticks.
+ */
 interface TickRemoteDataSource {
 
+  /**
+   * Records a new tick.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
   suspend fun addTick(tick: AddTickMutation): ErrorOr<Unit>
 
+  /**
+   * Updates an existing tick.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
   suspend fun updateTick(tickUpdate: UpdateTickMutation): ErrorOr<Unit>
 
+  /**
+   * @return a [Flow] of the ticks recorded by the user with the given [userId].
+   */
   fun getTicksForUser(userId: String): Flow<ErrorOr<List<TickFragment>>>
 
+  /**
+   * @return the ticks for the climb with the given [climbId].
+   */
   suspend fun getTicksForClimb(climbId: String): ErrorOr<List<TickFragment>>
 
   /**
