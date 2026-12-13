@@ -231,7 +231,7 @@ jobs:
         if: steps.kmp-cache.outputs.cache-hit != 'true'
         uses: actions/cache@v6
         with:
-          path: common/build/spmKmpPlugin/spmMapLibre/.build
+          path: common/build/spmKmpPlugin
           key: maplibre-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
 
       # Cache the Kotlin/Native toolchain (LLVM, sysroot, etc.) stored in ~/.konan.
