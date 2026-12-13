@@ -29,7 +29,6 @@ kotlin {
       api(libs.koin.compose)
       api(libs.koin.core)
       api(libs.kotlin.result)
-      api(libs.kotlin.stdlib)
       api(libs.kotlinx.coroutines.core)
       api(libs.moko.permissions)
 

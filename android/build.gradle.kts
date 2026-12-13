@@ -85,7 +85,6 @@ dependencies {
   implementation(libs.kermit.crashlytics)
   implementation(libs.koin.android)
   implementation(libs.koin.core)
-  implementation(libs.kotlin.stdlib)
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.maplibre.compose)
   implementation(libs.moko.permissions)

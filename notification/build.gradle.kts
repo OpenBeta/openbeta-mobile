@@ -7,7 +7,6 @@ kotlin {
   sourceSets {
     commonMain {
       dependencies {
-        api(libs.kotlin.stdlib)
         api(libs.kotlinx.coroutines.core)
         api(libs.koin.core)
       }

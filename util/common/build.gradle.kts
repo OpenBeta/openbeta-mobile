@@ -9,7 +9,6 @@ kotlin {
       api(libs.coil.core)
       api(libs.kermit)
       api(libs.kotlin.result)
-      api(libs.kotlin.stdlib)
       api(libs.kotlinx.datetime)
     }
     iosMain.dependencies {

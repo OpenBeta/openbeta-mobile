@@ -13,7 +13,6 @@ kotlin {
         api(libs.compose.runtime)
         api(libs.compose.runtime.saveable)
         api(libs.koin.core)
-        api(libs.kotlin.stdlib)
         api(libs.kotlinx.coroutines.core)
 
         implementation(projects.util.common)

@@ -23,7 +23,6 @@ kotlin {
       implementation(libs.androidx.room.runtime)
       implementation(libs.androidx.sqlite)
       implementation(libs.kermit)
-      implementation(libs.kotlin.stdlib)
       implementation(libs.okio)
     }
   }
