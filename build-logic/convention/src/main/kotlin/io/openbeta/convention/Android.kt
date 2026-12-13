@@ -13,17 +13,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 internal fun Project.configureAppAndroid(action: ApplicationExtension.() -> Unit = {}) {
   extensions.configure<ApplicationExtension> {
-    compileSdk {
-      version = release(AndroidVersion.COMPILE_SDK) {
-        minorApiLevel = AndroidVersion.COMPILE_SDK_MINOR
-      }
-    }
-
-    defaultConfig {
-      minSdk = AndroidVersion.MIN_SDK
-      targetSdk = AndroidVersion.TARGET_SDK
-    }
-
     compileOptions { configureJavaVersion() }
     packaging { excludeLicenseFiles() }
 
@@ -37,12 +26,6 @@ internal fun Project.configureLibraryAndroid() {
     extensions.configure<KotlinMultiplatformExtension> {
       targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
         namespace = moduleNamespace
-        compileSdk {
-          version = release(AndroidVersion.COMPILE_SDK) {
-            minorApiLevel = AndroidVersion.COMPILE_SDK_MINOR
-          }
-        }
-        minSdk = AndroidVersion.MIN_SDK
         androidResources {
           enable = true
         }
@@ -53,17 +36,6 @@ internal fun Project.configureLibraryAndroid() {
 
 internal fun Project.configureTestAndroid() {
   extensions.configure<TestExtension> {
-    compileSdk {
-      version = release(AndroidVersion.COMPILE_SDK) {
-        minorApiLevel = AndroidVersion.COMPILE_SDK_MINOR
-      }
-    }
-
-    defaultConfig {
-      minSdk = AndroidVersion.MIN_SDK
-      targetSdk = AndroidVersion.TARGET_SDK
-    }
-
     compileOptions { configureJavaVersion() }
     packaging { excludeLicenseFiles() }
   }

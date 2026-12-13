@@ -9,7 +9,18 @@ pluginManagement {
 }
 
 plugins {
+  id("com.android.settings").version("9.5.3")
   id("org.gradle.toolchains.foojay-resolver-convention").version("1.0.0")
+}
+
+android {
+  compileSdk {
+    version = release(37) {
+      minorApiLevel = 2
+    }
+  }
+  minSdk = 28
+  targetSdk = 37
 }
 
 @Suppress("UnstableApiUsage")
