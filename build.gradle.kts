@@ -11,7 +11,12 @@ plugins {
   alias(libs.plugins.detekt) apply false
   alias(libs.plugins.googleServices) apply false
   alias(libs.plugins.kotlinMultiplatform) apply false
+  alias(libs.plugins.kotlin.serialization) apply false
+  alias(libs.plugins.ksp) apply false
   alias(libs.plugins.ktlint) apply false
+  alias(libs.plugins.ktorfit) apply false
+  alias(libs.plugins.room) apply false
+  alias(libs.plugins.spm) apply false
 
   alias(libs.plugins.openbeta.root)
 }
