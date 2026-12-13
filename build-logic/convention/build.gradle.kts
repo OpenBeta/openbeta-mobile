@@ -3,8 +3,6 @@ plugins {
   alias(libs.plugins.ktlint)
 }
 
-group = "io.openbeta.buildlogic"
-
 dependencies {
   compileOnly(libs.android.gradlePlugin)
   compileOnly(libs.compose.gradlePlugin)
