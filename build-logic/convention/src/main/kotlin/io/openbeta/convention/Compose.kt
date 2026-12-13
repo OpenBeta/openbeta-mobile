@@ -1,7 +1,9 @@
 package io.openbeta.convention
 
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 internal fun Project.configureCompose() {
@@ -18,6 +20,9 @@ internal fun Project.configureCompose() {
         dependencies {
           implementation(libs.findLibrary("compose-preview").get())
         }
+      }
+      targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
+        androidResources.enable = true
       }
     }
   }
