@@ -65,7 +65,6 @@ android {
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
   implementation(platform(libs.firebase.bom))
-  implementation(platform(libs.koin.bom))
 
   implementation(projects.common)
   implementation(projects.data)

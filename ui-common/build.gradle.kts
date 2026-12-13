@@ -18,8 +18,6 @@ kotlin {
       implementation(libs.androidx.core.ktx)
     }
     commonMain.dependencies {
-      api(project.dependencies.platform(libs.koin.bom))
-
       api(projects.data)
       api(projects.util.common)
 

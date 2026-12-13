@@ -9,8 +9,6 @@ kotlin {
   sourceSets {
     commonMain {
       dependencies {
-        api(project.dependencies.platform(libs.koin.bom))
-
         api(libs.androidx.navigation.compose)
         api(libs.compose.runtime)
         api(libs.compose.runtime.saveable)

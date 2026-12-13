@@ -60,9 +60,6 @@ kotlin {
       api(libs.compose.runtime)
       api(libs.koin.compose)
 
-      implementation(project.dependencies.platform(libs.coil.bom))
-      implementation(project.dependencies.platform(libs.koin.bom))
-
       implementation(libs.androidx.lifecycle.runtime.compose)
       implementation(libs.androidx.material.navigation)
       implementation(libs.coil.compose)

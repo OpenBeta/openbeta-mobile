@@ -11,8 +11,6 @@ plugins {
 kotlin {
   sourceSets {
     commonMain.dependencies {
-      api(project.dependencies.platform(libs.koin.bom))
-
       api(projects.util.common)
 
       api(libs.compose.components.resources)
