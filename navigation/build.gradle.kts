@@ -18,7 +18,7 @@ kotlin {
         api(libs.kotlin.stdlib)
         api(libs.kotlinx.coroutines.core)
 
-        implementation(project(":util:common"))
+        implementation(projects.util.common)
 
         implementation(libs.kermit)
       }

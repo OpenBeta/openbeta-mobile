@@ -25,15 +25,15 @@ kotlin {
       runtimeOnly(libs.maplibre.compose.runtimeVulkanAndroid)
     }
     commonMain.dependencies {
-      api(project(":data"))
-      api(project(":location"))
-      api(project(":navigation"))
+      api(projects.data)
+      api(projects.location)
+      api(projects.navigation)
 
-      implementation(project(":feature-flags"))
-      implementation(project(":file"))
-      implementation(project(":notification"))
-      implementation(project(":ui-common"))
-      implementation(project(":util:common"))
+      implementation(projects.featureFlags)
+      implementation(projects.file)
+      implementation(projects.notification)
+      implementation(projects.uiCommon)
+      implementation(projects.util.common)
 
       api(project.dependencies.platform(libs.coil.bom))
       api(project.dependencies.platform(libs.koin.bom))

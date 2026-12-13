@@ -67,11 +67,11 @@ dependencies {
   implementation(platform(libs.firebase.bom))
   implementation(platform(libs.koin.bom))
 
-  implementation(project(":common"))
-  implementation(project(":data"))
-  implementation(project(":deeplink"))
-  implementation(project(":ui-common"))
-  implementation(project(":util:common"))
+  implementation(projects.common)
+  implementation(projects.data)
+  implementation(projects.deeplink)
+  implementation(projects.uiCommon)
+  implementation(projects.util.common)
 
   implementation(libs.androidx.activity)
   implementation(libs.androidx.activity.compose)
@@ -95,7 +95,7 @@ dependencies {
 
   debugRuntimeOnly(libs.leakcanary)
 
-  baselineProfile(project(":android:baselineprofile"))
+  baselineProfile(projects.android.baselineprofile)
 }
 
 tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach {

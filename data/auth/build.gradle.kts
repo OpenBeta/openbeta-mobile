@@ -10,8 +10,8 @@ kotlin {
 
       api(libs.koin.core)
 
-      implementation(project(":data:auth:local"))
-      implementation(project(":data:auth:remote"))
+      implementation(projects.data.auth.local)
+      implementation(projects.data.auth.remote)
     }
   }
 }

@@ -13,8 +13,8 @@ kotlin {
         api(libs.kotlinx.coroutines.core)
         api(libs.koin.core)
 
-        implementation(project(":util:common"))
-        implementation(project(":util:coroutines"))
+        implementation(projects.util.common)
+        implementation(projects.util.coroutines)
 
         implementation(libs.apollo.runtime)
         implementation(libs.kermit)

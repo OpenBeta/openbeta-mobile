@@ -13,12 +13,12 @@ kotlin {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
 
-      api(project(":util:common"))
+      api(projects.util.common)
       api(libs.koin.core)
       api(libs.kotlin.result)
       api(libs.kotlinx.coroutines.core)
 
-      implementation(project(":util:coroutines"))
+      implementation(projects.util.coroutines)
 
       implementation(libs.androidx.datastore)
       implementation(libs.androidx.datastore.preferences)

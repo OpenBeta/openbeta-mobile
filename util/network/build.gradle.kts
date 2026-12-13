@@ -8,7 +8,7 @@ kotlin {
     commonMain.dependencies {
       api(project.dependencies.platform(libs.koin.bom))
 
-      api(project(":util:common"))
+      api(projects.util.common)
 
       api(libs.apollo.api)
       api(libs.ktor.client.core)
