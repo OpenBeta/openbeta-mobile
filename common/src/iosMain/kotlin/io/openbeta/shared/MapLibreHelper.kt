@@ -3,6 +3,9 @@ package io.openbeta.shared
 import MapLibre.MLNNetworkConfiguration
 import kotlinx.cinterop.ExperimentalForeignApi
 
+/**
+ * Configures MapLibre.
+ */
 fun setUpMapLibre() {
   setUserAgent()
 }

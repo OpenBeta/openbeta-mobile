@@ -36,12 +36,24 @@ sealed interface Error {
    */
   sealed interface HttpError : Error {
 
+    /**
+     * The server refused the request, usually because the user is not authorized.
+     */
     data object ForbiddenError : HttpError
 
+    /**
+     * The requested resource does not exist.
+     */
     data object NotFoundError : HttpError
 
+    /**
+     * The server failed to handle the request.
+     */
     data object ServerError : HttpError
 
+    /**
+     * Any other request or response error.
+     */
     data object UnknownError : HttpError
   }
 

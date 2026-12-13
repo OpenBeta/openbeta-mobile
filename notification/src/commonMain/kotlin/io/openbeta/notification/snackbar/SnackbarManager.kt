@@ -24,6 +24,10 @@ import kotlinx.coroutines.flow.asSharedFlow
 class SnackbarManager {
 
   private val _snackbarEvents = MutableSharedFlow<SnackbarEvent>()
+
+  /**
+   * Flow of snackbar events.
+   */
   val snackbarEvents = _snackbarEvents.asSharedFlow()
 
   /**

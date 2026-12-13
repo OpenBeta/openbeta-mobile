@@ -4,6 +4,9 @@ import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 
+/**
+ * [ImageRequest.Listener] that logs the progress of loading the image at [url].
+ */
 class ImageRequestLogger(
   private val url: String,
 ) : ImageRequest.Listener {

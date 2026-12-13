@@ -10,6 +10,9 @@ class LogDelegate<T : Any> {
 
   private val loggerMap = mutableMapOf<String, Logger>()
 
+  /**
+   * @return a [Logger] tagged with the simple name of the class of [thisRef].
+   */
   operator fun getValue(
     thisRef: T,
     property: KProperty<*>,
@@ -19,4 +22,7 @@ class LogDelegate<T : Any> {
   }
 }
 
+/**
+ * [Logger] tagged with the simple name of the receiver's class.
+ */
 val <T : Any> T.log: Logger by LogDelegate<T>()
