@@ -49,7 +49,6 @@ kotlin {
       api(libs.zoomable)
 
       implementation(libs.jetbrains.lifecycle.viewmodel.compose)
-      implementation(libs.jetbrains.navigation.compose)
       implementation(libs.jetbrains.navigation3.ui)
       implementation(libs.kermit)
       implementation(libs.kotlin.result)

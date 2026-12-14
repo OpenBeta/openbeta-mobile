@@ -88,10 +88,6 @@ private fun DependenciesHandler.configureKmpBundles() {
     primary("org.jetbrains.compose.material3:material3")
     include("(org\\.jetbrains|androidx)\\.compose\\.material3:.*")
   }
-  bundle("compose-material-navigation") {
-    primary("org.jetbrains.compose.material:material-navigation")
-    include("(org\\.jetbrains|androidx)\\.compose\\.material:material-navigation.*")
-  }
   bundle("androidx-core") {
     // Since 1.17 core-ktx is an empty shim and the extensions live in core.
     primary("androidx.core:core")
@@ -99,10 +95,6 @@ private fun DependenciesHandler.configureKmpBundles() {
   }
   bundle("lifecycle") {
     include("(org\\.jetbrains\\.)?androidx\\.lifecycle:.*")
-  }
-  bundle("navigation") {
-    primary("org.jetbrains.androidx.navigation:navigation-compose")
-    include("(org\\.jetbrains\\.)?androidx\\.navigation:.*")
   }
   bundle("navigation3") {
     primary("org.jetbrains.androidx.navigation3:navigation3-ui")
