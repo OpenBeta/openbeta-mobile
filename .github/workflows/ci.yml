@@ -108,7 +108,7 @@ jobs:
           cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Restore build cache from build-android
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: gradle-build-cache
           path: ~/.gradle/caches/build-cache-1
@@ -134,7 +134,7 @@ jobs:
           cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Restore build cache from build-android
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: gradle-build-cache
           path: ~/.gradle/caches/build-cache-1
@@ -164,7 +164,7 @@ jobs:
           cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Restore build cache from build-android
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: gradle-build-cache
           path: ~/.gradle/caches/build-cache-1
