@@ -2,6 +2,7 @@
 
 package io.openbeta.shared
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.navigation.bottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,7 +60,8 @@ internal fun MainNavGraph(
   systemBarsController: SystemBarsController = koinInject<SystemBarsController>(),
 ) {
   val currentBackStackEntry by navController.currentBackStackEntryAsState()
-  LaunchedEffect(currentBackStackEntry) {
+  val isSystemInDarkTheme = isSystemInDarkTheme()
+  LaunchedEffect(currentBackStackEntry, isSystemInDarkTheme) {
     if (currentBackStackEntry?.destination?.hasRoute<ImageViewerScreen>() == true) {
       systemBarsController.setLightIcons()
     } else {
