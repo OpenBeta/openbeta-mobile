@@ -14,6 +14,7 @@ kotlin {
         api(libs.jetbrains.navigation3.ui)
         api(libs.koin.core)
         api(libs.kotlinx.coroutines.core)
+        api(libs.kotlinx.serialization)
 
         implementation(projects.util.common)
 
