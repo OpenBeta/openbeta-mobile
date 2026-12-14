@@ -56,7 +56,10 @@ private class BottomSheetScene<T : Any>(
 
   @OptIn(ExperimentalMaterial3Api::class)
   override val content: @Composable () -> Unit = {
-    ModalBottomSheet(onDismissRequest = onBack) {
+    ModalBottomSheet(
+      onDismissRequest = onBack,
+      dragHandle = null,
+    ) {
       entry.Content()
     }
   }
