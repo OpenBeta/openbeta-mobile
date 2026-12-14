@@ -136,7 +136,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 @Serializable
-class HomeScreen : Screen {
+data object HomeScreen : Screen {
 
   @OptIn(ExperimentalMaterial3Api::class)
   @Composable

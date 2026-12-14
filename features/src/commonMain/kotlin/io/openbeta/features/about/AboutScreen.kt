@@ -59,7 +59,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Serializable
-class AboutScreen : Screen {
+data object AboutScreen : Screen {
 
   @Composable
   override fun Content() {

@@ -71,7 +71,7 @@ internal fun MainNavGraph(
 
   NavHost(
     navController = navController,
-    startDestination = HomeScreen(),
+    startDestination = HomeScreen,
   ) {
     composable<HomeScreen>(
       exitTransition = {
