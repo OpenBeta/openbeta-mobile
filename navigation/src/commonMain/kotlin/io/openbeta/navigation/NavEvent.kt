@@ -1,6 +1,7 @@
 package io.openbeta.navigation
 
-import androidx.navigation.NavOptions
+import androidx.navigation3.runtime.NavKey
+import kotlin.reflect.KClass
 
 /**
  * Represents navigation events that can be emitted from [Navigator].
@@ -8,14 +9,17 @@ import androidx.navigation.NavOptions
 sealed interface NavEvent {
 
   /**
-   * Navigation event for navigating to a [Screen] with the given [navOptions].
+   * Navigation event for navigating to a [Screen].
    *
    * @param screen The [Screen] to navigate to.
-   * @param navOptions Options to include when navigating to [screen].
+   * @param popUpTo If this is not null, the backstack is popped until it reaches the last destination of this type
+   * before navigating to [screen].
+   * @param inclusive Whether the [popUpTo] destination should also be popped from the backstack.
    */
   data class Navigate(
     val screen: Screen,
-    val navOptions: NavOptions? = null,
+    val popUpTo: KClass<out NavKey>? = null,
+    val inclusive: Boolean = false,
   ) : NavEvent
 
   /**
@@ -35,15 +39,15 @@ sealed interface NavEvent {
   ) : NavEvent
 
   /**
-   * Navigation event for popping [Screen]s off the backstack. By default, this will only pop the last [Screen] off the
-   * backstack unless [popUpTo] is specified.
+   * Navigation event for popping destinations off the backstack. By default, this will only pop the last destination
+   * off the backstack unless [popUpTo] is specified.
    *
-   * @param popUpTo If this is not null, this will pop all [Screen]s off the backstack until it reaches [popUpTo].
-   * @param inclusive Whether [popUpTo] should also be popped from the backstack.
-   * backstack entry after popping the backstack. The values can be objects of any type that can be accepted by Bundle.
+   * @param popUpTo If this is not null, this will pop destinations off the backstack until it reaches the last
+   * destination of this type.
+   * @param inclusive Whether the [popUpTo] destination should also be popped from the backstack.
    */
   data class PopBackstack(
-    val popUpTo: Screen? = null,
+    val popUpTo: KClass<out NavKey>? = null,
     val inclusive: Boolean = false,
   ) : NavEvent
 }

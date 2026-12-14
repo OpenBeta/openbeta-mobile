@@ -1,271 +1,108 @@
-@file:Suppress("UsingMaterialAndMaterial3Libraries")
-
 package io.openbeta.shared
 
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material.navigation.bottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.Lifecycle
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.dialog
-import androidx.navigation.toRoute
-import co.touchlab.kermit.Logger
-import io.openbeta.features.about.AboutScreen
-import io.openbeta.features.area.AreaScreen
-import io.openbeta.features.area.edit.EditAreaContentDialog
-import io.openbeta.features.bookmarks.BookmarksScreen
-import io.openbeta.features.climb.ClimbScreen
-import io.openbeta.features.climb.edit.EditClimbContentDialog
-import io.openbeta.features.climbfilter.ClimbFilterSheet
-import io.openbeta.features.gallery.GalleryScreen
+import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.DialogSceneStrategy
+import androidx.navigation3.ui.NavDisplay
+import androidx.savedstate.serialization.SavedStateConfiguration
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
-import io.openbeta.features.logbook.LogbookScreen
-import io.openbeta.features.organization.OrganizationDialog
-import io.openbeta.features.profile.ProfileScreen
-import io.openbeta.features.settings.SettingsScreen
-import io.openbeta.features.signin.SignInScreen
-import io.openbeta.features.tick.TickDialog
-import io.openbeta.features.ticklist.TickListScreen
-import io.openbeta.navigation.NavEvent
+import io.openbeta.navigation.BottomSheet
+import io.openbeta.navigation.BottomSheetSceneStrategy
+import io.openbeta.navigation.Dialog
+import io.openbeta.navigation.NavDestination
 import io.openbeta.navigation.Navigator
+import io.openbeta.navigation.Screen
+import io.openbeta.navigation.navKeyMetadata
+import io.openbeta.navigation.navKeySerializersModule
+import io.openbeta.navigation.rememberRetainedNavEntryDecorator
 import io.openbeta.navigation.util.navigate
-import io.openbeta.navigation.util.showDialog
-import io.openbeta.ui.common.animation.fadeIn
-import io.openbeta.ui.common.animation.fadeOut
-import io.openbeta.ui.common.animation.scaleAndFadeIn
-import io.openbeta.ui.common.animation.slideInLeft
-import io.openbeta.ui.common.animation.slideInRight
-import io.openbeta.ui.common.animation.slideInUp
-import io.openbeta.ui.common.animation.slideOutLeft
-import io.openbeta.ui.common.animation.slideOutRight
+import io.openbeta.ui.common.animation.defaultFadeIn
+import io.openbeta.ui.common.animation.defaultFadeOut
 import io.openbeta.ui.common.systembar.SystemBarsController
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 
-private val navigationLogger = Logger.withTag("Navigation")
-
-@Suppress("detekt:CyclomaticComplexMethod")
 @Composable
 internal fun MainNavGraph(
-  navController: NavHostController,
   navigator: Navigator = koinInject(),
   systemBarsController: SystemBarsController = koinInject<SystemBarsController>(),
 ) {
-  val currentBackStackEntry by navController.currentBackStackEntryAsState()
+  val koin = getKoin()
+  val destinations = remember(koin) { koin.getAll<NavDestination<*>>() }
+  val destinationMetadata = remember(destinations) {
+    destinations.associate { it.navKeyClass to it.metadata }
+  }
+  val savedStateConfiguration = remember(destinations) {
+    SavedStateConfiguration {
+      serializersModule = navKeySerializersModule(destinations)
+    }
+  }
+  val backStack = rememberNavBackStack(savedStateConfiguration, HomeScreen)
+
+  val currentNavKey = backStack.lastOrNull()
   val isSystemInDarkTheme = isSystemInDarkTheme()
-  LaunchedEffect(currentBackStackEntry, isSystemInDarkTheme) {
-    if (currentBackStackEntry?.destination?.hasRoute<ImageViewerScreen>() == true) {
+  LaunchedEffect(currentNavKey, isSystemInDarkTheme) {
+    if (currentNavKey is ImageViewerScreen) {
       systemBarsController.setLightIcons()
     } else {
       systemBarsController.resetIconColor()
     }
   }
 
-  NavHost(
-    navController = navController,
-    startDestination = HomeScreen,
-  ) {
-    composable<HomeScreen>(
-      exitTransition = {
-        when {
-          targetState.destination.hasRoute(AboutScreen::class) -> slideOutRight()
-          targetState.destination.hasRoute(BookmarksScreen::class) -> slideOutRight()
-          targetState.destination.hasRoute(SettingsScreen::class) -> slideOutRight()
-          targetState.destination.hasRoute(ProfileScreen::class) -> slideOutRight()
-          targetState.destination.hasRoute(LogbookScreen::class) -> slideOutRight()
-          else -> null
-        }
-      },
-      popEnterTransition = {
-        when {
-          initialState.destination.hasRoute(AboutScreen::class) -> slideInLeft()
-          initialState.destination.hasRoute(BookmarksScreen::class) -> slideInLeft()
-          initialState.destination.hasRoute(SettingsScreen::class) -> slideInLeft()
-          initialState.destination.hasRoute(ProfileScreen::class) -> slideInLeft()
-          initialState.destination.hasRoute(LogbookScreen::class) -> slideInLeft()
-          initialState.destination.hasRoute(ClimbScreen::class) -> fadeIn()
-          initialState.destination.hasRoute(AreaScreen::class) -> fadeIn()
-          else -> null
-        }
-      },
-    ) { backStackEntry ->
-      val screen = backStackEntry.toRoute<HomeScreen>()
-      screen.Content()
-    }
-    composable<AreaScreen>(
-      enterTransition = { scaleAndFadeIn() },
-      exitTransition = {
-        if (targetState.destination.hasRoute(GalleryScreen::class)) slideOutLeft() else null
-      },
-      popEnterTransition = {
-        if (initialState.destination.hasRoute(GalleryScreen::class)) slideInRight() else null
-      },
-      popExitTransition = { fadeOut() },
-    ) { backStackEntry ->
-      val screen = backStackEntry.toRoute<AreaScreen>()
-      screen.Content()
-    }
-    bottomSheet<ClimbFilterSheet> { backStackEntry ->
-      val screen = backStackEntry.toRoute<ClimbFilterSheet>()
-      screen.Content()
-    }
-    composable<EditAreaContentDialog>(
-      enterTransition = { slideInUp() },
-      exitTransition = { fadeOut() },
-    ) { backStackEntry ->
-      val dialog = backStackEntry.toRoute<EditAreaContentDialog>()
-      dialog.Content()
-    }
-    composable<EditClimbContentDialog>(
-      enterTransition = { slideInUp() },
-      exitTransition = { fadeOut() },
-    ) { backStackEntry ->
-      val dialog = backStackEntry.toRoute<EditClimbContentDialog>()
-      dialog.Content()
-    }
-    composable<ClimbScreen>(
-      enterTransition = { scaleAndFadeIn() },
-      exitTransition = {
-        if (targetState.destination.hasRoute(GalleryScreen::class)) slideOutLeft() else null
-      },
-      popEnterTransition = {
-        if (initialState.destination.hasRoute(GalleryScreen::class)) slideInRight() else null
-      },
-      popExitTransition = { fadeOut() },
-    ) { backStackEntry ->
-      val screen = backStackEntry.toRoute<ClimbScreen>()
-      screen.Content()
-    }
-    composable<TickDialog>(
-      enterTransition = { slideInUp() },
-      exitTransition = { fadeOut() },
-    ) { backStackEntry ->
-      val dialog = backStackEntry.toRoute<TickDialog>()
-      dialog.Content()
-    }
-    composable<ImageViewerScreen>(
-      enterTransition = { scaleAndFadeIn() },
-      exitTransition = null,
-      popEnterTransition = null,
-      popExitTransition = { fadeOut() },
-    ) { backStackEntry ->
-      val screen = backStackEntry.toRoute<ImageViewerScreen>()
-      screen.Content()
-    }
-    composable<GalleryScreen>(
-      enterTransition = { slideInLeft() },
-      exitTransition = { null },
-      popEnterTransition = { null },
-      popExitTransition = { slideOutRight() },
-    ) { backStackEntry ->
-      val screen = backStackEntry.toRoute<GalleryScreen>()
-      screen.Content()
-    }
-    dialog<OrganizationDialog> { backStackEntry ->
-      val dialog = backStackEntry.toRoute<OrganizationDialog>()
-      dialog.Content()
-    }
-    composable<SettingsScreen>(
-      enterTransition = { slideInRight() },
-      popExitTransition = { slideOutLeft() },
-    ) { backStackEntry ->
-      val screen = backStackEntry.toRoute<SettingsScreen>()
-      screen.Content()
-    }
-    composable<AboutScreen>(
-      enterTransition = { slideInRight() },
-      popExitTransition = { slideOutLeft() },
-    ) { backStackEntry ->
-      val screen = backStackEntry.toRoute<AboutScreen>()
-      screen.Content()
-    }
-    composable<SignInScreen>(
-      enterTransition = { scaleAndFadeIn() },
-      popExitTransition = { fadeOut() },
-    ) { backStackEntry ->
-      val screen = backStackEntry.toRoute<SignInScreen>()
-      screen.Content()
-    }
-    composable<BookmarksScreen>(
-      enterTransition = { slideInRight() },
-      popExitTransition = { slideOutLeft() },
-    ) { backstackEntry ->
-      val screen = backstackEntry.toRoute<BookmarksScreen>()
-      screen.Content()
-    }
-    composable<ProfileScreen>(
-      enterTransition = {
-        if (initialState.destination.hasRoute(HomeScreen::class)) slideInRight() else scaleAndFadeIn()
-      },
-      exitTransition = {
-        if (targetState.destination.hasRoute(GalleryScreen::class)) slideOutLeft() else null
-      },
-      popEnterTransition = {
-        if (initialState.destination.hasRoute(GalleryScreen::class)) slideInRight() else null
-      },
-      popExitTransition = {
-        if (targetState.destination.hasRoute(HomeScreen::class)) slideOutLeft() else fadeOut()
-      },
-    ) { backstackEntry ->
-      val screen = backstackEntry.toRoute<ProfileScreen>()
-      screen.Content()
-    }
-    composable<LogbookScreen>(
-      enterTransition = {
-        if (initialState.destination.hasRoute(HomeScreen::class)) slideInRight() else scaleAndFadeIn()
-      },
-      popEnterTransition = null,
-      exitTransition = null,
-      popExitTransition = {
-        if (targetState.destination.hasRoute(HomeScreen::class)) slideOutLeft() else fadeOut()
-      },
-    ) { backstackEntry ->
-      val screen = backstackEntry.toRoute<LogbookScreen>()
-      screen.Content()
-    }
-    composable<TickListScreen>(
-      enterTransition = { scaleAndFadeIn() },
-      exitTransition = null,
-      popEnterTransition = null,
-      popExitTransition = { fadeOut() },
-    ) { backStackEntry ->
-      val screen = backStackEntry.toRoute<TickListScreen>()
-      screen.Content()
-    }
+  NavDisplay(
+    backStack = backStack,
+    onBack = { backStack.removeLastOrNull() },
+    entryDecorators = listOf(
+      rememberSaveableStateHolderNavEntryDecorator(),
+      rememberViewModelStoreNavEntryDecorator(),
+      rememberRetainedNavEntryDecorator(),
+    ),
+    sceneStrategies = listOf(
+      DialogSceneStrategy(),
+      BottomSheetSceneStrategy(),
+    ),
+    transitionSpec = { defaultFadeIn() togetherWith defaultFadeOut() },
+    popTransitionSpec = { defaultFadeIn() togetherWith defaultFadeOut() },
+    predictivePopTransitionSpec = { defaultFadeIn() togetherWith defaultFadeOut() },
+    entryProvider = { navKey ->
+      navEntry(
+        navKey = navKey,
+        destinationMetadata = destinationMetadata[navKey::class].orEmpty(),
+      )
+    },
+  )
+
+  LaunchedEffect(navigator, backStack) {
+    navigator.navEvents.collect(backStack::navigate)
   }
+}
 
-  LaunchedEffect("navigation") {
-    navigator.navEvents.onEach { event ->
-      if (navController.currentBackStackEntry?.lifecycle?.currentState != Lifecycle.State.RESUMED) {
-        navigationLogger.i { "Dropping duplicate navigation event: $event" }
-        return@onEach
-      }
+private fun navEntry(
+  navKey: NavKey,
+  destinationMetadata: Map<String, Any>,
+): NavEntry<NavKey> {
+  val metadata = navKeyMetadata(navKey) + destinationMetadata
+  return when (navKey) {
+    is Screen -> NavEntry(key = navKey, metadata = metadata) { navKey.Content() }
+    is Dialog -> NavEntry(
+      key = navKey,
+      metadata = metadata + DialogSceneStrategy.dialog(),
+    ) { navKey.Content() }
 
-      when (event) {
-        is NavEvent.Navigate -> navController.navigate(
-          screen = event.screen,
-          navOptions = event.navOptions,
-        )
+    is BottomSheet -> NavEntry(
+      key = navKey,
+      metadata = metadata + BottomSheetSceneStrategy.bottomSheet(),
+    ) { navKey.Content() }
 
-        is NavEvent.ShowDialog -> navController.showDialog(dialog = event.dialog)
-        is NavEvent.ShowBottomSheet -> navController.navigate(event.bottomSheet)
-        is NavEvent.PopBackstack -> {
-          event.popUpTo?.let { popUpTo ->
-            navController.popBackStack(
-              route = popUpTo,
-              inclusive = event.inclusive,
-            )
-          } ?: navController.popBackStack()
-        }
-      }
-    }.launchIn(this)
+    else -> error("Unknown nav key: $navKey")
   }
 }

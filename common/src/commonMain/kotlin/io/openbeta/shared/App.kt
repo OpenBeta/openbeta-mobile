@@ -1,4 +1,4 @@
-@file:Suppress("UsingMaterialAndMaterial3Libraries", "ComposableTargetInference")
+@file:Suppress("ComposableTargetInference")
 
 package io.openbeta.shared
 
@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.navigation.ModalBottomSheetLayout
-import androidx.compose.material.navigation.rememberBottomSheetNavigator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.navigation.compose.rememberNavController
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import io.openbeta.data.map.MapSettingsRepository
@@ -100,18 +96,8 @@ fun App() {
         modifier = Modifier.weight(1f),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
       ) {
-        val bottomSheetNavigator = rememberBottomSheetNavigator()
-        val navController = rememberNavController(bottomSheetNavigator)
-        ModalBottomSheetLayout(
-          bottomSheetNavigator = bottomSheetNavigator,
-          sheetShape = RoundedCornerShape(
-            topStart = 24.dp,
-            topEnd = 24.dp,
-          ),
-        ) {
-          CompositionLocalProvider(LocalCragMapState provides cragMapState) {
-            MainNavGraph(navController = navController)
-          }
+        CompositionLocalProvider(LocalCragMapState provides cragMapState) {
+          MainNavGraph()
         }
       }
 

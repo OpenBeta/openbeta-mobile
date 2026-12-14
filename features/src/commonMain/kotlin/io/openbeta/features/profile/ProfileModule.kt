@@ -2,13 +2,20 @@ package io.openbeta.features.profile
 
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.user.UserRepository
+import io.openbeta.features.home.homeMenuPopTransition
+import io.openbeta.features.home.homeMenuTransition
 import io.openbeta.navigation.Navigator
+import io.openbeta.navigation.navDestination
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.share.ShareLauncher
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 internal val profileModule = module {
+  navDestination<ProfileScreen>(
+    transition = homeMenuTransition,
+    popTransition = homeMenuPopTransition,
+  )
 
   viewModel<ProfileViewModel> { parameters ->
     ProfileViewModel(

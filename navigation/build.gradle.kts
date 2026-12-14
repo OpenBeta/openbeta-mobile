@@ -10,7 +10,6 @@ kotlin {
         api(libs.androidx.compose.runtime.retain)
         api(libs.compose.runtime)
         api(libs.compose.runtime.saveable)
-        api(libs.jetbrains.navigation.compose)
         api(libs.jetbrains.navigation3.ui)
         api(libs.koin.core)
         api(libs.kotlinx.coroutines.core)

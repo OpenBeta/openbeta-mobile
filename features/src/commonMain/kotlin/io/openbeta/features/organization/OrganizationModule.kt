@@ -1,12 +1,14 @@
 package io.openbeta.features.organization
 
 import io.openbeta.navigation.Navigator
+import io.openbeta.navigation.navDestination
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.web.WebLauncher
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 internal val organizationModule = module {
+  navDestination<OrganizationDialog>()
 
   viewModel<OrganizationViewModel> { parameters ->
     OrganizationViewModel(
