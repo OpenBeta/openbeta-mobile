@@ -15,6 +15,7 @@ kotlin {
       api(projects.data)
       api(projects.util.common)
 
+      api(libs.androidx.compose.runtime.retain)
       api(libs.compose.components.resources)
       api(libs.compose.foundation)
       api(libs.compose.material3)
