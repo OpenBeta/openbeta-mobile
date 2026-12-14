@@ -10,9 +10,6 @@ internal fun Project.configureKotlinMultiplatform() {
 
     jvmToolchain(21)
 
-    if (!pluginManager.hasPlugin("com.android.kotlin.multiplatform.library")) {
-      androidTarget()
-    }
     iosArm64()
     iosSimulatorArm64()
 

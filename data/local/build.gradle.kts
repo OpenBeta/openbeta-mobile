@@ -1,6 +1,5 @@
 plugins {
-  alias(libs.plugins.openbeta.androidLibrary)
-  alias(libs.plugins.openbeta.kotlinMultiplatform)
+  alias(libs.plugins.openbeta.kmpLibrary)
   alias(libs.plugins.ksp)
   alias(libs.plugins.room)
 }

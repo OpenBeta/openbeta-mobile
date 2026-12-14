@@ -22,14 +22,9 @@ internal fun Project.configureAppAndroid(action: ApplicationExtension.() -> Unit
 
 internal fun Project.configureLibraryAndroid() {
   val moduleNamespace = "io.openbeta" + path.replace(':', '.').replace('-', '.')
-  plugins.withId("org.jetbrains.kotlin.multiplatform") {
-    extensions.configure<KotlinMultiplatformExtension> {
-      targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
-        namespace = moduleNamespace
-        androidResources {
-          enable = true
-        }
-      }
+  extensions.configure<KotlinMultiplatformExtension> {
+    targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
+      namespace = moduleNamespace
     }
   }
 }

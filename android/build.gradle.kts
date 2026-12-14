@@ -3,8 +3,7 @@ import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 plugins {
   alias(libs.plugins.openbeta.androidApplication)
   alias(libs.plugins.baselineprofile)
-  alias(libs.plugins.compose)
-  alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.openbeta.compose)
   alias(libs.plugins.crashlytics)
   alias(libs.plugins.googleServices)
 }
