@@ -17,7 +17,7 @@ fun Project.registerBuildKonfig(
     val outputDir = layout.buildDirectory.dir("generated/buildkonfig/commonMain/$packagePath")
     outputs.dir(outputDir)
 
-    val propsFile = rootProject.file("local.properties")
+    val propsFile = layout.settingsDirectory.file("local.properties").asFile
     val props = Properties().apply {
       if (propsFile.exists()) propsFile.inputStream().use(::load)
     }

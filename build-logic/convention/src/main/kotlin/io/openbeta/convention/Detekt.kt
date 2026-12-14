@@ -12,7 +12,7 @@ internal fun Project.configureDetekt() {
     parallel.set(true)
     allRules.set(true)
     buildUponDefaultConfig.set(true)
-    config.setFrom(files(rootProject.file("detekt.yml")))
+    config.setFrom(layout.settingsDirectory.file("detekt.yml"))
   }
 
   tasks.withType<Detekt>().configureEach {
