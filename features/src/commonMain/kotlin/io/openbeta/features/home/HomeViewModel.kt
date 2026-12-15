@@ -39,7 +39,7 @@ import io.openbeta.features.home.HomeViewState.ShowingHistory
 import io.openbeta.features.home.HomeViewState.ShowingResults
 import io.openbeta.features.home.HomeViewState.UnknownError
 import io.openbeta.features.home.NavDrawerEvent.Open
-import io.openbeta.features.logbook.LogbookScreen
+import io.openbeta.features.logbook.LogbookNavKey
 import io.openbeta.features.map.MapController
 import io.openbeta.features.navdrawer.NavDrawerUiAction
 import io.openbeta.features.navdrawer.NavDrawerViewState
@@ -392,8 +392,8 @@ internal class HomeViewModel(
   private fun onLogBookClick() {
     val user = currentUser
     val userId = checkNotNull(user?.id)
-    val logbookScreen = LogbookScreen(userId = userId)
-    viewModelScope.launch { navigator.navigate(logbookScreen) }
+    val logbookNavKey = LogbookNavKey(userId = userId)
+    viewModelScope.launch { navigator.navigate(logbookNavKey) }
   }
 
   private fun onBookmarksClick() {
