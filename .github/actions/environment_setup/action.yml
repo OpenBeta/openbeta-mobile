@@ -38,6 +38,11 @@ runs:
         distribution: 'zulu'
         java-version: '21'
 
+    - name: Use read-only configuration cache
+      if: github.ref != 'refs/heads/develop'
+      shell: bash
+      run: echo "GRADLE_OPTS=${GRADLE_OPTS:-} -Dorg.gradle.configuration-cache.read-only=true" >> "$GITHUB_ENV"
+
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v6
       with:
