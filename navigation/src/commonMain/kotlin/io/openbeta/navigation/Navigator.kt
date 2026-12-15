@@ -25,13 +25,13 @@ class Navigator {
   /**
    * Navigates to [screen].
    *
-   * @param screen The [Screen] to navigate to.
+   * @param screen The [NavKey] of the destination to navigate to.
    * @param popUpTo If this is not null, the backstack is popped until it reaches the last destination of this type
    * before navigating to [screen].
    * @param inclusive Whether the [popUpTo] destination should also be popped from the backstack.
    */
   suspend fun navigate(
-    screen: Screen,
+    screen: NavKey,
     popUpTo: KClass<out NavKey>? = null,
     inclusive: Boolean = false,
   ) {

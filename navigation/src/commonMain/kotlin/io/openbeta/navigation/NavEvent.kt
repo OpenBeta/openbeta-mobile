@@ -9,15 +9,15 @@ import kotlin.reflect.KClass
 sealed interface NavEvent {
 
   /**
-   * Navigation event for navigating to a [Screen].
+   * Navigation event for navigating to a destination.
    *
-   * @param screen The [Screen] to navigate to.
+   * @param screen The [NavKey] of the destination to navigate to.
    * @param popUpTo If this is not null, the backstack is popped until it reaches the last destination of this type
    * before navigating to [screen].
    * @param inclusive Whether the [popUpTo] destination should also be popped from the backstack.
    */
   data class Navigate(
-    val screen: Screen,
+    val screen: NavKey,
     val popUpTo: KClass<out NavKey>? = null,
     val inclusive: Boolean = false,
   ) : NavEvent

@@ -12,6 +12,7 @@ kotlin {
       implementation(projects.features)
       implementation(projects.util.common)
 
+      implementation(libs.jetbrains.navigation3.ui)
       implementation(libs.kermit)
     }
   }
