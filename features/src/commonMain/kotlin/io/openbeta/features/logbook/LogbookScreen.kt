@@ -34,7 +34,6 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -43,7 +42,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.tick.Tick
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.icons.Icons
@@ -58,14 +56,12 @@ import io.openbeta.features.logbook.LogbookUiAction.DeleteTick
 import io.openbeta.features.logbook.LogbookUiAction.EditTickClick
 import io.openbeta.features.logbook.LogbookUiAction.RetryClick
 import io.openbeta.features.logbook.LogbookUiAction.TickClick
-import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
@@ -79,32 +75,9 @@ import openbeta.features.generated.resources.logbook_screen_title
 import openbeta.features.generated.resources.logbook_screen_user_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
-
-@Serializable
-data class LogbookScreen(
-  private val userId: String,
-  private val username: String? = null,
-) : Screen {
-
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<LogbookViewModel> { parametersOf(userId, username) }
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-
-    LogbookScaffold(
-      viewState = viewState,
-      onUiAction = viewModel::onUiAction,
-    )
-  }
-}
 
 @Composable
-internal fun LogbookScaffold(
-  viewState: LogbookViewState,
-  onUiAction: (LogbookUiAction) -> Unit,
-) {
+internal fun LogbookScreen(uiState: LogbookUiState) {
   val lazyListState = rememberLazyListState()
   val topAppBarState = rememberTopAppBarState()
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
@@ -121,22 +94,21 @@ internal fun LogbookScaffold(
     topBar = {
       TopAppBar(
         scrollBehavior = scrollBehavior,
-        viewState = viewState,
-        onUiAction = onUiAction,
+        uiState = uiState,
       )
     },
   ) { padding ->
-    when (viewState) {
-      is LogbookViewState.Loading -> Loading()
-      is LogbookViewState.Content -> LogBookContent(
+    when (val content = uiState.content) {
+      LogbookContent.Loading -> Loading()
+      is LogbookContent.Loaded -> TickList(
         modifier = Modifier.padding(top = padding.calculateTopPadding()),
         lazyListState = lazyListState,
-        viewState = viewState,
-        onUiAction = onUiAction,
+        content = content,
+        uiState = uiState,
       )
 
-      is LogbookViewState.NetworkError -> NetworkError(onUiAction = onUiAction)
-      is LogbookViewState.UnknownError -> UnknownError(onUiAction = onUiAction)
+      LogbookContent.NetworkError -> NetworkError(uiState = uiState)
+      LogbookContent.UnknownError -> UnknownError(uiState = uiState)
     }
   }
 }
@@ -144,8 +116,7 @@ internal fun LogbookScaffold(
 @Composable
 private fun TopAppBar(
   scrollBehavior: TopAppBarScrollBehavior,
-  viewState: LogbookViewState,
-  onUiAction: (LogbookUiAction) -> Unit,
+  uiState: LogbookUiState,
 ) = TopAppBar(
   title = {
     Column(
@@ -153,18 +124,19 @@ private fun TopAppBar(
         animationSpec = spring(),
       ),
     ) {
-      Title(username = viewState.username)
+      Title(username = uiState.username)
 
+      val content = uiState.content
       AnimatedVisibility(
-        visible = viewState is LogbookViewState.Content && viewState.ticks.isNotEmpty(),
+        visible = content is LogbookContent.Loaded && content.ticks.isNotEmpty(),
       ) {
-        if (viewState is LogbookViewState.Content) {
-          Subtitle(viewState = viewState)
+        if (content is LogbookContent.Loaded) {
+          Subtitle(content = content)
         }
       }
     }
   },
-  navigationIcon = { BackButton(onUiAction = onUiAction) },
+  navigationIcon = { BackButton(onClick = { uiState.onAction(BackClick) }) },
   scrollBehavior = scrollBehavior,
 )
 
@@ -182,17 +154,17 @@ private fun Title(username: String?) {
 }
 
 @Composable
-private fun Subtitle(viewState: LogbookViewState.Content) {
+private fun Subtitle(content: LogbookContent.Loaded) {
   val subtitleText = buildString {
     append(
       pluralStringResource(
         resource = Res.plurals.logbook_screen_subtitle_tick_count,
-        quantity = viewState.totalTicks,
-        formatArgs = arrayOf(viewState.totalTicks),
+        quantity = content.totalTicks,
+        formatArgs = arrayOf(content.totalTicks),
       ),
     )
 
-    viewState.lastTickDate?.let { date ->
+    content.lastTickDate?.let { date ->
       append(" • ")
       append(
         stringResource(
@@ -210,9 +182,9 @@ private fun Subtitle(viewState: LogbookViewState.Content) {
 }
 
 @Composable
-private fun BackButton(onUiAction: (LogbookUiAction) -> Unit) {
+private fun BackButton(onClick: () -> Unit) {
   IconButton(
-    onClick = { onUiAction(BackClick) },
+    onClick = onClick,
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -231,12 +203,12 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 }
 
 @Composable
-private fun LogBookContent(
+private fun TickList(
   lazyListState: LazyListState,
-  viewState: LogbookViewState.Content,
-  onUiAction: (LogbookUiAction) -> Unit,
+  content: LogbookContent.Loaded,
+  uiState: LogbookUiState,
   modifier: Modifier = Modifier,
-) = if (viewState.ticks.isEmpty()) {
+) = if (content.ticks.isEmpty()) {
   EmptyContent(modifier = modifier)
 } else {
   LazyColumn(
@@ -244,14 +216,14 @@ private fun LogBookContent(
     state = lazyListState,
   ) {
     items(
-      items = viewState.ticks,
+      items = content.ticks,
       key = { it.id },
     ) { tick ->
       TickListItem(
         tick = tick,
-        isCurrentUser = viewState.isCurrentUser,
+        isCurrentUser = content.isCurrentUser,
+        uiState = uiState,
         modifier = Modifier.animateItem(),
-        onUiAction = onUiAction,
       )
     }
     item("nav-bar-padding") {
@@ -264,24 +236,27 @@ private fun LogBookContent(
 private fun TickListItem(
   tick: Tick,
   isCurrentUser: Boolean,
+  uiState: LogbookUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (LogbookUiAction) -> Unit,
 ) {
   SwipeToDismissBox(
     modifier = modifier,
     state = rememberSwipeToDismissBoxState(),
     enableDismissFromStartToEnd = false,
     enableDismissFromEndToStart = isCurrentUser,
-    onDismiss = { onUiAction(DeleteTick(tick)) },
+    onDismiss = { uiState.onAction(DeleteTick(tick)) },
     backgroundContent = { SwipeToDismissBackground() },
   ) {
     ListItem(
-      modifier = Modifier.clickable { onUiAction(TickClick(tick)) },
+      modifier = Modifier.clickable { uiState.onAction(TickClick(tick)) },
       overlineContent = { TickListItemOverlineContent(tick.path) },
       supportingContent = { TickListItemSupportingContent(tick) },
       trailingContent = {
         if (isCurrentUser) {
-          EditButton(tick = tick, onUiAction = onUiAction)
+          EditButton(
+            tick = tick,
+            uiState = uiState,
+          )
         }
       },
     ) {
@@ -342,10 +317,10 @@ private fun TickListItemSupportingContent(tick: Tick) {
 @Composable
 private fun EditButton(
   tick: Tick,
-  onUiAction: (LogbookUiAction) -> Unit,
+  uiState: LogbookUiState,
 ) {
   IconButton(
-    onClick = { onUiAction(EditTickClick(tick)) },
+    onClick = { uiState.onAction(EditTickClick(tick)) },
   ) {
     Icon(
       imageVector = Icons.Filled.Edit,
@@ -399,29 +374,29 @@ private fun EmptyContent(modifier: Modifier = Modifier) = Column(
 
 @Composable
 private fun NetworkError(
+  uiState: LogbookUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (LogbookUiAction) -> Unit,
 ) {
   ErrorPlaceholder(
     modifier = modifier.fillMaxSize(),
     image = Icons.Rounded.WifiOff,
     message = stringResource(Res.string.common_network_error_message),
     showRetry = true,
-    onRetryClick = { onUiAction(RetryClick) },
+    onRetryClick = { uiState.onAction(RetryClick) },
   )
 }
 
 @Composable
 private fun UnknownError(
+  uiState: LogbookUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (LogbookUiAction) -> Unit,
 ) {
   ErrorPlaceholder(
     modifier = modifier.fillMaxSize(),
     image = Icons.Rounded.Warning,
     message = stringResource(Res.string.common_generic_error_message),
     showRetry = true,
-    onRetryClick = { onUiAction(RetryClick) },
+    onRetryClick = { uiState.onAction(RetryClick) },
   )
 }
 
@@ -429,7 +404,7 @@ private fun UnknownError(
 @Composable
 private fun LogbookScreenPreview(
   @PreviewParameter(LogbookPreviewParameterProvider::class)
-  viewState: LogbookViewState,
+  uiState: LogbookUiState,
 ) = OpenBetaTheme {
-  LogbookScaffold(viewState = viewState, onUiAction = {})
+  LogbookScreen(uiState = uiState)
 }

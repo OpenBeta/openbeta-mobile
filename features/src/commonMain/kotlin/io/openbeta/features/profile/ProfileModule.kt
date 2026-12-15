@@ -9,7 +9,7 @@ import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.homeMenuPopTransition
 import io.openbeta.features.home.homeMenuTransition
 import io.openbeta.features.imageviewer.ImageViewerNavKey
-import io.openbeta.features.logbook.LogbookScreen
+import io.openbeta.features.logbook.LogbookNavKey
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.notification.snackbar.SnackbarManager
@@ -34,7 +34,7 @@ internal val profileModule = module {
       onGoToGallery = dropUnlessResumed { userId: String ->
         backStack.add(GalleryNavKey(id = userId, source = GallerySource.User.name))
       },
-      onGoToLogbook = dropUnlessResumed { userId: String -> backStack.add(LogbookScreen(userId = userId)) },
+      onGoToLogbook = dropUnlessResumed { userId: String -> backStack.add(LogbookNavKey(userId = userId)) },
     )
     val uiModel = koinInject<ProfileUiModel> { parametersOf(navKey, navigator) }
 
