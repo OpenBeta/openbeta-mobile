@@ -22,7 +22,7 @@ import io.openbeta.features.gallery.GalleryUiAction.ImageClick
 import io.openbeta.features.gallery.Source.Area
 import io.openbeta.features.gallery.Source.Climb
 import io.openbeta.features.gallery.Source.User
-import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.file.FilePickerController
 import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
@@ -87,7 +87,7 @@ internal class GalleryUiModel(
 
   private fun onImageClick(index: Int) {
     navigator.goToImageViewer(
-      ImageViewerScreen(
+      ImageViewerNavKey(
         id = navKey.id,
         source = source.toImageViewerSource().name,
         index = index,

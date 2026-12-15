@@ -8,7 +8,7 @@ import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.homeMenuPopTransition
 import io.openbeta.features.home.homeMenuTransition
-import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.logbook.LogbookScreen
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
@@ -26,7 +26,7 @@ internal val profileModule = module {
   ) { navKey, backStack ->
     val navigator = ProfileNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
-      onGoToImageViewer = dropUnlessResumed { imageViewerScreen: ImageViewerScreen ->
+      onGoToImageViewer = dropUnlessResumed { imageViewerScreen: ImageViewerNavKey ->
         backStack.add(imageViewerScreen)
       },
       onGoToArea = dropUnlessResumed { areaScreen: AreaScreen -> backStack.add(areaScreen) },

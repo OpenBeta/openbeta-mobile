@@ -10,7 +10,7 @@ import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
-import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.dropUnlessResumed
@@ -39,7 +39,7 @@ internal val galleryModule = module {
   ) { navKey, backStack ->
     val navigator = GalleryNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
-      onGoToImageViewer = dropUnlessResumed { imageViewerScreen: ImageViewerScreen ->
+      onGoToImageViewer = dropUnlessResumed { imageViewerScreen: ImageViewerNavKey ->
         backStack.add(imageViewerScreen)
       },
     )

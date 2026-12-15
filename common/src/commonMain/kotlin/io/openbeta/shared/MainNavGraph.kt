@@ -13,7 +13,7 @@ import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import io.openbeta.features.home.HomeScreen
-import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.navigation.BottomSheetSceneStrategy
 import io.openbeta.navigation.NavDestination
 import io.openbeta.navigation.Navigator
@@ -47,7 +47,7 @@ internal fun MainNavGraph(
   val currentNavKey = backStack.lastOrNull()
   val isSystemInDarkTheme = isSystemInDarkTheme()
   LaunchedEffect(currentNavKey, isSystemInDarkTheme) {
-    if (currentNavKey is ImageViewerScreen) {
+    if (currentNavKey is ImageViewerNavKey) {
       systemBarsController.setLightIcons()
     } else {
       systemBarsController.resetIconColor()
