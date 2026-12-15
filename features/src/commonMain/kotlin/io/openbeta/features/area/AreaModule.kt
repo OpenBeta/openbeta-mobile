@@ -9,9 +9,10 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.user.UserRepository
-import io.openbeta.features.area.edit.EditAreaContentArgs
 import io.openbeta.features.area.edit.EditAreaContentDialog
-import io.openbeta.features.area.edit.EditAreaContentViewModel
+import io.openbeta.features.area.edit.EditAreaContentNavKey
+import io.openbeta.features.area.edit.EditAreaContentNavigator
+import io.openbeta.features.area.edit.EditAreaContentUiModel
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.climbfilter.ClimbFilterNavKey
 import io.openbeta.features.gallery.GalleryNavKey
@@ -20,7 +21,6 @@ import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.map.MapController
 import io.openbeta.features.organization.OrganizationNavKey
 import io.openbeta.file.FilePickerController
-import io.openbeta.navigation.Navigator
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.navigation.navKey
@@ -34,7 +34,6 @@ import io.openbeta.ui.common.animation.slideInUp
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
 import org.koin.compose.koinInject
-import org.koin.core.module.dsl.viewModel
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.module
 import io.openbeta.features.gallery.Source as GallerySource
@@ -73,8 +72,8 @@ internal val areaModule = module {
       onGoToImageViewer = dropUnlessResumed { imageViewerNavKey: ImageViewerNavKey ->
         backStack.add(imageViewerNavKey)
       },
-      onGoToEditAreaContent = dropUnlessResumed { editAreaContentDialog: EditAreaContentDialog ->
-        backStack.add(editAreaContentDialog)
+      onGoToEditAreaContent = dropUnlessResumed { editAreaContentNavKey: EditAreaContentNavKey ->
+        backStack.add(editAreaContentNavKey)
       },
     )
     val uiModel = koinInject<AreaUiModel> {
@@ -87,10 +86,22 @@ internal val areaModule = module {
     AreaScreen(uiState = uiModel.produceState())
   }
 
-  navDestination<EditAreaContentDialog>(
+  navDestination<EditAreaContentNavKey>(
     transition = { slideInUp() togetherWith defaultFadeOut() },
     popTransition = { defaultFadeIn() togetherWith fadeOut() },
-  ) { navKey, _ -> navKey.Content() }
+  ) { navKey, backStack ->
+    val navigator = EditAreaContentNavigator(
+      onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
+    )
+    val uiModel = koinInject<EditAreaContentUiModel> {
+      parametersOf(
+        navKey,
+        navigator,
+      )
+    }
+
+    EditAreaContentDialog(uiState = uiModel.produceState())
+  }
 
   factory<AreaUiModel> { parameters ->
     AreaUiModel(
@@ -111,11 +122,11 @@ internal val areaModule = module {
     )
   }
 
-  viewModel<EditAreaContentViewModel> { parameters ->
-    EditAreaContentViewModel(
-      args = parameters.get<EditAreaContentArgs>(),
+  factory<EditAreaContentUiModel> { parameters ->
+    EditAreaContentUiModel(
+      navKey = parameters.get<EditAreaContentNavKey>(),
+      navigator = parameters.get<EditAreaContentNavigator>(),
       areaRepository = get<AreaRepository>(),
-      navigator = get<Navigator>(),
       snackbarManager = get<SnackbarManager>(),
     )
   }

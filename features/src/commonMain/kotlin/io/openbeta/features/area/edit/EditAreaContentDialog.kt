@@ -9,7 +9,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,14 +20,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.features.area.edit.EditAreaContentType.Description
 import io.openbeta.features.area.edit.EditAreaContentType.Location
 import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
@@ -36,63 +33,19 @@ import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
 import io.openbeta.features.common.ThemedBasicTextField
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.outlined.Close
-import io.openbeta.navigation.Screen
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_save_button_label
 import openbeta.features.generated.resources.edit_area_description_dialog_title
 import openbeta.features.generated.resources.edit_area_location_dialog_title
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
-
-@Serializable
-data class EditAreaContentDialog(
-  val id: String,
-  val content: String,
-  val type: String,
-) : Screen {
-
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<EditAreaContentViewModel> {
-      val args = EditAreaContentArgs(
-        id = id,
-        content = content,
-        type = EditAreaContentType.valueOf(type),
-      )
-      parametersOf(args)
-    }
-
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-
-    EditAreaContentDialogContent(
-      contentState = viewModel.content,
-      type = EditAreaContentType.valueOf(type),
-      viewState = viewState,
-      onUiAction = viewModel::onUiAction,
-    )
-  }
-}
 
 @Composable
-internal fun EditAreaContentDialogContent(
-  contentState: TextFieldState,
-  type: EditAreaContentType,
-  viewState: EditAreaContentViewState,
-  onUiAction: (EditAreaContentUiAction) -> Unit,
-) = Scaffold(
+internal fun EditAreaContentDialog(uiState: EditAreaContentUiState) = Scaffold(
   modifier = Modifier
     .fillMaxSize()
     .wrapContentHeight(),
-  topBar = {
-    TopAppBar(
-      type = type,
-      viewState = viewState,
-      onUiAction = onUiAction,
-    )
-  },
+  topBar = { TopAppBar(uiState = uiState) },
 ) { padding ->
   val bringIntoViewRequester = remember { BringIntoViewRequester() }
   val coroutineScope = rememberCoroutineScope()
@@ -105,42 +58,38 @@ internal fun EditAreaContentDialogContent(
       .verticalScroll(rememberScrollState())
       .bringIntoViewRequester(bringIntoViewRequester),
     onTextLayout = { layoutResult ->
-      layoutResult()?.getCursorRect(contentState.selection.start)?.let { cursorRect ->
+      layoutResult()?.getCursorRect(uiState.contentState.selection.start)?.let { cursorRect ->
         coroutineScope.launch { bringIntoViewRequester.bringIntoView(cursorRect) }
       }
     },
     textStyle = MaterialTheme.typography.bodyMedium,
-    state = contentState,
-    enabled = !viewState.loading,
+    state = uiState.contentState,
+    enabled = !uiState.loading,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
   )
 }
 
 @Composable
-private fun TopAppBar(
-  type: EditAreaContentType,
-  viewState: EditAreaContentViewState,
-  onUiAction: (EditAreaContentUiAction) -> Unit,
-) = TopAppBar(
+private fun TopAppBar(uiState: EditAreaContentUiState) = TopAppBar(
   title = {
     Text(
-      text = when (type) {
+      text = when (uiState.type) {
         Description -> stringResource(Res.string.edit_area_description_dialog_title)
         Location -> stringResource(Res.string.edit_area_location_dialog_title)
       },
     )
   },
-  navigationIcon = { CloseButton(onUiAction = onUiAction) },
-  actions = { SaveButton(viewState = viewState, onUiAction = onUiAction) },
+  navigationIcon = { CloseButton(onClick = { uiState.onAction(CloseClick) }) },
+  actions = { SaveButton(loading = uiState.loading, onClick = { uiState.onAction(SaveClick) }) },
 )
 
 @Composable
-private fun CloseButton(onUiAction: (EditAreaContentUiAction) -> Unit) {
+private fun CloseButton(onClick: () -> Unit) {
   val keyboardController = LocalSoftwareKeyboardController.current
   IconButton(
     onClick = {
       keyboardController?.hide()
-      onUiAction(CloseClick)
+      onClick()
     },
   ) {
     Icon(
@@ -152,20 +101,20 @@ private fun CloseButton(onUiAction: (EditAreaContentUiAction) -> Unit) {
 
 @Composable
 private fun SaveButton(
-  viewState: EditAreaContentViewState,
-  onUiAction: (EditAreaContentUiAction) -> Unit,
+  loading: Boolean,
+  onClick: () -> Unit,
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
   TextButton(
     onClick = {
-      if (!viewState.loading) {
+      if (!loading) {
         keyboardController?.hide()
-        onUiAction(SaveClick)
+        onClick()
       }
     },
-    enabled = !viewState.loading,
+    enabled = !loading,
   ) {
-    if (viewState.loading) {
+    if (loading) {
       CircularProgressIndicator(
         strokeWidth = 2.dp,
         modifier = Modifier.size(ButtonDefaults.IconSize),

@@ -1,6 +1,6 @@
 package io.openbeta.features.area
 
-import io.openbeta.features.area.edit.EditAreaContentDialog
+import io.openbeta.features.area.edit.EditAreaContentNavKey
 import io.openbeta.features.area.edit.EditAreaContentType
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
@@ -17,7 +17,7 @@ internal class AreaNavigator(
   private val onGoToClimbFilter: (Boolean) -> Unit,
   private val onGoToGallery: (String) -> Unit,
   private val onGoToImageViewer: (ImageViewerNavKey) -> Unit,
-  private val onGoToEditAreaContent: (EditAreaContentDialog) -> Unit,
+  private val onGoToEditAreaContent: (EditAreaContentNavKey) -> Unit,
 ) {
   fun goBack() = onGoBack()
 
@@ -83,10 +83,10 @@ internal class AreaNavigator(
     content: String,
     type: EditAreaContentType,
   ) = onGoToEditAreaContent(
-    EditAreaContentDialog(
+    EditAreaContentNavKey(
       id = areaId,
       content = content,
-      type = type.name,
+      type = type,
     ),
   )
 }

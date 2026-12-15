@@ -1,8 +1,9 @@
 package io.openbeta.features.area.edit
 
-internal sealed interface EditAreaContentUiAction {
+import io.openbeta.ui.common.uimodel.UiAction
 
-  object CloseClick : EditAreaContentUiAction
+internal sealed interface EditAreaContentUiAction : UiAction {
+  data object CloseClick : EditAreaContentUiAction
 
-  object SaveClick : EditAreaContentUiAction
+  data object SaveClick : EditAreaContentUiAction
 }
