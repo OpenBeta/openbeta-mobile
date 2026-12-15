@@ -43,7 +43,7 @@ import io.openbeta.features.logbook.LogbookScreen
 import io.openbeta.features.map.MapController
 import io.openbeta.features.navdrawer.NavDrawerUiAction
 import io.openbeta.features.navdrawer.NavDrawerViewState
-import io.openbeta.features.profile.ProfileScreen
+import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.features.settings.SettingsNavKey
 import io.openbeta.features.signin.SignInNavKey
 import io.openbeta.location.DeviceLocation
@@ -422,7 +422,7 @@ internal class HomeViewModel(
 
   private fun onProfileClick() {
     viewModelScope.launch {
-      val profileScreen = ProfileScreen(userId = checkNotNull(currentUser).id)
+      val profileScreen = ProfileNavKey(userId = checkNotNull(currentUser).id)
       navigator.navigate(profileScreen)
     }
   }
