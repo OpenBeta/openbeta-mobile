@@ -1,0 +1,11 @@
+package io.openbeta.features.area.edit
+
+import androidx.compose.foundation.text.input.TextFieldState
+import io.openbeta.ui.common.uimodel.UiState
+
+internal data class EditAreaContentUiState(
+  val contentState: TextFieldState,
+  val type: EditAreaContentType,
+  val loading: Boolean,
+  val onAction: (EditAreaContentUiAction) -> Unit,
+) : UiState
