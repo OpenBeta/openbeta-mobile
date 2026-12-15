@@ -1,5 +1,9 @@
 default_platform(:ios)
 
+def distribution_profile
+  @distribution_profile ||= FastlaneCore::ProvisioningProfile.parse(ENV["PROFILE_PATH"])
+end
+
 platform :ios do
   desc "Build and submit to App Store review"
   lane :release do
@@ -31,6 +35,15 @@ platform :ios do
       keychain_password: "temp"
     )
     install_provisioning_profile(path: ENV["PROFILE_PATH"])
+    update_code_signing_settings(
+      path: "iosApp.xcodeproj",
+      targets: ["iosApp"],
+      build_configurations: ["Release"],
+      use_automatic_signing: false,
+      team_id: distribution_profile["TeamIdentifier"].first,
+      code_sign_identity: "Apple Distribution",
+      profile_name: distribution_profile["Name"]
+    )
   end
 
   private_lane :build_app_for_release do
@@ -38,7 +51,17 @@ platform :ios do
       project: "iosApp.xcodeproj",
       scheme: "iosApp",
       configuration: "Release",
-      export_method: "app-store"
+      export_method: "app-store",
+      xcargs: "MARKETING_VERSION=#{ENV["VERSION_NAME"]} CURRENT_PROJECT_VERSION=#{next_build_number}",
+      export_options: {
+        provisioningProfiles: {
+          CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier) => distribution_profile["Name"]
+        }
+      }
     )
+  end
+
+  private_lane :next_build_number do
+    latest_testflight_build_number(version: ENV["VERSION_NAME"], initial_build_number: 0) + 1
   end
 end
