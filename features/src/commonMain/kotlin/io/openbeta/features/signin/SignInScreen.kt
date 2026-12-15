@@ -61,7 +61,7 @@ import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Serializable
-class SignInScreen : Screen {
+data object SignInScreen : Screen {
 
   @Composable
   override fun Content() {

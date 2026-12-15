@@ -397,7 +397,7 @@ internal class HomeViewModel(
   }
 
   private fun onBookmarksClick() {
-    viewModelScope.launch { navigator.navigate(BookmarksScreen()) }
+    viewModelScope.launch { navigator.navigate(BookmarksScreen) }
   }
 
   private fun onForumsClick() {
@@ -409,15 +409,15 @@ internal class HomeViewModel(
   }
 
   private fun onSettingsClicked() {
-    viewModelScope.launch { navigator.navigate(SettingsScreen()) }
+    viewModelScope.launch { navigator.navigate(SettingsScreen) }
   }
 
   private fun onSignInClicked() {
-    viewModelScope.launch { navigator.navigate(SignInScreen()) }
+    viewModelScope.launch { navigator.navigate(SignInScreen) }
   }
 
   private fun onAboutClicked() {
-    viewModelScope.launch { navigator.navigate(AboutScreen()) }
+    viewModelScope.launch { navigator.navigate(AboutScreen) }
   }
 
   private fun onProfileClick() {

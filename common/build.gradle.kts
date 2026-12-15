@@ -62,19 +62,20 @@ kotlin {
 
       api(libs.compose.foundation)
       api(libs.compose.runtime)
-      api(libs.jetbrains.navigation.compose)
+      api(libs.compose.runtime.saveable)
       api(libs.koin.compose)
 
+      implementation(libs.androidx.savedstate)
       implementation(libs.coil.compose)
       implementation(libs.coil.compose.core)
       implementation(libs.compose.components.resources)
-      implementation(libs.compose.material.navigation)
       implementation(libs.compose.material3)
       implementation(libs.compose.ui)
-      implementation(libs.jetbrains.lifecycle.runtime.compose)
-      implementation(libs.kermit)
+      implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
+      implementation(libs.jetbrains.navigation3.ui)
       implementation(libs.koin.core)
       implementation(libs.kotlinx.coroutines.core)
+      implementation(libs.kotlinx.serialization)
     }
   }
 }

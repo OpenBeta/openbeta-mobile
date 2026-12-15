@@ -9,6 +9,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 
 private const val TRANSITION_DURATION_MS = 300
+private const val DEFAULT_TRANSITION_DURATION_MS = 700
 
 fun scaleAndFadeIn() = scaleIn(
   animationSpec = tween(TRANSITION_DURATION_MS),
@@ -48,4 +49,12 @@ fun slideOutRight() = slideOutHorizontally(
 
 fun slideInUp() = slideInVertically(
   initialOffsetY = { fullHeight -> fullHeight },
+)
+
+fun defaultFadeIn() = fadeIn(
+  animationSpec = tween(DEFAULT_TRANSITION_DURATION_MS),
+)
+
+fun defaultFadeOut() = fadeOut(
+  animationSpec = tween(DEFAULT_TRANSITION_DURATION_MS),
 )

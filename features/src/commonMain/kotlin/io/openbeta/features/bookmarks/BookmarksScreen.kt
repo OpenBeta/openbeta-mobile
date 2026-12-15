@@ -74,7 +74,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Serializable
-class BookmarksScreen : Screen {
+data object BookmarksScreen : Screen {
 
   @Composable
   override fun Content() {

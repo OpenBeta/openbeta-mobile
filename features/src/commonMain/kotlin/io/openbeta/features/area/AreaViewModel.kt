@@ -228,12 +228,11 @@ internal class AreaViewModel(
 
   private fun onHomeClick() {
     viewModelScope.launch {
-      navigator.navigate(HomeScreen()) {
-        popUpTo<HomeScreen> {
-          inclusive = true
-          saveState = false
-        }
-      }
+      navigator.navigate(
+        screen = HomeScreen,
+        popUpTo = HomeScreen::class,
+        inclusive = true,
+      )
     }
   }
 
@@ -241,12 +240,11 @@ internal class AreaViewModel(
     val location = (viewState.value as AreaViewState.Content).area.location
     viewModelScope.launch {
       mapController.centerOnLocation(location)
-      navigator.navigate(HomeScreen()) {
-        popUpTo<HomeScreen> {
-          inclusive = true
-          saveState = false
-        }
-      }
+      navigator.navigate(
+        screen = HomeScreen,
+        popUpTo = HomeScreen::class,
+        inclusive = true,
+      )
     }
   }
 

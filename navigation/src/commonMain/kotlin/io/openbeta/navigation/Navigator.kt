@@ -1,18 +1,17 @@
 package io.openbeta.navigation
 
-import androidx.navigation.NavOptions
-import androidx.navigation.NavOptionsBuilder
-import androidx.navigation.navOptions
+import androidx.navigation3.runtime.NavKey
 import io.openbeta.navigation.NavEvent.Navigate
 import io.openbeta.navigation.NavEvent.PopBackstack
 import io.openbeta.navigation.NavEvent.ShowDialog
 import io.openbeta.util.common.log.log
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlin.reflect.KClass
 
 /**
  * Navigation wrapper to allow navigating from outside the composable hierarchy. You can inject this class into
- * ViewModels and navigate without needing a reference to the Compose NavController.
+ * ViewModels and navigate without needing a reference to the back stack.
  */
 class Navigator {
 
@@ -24,20 +23,24 @@ class Navigator {
   val navEvents = _navEvents.receiveAsFlow()
 
   /**
-   * Navigates to [Screen] with the given [navOptions].
+   * Navigates to [screen].
    *
    * @param screen The [Screen] to navigate to.
-   * @param builder [NavOptionsBuilder] dsl to include [NavOptions] when navigating to [screen].
+   * @param popUpTo If this is not null, the backstack is popped until it reaches the last destination of this type
+   * before navigating to [screen].
+   * @param inclusive Whether the [popUpTo] destination should also be popped from the backstack.
    */
   suspend fun navigate(
     screen: Screen,
-    builder: NavOptionsBuilder.() -> Unit = { },
+    popUpTo: KClass<out NavKey>? = null,
+    inclusive: Boolean = false,
   ) {
     log.i { "Navigating to $screen" }
 
     val navEvent = Navigate(
       screen = screen,
-      navOptions = navOptions(builder),
+      popUpTo = popUpTo,
+      inclusive = inclusive,
     )
     _navEvents.send(navEvent)
   }
@@ -67,14 +70,15 @@ class Navigator {
   }
 
   /**
-   * Pops [Screen]s off the backstack. By default, this will only pop the last [Screen] off the backstack unless
+   * Pops destinations off the backstack. By default, this will only pop the last destination off the backstack unless
    * [popUpTo] is specified.
    *
-   * @param popUpTo If this is not null, this will pop all [Screen]s off the backstack until it reaches [popUpTo].
-   * @param inclusive Whether [popUpTo] should also be popped from the backstack.
+   * @param popUpTo If this is not null, this will pop destinations off the backstack until it reaches the last
+   * destination of this type.
+   * @param inclusive Whether the [popUpTo] destination should also be popped from the backstack.
    */
   suspend fun popBackStack(
-    popUpTo: Screen? = null,
+    popUpTo: KClass<out NavKey>? = null,
     inclusive: Boolean = false,
   ) {
     log.i {
