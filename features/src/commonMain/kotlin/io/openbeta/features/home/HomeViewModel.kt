@@ -45,7 +45,7 @@ import io.openbeta.features.navdrawer.NavDrawerUiAction
 import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.features.profile.ProfileScreen
 import io.openbeta.features.settings.SettingsNavKey
-import io.openbeta.features.signin.SignInScreen
+import io.openbeta.features.signin.SignInNavKey
 import io.openbeta.location.DeviceLocation
 import io.openbeta.location.LocationService
 import io.openbeta.navigation.Navigator
@@ -413,7 +413,7 @@ internal class HomeViewModel(
   }
 
   private fun onSignInClicked() {
-    viewModelScope.launch { navigator.navigate(SignInScreen) }
+    viewModelScope.launch { navigator.navigate(SignInNavKey) }
   }
 
   private fun onAboutClicked() {
