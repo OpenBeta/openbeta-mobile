@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import com.github.michaelbull.result.fold
 import com.github.michaelbull.result.onErr
 import io.openbeta.data.auth.AuthenticationService
@@ -21,7 +20,6 @@ import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.ui.common.web.WebLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -47,11 +45,11 @@ internal class SignInUiModel(
     var error by retain { mutableStateOf("") }
     var showPassword by retain { mutableStateOf(false) }
     var loading by retain { mutableStateOf(false) }
+    val email = emailState.text.toString()
+    val password = passwordState.text.toString()
 
-    LaunchedEffect(Unit) {
-      snapshotFlow { emailState.text.toString() to passwordState.text.toString() }
-        .drop(1)
-        .collect { error = "" }
+    LaunchedEffect(email, password) {
+      error = ""
     }
 
     return SignInUiState(
@@ -60,27 +58,25 @@ internal class SignInUiModel(
       error = error,
       showPassword = showPassword,
       signInButtonEnabled = isSignInAllowed(
-        email = emailState.text.toString(),
-        password = passwordState.text.toString(),
+        email = email,
+        password = password,
       ),
       loading = loading,
       onAction = { action ->
         log.i { "Ui Action: $action" }
-
-        scope.launch {
-          when (action) {
-            BackClick -> navigator.goBack()
-            PasswordVisibilityClick -> showPassword = !showPassword
-            SignInClick -> {
-              loading = true
-              signIn(
-                email = emailState.text.toString(),
-                password = passwordState.text.toString(),
-              )?.let { signInError -> error = signInError }
-              loading = false
-            }
-            CreateAccountClick -> openCreateAccount()
+        when (action) {
+          BackClick -> navigator.goBack()
+          PasswordVisibilityClick -> showPassword = !showPassword
+          SignInClick -> scope.launch {
+            loading = true
+            signIn(
+              email = email,
+              password = password,
+            )?.let { signInError -> error = signInError }
+            loading = false
           }
+
+          CreateAccountClick -> scope.launch { openCreateAccount() }
         }
       },
     )
