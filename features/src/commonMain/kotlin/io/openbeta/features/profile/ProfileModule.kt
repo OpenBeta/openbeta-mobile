@@ -4,7 +4,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaNavKey
-import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.homeMenuPopTransition
 import io.openbeta.features.home.homeMenuTransition
@@ -30,7 +30,7 @@ internal val profileModule = module {
         backStack.add(imageViewerScreen)
       },
       onGoToArea = dropUnlessResumed { areaScreen: AreaNavKey -> backStack.add(areaScreen) },
-      onGoToClimb = dropUnlessResumed { climbScreen: ClimbScreen -> backStack.add(climbScreen) },
+      onGoToClimb = dropUnlessResumed { climbScreen: ClimbNavKey -> backStack.add(climbScreen) },
       onGoToGallery = dropUnlessResumed { userId: String ->
         backStack.add(GalleryNavKey(id = userId, source = GallerySource.User.name))
       },

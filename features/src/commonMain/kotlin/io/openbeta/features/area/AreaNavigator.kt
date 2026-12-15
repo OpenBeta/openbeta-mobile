@@ -2,7 +2,7 @@ package io.openbeta.features.area
 
 import io.openbeta.features.area.edit.EditAreaContentDialog
 import io.openbeta.features.area.edit.EditAreaContentType
-import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.organization.OrganizationNavKey
 import io.openbeta.features.imageviewer.Source as ImageViewerSource
@@ -12,7 +12,7 @@ internal class AreaNavigator(
   private val onGoBack: () -> Unit,
   private val onGoToHome: () -> Unit,
   private val onGoToArea: (AreaNavKey) -> Unit,
-  private val onGoToClimb: (ClimbScreen) -> Unit,
+  private val onGoToClimb: (ClimbNavKey) -> Unit,
   private val onGoToOrganization: (OrganizationNavKey) -> Unit,
   private val onGoToClimbFilter: (Boolean) -> Unit,
   private val onGoToGallery: (String) -> Unit,
@@ -40,7 +40,7 @@ internal class AreaNavigator(
     name: String,
     path: List<String>,
   ) = onGoToClimb(
-    ClimbScreen(
+    ClimbNavKey(
       id = id,
       name = name,
       path = path,

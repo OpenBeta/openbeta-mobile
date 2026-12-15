@@ -12,7 +12,7 @@ import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.edit.EditAreaContentArgs
 import io.openbeta.features.area.edit.EditAreaContentDialog
 import io.openbeta.features.area.edit.EditAreaContentViewModel
-import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.climbfilter.ClimbFilterNavKey
 import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.HomeScreen
@@ -55,7 +55,7 @@ internal val areaModule = module {
         backStack.add(HomeScreen)
       },
       onGoToArea = dropUnlessResumed { areaNavKey: AreaNavKey -> backStack.add(areaNavKey) },
-      onGoToClimb = dropUnlessResumed { climbScreen: ClimbScreen -> backStack.add(climbScreen) },
+      onGoToClimb = dropUnlessResumed { climbScreen: ClimbNavKey -> backStack.add(climbScreen) },
       onGoToOrganization = dropUnlessResumed { organizationNavKey: OrganizationNavKey ->
         backStack.add(organizationNavKey)
       },

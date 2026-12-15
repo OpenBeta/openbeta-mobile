@@ -1,12 +1,12 @@
 package io.openbeta.features.bookmarks
 
 import io.openbeta.features.area.AreaNavKey
-import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climb.ClimbNavKey
 
 internal class BookmarksNavigator(
   private val onGoBack: () -> Unit,
   private val onGoToArea: (AreaNavKey) -> Unit,
-  private val onGoToClimb: (ClimbScreen) -> Unit,
+  private val onGoToClimb: (ClimbNavKey) -> Unit,
 ) {
   fun goBack() = onGoBack()
 
@@ -27,7 +27,7 @@ internal class BookmarksNavigator(
     name: String,
     path: List<String>,
   ) = onGoToClimb(
-    ClimbScreen(
+    ClimbNavKey(
       id = id,
       name = name,
       path = path,

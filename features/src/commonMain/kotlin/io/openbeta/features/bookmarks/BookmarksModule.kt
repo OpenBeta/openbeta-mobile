@@ -3,7 +3,7 @@ package io.openbeta.features.bookmarks
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.features.area.AreaNavKey
-import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.home.homeMenuPopTransition
 import io.openbeta.features.home.homeMenuTransition
 import io.openbeta.navigation.dropUnlessResumed
@@ -20,7 +20,7 @@ internal val bookmarksModule = module {
     val navigator = BookmarksNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
       onGoToArea = dropUnlessResumed { screen: AreaNavKey -> backStack.add(screen) },
-      onGoToClimb = dropUnlessResumed { screen: ClimbScreen -> backStack.add(screen) },
+      onGoToClimb = dropUnlessResumed { screen: ClimbNavKey -> backStack.add(screen) },
     )
     val uiModel = koinInject<BookmarksUiModel> { parametersOf(navigator) }
 

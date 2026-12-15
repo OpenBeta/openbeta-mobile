@@ -35,9 +35,9 @@ interface BookmarkRepository {
   suspend fun removeAreaBookmark(id: String): ErrorOr<Unit>
 
   /**
-   * @return true if the climb with the given [id] is bookmarked.
+   * Flow of whether the climb with the given [id] is bookmarked.
    */
-  suspend fun isClimbBookmarked(id: String): ErrorOr<Boolean>
+  fun isClimbBookmarked(id: String): Flow<ErrorOr<Boolean>>
 
   /**
    * Bookmarks the given [climb].
