@@ -31,14 +31,10 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import io.openbeta.data.media.Image
 import io.openbeta.features.common.ImagePlaceholder
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
@@ -46,62 +42,28 @@ import io.openbeta.features.common.icons.filled.Add
 import io.openbeta.features.gallery.GalleryUiAction.AddImageClick
 import io.openbeta.features.gallery.GalleryUiAction.BackClick
 import io.openbeta.features.gallery.GalleryUiAction.ImageClick
-import io.openbeta.navigation.Screen
 import io.openbeta.util.common.log.ImageRequestLogger
-import kotlinx.serialization.Serializable
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 
 private const val CROSS_FADE_DURATION_MS = 200
 
-@Serializable
-data class GalleryScreen(
-  private val id: String,
-  private val source: String,
-) : Screen {
-
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<GalleryViewModel> {
-      parametersOf(
-        GalleryScreenArgs(
-          id = id,
-          source = Source.valueOf(source),
-        ),
-      )
-    }
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-    val images = viewModel.images.collectAsLazyPagingItems()
-
-    GalleryScreenContent(
-      viewState = viewState,
-      images = images,
-      onUiAction = viewModel::onUiAction,
-    )
-  }
-}
-
 @Composable
-private fun GalleryScreenContent(
-  viewState: GalleryScreenViewState,
-  images: LazyPagingItems<Image>,
-  onUiAction: (GalleryUiAction) -> Unit,
-) {
+internal fun GalleryScreen(uiState: GalleryUiState) {
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 
   val lazyGridState = rememberLazyGridState()
-  val isAddImageButtonVisible by remember {
+  val isAddImageButtonVisible by remember(uiState.addImageButtonVisible) {
     derivedStateOf {
       (lazyGridState.lastScrolledBackward || lazyGridState.firstVisibleItemIndex == 0) &&
-        viewState.addImageButtonVisible
+        uiState.addImageButtonVisible
     }
   }
+  val images = uiState.images
 
   Scaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       TopAppBar(
-        onUiAction = onUiAction,
+        onBackClick = { uiState.onAction(BackClick) },
         scrollBehavior = scrollBehavior,
       )
     },
@@ -112,7 +74,7 @@ private fun GalleryScreenContent(
         exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 }),
       ) {
         FloatingActionButton(
-          onClick = { onUiAction(AddImageClick) },
+          onClick = { uiState.onAction(AddImageClick) },
         ) {
           Icon(
             imageVector = Icons.Filled.Add,
@@ -137,7 +99,7 @@ private fun GalleryScreenContent(
         images[index]?.let { image ->
           Image(
             url = image.url,
-            onClick = { onUiAction(ImageClick(index)) },
+            onClick = { uiState.onAction(ImageClick(index)) },
           )
         } ?: ImagePlaceholder(
           modifier = Modifier.height(200.dp),
@@ -149,21 +111,21 @@ private fun GalleryScreenContent(
 
 @Composable
 private fun TopAppBar(
-  onUiAction: (GalleryUiAction) -> Unit,
+  onBackClick: () -> Unit,
   scrollBehavior: TopAppBarScrollBehavior,
 ) = TopAppBar(
   title = { },
   navigationIcon = {
     NavigationButton(
-      onUiAction = onUiAction,
+      onClick = onBackClick,
     )
   },
   scrollBehavior = scrollBehavior,
 )
 
 @Composable
-private fun NavigationButton(onUiAction: (GalleryUiAction) -> Unit) = IconButton(
-  onClick = { onUiAction(BackClick) },
+private fun NavigationButton(onClick: () -> Unit) = IconButton(
+  onClick = onClick,
 ) {
   Icon(
     imageVector = Icons.AutoMirrored.Filled.ArrowBack,

@@ -1,6 +1,8 @@
 package io.openbeta.features.gallery
 
-internal sealed interface GalleryUiAction {
+import io.openbeta.ui.common.uimodel.UiAction
+
+internal sealed interface GalleryUiAction : UiAction {
 
   data object BackClick : GalleryUiAction
 
