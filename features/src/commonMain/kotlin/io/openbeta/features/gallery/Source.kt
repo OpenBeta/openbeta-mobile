@@ -5,8 +5,3 @@ enum class Source {
   Climb,
   User,
 }
-
-internal data class GalleryScreenArgs(
-  val id: String,
-  val source: Source,
-)

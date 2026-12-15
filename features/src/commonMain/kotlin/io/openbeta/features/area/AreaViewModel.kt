@@ -45,7 +45,7 @@ import io.openbeta.features.area.AreaUiAction.ViewOnMapClick
 import io.openbeta.features.area.edit.EditAreaContentDialog
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterSheet
-import io.openbeta.features.gallery.GalleryScreen
+import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.map.MapController
@@ -416,11 +416,11 @@ internal class AreaViewModel(
   }
 
   private fun openGalleryScreen() {
-    val galleryScreen = GalleryScreen(
+    val galleryNavKey = GalleryNavKey(
       id = args.id,
       source = GallerySource.Area.name,
     )
-    viewModelScope.launch { navigator.navigate(galleryScreen) }
+    viewModelScope.launch { navigator.navigate(galleryNavKey) }
   }
 
   private fun onImageTagClick(tag: Image.Tag) {

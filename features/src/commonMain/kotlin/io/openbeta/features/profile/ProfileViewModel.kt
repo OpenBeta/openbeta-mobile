@@ -11,7 +11,7 @@ import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
-import io.openbeta.features.gallery.GalleryScreen
+import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.logbook.LogbookScreen
 import io.openbeta.features.profile.ProfileUiAction.BackClick
@@ -151,11 +151,11 @@ internal class ProfileViewModel(
 
   private fun onShowAllImagesClick() {
     val user = (viewState.value as? ProfileViewState.Content)?.user ?: return
-    val galleryScreen = GalleryScreen(
+    val galleryNavKey = GalleryNavKey(
       id = user.id,
       source = GallerySource.User.name,
     )
-    viewModelScope.launch { navigator.navigate(galleryScreen) }
+    viewModelScope.launch { navigator.navigate(galleryNavKey) }
   }
 
   private fun onSignOutClick() = viewModelScope.launch {

@@ -32,7 +32,7 @@ import io.openbeta.features.climb.ClimbUiAction.TickClick
 import io.openbeta.features.climb.ClimbUiAction.ViewTicksClick
 import io.openbeta.features.climb.edit.EditClimbContentDialog
 import io.openbeta.features.climb.edit.EditClimbContentType
-import io.openbeta.features.gallery.GalleryScreen
+import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.tick.TickDialog
 import io.openbeta.features.ticklist.TickListNavKey
@@ -301,11 +301,11 @@ internal class ClimbViewModel(
   }
 
   private fun openGalleryScreen() {
-    val galleryScreen = GalleryScreen(
+    val galleryNavKey = GalleryNavKey(
       id = args.id,
       source = GallerySource.Climb.name,
     )
-    viewModelScope.launch { navigator.navigate(galleryScreen) }
+    viewModelScope.launch { navigator.navigate(galleryNavKey) }
   }
 
   private fun onEditDescriptionClick() {

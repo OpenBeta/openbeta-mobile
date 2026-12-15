@@ -1,11 +1,14 @@
 package io.openbeta.features.gallery
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.retain.retain
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
 import androidx.paging.cachedIn
+import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.media.Image
@@ -21,14 +24,9 @@ import io.openbeta.features.gallery.Source.Climb
 import io.openbeta.features.gallery.Source.User
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.file.FilePickerController
-import io.openbeta.navigation.Navigator
+import io.openbeta.ui.common.uimodel.UiModel
+import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.log.log
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import io.openbeta.features.imageviewer.Source as ImageViewerSource
 
@@ -36,83 +34,74 @@ private const val IMAGE_PAGE_SIZE = 10
 private const val IMAGE_INITIAL_LOAD_SIZE = IMAGE_PAGE_SIZE * 2
 
 @Suppress("detekt:LongParameterList")
-internal class GalleryViewModel(
-  private val args: GalleryScreenArgs,
+internal class GalleryUiModel(
+  private val navKey: GalleryNavKey,
+  private val navigator: GalleryNavigator,
   private val userRepository: UserRepository,
   private val areaImagePagingSourceFactory: AreaImagePagingSourceFactory,
   private val climbImagePagingSourceFactory: ClimbImagePagingSourceFactory,
   private val userImagePagingSourceFactory: UserImagePagingSourceFactory,
   private val imageUploadService: ImageUploadService,
-  private val navigator: Navigator,
   private val filePickerController: FilePickerController,
-) : ViewModel() {
+) : UiModel<GalleryUiState> {
 
-  private val _viewState = MutableStateFlow(
-    GalleryScreenViewState(
-      addImageButtonVisible = args.source != User && userRepository.currentlyLoggedInUser.value != null,
-    ),
-  )
-  val viewState = _viewState.asStateFlow()
+  private val source = Source.valueOf(navKey.source)
 
   private val imagePagingConfig = PagingConfig(
     pageSize = IMAGE_PAGE_SIZE,
     initialLoadSize = IMAGE_INITIAL_LOAD_SIZE,
   )
   private val pagingSource: PagingSource<String, Image>
-    get() = when (args.source) {
-      Area -> areaImagePagingSourceFactory.createPagingSource(areaId = args.id)
-      Climb -> climbImagePagingSourceFactory.createPagingSource(climbId = args.id)
-      User -> userImagePagingSourceFactory.createPagingSource(userId = args.id)
+    get() = when (source) {
+      Area -> areaImagePagingSourceFactory.createPagingSource(areaId = navKey.id)
+      Climb -> climbImagePagingSourceFactory.createPagingSource(climbId = navKey.id)
+      User -> userImagePagingSourceFactory.createPagingSource(userId = navKey.id)
     }
 
-  val images = Pager(imagePagingConfig) { pagingSource }
-    .flow
-    .cachedIn(viewModelScope)
+  @Composable
+  override fun produceState(): GalleryUiState {
+    val scope = retainCoroutineScope()
+    val images = retain {
+      Pager(imagePagingConfig) { pagingSource }
+        .flow
+        .cachedIn(scope)
+    }
+    val currentlyLoggedInUser by userRepository.currentlyLoggedInUser.collectAsStateWithLifecycle()
 
-  init {
-    observeLoginStatus()
+    return GalleryUiState(
+      addImageButtonVisible = source != User && currentlyLoggedInUser != null,
+      images = images.collectAsLazyPagingItems(),
+      onAction = { action -> scope.launch { onAction(action) } },
+    )
   }
 
-  private fun observeLoginStatus() = userRepository.currentlyLoggedInUser
-    .map { it != null }
-    .onEach(::onUserLoginStatusChange)
-    .launchIn(viewModelScope)
-
-  private fun onUserLoginStatusChange(userLoggedIn: Boolean) = _viewState.update {
-    it.copy(addImageButtonVisible = args.source != User && userLoggedIn)
-  }
-
-  fun onUiAction(action: GalleryUiAction) {
+  private suspend fun onAction(action: GalleryUiAction) {
     log.i { "Ui Action: $action" }
+
     when (action) {
-      BackClick -> onBackClick()
+      BackClick -> navigator.goBack()
       is ImageClick -> onImageClick(action.index)
       AddImageClick -> onAddImageClick()
     }
   }
 
-  private fun onBackClick() {
-    viewModelScope.launch { navigator.popBackStack() }
-  }
-
   private fun onImageClick(index: Int) {
-    val imageViewerScreen = ImageViewerScreen(
-      id = args.id,
-      source = args.source.toImageViewerSource().name,
-      index = index,
+    navigator.goToImageViewer(
+      ImageViewerScreen(
+        id = navKey.id,
+        source = source.toImageViewerSource().name,
+        index = index,
+      ),
     )
-    viewModelScope.launch { navigator.navigate(imageViewerScreen) }
   }
 
-  private fun onAddImageClick() {
-    viewModelScope.launch {
-      filePickerController.pickImage()?.let { source ->
-        imageUploadService.uploadImage(
-          source = source,
-          entityId = args.id,
-          entityType = args.source.toMediaEntityType(),
-        )
-      }
+  private suspend fun onAddImageClick() {
+    filePickerController.pickImage()?.let { imageSource ->
+      imageUploadService.uploadImage(
+        source = imageSource,
+        entityId = navKey.id,
+        entityType = source.toMediaEntityType(),
+      )
     }
   }
 }
