@@ -32,7 +32,6 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -44,7 +43,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.bookmark.Bookmark
 import io.openbeta.features.bookmarks.BookmarksUiAction.AreaBookmarkClick
 import io.openbeta.features.bookmarks.BookmarksUiAction.BackClick
@@ -58,9 +56,7 @@ import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.features.common.icons.filled.Delete
 import io.openbeta.features.common.icons.outlined.Bookmarks
 import io.openbeta.features.common.icons.rounded.Warning
-import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.bookmarks_screen_areas_header
 import openbeta.features.generated.resources.bookmarks_screen_climbs_header
@@ -71,28 +67,9 @@ import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.common_generic_error_message
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-
-@Serializable
-data object BookmarksScreen : Screen {
-
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<BookmarksViewModel>()
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-
-    BookmarksScaffold(
-      viewState = viewState,
-      onUiAction = viewModel::onUiAction,
-    )
-  }
-}
 
 @Composable
-internal fun BookmarksScaffold(
-  viewState: BookmarksViewState,
-  onUiAction: (BookmarksUiAction) -> Unit,
-) {
+internal fun BookmarksScreen(uiState: BookmarksUiState) {
   val lazyListState = rememberLazyListState()
   val topAppBarState = rememberTopAppBarState()
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
@@ -108,39 +85,39 @@ internal fun BookmarksScaffold(
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       TopAppBar(
-        onUiAction = onUiAction,
+        onBackClick = { uiState.onAction(BackClick) },
         scrollBehavior = scrollBehavior,
       )
     },
   ) { padding ->
-    when (viewState) {
-      is BookmarksViewState.Loading -> Loading()
-      is BookmarksViewState.Content -> BookmarksScreenContent(
+    when (val content = uiState.content) {
+      BookmarksContent.Loading -> Loading()
+      is BookmarksContent.Loaded -> BookmarkList(
         modifier = Modifier.padding(top = padding.calculateTopPadding()),
         lazyListState = lazyListState,
-        viewState = viewState,
-        onUiAction = onUiAction,
+        content = content,
+        uiState = uiState,
       )
 
-      is BookmarksViewState.Error -> Error(onUiAction = onUiAction)
+      BookmarksContent.Error -> Error(uiState = uiState)
     }
   }
 }
 
 @Composable
 private fun TopAppBar(
-  onUiAction: (BookmarksUiAction) -> Unit,
+  onBackClick: () -> Unit,
   scrollBehavior: TopAppBarScrollBehavior,
 ) = TopAppBar(
   title = { Text(stringResource(Res.string.bookmarks_screen_title)) },
-  navigationIcon = { BackButton(onUiAction = onUiAction) },
+  navigationIcon = { BackButton(onClick = onBackClick) },
   scrollBehavior = scrollBehavior,
 )
 
 @Composable
-private fun BackButton(onUiAction: (BookmarksUiAction) -> Unit) {
+private fun BackButton(onClick: () -> Unit) {
   IconButton(
-    onClick = { onUiAction(BackClick) },
+    onClick = onClick,
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -150,51 +127,51 @@ private fun BackButton(onUiAction: (BookmarksUiAction) -> Unit) {
 }
 
 @Composable
-private fun BookmarksScreenContent(
+private fun BookmarkList(
   lazyListState: LazyListState,
-  viewState: BookmarksViewState.Content,
-  onUiAction: (BookmarksUiAction) -> Unit,
+  content: BookmarksContent.Loaded,
+  uiState: BookmarksUiState,
   modifier: Modifier = Modifier,
 ) = LazyColumn(
   modifier = modifier,
   state = lazyListState,
 ) {
-  if (viewState.areaBookmarks.isEmpty() && viewState.climbBookmarks.isEmpty()) {
+  if (content.areaBookmarks.isEmpty() && content.climbBookmarks.isEmpty()) {
     item("empty-content") { EmptyContent(modifier = Modifier.fillParentMaxSize()) }
     return@LazyColumn
   }
 
-  if (viewState.climbBookmarks.isNotEmpty()) {
+  if (content.climbBookmarks.isNotEmpty()) {
     item("climb-bookmarks-header") { ClimbBookmarksHeader() }
   }
   itemsIndexed(
-    items = viewState.climbBookmarks,
+    items = content.climbBookmarks,
     key = { _, item -> item.id },
   ) { index, bookmark ->
     ClimbBookmark(
       modifier = Modifier.animateItem(),
       bookmark = bookmark,
-      onUiAction = onUiAction,
+      uiState = uiState,
     )
 
-    if (index < viewState.climbBookmarks.size - 1) {
+    if (index < content.climbBookmarks.size - 1) {
       HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
     }
   }
-  if (viewState.areaBookmarks.isNotEmpty()) {
+  if (content.areaBookmarks.isNotEmpty()) {
     item("area-bookmarks-header") { AreaBookmarksHeader() }
   }
   itemsIndexed(
-    items = viewState.areaBookmarks,
+    items = content.areaBookmarks,
     key = { _, item -> item.id },
   ) { index, bookmark ->
     AreaBookmark(
       modifier = Modifier.animateItem(),
       bookmark = bookmark,
-      onUiAction = onUiAction,
+      uiState = uiState,
     )
 
-    if (index < viewState.areaBookmarks.size - 1) {
+    if (index < content.areaBookmarks.size - 1) {
       HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
     }
   }
@@ -245,17 +222,17 @@ private fun AreaBookmarksHeader() = Text(
 @Composable
 private fun AreaBookmark(
   bookmark: Bookmark.AreaBookmark,
-  onUiAction: (BookmarksUiAction) -> Unit,
+  uiState: BookmarksUiState,
   modifier: Modifier = Modifier,
 ) = SwipeToDismissBox(
   modifier = modifier,
   state = rememberSwipeToDismissBoxState(),
   enableDismissFromStartToEnd = false,
-  onDismiss = { onUiAction(DeleteAreaBookmark(bookmark.id)) },
+  onDismiss = { uiState.onAction(DeleteAreaBookmark(bookmark.id)) },
   backgroundContent = { SwipeToDismissBackground() },
 ) {
   ListItem(
-    modifier = Modifier.clickable { onUiAction(AreaBookmarkClick(bookmark)) },
+    modifier = Modifier.clickable { uiState.onAction(AreaBookmarkClick(bookmark)) },
   ) {
     AreaBookmarkTitle(bookmark)
   }
@@ -300,17 +277,17 @@ private fun ClimbBookmarksHeader() = Text(
 @Composable
 private fun ClimbBookmark(
   bookmark: Bookmark.ClimbBookmark,
-  onUiAction: (BookmarksUiAction) -> Unit,
+  uiState: BookmarksUiState,
   modifier: Modifier = Modifier,
 ) = SwipeToDismissBox(
   modifier = modifier,
   state = rememberSwipeToDismissBoxState(),
   enableDismissFromStartToEnd = false,
-  onDismiss = { onUiAction(DeleteClimbBookmark(bookmark.id)) },
+  onDismiss = { uiState.onAction(DeleteClimbBookmark(bookmark.id)) },
   backgroundContent = { SwipeToDismissBackground() },
 ) {
   ListItem(
-    modifier = Modifier.clickable { onUiAction(ClimbBookmarkClick(bookmark)) },
+    modifier = Modifier.clickable { uiState.onAction(ClimbBookmarkClick(bookmark)) },
     overlineContent = {
       Text(
         text = bookmark.pathText,
@@ -343,16 +320,16 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 }
 
 @Composable
-internal fun Error(
+private fun Error(
+  uiState: BookmarksUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (BookmarksUiAction) -> Unit,
 ) {
   ErrorPlaceholder(
     modifier = modifier.fillMaxSize(),
     image = Icons.Rounded.Warning,
     message = stringResource(Res.string.common_generic_error_message),
     showRetry = true,
-    onRetryClick = { onUiAction(RetryClick) },
+    onRetryClick = { uiState.onAction(RetryClick) },
   )
 }
 
@@ -376,10 +353,7 @@ private fun SwipeToDismissBackground() = Box(
 @PreviewLightDark
 @Composable
 private fun BookmarksPreview(
-  @PreviewParameter(BookmarksPreviewParameterProvider::class) viewState: BookmarksViewState,
+  @PreviewParameter(BookmarksPreviewParameterProvider::class) uiState: BookmarksUiState,
 ) = OpenBetaTheme {
-  BookmarksScaffold(
-    viewState = viewState,
-    onUiAction = { },
-  )
+  BookmarksScreen(uiState = uiState)
 }

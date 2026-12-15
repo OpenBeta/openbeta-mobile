@@ -4,12 +4,12 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.bookmark.Bookmark
 import io.openbeta.data.climb.Type
 
-internal class BookmarksPreviewParameterProvider : PreviewParameterProvider<BookmarksViewState> {
+internal class BookmarksPreviewParameterProvider : PreviewParameterProvider<BookmarksUiState> {
 
-  override val values = sequenceOf(
-    BookmarksViewState.Loading,
-    BookmarksViewState.Content(),
-    BookmarksViewState.Content(
+  override val values: Sequence<BookmarksUiState> = sequenceOf(
+    BookmarksContent.Loading,
+    BookmarksContent.Loaded(),
+    BookmarksContent.Loaded(
       areaBookmarks = listOf(
         Bookmark.AreaBookmark(
           id = "1",
@@ -39,6 +39,6 @@ internal class BookmarksPreviewParameterProvider : PreviewParameterProvider<Book
         ),
       ),
     ),
-    BookmarksViewState.Error,
-  )
+    BookmarksContent.Error,
+  ).map { content -> BookmarksUiState(content = content, onAction = {}) }
 }

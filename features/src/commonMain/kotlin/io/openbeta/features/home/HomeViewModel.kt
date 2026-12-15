@@ -18,7 +18,7 @@ import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.about.AboutNavKey
 import io.openbeta.features.area.AreaScreen
-import io.openbeta.features.bookmarks.BookmarksScreen
+import io.openbeta.features.bookmarks.BookmarksNavKey
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.home.HomeUiAction.AreaFilterClick
 import io.openbeta.features.home.HomeUiAction.AreaSearchResultClick
@@ -397,7 +397,7 @@ internal class HomeViewModel(
   }
 
   private fun onBookmarksClick() {
-    viewModelScope.launch { navigator.navigate(BookmarksScreen) }
+    viewModelScope.launch { navigator.navigate(BookmarksNavKey) }
   }
 
   private fun onForumsClick() {
