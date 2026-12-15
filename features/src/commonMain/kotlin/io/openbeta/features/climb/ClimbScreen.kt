@@ -34,7 +34,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -42,9 +41,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.PagingData
-import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Type
@@ -77,13 +74,11 @@ import io.openbeta.features.common.icons.filled.Edit
 import io.openbeta.features.common.icons.filled.Share
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.features.common.icons.rounded.WifiOff
-import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthYearFormat
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
 import openbeta.features.generated.resources.climb_screen_description_placeholder_signed_in
@@ -103,58 +98,31 @@ import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.common_share_button_label
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 
 private const val MIN_GALLERY_IMAGE = 6
 
-@Serializable
-data class ClimbScreen(
-  private val id: String,
-  private val name: String = "",
-  private val path: List<String> = emptyList(),
-) : Screen {
+@Composable
+internal fun ClimbScreen(uiState: ClimbUiState) = ClimbScreenScaffold(
+  scrollable = uiState.content is ClimbContent.Loaded,
+  path = uiState.path,
+  name = uiState.name,
+  onBackClick = { uiState.onAction(BackClick) },
+  onPathSectionClick = { uiState.onAction(PathSectionClick(it)) },
+) {
+  when (val content = uiState.content) {
+    is ClimbContent.Loaded -> Content(
+      content = content,
+      uiState = uiState,
+    )
 
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<ClimbViewModel> {
-      parametersOf(
-        ClimbScreenArgs(
-          id = id,
-          name = name,
-          path = path,
-        ),
-      )
-    }
-
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-    val images = viewModel.images.collectAsLazyPagingItems()
-
-    val onUiAction = viewModel::onUiAction
-    ClimbScreenScaffold(
-      scrollable = viewState is ClimbViewState.Content,
-      path = viewState.path,
-      name = viewState.name,
-      onBackClick = { onUiAction(BackClick) },
-      onPathSectionClick = { onUiAction(PathSectionClick(it)) },
-    ) {
-      when (val currentViewState = viewState) {
-        is ClimbViewState.Content -> Content(
-          viewState = currentViewState,
-          images = images,
-          onUiAction = onUiAction,
-        )
-
-        is ClimbViewState.Loading -> Loading()
-        is ClimbViewState.NetworkError -> NetworkError(onUiAction = onUiAction)
-        is ClimbViewState.UnknownError -> UnknownError(onUiAction = onUiAction)
-      }
-    }
+    ClimbContent.Loading -> Loading()
+    ClimbContent.NetworkError -> NetworkError(uiState = uiState)
+    ClimbContent.UnknownError -> UnknownError(uiState = uiState)
   }
 }
 
 @Composable
-internal fun ClimbScreenScaffold(
+private fun ClimbScreenScaffold(
   scrollable: Boolean,
   path: List<String>,
   name: String,
@@ -205,7 +173,7 @@ internal fun ClimbScreenScaffold(
 }
 
 @Composable
-internal fun Loading(modifier: Modifier = Modifier) = Box(
+private fun Loading(modifier: Modifier = Modifier) = Box(
   modifier = modifier
     .fillMaxSize(),
   contentAlignment = Alignment.Center,
@@ -214,17 +182,16 @@ internal fun Loading(modifier: Modifier = Modifier) = Box(
 }
 
 @Composable
-internal fun Content(
-  viewState: ClimbViewState.Content,
-  images: LazyPagingItems<Image>,
-  onUiAction: (ClimbUiAction) -> Unit,
+private fun Content(
+  content: ClimbContent.Loaded,
+  uiState: ClimbUiState,
   modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier.fillMaxWidth()
     .wrapContentHeight()
     .navigationBarsPadding(),
 ) {
-  val climb = viewState.climb
+  val climb = content.climb
   val typeNames = stringArrayResource(Res.array.climb_types)
   val types = climb.types.joinToString(", ") { typeNames[it.ordinal] }
   val subtitle = listOfNotNull(climb.grade, types).joinToString(" • ")
@@ -248,11 +215,11 @@ internal fun Content(
         start = 16.dp,
         end = 16.dp,
       ),
-    images = images,
+    images = uiState.images,
     shouldDisplayTags = false,
-    canAddImage = viewState.canAddImage,
-    onImageClick = { onUiAction(ImageClick(it)) },
-    onAddImageClick = { onUiAction(AddImageClick) },
+    canAddImage = uiState.canAddImage,
+    onImageClick = { uiState.onAction(ImageClick(it)) },
+    onAddImageClick = { uiState.onAction(AddImageClick) },
   )
 
   Row(
@@ -276,13 +243,13 @@ internal fun Content(
       firstAscent = climb.fa,
       createdAt = climb.metadata.createdAt?.monthYearFormat(),
       updatedAt = climb.metadata.updatedAt?.monthYearFormat(),
-      onLocationClick = { onUiAction(LocationClick) },
+      onLocationClick = { uiState.onAction(LocationClick) },
     )
 
-    if (images.itemCount < MIN_GALLERY_IMAGE) return@Row
+    if (uiState.images.itemCount < MIN_GALLERY_IMAGE) return@Row
 
     TextButton(
-      onClick = { onUiAction(ShowAllImagesClick) },
+      onClick = { uiState.onAction(ShowAllImagesClick) },
     ) {
       Text(
         text = stringResource(Res.string.climb_screen_show_all_images_button_label),
@@ -293,9 +260,8 @@ internal fun Content(
   ButtonRow(
     modifier = Modifier.wrapContentSize()
       .padding(top = 8.dp),
-    isBookmarked = viewState.isBookmarked,
-    isUserLoggedIn = viewState.isUserLoggedIn,
-    onUiAction = onUiAction,
+    isBookmarked = content.isBookmarked,
+    uiState = uiState,
   )
 
   Description(
@@ -307,8 +273,7 @@ internal fun Content(
         end = 16.dp,
       ),
     text = climb.description.general,
-    canEdit = viewState.canEdit,
-    onUiAction = onUiAction,
+    uiState = uiState,
   )
 
   Location(
@@ -320,8 +285,7 @@ internal fun Content(
         end = 16.dp,
       ),
     text = climb.description.location,
-    canEdit = viewState.canEdit,
-    onUiAction = onUiAction,
+    uiState = uiState,
   )
 
   Protection(
@@ -333,8 +297,7 @@ internal fun Content(
         end = 16.dp,
       ),
     text = climb.description.protection,
-    canEdit = viewState.canEdit,
-    onUiAction = onUiAction,
+    uiState = uiState,
   )
 }
 
@@ -400,8 +363,7 @@ private fun Path(
 @Composable
 private fun ButtonRow(
   isBookmarked: Boolean,
-  isUserLoggedIn: Boolean,
-  onUiAction: (ClimbUiAction) -> Unit,
+  uiState: ClimbUiState,
   modifier: Modifier = Modifier,
 ) {
   LazyRow(
@@ -413,25 +375,25 @@ private fun ButtonRow(
   ) {
     item {
       ViewTicksButton(
-        onClick = { onUiAction(ViewTicksClick) },
+        onClick = { uiState.onAction(ViewTicksClick) },
       )
     }
-    if (isUserLoggedIn) {
+    if (uiState.isUserLoggedIn) {
       item {
         TickButton(
-          onClick = { onUiAction(TickClick) },
+          onClick = { uiState.onAction(TickClick) },
         )
       }
     }
     item {
       BookmarkButton(
         isBookmarked = isBookmarked,
-        onClick = { onUiAction(BookmarkClick) },
+        onClick = { uiState.onAction(BookmarkClick) },
       )
     }
     item {
       ShareButton(
-        onClick = { onUiAction(ShareClick) },
+        onClick = { uiState.onAction(ShareClick) },
       )
     }
   }
@@ -511,8 +473,7 @@ private fun ShareButton(onClick: () -> Unit) = AssistChip(
 @Composable
 private fun Description(
   text: String,
-  canEdit: Boolean,
-  onUiAction: (ClimbUiAction) -> Unit,
+  uiState: ClimbUiState,
   modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier,
@@ -525,9 +486,9 @@ private fun Description(
   ) {
     DescriptionHeader(modifier = Modifier.padding(vertical = 8.dp))
 
-    if (canEdit) {
+    if (uiState.canEdit) {
       IconButton(
-        onClick = { onUiAction(EditDescriptionClick) },
+        onClick = { uiState.onAction(EditDescriptionClick) },
       ) {
         Icon(
           imageVector = Icons.Default.Edit,
@@ -540,15 +501,14 @@ private fun Description(
   if (text.isNotBlank()) {
     MarkdownView(text)
   } else {
-    DescriptionPlaceholder(canEdit = canEdit)
+    DescriptionPlaceholder(canEdit = uiState.canEdit)
   }
 }
 
 @Composable
 private fun Location(
   text: String,
-  canEdit: Boolean,
-  onUiAction: (ClimbUiAction) -> Unit,
+  uiState: ClimbUiState,
   modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier,
@@ -561,9 +521,9 @@ private fun Location(
   ) {
     LocationHeader(modifier = Modifier.padding(vertical = 8.dp))
 
-    if (canEdit) {
+    if (uiState.canEdit) {
       IconButton(
-        onClick = { onUiAction(EditLocationClick) },
+        onClick = { uiState.onAction(EditLocationClick) },
       ) {
         Icon(
           imageVector = Icons.Default.Edit,
@@ -576,15 +536,14 @@ private fun Location(
   if (text.isNotBlank()) {
     MarkdownView(text)
   } else {
-    LocationPlaceholder(canEdit = canEdit)
+    LocationPlaceholder(canEdit = uiState.canEdit)
   }
 }
 
 @Composable
 private fun Protection(
   text: String,
-  canEdit: Boolean,
-  onUiAction: (ClimbUiAction) -> Unit,
+  uiState: ClimbUiState,
   modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier,
@@ -597,9 +556,9 @@ private fun Protection(
   ) {
     ProtectionHeader(modifier = Modifier.padding(vertical = 8.dp))
 
-    if (canEdit) {
+    if (uiState.canEdit) {
       IconButton(
-        onClick = { onUiAction(EditProtectionClick) },
+        onClick = { uiState.onAction(EditProtectionClick) },
       ) {
         Icon(
           imageVector = Icons.Default.Edit,
@@ -612,7 +571,7 @@ private fun Protection(
   if (text.isNotBlank()) {
     MarkdownView(text)
   } else {
-    ProtectionPlaceholder(canEdit = canEdit)
+    ProtectionPlaceholder(canEdit = uiState.canEdit)
   }
 }
 
@@ -669,29 +628,29 @@ private fun DescriptionPlaceholder(canEdit: Boolean) = Text(
 
 @Composable
 private fun NetworkError(
+  uiState: ClimbUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (ClimbUiAction) -> Unit,
 ) {
   ErrorPlaceholder(
     modifier = modifier.fillMaxSize(),
     image = Icons.Rounded.WifiOff,
     message = stringResource(Res.string.common_network_error_message),
     showRetry = true,
-    onRetryClick = { onUiAction(RetryClick) },
+    onRetryClick = { uiState.onAction(RetryClick) },
   )
 }
 
 @Composable
 private fun UnknownError(
+  uiState: ClimbUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (ClimbUiAction) -> Unit,
 ) {
   ErrorPlaceholder(
     modifier = modifier.fillMaxSize(),
     image = Icons.Rounded.Warning,
     message = stringResource(Res.string.common_generic_error_message),
     showRetry = true,
-    onRetryClick = { onUiAction(RetryClick) },
+    onRetryClick = { uiState.onAction(RetryClick) },
   )
 }
 
@@ -700,16 +659,22 @@ private fun UnknownError(
 private fun LoadingPreview(
   @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
 ) = OpenBetaTheme {
+  val images = MutableStateFlow(PagingData.empty<Image>())
+    .collectAsLazyPagingItems()
+
   Surface {
-    ClimbScreenScaffold(
-      scrollable = false,
-      path = climb.pathTokens,
-      name = climb.name,
-      onBackClick = {},
-      onPathSectionClick = {},
-    ) {
-      Loading()
-    }
+    ClimbScreen(
+      uiState = ClimbUiState(
+        name = climb.name,
+        path = climb.pathTokens,
+        content = ClimbContent.Loading,
+        images = images,
+        isUserLoggedIn = true,
+        canEdit = true,
+        canAddImage = true,
+        onAction = {},
+      ),
+    )
   }
 }
 
@@ -722,23 +687,20 @@ private fun ClimbScreenPreview(
     .collectAsLazyPagingItems()
 
   Surface {
-    ClimbScreenScaffold(
-      scrollable = false,
-      path = climb.pathTokens,
-      name = climb.name,
-      onBackClick = {},
-      onPathSectionClick = {},
-    ) {
-      Content(
-        viewState = ClimbViewState.Content(
+    ClimbScreen(
+      uiState = ClimbUiState(
+        name = climb.name,
+        path = climb.pathTokens,
+        content = ClimbContent.Loaded(
           climb = climb,
           isBookmarked = false,
-          isUserLoggedIn = true,
-          canEdit = true,
         ),
         images = images,
-        onUiAction = {},
-      )
-    }
+        isUserLoggedIn = true,
+        canEdit = true,
+        canAddImage = false,
+        onAction = {},
+      ),
+    )
   }
 }

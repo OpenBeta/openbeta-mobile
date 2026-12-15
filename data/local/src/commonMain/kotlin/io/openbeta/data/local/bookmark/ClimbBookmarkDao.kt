@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 internal interface ClimbBookmarkDao {
 
   @Query("SELECT EXISTS(SELECT * FROM bookmarked_climbs WHERE id = :id)")
-  suspend fun isClimbBookmarked(id: String): Boolean
+  fun isClimbBookmarked(id: String): Flow<Boolean>
 
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   suspend fun putClimbBookmark(bookmark: ClimbBookmark)

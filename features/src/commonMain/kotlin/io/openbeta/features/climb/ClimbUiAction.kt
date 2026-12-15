@@ -1,6 +1,8 @@
 package io.openbeta.features.climb
 
-internal sealed interface ClimbUiAction {
+import io.openbeta.ui.common.uimodel.UiAction
+
+internal sealed interface ClimbUiAction : UiAction {
   data object BackClick : ClimbUiAction
 
   data class PathSectionClick(val pathSection: String) : ClimbUiAction

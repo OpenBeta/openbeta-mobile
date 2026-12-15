@@ -1,7 +1,7 @@
 package io.openbeta.deeplink
 
 import io.openbeta.features.area.AreaNavKey
-import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.log.log
@@ -32,7 +32,7 @@ class DeeplinkHandler(
   }
 
   private suspend fun handleClimbDeeplink(deeplink: Deeplink) {
-    val areaScreen = ClimbScreen(id = deeplink.parameters.first())
+    val areaScreen = ClimbNavKey(id = deeplink.parameters.first())
     navigator.navigate(areaScreen)
   }
 

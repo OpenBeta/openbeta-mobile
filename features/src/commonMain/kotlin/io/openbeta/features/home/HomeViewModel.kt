@@ -19,7 +19,7 @@ import io.openbeta.data.user.UserRepository
 import io.openbeta.features.about.AboutNavKey
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.bookmarks.BookmarksNavKey
-import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.home.HomeUiAction.AreaFilterClick
 import io.openbeta.features.home.HomeUiAction.AreaSearchResultClick
 import io.openbeta.features.home.HomeUiAction.BackClick
@@ -332,7 +332,7 @@ internal class HomeViewModel(
 
     val result = (viewState.value as ShowingResults).climbSearchResults
       .first { it.id == id }
-    val climbScreen = ClimbScreen(
+    val climbScreen = ClimbNavKey(
       id = id,
       name = result.name,
       path = result.path,

@@ -39,9 +39,8 @@ internal class DefaultBookmarkRepository(
     areaBookmarkLocalDataSource.deleteAreaBookmark(id)
   }
 
-  override suspend fun isClimbBookmarked(id: String) = withContext(coroutineContext) {
-    climbBookmarkLocalDataSource.isClimbBookmarked(id)
-  }
+  override fun isClimbBookmarked(id: String) = climbBookmarkLocalDataSource.isClimbBookmarked(id)
+    .flowOn(coroutineContext)
 
   override suspend fun bookmarkClimb(climb: Climb) = withContext(coroutineContext) {
     climbBookmarkLocalDataSource.putClimbBookmark(climb.toBookmark())

@@ -21,13 +21,13 @@ internal class ClimbBookmarkRoomDataSource(
       emit(Err(Error.DbError.ReadError))
     }
 
-  override suspend fun isClimbBookmarked(id: String) = try {
-    Ok(climbBookmarkDao.isClimbBookmarked(id))
-  } catch (e: SQLiteException) {
-    log.e(e) { "Error checking db for climb bookmark with id: $id" }
+  override fun isClimbBookmarked(id: String) = climbBookmarkDao.isClimbBookmarked(id)
+    .map { Ok(it) as ErrorOr<Boolean> }
+    .catch { e ->
+      log.e(e) { "Error checking db for climb bookmark with id: $id" }
 
-    Err(Error.DbError.ReadError)
-  }
+      emit(Err(Error.DbError.ReadError))
+    }
 
   override suspend fun putClimbBookmark(bookmark: ClimbBookmark) = try {
     climbBookmarkDao.putClimbBookmark(bookmark)

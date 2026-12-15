@@ -1,14 +1,14 @@
 package io.openbeta.features.profile
 
 import io.openbeta.features.area.AreaNavKey
-import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 
 internal class ProfileNavigator(
   private val onGoBack: () -> Unit,
   private val onGoToImageViewer: (ImageViewerNavKey) -> Unit,
   private val onGoToArea: (AreaNavKey) -> Unit,
-  private val onGoToClimb: (ClimbScreen) -> Unit,
+  private val onGoToClimb: (ClimbNavKey) -> Unit,
   private val onGoToGallery: (String) -> Unit,
   private val onGoToLogbook: (String) -> Unit,
 ) {
@@ -43,7 +43,7 @@ internal class ProfileNavigator(
     name: String,
     path: List<String>,
   ) = onGoToClimb(
-    ClimbScreen(
+    ClimbNavKey(
       id = id,
       name = name,
       path = path,

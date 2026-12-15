@@ -14,9 +14,9 @@ interface ClimbBookmarkLocalDataSource {
   val bookmarks: Flow<ErrorOr<List<ClimbBookmark>>>
 
   /**
-   * @return true if the climb with the given [id] is bookmarked.
+   * Flow of whether the climb with the given [id] is bookmarked.
    */
-  suspend fun isClimbBookmarked(id: String): ErrorOr<Boolean>
+  fun isClimbBookmarked(id: String): Flow<ErrorOr<Boolean>>
 
   /**
    * Saves [bookmark], replacing any existing bookmark for the same climb.

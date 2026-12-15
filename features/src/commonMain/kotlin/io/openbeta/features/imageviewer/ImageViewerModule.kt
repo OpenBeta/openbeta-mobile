@@ -6,7 +6,7 @@ import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.features.area.AreaNavKey
-import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
@@ -26,7 +26,7 @@ internal val imageViewerModule = module {
     val navigator = ImageViewerNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
       onGoToArea = dropUnlessResumed { areaNavKey: AreaNavKey -> backStack.add(areaNavKey) },
-      onGoToClimb = dropUnlessResumed { climbScreen: ClimbScreen -> backStack.add(climbScreen) },
+      onGoToClimb = dropUnlessResumed { climbScreen: ClimbNavKey -> backStack.add(climbScreen) },
       onGoToProfile = dropUnlessResumed { userId: String -> backStack.add(ProfileNavKey(userId = userId)) },
     )
     val uiModel = koinInject<ImageViewerUiModel> { parametersOf(navKey, navigator) }

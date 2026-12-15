@@ -7,7 +7,7 @@ import com.github.michaelbull.result.onOk
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.user.UserRepository
-import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.logbook.LogbookUiAction.BackClick
 import io.openbeta.features.logbook.LogbookUiAction.DeleteTick
 import io.openbeta.features.logbook.LogbookUiAction.EditTickClick
@@ -105,7 +105,7 @@ internal class LogbookViewModel(
   }
 
   private fun navigateToClimbScreen(climbId: String) = viewModelScope.launch {
-    val climbScreen = ClimbScreen(id = climbId)
+    val climbScreen = ClimbNavKey(id = climbId)
     navigator.navigate(climbScreen)
   }
 
