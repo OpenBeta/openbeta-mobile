@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if ! git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.kts?$'; then
+  exit 0
+fi
+
+./gradlew --quiet --continue \
+  ktlintCheck \
+  detektCommonMainSourceSet \
+  detektAndroidMainSourceSet \
+  detektIosMainSourceSet || {
+  echo
+  echo "Pre-commit checks failed. Run ./gradlew ktlintFormat to fix formatting issues, or commit with --no-verify to skip."
+  exit 1
+}
