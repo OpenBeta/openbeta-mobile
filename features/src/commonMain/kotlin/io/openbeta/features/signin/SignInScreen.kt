@@ -24,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
@@ -34,7 +33,6 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.features.common.TosAndPrivacyPolicyText
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
@@ -44,9 +42,7 @@ import io.openbeta.features.signin.SignInUiAction.BackClick
 import io.openbeta.features.signin.SignInUiAction.CreateAccountClick
 import io.openbeta.features.signin.SignInUiAction.PasswordVisibilityClick
 import io.openbeta.features.signin.SignInUiAction.SignInClick
-import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.openbeta_logo
 import openbeta.features.generated.resources.sign_in_screen_create_account_button_label
@@ -58,33 +54,10 @@ import openbeta.features.generated.resources.sign_in_screen_sign_in_button_label
 import openbeta.features.generated.resources.sign_in_screen_subtitle
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import org.koin.compose.viewmodel.koinViewModel
-
-@Serializable
-data object SignInScreen : Screen {
-
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<SignInViewModel>()
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-
-    SignInScreenContent(
-      viewState = viewState,
-      emailState = viewModel.emailState,
-      passwordState = viewModel.passwordState,
-      onUiAction = viewModel::onUiAction,
-    )
-  }
-}
 
 @Composable
-internal fun SignInScreenContent(
-  viewState: SignInViewState,
-  emailState: TextFieldState,
-  passwordState: TextFieldState,
-  onUiAction: (SignInUiAction) -> Unit,
-) = Scaffold(
-  topBar = { TopAppBar(onUiAction = onUiAction) },
+internal fun SignInScreen(uiState: SignInUiState) = Scaffold(
+  topBar = { TopAppBar(onBackClick = { uiState.onAction(BackClick) }) },
 ) { paddingValues ->
   Column(
     modifier = Modifier.padding(paddingValues)
@@ -100,24 +73,20 @@ internal fun SignInScreenContent(
 
     EmailField(
       modifier = Modifier.padding(top = 32.dp),
-      viewState = viewState,
-      emailState = emailState,
+      uiState = uiState,
     )
 
     PasswordField(
       modifier = Modifier.padding(top = 8.dp),
-      viewState = viewState,
-      passwordState = passwordState,
-      onUiAction = onUiAction,
+      uiState = uiState,
     )
 
     SignInButton(
       modifier = Modifier.padding(top = 32.dp),
-      viewState = viewState,
-      onUiAction = onUiAction,
+      uiState = uiState,
     )
 
-    CreateAccountButton(onUiAction = onUiAction)
+    CreateAccountButton(uiState = uiState)
 
     Spacer(modifier = Modifier.weight(1f))
 
@@ -128,18 +97,18 @@ internal fun SignInScreenContent(
 }
 
 @Composable
-private fun TopAppBar(onUiAction: (SignInUiAction) -> Unit) = TopAppBar(
+private fun TopAppBar(onBackClick: () -> Unit) = TopAppBar(
   title = { },
-  navigationIcon = { BackButton(onUiAction = onUiAction) },
+  navigationIcon = { BackButton(onBackClick = onBackClick) },
 )
 
 @Composable
-private fun BackButton(onUiAction: (SignInUiAction) -> Unit) {
+private fun BackButton(onBackClick: () -> Unit) {
   val keyboardController = LocalSoftwareKeyboardController.current
   IconButton(
     onClick = {
       keyboardController?.hide()
-      onUiAction(BackClick)
+      onBackClick()
     },
   ) {
     Icon(
@@ -173,47 +142,41 @@ private fun Subtitle(modifier: Modifier = Modifier) = Text(
 
 @Composable
 private fun EmailField(
-  emailState: TextFieldState,
-  viewState: SignInViewState,
+  uiState: SignInUiState,
   modifier: Modifier = Modifier,
 ) = OutlinedTextField(
   modifier = modifier.width(280.dp)
     .semantics { contentType = ContentType.EmailAddress },
-  state = emailState,
-  enabled = !viewState.loading,
+  state = uiState.emailState,
+  enabled = !uiState.loading,
   lineLimits = TextFieldLineLimits.SingleLine,
   label = { Text(stringResource(Res.string.sign_in_screen_email_label)) },
-  isError = viewState.error.isNotEmpty(),
+  isError = uiState.error.isNotEmpty(),
 )
 
 @Composable
 private fun PasswordField(
-  passwordState: TextFieldState,
-  viewState: SignInViewState,
-  onUiAction: (SignInUiAction) -> Unit,
+  uiState: SignInUiState,
   modifier: Modifier = Modifier,
 ) = OutlinedSecureTextField(
   modifier = modifier.width(280.dp)
     .semantics { contentType = ContentType.Password },
-  state = passwordState,
-  enabled = !viewState.loading,
+  state = uiState.passwordState,
+  enabled = !uiState.loading,
   label = { Text(stringResource(Res.string.sign_in_screen_password_label)) },
-  trailingIcon = { PasswordVisibilityButton(showPassword = viewState.showPassword, onUiAction = onUiAction) },
-  textObfuscationMode = if (viewState.showPassword) Visible else RevealLastTyped,
-  supportingText = { Text(viewState.error) },
-  isError = viewState.error.isNotEmpty(),
+  trailingIcon = { PasswordVisibilityButton(uiState = uiState) },
+  textObfuscationMode = if (uiState.showPassword) Visible else RevealLastTyped,
+  supportingText = { Text(uiState.error) },
+  isError = uiState.error.isNotEmpty(),
 )
 
 @Composable
-private fun PasswordVisibilityButton(
-  showPassword: Boolean,
-  onUiAction: (SignInUiAction) -> Unit,
-) {
+private fun PasswordVisibilityButton(uiState: SignInUiState) {
   IconButton(
-    onClick = { onUiAction(PasswordVisibilityClick) },
+    onClick = { uiState.onAction(PasswordVisibilityClick) },
   ) {
     Icon(
-      imageVector = if (showPassword) Icons.Filled.VisibilityOff else Icons.Default.Visibility,
+      imageVector = if (uiState.showPassword) Icons.Filled.VisibilityOff else Icons.Default.Visibility,
       contentDescription = null,
     )
   }
@@ -221,20 +184,19 @@ private fun PasswordVisibilityButton(
 
 @Composable
 private fun SignInButton(
-  viewState: SignInViewState,
-  onUiAction: (SignInUiAction) -> Unit,
+  uiState: SignInUiState,
   modifier: Modifier = Modifier,
 ) {
   Button(
     modifier = modifier.width(280.dp),
-    enabled = viewState.signInButtonEnabled,
+    enabled = uiState.signInButtonEnabled,
     onClick = {
-      if (!viewState.loading) {
-        onUiAction(SignInClick)
+      if (!uiState.loading) {
+        uiState.onAction(SignInClick)
       }
     },
   ) {
-    if (viewState.loading) {
+    if (uiState.loading) {
       CircularProgressIndicator(
         strokeWidth = 2.dp,
         color = MaterialTheme.colorScheme.onPrimary,
@@ -247,9 +209,9 @@ private fun SignInButton(
 }
 
 @Composable
-private fun CreateAccountButton(onUiAction: (SignInUiAction) -> Unit) {
+private fun CreateAccountButton(uiState: SignInUiState) {
   TextButton(
-    onClick = { onUiAction(CreateAccountClick) },
+    onClick = { uiState.onAction(CreateAccountClick) },
   ) {
     Text(stringResource(Res.string.sign_in_screen_create_account_button_label))
   }
@@ -258,70 +220,79 @@ private fun CreateAccountButton(onUiAction: (SignInUiAction) -> Unit) {
 @PreviewLightDark
 @Composable
 private fun SignInScreenPreview() = OpenBetaTheme {
-  val emailState = TextFieldState()
-  val passwordState = TextFieldState()
-  SignInScreenContent(
-    emailState = emailState,
-    passwordState = passwordState,
-    viewState = SignInViewState(),
-    onUiAction = {},
+  SignInScreen(
+    uiState = SignInUiState(
+      emailState = TextFieldState(),
+      passwordState = TextFieldState(),
+      error = "",
+      showPassword = false,
+      signInButtonEnabled = false,
+      loading = false,
+      onAction = {},
+    ),
   )
 }
 
 @PreviewLightDark
 @Composable
 private fun SignInScreenWithEmailAndPasswordPreview() = OpenBetaTheme {
-  SignInScreenContent(
-    emailState = TextFieldState("123@gmail.com"),
-    passwordState = TextFieldState("password"),
-    viewState = SignInViewState(
+  SignInScreen(
+    uiState = SignInUiState(
+      emailState = TextFieldState("123@gmail.com"),
+      passwordState = TextFieldState("password"),
+      error = "",
+      showPassword = false,
       signInButtonEnabled = true,
+      loading = false,
+      onAction = {},
     ),
-    onUiAction = {},
   )
 }
 
 @PreviewLightDark
 @Composable
 private fun SignInScreenWithVisiblePasswordPreview() = OpenBetaTheme {
-  SignInScreenContent(
-    emailState = TextFieldState("123@gmail.com"),
-    passwordState = TextFieldState("password"),
-    viewState = SignInViewState(
+  SignInScreen(
+    uiState = SignInUiState(
+      emailState = TextFieldState("123@gmail.com"),
+      passwordState = TextFieldState("password"),
+      error = "",
       showPassword = true,
       signInButtonEnabled = true,
+      loading = false,
+      onAction = {},
     ),
-    onUiAction = {},
   )
 }
 
 @PreviewLightDark
 @Composable
 private fun SignInScreenSigningInPreview() = OpenBetaTheme {
-  SignInScreenContent(
-    emailState = TextFieldState("123@gmail.com"),
-    passwordState = TextFieldState("password"),
-    viewState = SignInViewState(
+  SignInScreen(
+    uiState = SignInUiState(
+      emailState = TextFieldState("123@gmail.com"),
+      passwordState = TextFieldState("password"),
+      error = "",
       showPassword = true,
       signInButtonEnabled = false,
       loading = true,
+      onAction = {},
     ),
-    onUiAction = {},
   )
 }
 
 @PreviewLightDark
 @Composable
 private fun SignInScreenErrorPreview() = OpenBetaTheme {
-  SignInScreenContent(
-    emailState = TextFieldState("123@gmail.com"),
-    passwordState = TextFieldState("password"),
-    viewState = SignInViewState(
+  SignInScreen(
+    uiState = SignInUiState(
+      emailState = TextFieldState("123@gmail.com"),
+      passwordState = TextFieldState("password"),
+      error = stringResource(Res.string.sign_in_screen_forbidden_error_message),
       showPassword = true,
       signInButtonEnabled = true,
       loading = false,
-      error = stringResource(Res.string.sign_in_screen_forbidden_error_message),
+      onAction = {},
     ),
-    onUiAction = {},
   )
 }

@@ -1,6 +1,8 @@
 package io.openbeta.features.signin
 
-internal sealed interface SignInUiAction {
+import io.openbeta.ui.common.uimodel.UiAction
+
+internal sealed interface SignInUiAction : UiAction {
   data object BackClick : SignInUiAction
 
   data object PasswordVisibilityClick : SignInUiAction
