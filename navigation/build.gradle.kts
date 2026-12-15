@@ -12,15 +12,11 @@ kotlin {
         api(libs.compose.runtime.saveable)
         api(libs.jetbrains.navigation3.ui)
         api(libs.koin.core)
-        api(libs.kotlinx.coroutines.core)
         api(libs.kotlinx.serialization)
-
-        implementation(projects.util.common)
 
         implementation(libs.compose.foundation)
         implementation(libs.compose.material3)
         implementation(libs.jetbrains.lifecycle.runtime.compose)
-        implementation(libs.kermit)
       }
     }
   }

@@ -71,7 +71,6 @@ kotlin {
       implementation(libs.compose.components.resources)
       implementation(libs.compose.material3)
       implementation(libs.compose.ui)
-      implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
       implementation(libs.jetbrains.navigation3.ui)
       implementation(libs.koin.core)
       implementation(libs.kotlinx.coroutines.core)
