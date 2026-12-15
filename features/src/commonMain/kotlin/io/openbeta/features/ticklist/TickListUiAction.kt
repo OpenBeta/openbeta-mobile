@@ -1,6 +1,8 @@
 package io.openbeta.features.ticklist
 
-internal sealed interface TickListUiAction {
+import io.openbeta.ui.common.uimodel.UiAction
+
+internal sealed interface TickListUiAction : UiAction {
   data object BackClick : TickListUiAction
 
   data class UserClick(val userId: String) : TickListUiAction

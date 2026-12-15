@@ -1,27 +1,38 @@
 package io.openbeta.features.ticklist
 
 import androidx.compose.animation.togetherWith
+import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.tick.TickRepository
-import io.openbeta.navigation.Navigator
+import io.openbeta.features.profile.ProfileScreen
+import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.ui.common.animation.defaultFadeIn
 import io.openbeta.ui.common.animation.defaultFadeOut
 import io.openbeta.ui.common.animation.fadeOut
 import io.openbeta.ui.common.animation.scaleAndFadeIn
-import org.koin.core.module.dsl.viewModel
+import org.koin.compose.koinInject
+import org.koin.core.parameter.parametersOf
 import org.koin.dsl.module
 
 internal val tickListModule = module {
-  navDestination<TickListScreen>(
+  navDestination<TickListNavKey>(
     transition = { scaleAndFadeIn() togetherWith defaultFadeOut() },
     popTransition = { defaultFadeIn() togetherWith fadeOut() },
-  ) { navKey, _ -> navKey.Content() }
+  ) { navKey, backStack ->
+    val navigator = TickListNavigator(
+      onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
+      onGoToProfile = dropUnlessResumed { userId: String -> backStack.add(ProfileScreen(userId = userId)) },
+    )
+    val uiModel = koinInject<TickListUiModel> { parametersOf(navKey, navigator) }
 
-  viewModel<TickListViewModel> { parameters ->
-    TickListViewModel(
-      climbId = parameters.get<String>(),
+    TickListScreen(uiState = uiModel.produceState())
+  }
+
+  factory<TickListUiModel> { parameters ->
+    TickListUiModel(
+      navKey = parameters.get<TickListNavKey>(),
+      navigator = parameters.get<TickListNavigator>(),
       tickRepository = get<TickRepository>(),
-      navigator = get<Navigator>(),
     )
   }
 }

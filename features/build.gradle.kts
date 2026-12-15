@@ -27,6 +27,7 @@ kotlin {
       implementation(projects.uiCommon)
       implementation(projects.util.common)
 
+      api(libs.androidx.compose.runtime.retain)
       api(libs.coil.compose)
       api(libs.coil.compose.core)
       api(libs.coil.network.ktor)

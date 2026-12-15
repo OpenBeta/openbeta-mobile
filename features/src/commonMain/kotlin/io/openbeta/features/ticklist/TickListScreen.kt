@@ -28,7 +28,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,7 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -56,12 +54,10 @@ import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.features.ticklist.TickListUiAction.BackClick
 import io.openbeta.features.ticklist.TickListUiAction.RetryClick
 import io.openbeta.features.ticklist.TickListUiAction.UserClick
-import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
@@ -69,31 +65,9 @@ import openbeta.features.generated.resources.tick_list_screen_empty_ticks_header
 import openbeta.features.generated.resources.tick_list_screen_empty_ticks_message
 import openbeta.features.generated.resources.tick_list_screen_title
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
-
-@Serializable
-data class TickListScreen(
-  private val climbId: String,
-) : Screen {
-
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<TickListViewModel> { parametersOf(climbId) }
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-
-    TickListScaffold(
-      viewState = viewState,
-      onUiAction = viewModel::onUiAction,
-    )
-  }
-}
 
 @Composable
-internal fun TickListScaffold(
-  viewState: TickListViewState,
-  onUiAction: (TickListUiAction) -> Unit,
-) {
+internal fun TickListScreen(uiState: TickListUiState) {
   val lazyListState = rememberLazyListState()
   val topAppBarState = rememberTopAppBarState()
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
@@ -110,21 +84,21 @@ internal fun TickListScaffold(
     topBar = {
       TopAppBar(
         scrollBehavior = scrollBehavior,
-        onUiAction = onUiAction,
+        onBackClick = { uiState.onAction(BackClick) },
       )
     },
   ) { padding ->
-    when (viewState) {
-      TickListViewState.Loading -> Loading()
-      is TickListViewState.Content -> LogBookContent(
+    when (val content = uiState.content) {
+      TickListContent.Loading -> Loading()
+      is TickListContent.Loaded -> LogBookContent(
         modifier = Modifier.padding(top = padding.calculateTopPadding()),
         lazyListState = lazyListState,
-        viewState = viewState,
-        onUiAction = onUiAction,
+        content = content,
+        uiState = uiState,
       )
 
-      TickListViewState.NetworkError -> NetworkError(onUiAction = onUiAction)
-      TickListViewState.UnknownError -> UnknownError(onUiAction = onUiAction)
+      TickListContent.NetworkError -> NetworkError(uiState = uiState)
+      TickListContent.UnknownError -> UnknownError(uiState = uiState)
     }
   }
 }
@@ -132,17 +106,17 @@ internal fun TickListScaffold(
 @Composable
 private fun TopAppBar(
   scrollBehavior: TopAppBarScrollBehavior,
-  onUiAction: (TickListUiAction) -> Unit,
+  onBackClick: () -> Unit,
 ) = TopAppBar(
   title = { Text(stringResource(Res.string.tick_list_screen_title)) },
-  navigationIcon = { BackButton(onUiAction = onUiAction) },
+  navigationIcon = { BackButton(onClick = onBackClick) },
   scrollBehavior = scrollBehavior,
 )
 
 @Composable
-private fun BackButton(onUiAction: (TickListUiAction) -> Unit) {
+private fun BackButton(onClick: () -> Unit) {
   IconButton(
-    onClick = { onUiAction(BackClick) },
+    onClick = onClick,
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -163,10 +137,10 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 @Composable
 private fun LogBookContent(
   lazyListState: LazyListState,
-  viewState: TickListViewState.Content,
-  onUiAction: (TickListUiAction) -> Unit,
+  content: TickListContent.Loaded,
+  uiState: TickListUiState,
   modifier: Modifier = Modifier,
-) = if (viewState.ticks.isEmpty()) {
+) = if (content.ticks.isEmpty()) {
   EmptyContent(modifier = modifier)
 } else {
   LazyColumn(
@@ -174,12 +148,12 @@ private fun LogBookContent(
     state = lazyListState,
   ) {
     items(
-      items = viewState.ticks,
+      items = content.ticks,
       key = { it.id },
     ) { item ->
       TickListItem(
         tick = item,
-        onUiAction = onUiAction,
+        uiState = uiState,
       )
     }
     item("nav-bar-padding") {
@@ -191,13 +165,13 @@ private fun LogBookContent(
 @Composable
 private fun TickListItem(
   tick: Tick,
-  onUiAction: (TickListUiAction) -> Unit,
+  uiState: TickListUiState,
 ) = ListItem(
   leadingContent = {
     ProfileImage(
       url = tick.userAvatar,
       userId = tick.userId,
-      onUiAction = onUiAction,
+      uiState = uiState,
     )
   },
   supportingContent = { TickListItemSupportingContent(tick) },
@@ -209,7 +183,7 @@ private fun TickListItem(
 private fun ProfileImage(
   userId: String,
   url: String?,
-  onUiAction: (TickListUiAction) -> Unit,
+  uiState: TickListUiState,
   modifier: Modifier = Modifier,
 ) {
   val defaultProfileImagePainter = rememberVectorPainter(Icons.Filled.AccountCircle)
@@ -220,7 +194,7 @@ private fun ProfileImage(
 
   AsyncImage(
     modifier = modifier
-      .clickable { onUiAction(UserClick(userId)) }
+      .clickable { uiState.onAction(UserClick(userId)) }
       .size(48.dp)
       .clip(CircleShape),
     model = profileImageRequest,
@@ -288,29 +262,29 @@ private fun EmptyContent(modifier: Modifier = Modifier) = Column(
 
 @Composable
 private fun NetworkError(
+  uiState: TickListUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (TickListUiAction) -> Unit,
 ) {
   ErrorPlaceholder(
     modifier = modifier.fillMaxSize(),
     image = Icons.Rounded.WifiOff,
     message = stringResource(Res.string.common_network_error_message),
     showRetry = true,
-    onRetryClick = { onUiAction(RetryClick) },
+    onRetryClick = { uiState.onAction(RetryClick) },
   )
 }
 
 @Composable
 private fun UnknownError(
+  uiState: TickListUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (TickListUiAction) -> Unit,
 ) {
   ErrorPlaceholder(
     modifier = modifier.fillMaxSize(),
     image = Icons.Rounded.Warning,
     message = stringResource(Res.string.common_generic_error_message),
     showRetry = true,
-    onRetryClick = { onUiAction(RetryClick) },
+    onRetryClick = { uiState.onAction(RetryClick) },
   )
 }
 
@@ -318,7 +292,7 @@ private fun UnknownError(
 @Composable
 private fun TickListScreenPreview(
   @PreviewParameter(TickListPreviewParameterProvider::class)
-  viewState: TickListViewState,
+  uiState: TickListUiState,
 ) = OpenBetaTheme {
-  TickListScaffold(viewState = viewState, onUiAction = {})
+  TickListScreen(uiState = uiState)
 }
