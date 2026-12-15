@@ -47,6 +47,7 @@ private fun IssueHandler.configureIssues() {
     onUsedTransitiveDependencies {
       // Nullness annotations surfaced through androidx APIs; never referenced directly.
       exclude("org.jspecify:jspecify")
+      exclude("org.jetbrains.kotlin:kotlin-test-junit")
     }
   }
 }
