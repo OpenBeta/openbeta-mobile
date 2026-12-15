@@ -44,7 +44,7 @@ import io.openbeta.features.area.AreaUiAction.ShowAllImagesClick
 import io.openbeta.features.area.AreaUiAction.ViewOnMapClick
 import io.openbeta.features.area.edit.EditAreaContentDialog
 import io.openbeta.features.climb.ClimbScreen
-import io.openbeta.features.climbfilter.ClimbFilterSheet
+import io.openbeta.features.climbfilter.ClimbFilterNavKey
 import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
@@ -368,7 +368,7 @@ internal class AreaViewModel(
   private fun onFilterClimbsClick() {
     viewModelScope.launch {
       val isBoulderingArea = (viewState.value as AreaViewState.Content).area.isBoulderingArea
-      navigator.showBottomSheet(ClimbFilterSheet(isBoulderingArea))
+      navigator.navigate(ClimbFilterNavKey(isBoulderingArea))
     }
   }
 
