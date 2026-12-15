@@ -35,7 +35,7 @@ import io.openbeta.features.climb.edit.EditClimbContentType
 import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.tick.TickDialog
-import io.openbeta.features.ticklist.TickListScreen
+import io.openbeta.features.ticklist.TickListNavKey
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
@@ -194,7 +194,7 @@ internal class ClimbViewModel(
   }
 
   private fun onViewTicksClick() {
-    val screen = TickListScreen(climbId = args.id)
+    val screen = TickListNavKey(climbId = args.id)
     viewModelScope.launch { navigator.navigate(screen) }
   }
 

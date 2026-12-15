@@ -6,12 +6,12 @@ import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickStyle
 import kotlin.time.Clock
 
-internal class TickListPreviewParameterProvider : PreviewParameterProvider<TickListViewState> {
+internal class TickListPreviewParameterProvider : PreviewParameterProvider<TickListUiState> {
 
-  override val values: Sequence<TickListViewState> = sequenceOf(
-    TickListViewState.Loading,
-    TickListViewState.Content(ticks = emptyList()),
-    TickListViewState.Content(
+  override val values: Sequence<TickListUiState> = sequenceOf(
+    TickListContent.Loading,
+    TickListContent.Loaded(ticks = emptyList()),
+    TickListContent.Loaded(
       ticks = listOf(
         Tick(
           id = "1",
@@ -60,7 +60,7 @@ internal class TickListPreviewParameterProvider : PreviewParameterProvider<TickL
         ),
       ),
     ),
-    TickListViewState.NetworkError,
-    TickListViewState.UnknownError,
-  )
+    TickListContent.NetworkError,
+    TickListContent.UnknownError,
+  ).map { content -> TickListUiState(content = content, onAction = {}) }
 }
