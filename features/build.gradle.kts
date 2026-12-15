@@ -36,6 +36,7 @@ kotlin {
       api(libs.compose.runtime)
       api(libs.compose.ui)
       api(libs.jetbrains.lifecycle.runtime.compose)
+      api(libs.jetbrains.navigation3.ui)
       api(libs.koin.compose)
       api(libs.koin.core)
       api(libs.koin.viewmodel)
@@ -49,7 +50,6 @@ kotlin {
       api(libs.zoomable)
 
       implementation(libs.jetbrains.lifecycle.viewmodel.compose)
-      implementation(libs.jetbrains.navigation3.ui)
       implementation(libs.kermit)
       implementation(libs.kotlin.result)
       implementation(libs.kotlinx.datetime)

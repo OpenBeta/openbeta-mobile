@@ -10,7 +10,7 @@ internal val bookmarksModule = module {
   navDestination<BookmarksScreen>(
     transition = homeMenuTransition,
     popTransition = homeMenuPopTransition,
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   viewModelOf(::BookmarksViewModel)
 }

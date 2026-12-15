@@ -15,7 +15,7 @@ internal val tickListModule = module {
   navDestination<TickListScreen>(
     transition = { scaleAndFadeIn() togetherWith defaultFadeOut() },
     popTransition = { defaultFadeIn() togetherWith fadeOut() },
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   viewModel<TickListViewModel> { parameters ->
     TickListViewModel(
