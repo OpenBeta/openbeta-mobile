@@ -32,7 +32,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.climbfilter.ClimbFilter
 import io.openbeta.data.grade.VScaleGrade
 import io.openbeta.data.grade.YdsGrade
@@ -46,9 +45,7 @@ import io.openbeta.features.climbfilter.ClimbFilterUiAction.MinRopeGradeSelect
 import io.openbeta.features.climbfilter.ClimbFilterUiAction.PitchSelect
 import io.openbeta.features.climbfilter.ClimbFilterUiAction.TypeSelect
 import io.openbeta.features.common.MenuTextField
-import io.openbeta.navigation.BottomSheet
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_filter_pitches
 import openbeta.features.generated.resources.climb_filter_sheet_apply_button_label
@@ -62,34 +59,11 @@ import openbeta.features.generated.resources.climb_filter_sheet_type_label
 import openbeta.features.generated.resources.climb_filter_types
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
-
-@Serializable
-data class ClimbFilterSheet(
-  private val isBoulderingArea: Boolean,
-) : BottomSheet {
-
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<ClimbFilterViewModel>()
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-
-    ClimbFilterSheetContent(
-      climbFilter = viewState.climbFilter,
-      isBoulderingArea = isBoulderingArea,
-      onUiAction = viewModel::onUiAction,
-    )
-  }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ClimbFilterSheetContent(
-  climbFilter: ClimbFilter,
-  isBoulderingArea: Boolean,
-  onUiAction: (ClimbFilterUiAction) -> Unit,
-) = Column(
+internal fun ClimbFilterBottomSheet(uiState: ClimbFilterUiState) = Column(
   modifier = Modifier
     .wrapContentSize()
     .padding(horizontal = 16.dp)
@@ -106,7 +80,7 @@ internal fun ClimbFilterSheetContent(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(
-      text = if (isBoulderingArea) {
+      text = if (uiState.isBoulderingArea) {
         stringResource(Res.string.climb_filter_sheet_boulders_title)
       } else {
         stringResource(Res.string.climb_filter_sheet_climbs_title)
@@ -115,7 +89,7 @@ internal fun ClimbFilterSheetContent(
     )
 
     TextButton(
-      onClick = { onUiAction(ClearClick) },
+      onClick = { uiState.onAction(ClearClick) },
     ) {
       Text(
         text = stringResource(Res.string.climb_filter_sheet_clear_button_label),
@@ -123,7 +97,7 @@ internal fun ClimbFilterSheetContent(
     }
   }
 
-  if (!isBoulderingArea) {
+  if (!uiState.isBoulderingArea) {
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = spacedBy(16.dp),
@@ -132,16 +106,16 @@ internal fun ClimbFilterSheetContent(
         modifier = Modifier.weight(0.65f),
         label = { Text(stringResource(Res.string.climb_filter_sheet_type_label)) },
         options = stringArrayResource(Res.array.climb_filter_types),
-        selectedIndex = climbFilter.type.ordinal,
-        onSelectedIndexChange = { onUiAction(TypeSelect(it)) },
+        selectedIndex = uiState.climbFilter.type.ordinal,
+        onSelectedIndexChange = { uiState.onAction(TypeSelect(it)) },
       )
 
       MenuTextField(
         modifier = Modifier.weight(0.35f),
         label = { Text(stringResource(Res.string.climb_filter_sheet_pitch_label)) },
         options = stringArrayResource(Res.array.climb_filter_pitches),
-        selectedIndex = climbFilter.pitches.ordinal,
-        onSelectedIndexChange = { onUiAction(PitchSelect(it)) },
+        selectedIndex = uiState.climbFilter.pitches.ordinal,
+        onSelectedIndexChange = { uiState.onAction(PitchSelect(it)) },
       )
     }
   }
@@ -152,25 +126,25 @@ internal fun ClimbFilterSheetContent(
     style = MaterialTheme.typography.bodyLarge,
   )
 
-  if (isBoulderingArea) {
+  if (uiState.isBoulderingArea) {
     VScaleGradeSlider(
       modifier = Modifier
         .fillMaxWidth()
         .wrapContentHeight(),
-      filterId = climbFilter.id,
-      minBoulderGrade = climbFilter.minBoulderGrade,
-      maxBoulderGrade = climbFilter.maxBoulderGrade,
-      onUiAction = onUiAction,
+      filterId = uiState.climbFilter.id,
+      minBoulderGrade = uiState.climbFilter.minBoulderGrade,
+      maxBoulderGrade = uiState.climbFilter.maxBoulderGrade,
+      onUiAction = uiState.onAction,
     )
   } else {
     YdsGradeSlider(
       modifier = Modifier
         .fillMaxWidth()
         .wrapContentHeight(),
-      filterId = climbFilter.id,
-      minRopeGrade = climbFilter.minRopeGrade,
-      maxRopeGrade = climbFilter.maxRopeGrade,
-      onUiAction = onUiAction,
+      filterId = uiState.climbFilter.id,
+      minRopeGrade = uiState.climbFilter.minRopeGrade,
+      maxRopeGrade = uiState.climbFilter.maxRopeGrade,
+      onUiAction = uiState.onAction,
     )
   }
 
@@ -181,7 +155,7 @@ internal fun ClimbFilterSheetContent(
   ) {
     OutlinedButton(
       modifier = Modifier.weight(.5f),
-      onClick = { onUiAction(CancelClick) },
+      onClick = { uiState.onAction(CancelClick) },
     ) {
       Text(
         text = stringResource(Res.string.climb_filter_sheet_cancel_button_label),
@@ -190,7 +164,7 @@ internal fun ClimbFilterSheetContent(
     }
     Button(
       modifier = Modifier.weight(.5f),
-      onClick = { onUiAction(ApplyClick) },
+      onClick = { uiState.onAction(ApplyClick) },
     ) {
       Text(
         text = stringResource(Res.string.climb_filter_sheet_apply_button_label),
@@ -346,15 +320,17 @@ private fun VScaleGradeSlider(
 @Composable
 private fun ClimbFilterSheetClimbingPreview() = OpenBetaTheme {
   Surface(modifier = Modifier.fillMaxSize()) {
-    ClimbFilterSheetContent(
-      climbFilter = ClimbFilter(
-        minRopeGrade = YdsGrade.FIVE_SIX,
-        maxRopeGrade = YdsGrade.FIVE_ELEVEN_B,
-        type = ClimbFilter.Type.TRAD,
-        pitches = ClimbFilter.Pitch.TWO,
+    ClimbFilterBottomSheet(
+      uiState = ClimbFilterUiState(
+        climbFilter = ClimbFilter(
+          minRopeGrade = YdsGrade.FIVE_SIX,
+          maxRopeGrade = YdsGrade.FIVE_ELEVEN_B,
+          type = ClimbFilter.Type.TRAD,
+          pitches = ClimbFilter.Pitch.TWO,
+        ),
+        isBoulderingArea = false,
+        onAction = {},
       ),
-      isBoulderingArea = false,
-      onUiAction = {},
     )
   }
 }
@@ -363,13 +339,15 @@ private fun ClimbFilterSheetClimbingPreview() = OpenBetaTheme {
 @Composable
 private fun ClimbFilterSheetBoulderPreview() = OpenBetaTheme {
   Surface(modifier = Modifier.fillMaxSize()) {
-    ClimbFilterSheetContent(
-      climbFilter = ClimbFilter(
-        minBoulderGrade = VScaleGrade.V_TWO_PLUS,
-        maxBoulderGrade = VScaleGrade.V_ELEVEN,
+    ClimbFilterBottomSheet(
+      uiState = ClimbFilterUiState(
+        climbFilter = ClimbFilter(
+          minBoulderGrade = VScaleGrade.V_TWO_PLUS,
+          maxBoulderGrade = VScaleGrade.V_ELEVEN,
+        ),
+        isBoulderingArea = true,
+        onAction = {},
       ),
-      isBoulderingArea = true,
-      onUiAction = {},
     )
   }
 }

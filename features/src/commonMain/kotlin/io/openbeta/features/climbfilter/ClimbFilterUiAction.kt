@@ -2,8 +2,9 @@ package io.openbeta.features.climbfilter
 
 import io.openbeta.data.grade.VScaleGrade
 import io.openbeta.data.grade.YdsGrade
+import io.openbeta.ui.common.uimodel.UiAction
 
-internal sealed interface ClimbFilterUiAction {
+internal sealed interface ClimbFilterUiAction : UiAction {
   data object ApplyClick : ClimbFilterUiAction
 
   data class TypeSelect(val index: Int) : ClimbFilterUiAction
