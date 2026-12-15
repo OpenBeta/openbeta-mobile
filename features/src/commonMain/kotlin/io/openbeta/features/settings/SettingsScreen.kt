@@ -15,22 +15,18 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.features.settings.SettingsUiAction.BackClick
 import io.openbeta.features.settings.SettingsUiAction.DynamicColorSchemeCheckChange
 import io.openbeta.features.settings.SettingsUiAction.ThemeSelected
-import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.platform.Platform
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.settings_screen_appearance_header
 import openbeta.features.generated.resources.settings_screen_color_header
@@ -40,29 +36,10 @@ import openbeta.features.generated.resources.settings_screen_theme_light_label
 import openbeta.features.generated.resources.settings_screen_theme_system_label
 import openbeta.features.generated.resources.settings_screen_title
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-
-@Serializable
-data object SettingsScreen : Screen {
-
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<SettingsViewModel>()
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-
-    SettingsScreenContent(
-      viewState = viewState,
-      onUiAction = viewModel::onUiAction,
-    )
-  }
-}
 
 @Composable
-internal fun SettingsScreenContent(
-  viewState: SettingsViewState,
-  onUiAction: (SettingsUiAction) -> Unit,
-) = Scaffold(
-  topBar = { TopAppBar(onUiAction = onUiAction) },
+internal fun SettingsScreen(uiState: SettingsUiState) = Scaffold(
+  topBar = { TopAppBar(onBackClick = { uiState.onAction(BackClick) }) },
 ) { paddingValues ->
   Column(
     modifier = Modifier.padding(paddingValues)
@@ -70,33 +47,29 @@ internal fun SettingsScreenContent(
   ) {
     AppearanceHeader()
 
-    ThemeOptions(
-      viewState = viewState,
-      onUiAction = onUiAction,
-    )
+    ThemeOptions(uiState = uiState)
 
     ColorHeader(modifier = Modifier.padding(top = 16.dp))
 
     if (Platform.dynamicColorSchemeSupported) {
       DynamicColorSchemeOption(
         modifier = Modifier.fillMaxWidth(),
-        viewState = viewState,
-        onUiAction = onUiAction,
+        uiState = uiState,
       )
     }
   }
 }
 
 @Composable
-private fun TopAppBar(onUiAction: (SettingsUiAction) -> Unit) = TopAppBar(
+private fun TopAppBar(onBackClick: () -> Unit) = TopAppBar(
   title = { Text(stringResource(Res.string.settings_screen_title)) },
-  navigationIcon = { BackButton(onUiAction = onUiAction) },
+  navigationIcon = { BackButton(onClick = onBackClick) },
 )
 
 @Composable
-private fun BackButton(onUiAction: (SettingsUiAction) -> Unit) {
+private fun BackButton(onClick: () -> Unit) {
   IconButton(
-    onClick = { onUiAction(BackClick) },
+    onClick = onClick,
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -115,19 +88,17 @@ private fun AppearanceHeader(modifier: Modifier = Modifier) = Text(
 
 @Composable
 private fun ThemeOptions(
-  viewState: SettingsViewState,
-  onUiAction: (SettingsUiAction) -> Unit,
+  uiState: SettingsUiState,
   modifier: Modifier = Modifier,
 ) = Column(modifier = modifier) {
-  LightThemeRadioButton(viewState = viewState, onUiAction = onUiAction)
-  DarkThemeRadioButton(viewState = viewState, onUiAction = onUiAction)
-  SystemThemeRadioButton(viewState = viewState, onUiAction = onUiAction)
+  LightThemeRadioButton(uiState = uiState)
+  DarkThemeRadioButton(uiState = uiState)
+  SystemThemeRadioButton(uiState = uiState)
 }
 
 @Composable
 private fun LightThemeRadioButton(
-  viewState: SettingsViewState,
-  onUiAction: (SettingsUiAction) -> Unit,
+  uiState: SettingsUiState,
   modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
@@ -135,8 +106,8 @@ private fun LightThemeRadioButton(
   horizontalArrangement = spacedBy(16.dp),
 ) {
   RadioButton(
-    selected = viewState.theme == Theme.Light,
-    onClick = { onUiAction(ThemeSelected(Theme.Light)) },
+    selected = uiState.theme == Theme.Light,
+    onClick = { uiState.onAction(ThemeSelected(Theme.Light)) },
   )
   Text(
     text = stringResource(Res.string.settings_screen_theme_light_label),
@@ -146,8 +117,7 @@ private fun LightThemeRadioButton(
 
 @Composable
 private fun DarkThemeRadioButton(
-  viewState: SettingsViewState,
-  onUiAction: (SettingsUiAction) -> Unit,
+  uiState: SettingsUiState,
   modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
@@ -155,8 +125,8 @@ private fun DarkThemeRadioButton(
   horizontalArrangement = spacedBy(16.dp),
 ) {
   RadioButton(
-    selected = viewState.theme == Theme.Dark,
-    onClick = { onUiAction(ThemeSelected(Theme.Dark)) },
+    selected = uiState.theme == Theme.Dark,
+    onClick = { uiState.onAction(ThemeSelected(Theme.Dark)) },
   )
   Text(
     text = stringResource(Res.string.settings_screen_theme_dark_label),
@@ -166,8 +136,7 @@ private fun DarkThemeRadioButton(
 
 @Composable
 private fun SystemThemeRadioButton(
-  viewState: SettingsViewState,
-  onUiAction: (SettingsUiAction) -> Unit,
+  uiState: SettingsUiState,
   modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
@@ -175,8 +144,8 @@ private fun SystemThemeRadioButton(
   horizontalArrangement = spacedBy(16.dp),
 ) {
   RadioButton(
-    selected = viewState.theme == Theme.System,
-    onClick = { onUiAction(ThemeSelected(Theme.System)) },
+    selected = uiState.theme == Theme.System,
+    onClick = { uiState.onAction(ThemeSelected(Theme.System)) },
   )
   Text(
     text = stringResource(Res.string.settings_screen_theme_system_label),
@@ -194,8 +163,7 @@ private fun ColorHeader(modifier: Modifier = Modifier) = Text(
 
 @Composable
 private fun DynamicColorSchemeOption(
-  viewState: SettingsViewState,
-  onUiAction: (SettingsUiAction) -> Unit,
+  uiState: SettingsUiState,
   modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
@@ -207,13 +175,19 @@ private fun DynamicColorSchemeOption(
     style = MaterialTheme.typography.bodyLarge,
   )
   Switch(
-    checked = viewState.dynamicColorSchemeEnabled,
-    onCheckedChange = { onUiAction(DynamicColorSchemeCheckChange(it)) },
+    checked = uiState.dynamicColorSchemeEnabled,
+    onCheckedChange = { uiState.onAction(DynamicColorSchemeCheckChange(it)) },
   )
 }
 
 @PreviewLightDark
 @Composable
 private fun SettingsScreenPreview() = OpenBetaTheme {
-  SettingsScreenContent(viewState = SettingsViewState(), onUiAction = {})
+  SettingsScreen(
+    uiState = SettingsUiState(
+      theme = Theme.Light,
+      dynamicColorSchemeEnabled = false,
+      onAction = {},
+    ),
+  )
 }

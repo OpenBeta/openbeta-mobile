@@ -44,7 +44,7 @@ import io.openbeta.features.map.MapController
 import io.openbeta.features.navdrawer.NavDrawerUiAction
 import io.openbeta.features.navdrawer.NavDrawerViewState
 import io.openbeta.features.profile.ProfileScreen
-import io.openbeta.features.settings.SettingsScreen
+import io.openbeta.features.settings.SettingsNavKey
 import io.openbeta.features.signin.SignInScreen
 import io.openbeta.location.DeviceLocation
 import io.openbeta.location.LocationService
@@ -409,7 +409,7 @@ internal class HomeViewModel(
   }
 
   private fun onSettingsClicked() {
-    viewModelScope.launch { navigator.navigate(SettingsScreen) }
+    viewModelScope.launch { navigator.navigate(SettingsNavKey) }
   }
 
   private fun onSignInClicked() {

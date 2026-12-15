@@ -1,8 +1,9 @@
 package io.openbeta.features.settings
 
 import io.openbeta.data.settings.Theme
+import io.openbeta.ui.common.uimodel.UiAction
 
-internal sealed interface SettingsUiAction {
+internal sealed interface SettingsUiAction : UiAction {
   data object BackClick : SettingsUiAction
 
   data class ThemeSelected(val theme: Theme) : SettingsUiAction

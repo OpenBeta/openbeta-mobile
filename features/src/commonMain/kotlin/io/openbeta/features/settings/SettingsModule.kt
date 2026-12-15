@@ -1,16 +1,33 @@
 package io.openbeta.features.settings
 
+import androidx.lifecycle.compose.dropUnlessResumed
+import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.features.home.homeMenuPopTransition
 import io.openbeta.features.home.homeMenuTransition
 import io.openbeta.navigation.navDestination
-import org.koin.core.module.dsl.viewModelOf
+import io.openbeta.notification.snackbar.SnackbarManager
+import org.koin.compose.koinInject
+import org.koin.core.parameter.parametersOf
 import org.koin.dsl.module
 
 internal val settingsModule = module {
-  navDestination<SettingsScreen>(
+  navDestination<SettingsNavKey>(
     transition = homeMenuTransition,
     popTransition = homeMenuPopTransition,
-  ) { navKey, _ -> navKey.Content() }
+  ) { _, backStack ->
+    val navigator = SettingsNavigator(
+      onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
+    )
+    val uiModel = koinInject<SettingsUiModel> { parametersOf(navigator) }
 
-  viewModelOf(::SettingsViewModel)
+    SettingsScreen(uiState = uiModel.produceState())
+  }
+
+  factory<SettingsUiModel> { parameters ->
+    SettingsUiModel(
+      navigator = parameters.get<SettingsNavigator>(),
+      settingsRepository = get<SettingsRepository>(),
+      snackbarManager = get<SnackbarManager>(),
+    )
+  }
 }
