@@ -13,7 +13,7 @@ import io.openbeta.features.climb.edit.EditClimbContentNavKey
 import io.openbeta.features.climb.edit.EditClimbContentNavigator
 import io.openbeta.features.climb.edit.EditClimbContentUiModel
 import io.openbeta.features.gallery.GalleryNavKey
-import io.openbeta.features.home.HomeScreen
+import io.openbeta.features.home.HomeNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.tick.TickNavKey
 import io.openbeta.features.ticklist.TickListNavKey
@@ -39,7 +39,7 @@ internal val climbModule = module {
   navDestination<ClimbNavKey>(
     transition = { scaleAndFadeIn() togetherWith defaultFadeOut() },
     popTransition = {
-      val enter = if (targetState.navKey is HomeScreen) fadeIn() else defaultFadeIn()
+      val enter = if (targetState.navKey is HomeNavKey) fadeIn() else defaultFadeIn()
       enter togetherWith fadeOut()
     },
   ) { navKey, backStack ->

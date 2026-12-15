@@ -77,7 +77,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.ErrorPlaceholder
@@ -101,7 +100,7 @@ import io.openbeta.features.home.HomeUiAction.ClearClick
 import io.openbeta.features.home.HomeUiAction.ClimbFilterClick
 import io.openbeta.features.home.HomeUiAction.ClimbSearchResultClick
 import io.openbeta.features.home.HomeUiAction.CompassClick
-import io.openbeta.features.home.HomeUiAction.MenuClick
+import io.openbeta.features.home.HomeUiAction.NavDrawerClick
 import io.openbeta.features.home.HomeUiAction.RetryClick
 import io.openbeta.features.home.HomeUiAction.SatelliteButtonClick
 import io.openbeta.features.home.HomeUiAction.Search
@@ -110,14 +109,11 @@ import io.openbeta.features.home.HomeUiAction.UserLocationClick
 import io.openbeta.features.map.CragMap
 import io.openbeta.features.map.LocalCragMapState
 import io.openbeta.features.navdrawer.NavDrawer
-import io.openbeta.features.navdrawer.NavDrawerUiAction
 import io.openbeta.features.navdrawer.NavDrawerViewState
-import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.animation.fadeIn
 import io.openbeta.ui.common.systembar.SystemBarsController
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
@@ -131,101 +127,72 @@ import openbeta.features.generated.resources.search_screen_search_placeholder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-@Serializable
-data object HomeScreen : Screen {
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun HomeScreen(uiState: HomeUiState) {
+  val systemBarsController = koinInject<SystemBarsController>()
 
-  @OptIn(ExperimentalMaterial3Api::class)
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<HomeViewModel>()
-    val systemBarsController = koinInject<SystemBarsController>()
+  val searchBarState = rememberSearchBarState()
+  val bottomSheetState = rememberBottomSheetState(
+    initialValue = Hidden,
+  )
+  val bottomSheetScaffoldState = rememberBottomSheetScaffoldState(
+    bottomSheetState = bottomSheetState,
+  )
 
-    val loading by viewModel.loading.collectAsStateWithLifecycle()
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-    val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
-    val navDrawerViewState by viewModel.navDrawerViewState.collectAsStateWithLifecycle()
+  val navDrawerState = rememberDrawerState(
+    initialValue = DrawerValue.Closed,
+  )
 
-    val searchBarState = rememberSearchBarState()
-    val bottomSheetState = rememberBottomSheetState(
-      initialValue = Hidden,
-    )
-    val bottomSheetScaffoldState = rememberBottomSheetScaffoldState(
-      bottomSheetState = bottomSheetState,
-    )
-
-    val navDrawerState = rememberDrawerState(
-      initialValue = DrawerValue.Closed,
-    )
-
-    LaunchedEffect("NavDrawerEvents") {
-      viewModel.navDrawerEvents.collect { event ->
-        when (event) {
-          NavDrawerEvent.Open -> navDrawerState.open()
-          NavDrawerEvent.Close -> navDrawerState.close()
-        }
-      }
+  val satelliteEnabled = uiState.satelliteEnabled
+  val lightStatusBars by remember(satelliteEnabled) {
+    derivedStateOf {
+      satelliteEnabled &&
+        searchBarState.currentValue != SearchBarValue.Expanded &&
+        !navDrawerState.isOpen &&
+        !navDrawerState.isAnimationRunning
     }
-
-    val lightStatusBars by remember {
-      derivedStateOf {
-        mapViewState.satelliteEnabled &&
-          searchBarState.currentValue != SearchBarValue.Expanded &&
-          !navDrawerState.isOpen &&
-          !navDrawerState.isAnimationRunning
-      }
-    }
-    LaunchedEffect(lightStatusBars) {
-      if (lightStatusBars) {
-        systemBarsController.setLightIcons()
-      } else {
-        systemBarsController.resetIconColor()
-      }
-    }
-
-    HomeScreenContent(
-      navDrawerState = navDrawerState,
-      bottomSheetScaffoldState = bottomSheetScaffoldState,
-      loading = loading,
-      searchQuery = viewModel.searchQuery,
-      searchBarState = searchBarState,
-      viewState = viewState,
-      mapViewState = mapViewState,
-      navDrawerViewState = navDrawerViewState,
-      onHomeUiAction = viewModel::onHomeUiAction,
-      onNavDrawerUiAction = viewModel::onNavDrawerUiAction,
-    )
   }
+  LaunchedEffect(lightStatusBars) {
+    if (lightStatusBars) {
+      systemBarsController.setLightIcons()
+    } else {
+      systemBarsController.resetIconColor()
+    }
+  }
+
+  HomeNavigationDrawer(
+    uiState = uiState,
+    navDrawerState = navDrawerState,
+    bottomSheetScaffoldState = bottomSheetScaffoldState,
+    searchBarState = searchBarState,
+  )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun HomeScreenContent(
+private fun HomeNavigationDrawer(
+  uiState: HomeUiState,
   navDrawerState: DrawerState,
   bottomSheetScaffoldState: BottomSheetScaffoldState,
-  loading: Boolean,
   searchBarState: SearchBarState,
-  searchQuery: TextFieldState,
-  viewState: HomeViewState,
-  mapViewState: MapViewState,
-  navDrawerViewState: NavDrawerViewState,
-  onHomeUiAction: (HomeUiAction) -> Unit,
-  onNavDrawerUiAction: (NavDrawerUiAction) -> Unit,
 ) = ModalNavigationDrawer(
   drawerState = navDrawerState,
   drawerContent = {
     NavDrawer(
-      onUiAction = onNavDrawerUiAction,
-      viewState = navDrawerViewState,
+      onUiAction = { uiState.onAction(NavDrawerClick(it)) },
+      viewState = uiState.navDrawer,
     )
   },
   gesturesEnabled = navDrawerState.isOpen,
 ) {
+  val onHomeUiAction = uiState.onAction
   val cragMapState = LocalCragMapState.current
   val selectedArea by cragMapState.selectedArea
+  val coroutineScope = rememberCoroutineScope()
 
   LaunchedEffect(selectedArea) {
     if (selectedArea == null) {
@@ -263,7 +230,7 @@ internal fun HomeScreenContent(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
       CragMap(
         modifier = Modifier.fillMaxSize(),
-        satelliteEnabled = mapViewState.satelliteEnabled,
+        satelliteEnabled = uiState.satelliteEnabled,
       )
 
       Column(
@@ -275,32 +242,33 @@ internal fun HomeScreenContent(
           modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars)
             .padding(top = 16.dp),
           searchBarState = searchBarState,
-          queryState = searchQuery,
+          queryState = uiState.searchQuery,
+          onMenuClick = { coroutineScope.launch { navDrawerState.open() } },
           onHomeUiAction = onHomeUiAction,
         ) {
-          AnimatedVisibility(loading) {
+          AnimatedVisibility(uiState.loading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
           }
-          when (viewState) {
-            is HomeViewState.ShowingHistory -> SearchHistoryList(
+          when (val content = uiState.content) {
+            is HomeContent.ShowingHistory -> SearchHistoryList(
               modifier = Modifier.fillMaxSize(),
-              history = viewState.searchHistory,
+              history = content.searchHistory,
               onHomeUiAction = onHomeUiAction,
             )
 
-            is HomeViewState.ShowingResults -> ShowingResults(
+            is HomeContent.ShowingResults -> ShowingResults(
               modifier = Modifier.fillMaxSize(),
-              viewState = viewState,
+              content = content,
               onHomeUiAction = onHomeUiAction,
             )
 
-            is HomeViewState.NetworkError -> NetworkError(
-              loading = loading,
+            HomeContent.NetworkError -> NetworkError(
+              loading = uiState.loading,
               onHomeUiAction = onHomeUiAction,
             )
 
-            is HomeViewState.UnknownError -> UnknownError(
-              loading = loading,
+            HomeContent.UnknownError -> UnknownError(
+              loading = uiState.loading,
               onHomeUiAction = onHomeUiAction,
             )
           }
@@ -310,7 +278,7 @@ internal fun HomeScreenContent(
           modifier = Modifier
             .align(Alignment.End)
             .padding(top = 16.dp),
-          enabled = mapViewState.satelliteEnabled,
+          enabled = uiState.satelliteEnabled,
           onHomeUiAction = onHomeUiAction,
         )
 
@@ -323,7 +291,7 @@ internal fun HomeScreenContent(
         )
       }
 
-      AnimatedVisibility(mapViewState.displayCurrentLocation) {
+      AnimatedVisibility(uiState.displayCurrentLocation) {
         val bottomSheetState = bottomSheetScaffoldState.bottomSheetState
         val density = LocalDensity.current
         val navBarPadding = WindowInsets.navigationBars.getBottom(density)
@@ -354,6 +322,7 @@ internal fun HomeScreenContent(
 private fun SearchBar(
   searchBarState: SearchBarState,
   queryState: TextFieldState,
+  onMenuClick: () -> Unit,
   onHomeUiAction: (HomeUiAction) -> Unit,
   modifier: Modifier = Modifier,
   content: @Composable ColumnScope.() -> Unit,
@@ -364,6 +333,7 @@ private fun SearchBar(
       SearchBarInputField(
         state = queryState,
         searchBarState = searchBarState,
+        onMenuClick = onMenuClick,
         onHomeUiAction = onHomeUiAction,
       )
     },
@@ -377,6 +347,7 @@ private fun SearchBar(
         SearchBarInputField(
           state = queryState,
           searchBarState = searchBarState,
+          onMenuClick = onMenuClick,
           onHomeUiAction = onHomeUiAction,
         )
       },
@@ -389,6 +360,7 @@ private fun SearchBar(
 private fun SearchBarInputField(
   state: TextFieldState,
   searchBarState: SearchBarState,
+  onMenuClick: () -> Unit,
   onHomeUiAction: (HomeUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -422,7 +394,7 @@ private fun SearchBarInputField(
         enter = fadeIn(),
         exit = fadeOut(),
       ) {
-        MenuButton(onHomeUiAction = onHomeUiAction)
+        MenuButton(onClick = onMenuClick)
       }
     },
     trailingIcon = {
@@ -453,9 +425,9 @@ private fun BackButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun MenuButton(onHomeUiAction: (HomeUiAction) -> Unit) {
+private fun MenuButton(onClick: () -> Unit) {
   IconButton(
-    onClick = { onHomeUiAction(MenuClick) },
+    onClick = onClick,
   ) {
     Icon(
       imageVector = Icons.Filled.Menu,
@@ -478,39 +450,39 @@ private fun ClearButton(onHomeUiAction: (HomeUiAction) -> Unit) {
 
 @Composable
 private fun ShowingResults(
-  viewState: HomeViewState.ShowingResults,
+  content: HomeContent.ShowingResults,
   onHomeUiAction: (HomeUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) = Box {
-  if (viewState.hasNoResults || viewState.allResultsFiltered) {
+  if (content.hasNoResults || content.allResultsFiltered) {
     NoResultsError()
   }
   SearchResultsList(
     modifier = modifier,
-    viewState = viewState,
+    content = content,
     onHomeUiAction = onHomeUiAction,
   )
 }
 
 @Composable
 private fun SearchResultsList(
-  viewState: HomeViewState.ShowingResults,
+  content: HomeContent.ShowingResults,
   onHomeUiAction: (HomeUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) = LazyColumn(modifier = modifier) {
   item(key = "filters") {
     FilterRow(
-      areaFilterSelected = viewState.areaFilterSelected,
-      climbFilterSelected = viewState.climbFilterSelected,
+      areaFilterSelected = content.areaFilterSelected,
+      climbFilterSelected = content.climbFilterSelected,
       onHomeUiAction = onHomeUiAction,
     )
   }
-  if (viewState.climbSearchResults.isNotEmpty() && viewState.allFiltersSelected) {
+  if (content.climbSearchResults.isNotEmpty() && content.allFiltersSelected) {
     item(key = "search-header") { ClimbSearchResultsHeader(modifier = Modifier.animateItem()) }
   }
-  if (viewState.climbFilterSelected) {
+  if (content.climbFilterSelected) {
     itemsIndexed(
-      items = viewState.climbSearchResults,
+      items = content.climbSearchResults,
       key = { _, item -> item.id },
     ) { index, searchResult ->
       ClimbSearchResult(
@@ -519,7 +491,7 @@ private fun SearchResultsList(
         onHomeUiAction = onHomeUiAction,
       )
 
-      if (index < viewState.climbSearchResults.size - 1) {
+      if (index < content.climbSearchResults.size - 1) {
         HorizontalDivider(
           modifier = Modifier.padding(horizontal = 16.dp)
             .animateItem(),
@@ -527,12 +499,12 @@ private fun SearchResultsList(
       }
     }
   }
-  if (viewState.areaSearchResults.isNotEmpty() && viewState.allFiltersSelected) {
+  if (content.areaSearchResults.isNotEmpty() && content.allFiltersSelected) {
     item(key = "area-header") { AreaSearchResultsHeader(modifier = Modifier.animateItem()) }
   }
-  if (viewState.areaFilterSelected) {
+  if (content.areaFilterSelected) {
     itemsIndexed(
-      items = viewState.areaSearchResults,
+      items = content.areaSearchResults,
       key = { _, item -> item.id },
     ) { index, areaSearchResult ->
       AreaSearchResult(
@@ -540,7 +512,7 @@ private fun SearchResultsList(
         result = areaSearchResult,
         onHomeUiAction = onHomeUiAction,
       )
-      if (index < viewState.areaSearchResults.size - 1) {
+      if (index < content.areaSearchResults.size - 1) {
         HorizontalDivider(
           modifier = Modifier.padding(horizontal = 16.dp)
             .animateItem(),
@@ -851,19 +823,21 @@ private fun UnknownError(
 @PreviewLightDark
 @Composable
 private fun InactivePreview() = OpenBetaTheme {
-  HomeScreenContent(
+  HomeNavigationDrawer(
+    uiState = HomeUiState(
+      searchQuery = TextFieldState(),
+      loading = false,
+      content = HomeContent.ShowingHistory(),
+      satelliteEnabled = false,
+      displayCurrentLocation = false,
+      navDrawer = NavDrawerViewState(),
+      onAction = {},
+    ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchBarState = rememberSearchBarState(),
-    loading = false,
-    searchQuery = TextFieldState(),
-    viewState = HomeViewState.ShowingHistory(),
-    mapViewState = MapViewState(),
-    navDrawerViewState = NavDrawerViewState(),
-    onHomeUiAction = {},
-    onNavDrawerUiAction = {},
   )
 }
 
@@ -871,19 +845,21 @@ private fun InactivePreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun NoResultsPreview() = OpenBetaTheme {
-  HomeScreenContent(
+  HomeNavigationDrawer(
+    uiState = HomeUiState(
+      searchQuery = TextFieldState("Atlantis"),
+      loading = false,
+      content = HomeContent.ShowingResults(),
+      satelliteEnabled = false,
+      displayCurrentLocation = false,
+      navDrawer = NavDrawerViewState(),
+      onAction = {},
+    ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
-    loading = false,
-    searchQuery = TextFieldState("Atlantis"),
-    viewState = HomeViewState.ShowingResults(),
-    mapViewState = MapViewState(),
-    navDrawerViewState = NavDrawerViewState(),
-    onHomeUiAction = {},
-    onNavDrawerUiAction = {},
   )
 }
 
@@ -891,49 +867,64 @@ private fun NoResultsPreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun ShowingSearchResultsPreview() = OpenBetaTheme {
-  HomeScreenContent(
+  HomeNavigationDrawer(
+    uiState = HomeUiState(
+      searchQuery = TextFieldState("Atlantis"),
+      loading = false,
+      content = HomeContent.ShowingResults(
+        climbSearchResults = listOf(
+          ClimbSearchResult(
+            id = "c1",
+            name = "Atlantis",
+            path = listOf(
+              "USA",
+              "Utah",
+              "Southwest Utah",
+              "Saint George",
+              "Black Rocks",
+              "Shady Side",
+            ),
+            grade = "5.10b",
+            type = "sport",
+          ),
+        ),
+        areaSearchResults = listOf(
+          AreaSearchResult(
+            id = "a1",
+            name = "Atlantis",
+            pathTokens = listOf(
+              "USA",
+              "Arizona",
+              "Central Arizona",
+              "Queen Creek Canyon",
+              "Atlantis",
+            ),
+            totalClimbs = 50,
+          ),
+          AreaSearchResult(
+            id = "a2",
+            name = "Atlantis Area",
+            pathTokens = listOf(
+              "USA",
+              "California",
+              "Joshua Tree National Park",
+              "Lost Horse Area",
+              "Atlantis Area",
+            ),
+            totalClimbs = 50,
+          ),
+        ),
+      ),
+      satelliteEnabled = false,
+      displayCurrentLocation = false,
+      navDrawer = NavDrawerViewState(),
+      onAction = {},
+    ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
-    loading = false,
-    searchQuery = TextFieldState("Atlantis"),
-    viewState = HomeViewState.ShowingResults(
-      climbSearchResults = listOf(
-        ClimbSearchResult(
-          id = "c1",
-          name = "Atlantis",
-          path = listOf("USA", "Utah", "Southwest Utah", "Saint George", "Black Rocks", "Shady Side"),
-          grade = "5.10b",
-          type = "sport",
-        ),
-      ),
-      areaSearchResults = listOf(
-        AreaSearchResult(
-          id = "a1",
-          name = "Atlantis",
-          pathTokens = listOf("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis"),
-          totalClimbs = 50,
-        ),
-        AreaSearchResult(
-          id = "a2",
-          name = "Atlantis Area",
-          pathTokens = listOf(
-            "USA",
-            "California",
-            "Joshua Tree National Park",
-            "Lost Horse Area",
-            "Atlantis Area",
-          ),
-          totalClimbs = 50,
-        ),
-      ),
-    ),
-    mapViewState = MapViewState(),
-    navDrawerViewState = NavDrawerViewState(),
-    onHomeUiAction = {},
-    onNavDrawerUiAction = {},
   )
 }
 
@@ -941,25 +932,27 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun ShowingHistoryPreview() = OpenBetaTheme {
-  HomeScreenContent(
+  HomeNavigationDrawer(
+    uiState = HomeUiState(
+      searchQuery = TextFieldState(),
+      loading = false,
+      content = HomeContent.ShowingHistory(
+        searchHistory = listOf(
+          "Atlantis",
+          "The Pond",
+          "Yosemite",
+        ),
+      ),
+      satelliteEnabled = false,
+      displayCurrentLocation = false,
+      navDrawer = NavDrawerViewState(),
+      onAction = {},
+    ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
-    loading = false,
-    searchQuery = TextFieldState(),
-    viewState = HomeViewState.ShowingHistory(
-      searchHistory = listOf(
-        "Atlantis",
-        "The Pond",
-        "Yosemite",
-      ),
-    ),
-    mapViewState = MapViewState(),
-    navDrawerViewState = NavDrawerViewState(),
-    onHomeUiAction = {},
-    onNavDrawerUiAction = {},
   )
 }
 
@@ -967,19 +960,21 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun NetworkErrorPreview() = OpenBetaTheme {
-  HomeScreenContent(
+  HomeNavigationDrawer(
+    uiState = HomeUiState(
+      searchQuery = TextFieldState(),
+      loading = false,
+      content = HomeContent.NetworkError,
+      satelliteEnabled = false,
+      displayCurrentLocation = false,
+      navDrawer = NavDrawerViewState(),
+      onAction = {},
+    ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
-    loading = false,
-    searchQuery = TextFieldState(),
-    viewState = HomeViewState.NetworkError,
-    mapViewState = MapViewState(),
-    navDrawerViewState = NavDrawerViewState(),
-    onHomeUiAction = {},
-    onNavDrawerUiAction = {},
   )
 }
 
@@ -987,18 +982,20 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun UnknownErrorPreview() = OpenBetaTheme {
-  HomeScreenContent(
+  HomeNavigationDrawer(
+    uiState = HomeUiState(
+      searchQuery = TextFieldState(),
+      loading = false,
+      content = HomeContent.UnknownError,
+      satelliteEnabled = false,
+      displayCurrentLocation = false,
+      navDrawer = NavDrawerViewState(),
+      onAction = {},
+    ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
-    loading = false,
-    searchQuery = TextFieldState(),
-    viewState = HomeViewState.UnknownError,
-    mapViewState = MapViewState(),
-    navDrawerViewState = NavDrawerViewState(),
-    onHomeUiAction = {},
-    onNavDrawerUiAction = {},
   )
 }

@@ -1,10 +1,10 @@
 package io.openbeta.features.home
 
 import io.openbeta.data.map.CragMapArea
+import io.openbeta.features.navdrawer.NavDrawerUiAction
+import io.openbeta.ui.common.uimodel.UiAction
 
-internal sealed interface HomeUiAction {
-  data object MenuClick : HomeUiAction
-
+internal sealed interface HomeUiAction : UiAction {
   data object BackClick : HomeUiAction
 
   data object ClearClick : HomeUiAction
@@ -30,4 +30,6 @@ internal sealed interface HomeUiAction {
   data object UserLocationClick : HomeUiAction
 
   data class BottomSheetAreaClick(val area: CragMapArea) : HomeUiAction
+
+  data class NavDrawerClick(val action: NavDrawerUiAction) : HomeUiAction
 }
