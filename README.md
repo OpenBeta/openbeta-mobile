@@ -91,6 +91,8 @@ internal class BookmarksViewModel(
 ### Style Guide
 The code generally follows the [official Kotlin Styleguide](https://kotlinlang.org/docs/coding-conventions.html) with some small exceptions. This is configured with [EditorConfig](https://editorconfig.org/) so be sure to enable this in your IDE. Formatting and style is enforce by [Ktlint](https://github.com/pinterest/ktlint) on every PR via a Github Actions workflow. You can automatically format your code by running `./gradlew ktlintformat`. 
 
+A pre-commit hook runs Ktlint and Detekt before each commit that touches Kotlin files. Enable it once per clone with `git config core.hooksPath .githooks`.
+
 ### Contributing
 When contributing, please follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format for commit naming and descriptions. Branch names follow the same format, but use a / rather than :. For example the branch `feat/add-bookmarks-screen` might have a commit `feat: Setup bookmarks repository`. The following scopes are used for commits.
 ```
