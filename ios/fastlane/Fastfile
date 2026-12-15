@@ -52,11 +52,16 @@ platform :ios do
       scheme: "iosApp",
       configuration: "Release",
       export_method: "app-store",
+      xcargs: "MARKETING_VERSION=#{ENV["VERSION_NAME"]} CURRENT_PROJECT_VERSION=#{next_build_number}",
       export_options: {
         provisioningProfiles: {
           CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier) => distribution_profile["Name"]
         }
       }
     )
+  end
+
+  private_lane :next_build_number do
+    latest_testflight_build_number(version: ENV["VERSION_NAME"], initial_build_number: 0) + 1
   end
 end
