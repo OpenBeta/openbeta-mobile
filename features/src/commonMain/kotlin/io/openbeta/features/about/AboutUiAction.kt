@@ -1,6 +1,8 @@
 package io.openbeta.features.about
 
-internal sealed interface AboutUiAction {
+import io.openbeta.ui.common.uimodel.UiAction
+
+internal sealed interface AboutUiAction : UiAction {
   data object BackClick : AboutUiAction
 
   data object InstagramClick : AboutUiAction

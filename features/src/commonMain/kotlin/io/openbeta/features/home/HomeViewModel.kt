@@ -16,7 +16,7 @@ import io.openbeta.data.search.SearchResults
 import io.openbeta.data.search.SearchService
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
-import io.openbeta.features.about.AboutScreen
+import io.openbeta.features.about.AboutNavKey
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.bookmarks.BookmarksScreen
 import io.openbeta.features.climb.ClimbScreen
@@ -417,7 +417,7 @@ internal class HomeViewModel(
   }
 
   private fun onAboutClicked() {
-    viewModelScope.launch { navigator.navigate(AboutScreen) }
+    viewModelScope.launch { navigator.navigate(AboutNavKey) }
   }
 
   private fun onProfileClick() {
