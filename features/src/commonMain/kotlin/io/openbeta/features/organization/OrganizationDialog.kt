@@ -15,7 +15,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.buildAnnotatedString
@@ -23,61 +22,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.openbeta.navigation.Dialog
+import io.openbeta.features.organization.OrganizationUiAction.DismissRequest
+import io.openbeta.features.organization.OrganizationUiAction.FacebookClick
+import io.openbeta.features.organization.OrganizationUiAction.InstagramClick
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.organization_dialog_facebook_button_title
 import openbeta.features.generated.resources.organization_dialog_instagram_button_title
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
-
-@Serializable
-data class OrganizationDialog(
-  private val name: String,
-  private val websiteUrl: String?,
-  private val description: String?,
-  private val facebookUrl: String?,
-  private val instagramUrl: String?,
-) : Dialog {
-
-  @Composable
-  override fun Content() {
-    val screenModel = koinViewModel<OrganizationViewModel> {
-      parametersOf(
-        OrganizationScreenArgs(
-          name = name,
-          websiteUrl = websiteUrl,
-          description = description,
-          facebookUrl = facebookUrl,
-          instagramUrl = instagramUrl,
-        ),
-      )
-    }
-    val viewState by screenModel.viewState.collectAsStateWithLifecycle()
-
-    OrganizationDialogContent(
-      viewState = viewState,
-      onDismissRequest = screenModel::onDismissRequest,
-      onFacebookClick = screenModel::onFacebookClick,
-      onInstagramClick = screenModel::onInstagramClick,
-    )
-  }
-}
 
 @Composable
-internal fun OrganizationDialogContent(
-  viewState: OrganizationViewState,
-  onDismissRequest: () -> Unit,
-  onFacebookClick: () -> Unit,
-  onInstagramClick: () -> Unit,
+internal fun OrganizationDialog(
+  uiState: OrganizationUiState,
   modifier: Modifier = Modifier,
 ) = Dialog(
-  onDismissRequest = { onDismissRequest() },
+  onDismissRequest = { uiState.onAction(DismissRequest) },
 ) {
   ElevatedCard(
     modifier = modifier
@@ -90,48 +51,48 @@ internal fun OrganizationDialogContent(
       Text(
         modifier = Modifier
           .padding(horizontal = 16.dp),
-        text = viewState.name,
+        text = uiState.name,
         style = MaterialTheme.typography.titleMedium,
       )
 
-      if (!viewState.websiteUrl.isNullOrBlank()) {
+      if (!uiState.websiteUrl.isNullOrBlank()) {
         WebsiteText(
           modifier = Modifier
             .padding(horizontal = 16.dp),
-          text = viewState.websiteUrl,
+          text = uiState.websiteUrl,
         )
       }
 
-      if (!viewState.description.isNullOrBlank()) {
+      if (!uiState.description.isNullOrBlank()) {
         Text(
           modifier = Modifier
             .padding(horizontal = 16.dp)
             .padding(bottom = 16.dp)
             .heightIn(max = 200.dp)
             .verticalScroll(rememberScrollState()),
-          text = viewState.description,
+          text = uiState.description,
           style = MaterialTheme.typography.bodyMedium,
         )
       }
 
-      if (!viewState.facebookUrl.isNullOrBlank() || !viewState.instagramUrl.isNullOrBlank()) {
+      if (!uiState.facebookUrl.isNullOrBlank() || !uiState.instagramUrl.isNullOrBlank()) {
         HorizontalDivider(modifier = Modifier.fillMaxWidth())
       }
 
       Row(
         verticalAlignment = Alignment.Bottom,
       ) {
-        if (!viewState.facebookUrl.isNullOrBlank()) {
+        if (!uiState.facebookUrl.isNullOrBlank()) {
           TextButton(
             content = { Text(stringResource(Res.string.organization_dialog_facebook_button_title)) },
-            onClick = onFacebookClick,
+            onClick = { uiState.onAction(FacebookClick) },
           )
         }
 
-        if (!viewState.instagramUrl.isNullOrBlank()) {
+        if (!uiState.instagramUrl.isNullOrBlank()) {
           TextButton(
             content = { Text(stringResource(Res.string.organization_dialog_instagram_button_title)) },
-            onClick = onInstagramClick,
+            onClick = { uiState.onAction(InstagramClick) },
           )
         }
       }
@@ -166,9 +127,9 @@ private fun OrganizationDialogPreview() = OpenBetaTheme {
   Surface(
     modifier = Modifier.fillMaxWidth(),
   ) {
-    OrganizationDialogContent(
+    OrganizationDialog(
       modifier = Modifier.padding(16.dp),
-      viewState = OrganizationViewState(
+      uiState = OrganizationUiState(
         name = "Central Arizona Bolt Replacement Program",
         websiteUrl = "https://cabrp.org",
         description = """
@@ -186,10 +147,8 @@ private fun OrganizationDialogPreview() = OpenBetaTheme {
         """.trimIndent(),
         facebookUrl = "https://facebook.com/cabrp",
         instagramUrl = "https://instagram.com/cabrp",
+        onAction = {},
       ),
-      onDismissRequest = { },
-      onFacebookClick = { },
-      onInstagramClick = { },
     )
   }
 }
@@ -200,18 +159,16 @@ private fun OrganizationDialogMinimalPreview() = OpenBetaTheme {
   Surface(
     modifier = Modifier.fillMaxWidth(),
   ) {
-    OrganizationDialogContent(
+    OrganizationDialog(
       modifier = Modifier.padding(16.dp),
-      viewState = OrganizationViewState(
+      uiState = OrganizationUiState(
         name = "Central Arizona Bolt Replacement Program",
         websiteUrl = "https://cabrp.org",
         description = null,
         facebookUrl = null,
         instagramUrl = null,
+        onAction = {},
       ),
-      onDismissRequest = { },
-      onFacebookClick = { },
-      onInstagramClick = { },
     )
   }
 }

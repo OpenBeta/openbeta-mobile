@@ -49,7 +49,7 @@ import io.openbeta.features.gallery.GalleryScreen
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
 import io.openbeta.features.map.MapController
-import io.openbeta.features.organization.OrganizationDialog
+import io.openbeta.features.organization.OrganizationNavKey
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarManager
@@ -355,14 +355,14 @@ internal class AreaViewModel(
   } ?: Unit
 
   private fun onOrganizationClick(organization: Area.Organization) {
-    val organizationDialog = OrganizationDialog(
+    val organizationNavKey = OrganizationNavKey(
       name = organization.name,
       websiteUrl = organization.website,
       description = organization.description,
       facebookUrl = organization.facebookUrl,
       instagramUrl = organization.instagramUrl,
     )
-    viewModelScope.launch { navigator.showDialog(organizationDialog) }
+    viewModelScope.launch { navigator.navigate(organizationNavKey) }
   }
 
   private fun onFilterClimbsClick() {
