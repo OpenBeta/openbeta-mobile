@@ -1,12 +1,12 @@
 package io.openbeta.features.gallery
 
-import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.imageviewer.ImageViewerNavKey
 
 internal class GalleryNavigator(
   private val onGoBack: () -> Unit,
-  private val onGoToImageViewer: (ImageViewerScreen) -> Unit,
+  private val onGoToImageViewer: (ImageViewerNavKey) -> Unit,
 ) {
   fun goBack() = onGoBack()
 
-  fun goToImageViewer(imageViewerScreen: ImageViewerScreen) = onGoToImageViewer(imageViewerScreen)
+  fun goToImageViewer(imageViewerScreen: ImageViewerNavKey) = onGoToImageViewer(imageViewerScreen)
 }

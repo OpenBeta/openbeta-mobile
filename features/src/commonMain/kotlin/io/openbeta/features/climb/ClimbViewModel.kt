@@ -33,7 +33,7 @@ import io.openbeta.features.climb.ClimbUiAction.ViewTicksClick
 import io.openbeta.features.climb.edit.EditClimbContentDialog
 import io.openbeta.features.climb.edit.EditClimbContentType
 import io.openbeta.features.gallery.GalleryNavKey
-import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.tick.TickDialog
 import io.openbeta.features.ticklist.TickListNavKey
 import io.openbeta.file.FilePickerController
@@ -292,7 +292,7 @@ internal class ClimbViewModel(
   }
 
   private fun openImageViewerScreen(index: Int) {
-    val imageViewerScreen = ImageViewerScreen(
+    val imageViewerScreen = ImageViewerNavKey(
       id = args.id,
       source = ImageViewerSource.Climb.name,
       index = index,

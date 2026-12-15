@@ -47,7 +47,7 @@ import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.climbfilter.ClimbFilterNavKey
 import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.HomeScreen
-import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.map.MapController
 import io.openbeta.features.organization.OrganizationNavKey
 import io.openbeta.file.FilePickerController
@@ -407,7 +407,7 @@ internal class AreaViewModel(
   }
 
   private fun openImageViewerScreen(index: Int) = viewModelScope.launch {
-    val imageViewerScreen = ImageViewerScreen(
+    val imageViewerScreen = ImageViewerNavKey(
       id = args.id,
       source = ImageViewerSource.Area.name,
       index = index,

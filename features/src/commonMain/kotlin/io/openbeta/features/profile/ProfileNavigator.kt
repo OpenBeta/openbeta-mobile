@@ -2,11 +2,11 @@ package io.openbeta.features.profile
 
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
-import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.imageviewer.ImageViewerNavKey
 
 internal class ProfileNavigator(
   private val onGoBack: () -> Unit,
-  private val onGoToImageViewer: (ImageViewerScreen) -> Unit,
+  private val onGoToImageViewer: (ImageViewerNavKey) -> Unit,
   private val onGoToArea: (AreaScreen) -> Unit,
   private val onGoToClimb: (ClimbScreen) -> Unit,
   private val onGoToGallery: (String) -> Unit,
@@ -18,7 +18,7 @@ internal class ProfileNavigator(
     id: String,
     source: String,
     index: Int,
-  ) = onGoToImageViewer(ImageViewerScreen(id = id, source = source, index = index))
+  ) = onGoToImageViewer(ImageViewerNavKey(id = id, source = source, index = index))
 
   fun goToArea(
     id: String,

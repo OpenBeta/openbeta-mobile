@@ -29,9 +29,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
@@ -48,69 +45,24 @@ import io.openbeta.features.imageviewer.ImageViewerUiAction.BackClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.ScreenClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.TagClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.UsernameClick
-import io.openbeta.navigation.Screen
 import io.openbeta.util.common.log.ImageRequestLogger
-import kotlinx.serialization.Serializable
 import me.saket.telephoto.zoomable.EnabledZoomGestures
 import me.saket.telephoto.zoomable.ZoomableContentLocation.Companion.scaledInsideAndCenterAligned
 import me.saket.telephoto.zoomable.ZoomableState
 import me.saket.telephoto.zoomable.rememberZoomableState
 import me.saket.telephoto.zoomable.zoomable
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
-
-@Serializable
-data class ImageViewerScreen(
-  val id: String,
-  val source: String,
-  val index: Int,
-) : Screen {
-
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<ImageViewerViewModel> {
-      parametersOf(
-        ImageViewerScreenArgs(
-          id = id,
-          source = Source.valueOf(source),
-          index = index,
-        ),
-      )
-    }
-
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-    val images = viewModel.images.collectAsLazyPagingItems()
-
-    ImageViewerScreenScaffold(
-      viewState = viewState,
-      images = images,
-      onUiAction = viewModel::onUiAction,
-    )
-  }
-}
 
 @Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-private fun ImageViewerScreenScaffold(
-  viewState: ImageViewerViewState,
-  images: LazyPagingItems<Image>,
-  onUiAction: (ImageViewerUiAction) -> Unit,
-) = Scaffold(
+internal fun ImageViewerScreen(uiState: ImageViewerUiState) = Scaffold(
   modifier = Modifier.background(Color.Black),
-  topBar = { TopAppBar(viewState = viewState, onUiAction = onUiAction) },
+  topBar = { TopAppBar(uiState = uiState) },
 ) {
-  ImageViewerScreenContent(
-    viewState = viewState,
-    images = images,
-    onUiAction = onUiAction,
-  )
+  ImageViewerContent(uiState = uiState)
 }
 
 @Composable
-private fun TopAppBar(
-  viewState: ImageViewerViewState,
-  onUiAction: (ImageViewerUiAction) -> Unit,
-) = TopAppBar(
+private fun TopAppBar(uiState: ImageViewerUiState) = TopAppBar(
   colors = TopAppBarDefaults.topAppBarColors(
     containerColor = Color.Transparent,
     navigationIconContentColor = Color.White,
@@ -118,19 +70,19 @@ private fun TopAppBar(
   title = { },
   navigationIcon = {
     AnimatedVisibility(
-      visible = viewState.uiVisible,
+      visible = uiState.uiVisible,
       enter = fadeIn(),
       exit = fadeOut(),
     ) {
-      BackButton(onUiAction = onUiAction)
+      BackButton(onClick = { uiState.onAction(BackClick) })
     }
   },
 )
 
 @Composable
-private fun BackButton(onUiAction: (ImageViewerUiAction) -> Unit) {
+private fun BackButton(onClick: () -> Unit) {
   IconButton(
-    onClick = { onUiAction(BackClick) },
+    onClick = onClick,
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -148,13 +100,10 @@ private fun Loading() = Box(
 }
 
 @Composable
-private fun ImageViewerScreenContent(
-  viewState: ImageViewerViewState,
-  images: LazyPagingItems<Image>,
-  onUiAction: (ImageViewerUiAction) -> Unit,
-) {
+private fun ImageViewerContent(uiState: ImageViewerUiState) {
+  val images = uiState.images
   val pagerState = rememberPagerState(
-    initialPage = viewState.index,
+    initialPage = uiState.index,
     pageCount = { images.itemCount },
   )
 
@@ -171,7 +120,7 @@ private fun ImageViewerScreenContent(
         .clickable(
           interactionSource = null,
           indication = null,
-        ) { onUiAction(ScreenClick) },
+        ) { uiState.onAction(ScreenClick) },
       contentAlignment = Alignment.Center,
     ) {
       val zoomableState = rememberZoomableState()
@@ -182,7 +131,7 @@ private fun ImageViewerScreenContent(
             .zoomable(
               gestures = EnabledZoomGestures(zoom = zoomEnabled),
               state = zoomableState,
-              onClick = { onUiAction(ScreenClick) },
+              onClick = { uiState.onAction(ScreenClick) },
             ),
           loading = { Loading() },
           error = { ImagePlaceholder(icon = Icons.Filled.BrokenImage) },
@@ -198,7 +147,7 @@ private fun ImageViewerScreenContent(
         )
         AnimatedVisibility(
           modifier = Modifier.align(Alignment.BottomStart),
-          visible = viewState.uiVisible,
+          visible = uiState.uiVisible,
           enter = fadeIn(),
           exit = fadeOut(),
         ) {
@@ -206,7 +155,7 @@ private fun ImageViewerScreenContent(
             username = image.username,
             userId = image.userId,
             tags = image.tags,
-            onUiAction = onUiAction,
+            onAction = uiState.onAction,
           )
         }
       } ?: Loading()
@@ -219,7 +168,7 @@ private fun Tags(
   userId: String,
   username: String,
   tags: List<Image.Tag>,
-  onUiAction: (ImageViewerUiAction) -> Unit,
+  onAction: (ImageViewerUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier
@@ -229,12 +178,12 @@ private fun Tags(
   ImageTag(
     name = username,
     icon = Icons.Outlined.Person,
-    onClick = { onUiAction(UsernameClick(userId)) },
+    onClick = { onAction(UsernameClick(userId)) },
   )
   for (tag in tags) {
     ImageTag(
       name = tag.name,
-      onClick = { onUiAction(TagClick(tag)) },
+      onClick = { onAction(TagClick(tag)) },
     )
   }
 }
