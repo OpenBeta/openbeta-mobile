@@ -4,7 +4,7 @@ import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.edit.EditClimbContentDialog
 import io.openbeta.features.climb.edit.EditClimbContentType
 import io.openbeta.features.imageviewer.ImageViewerNavKey
-import io.openbeta.features.tick.TickDialog
+import io.openbeta.features.tick.TickNavKey
 import io.openbeta.util.common.date.toLong
 import io.openbeta.util.common.date.today
 import io.openbeta.features.imageviewer.Source as ImageViewerSource
@@ -12,7 +12,7 @@ import io.openbeta.features.imageviewer.Source as ImageViewerSource
 @Suppress("detekt:LongParameterList")
 internal class ClimbNavigator(
   private val onGoBack: () -> Unit,
-  private val onGoToTick: (TickDialog) -> Unit,
+  private val onGoToTick: (TickNavKey) -> Unit,
   private val onGoToTickList: (String) -> Unit,
   private val onGoToArea: (AreaNavKey) -> Unit,
   private val onGoToGallery: (String) -> Unit,
@@ -27,7 +27,7 @@ internal class ClimbNavigator(
     climbGrade: String?,
     isBoulder: Boolean,
   ) = onGoToTick(
-    TickDialog(
+    TickNavKey(
       isEditing = false,
       date = today().toLong(),
       climbId = climbId,

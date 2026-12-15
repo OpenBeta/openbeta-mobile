@@ -14,7 +14,7 @@ import io.openbeta.features.climb.edit.EditClimbContentViewModel
 import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.HomeScreen
 import io.openbeta.features.imageviewer.ImageViewerNavKey
-import io.openbeta.features.tick.TickDialog
+import io.openbeta.features.tick.TickNavKey
 import io.openbeta.features.ticklist.TickListNavKey
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
@@ -46,7 +46,7 @@ internal val climbModule = module {
   ) { navKey, backStack ->
     val navigator = ClimbNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
-      onGoToTick = dropUnlessResumed { tickDialog: TickDialog -> backStack.add(tickDialog) },
+      onGoToTick = dropUnlessResumed { tickNavKey: TickNavKey -> backStack.add(tickNavKey) },
       onGoToTickList = dropUnlessResumed { climbId: String -> backStack.add(TickListNavKey(climbId = climbId)) },
       onGoToArea = dropUnlessResumed { areaScreen: AreaNavKey -> backStack.add(areaScreen) },
       onGoToGallery = dropUnlessResumed { climbId: String ->

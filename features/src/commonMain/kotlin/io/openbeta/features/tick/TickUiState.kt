@@ -1,11 +1,10 @@
 package io.openbeta.features.tick
 
-import androidx.compose.runtime.Immutable
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.TickStyle
+import io.openbeta.ui.common.uimodel.UiState
 
-@Immutable
-internal data class TickViewState(
+internal data class TickUiState(
   val editing: Boolean,
   val date: Long,
   val styleVisible: Boolean = false,
@@ -16,4 +15,5 @@ internal data class TickViewState(
   val notes: String = "",
   val showingDatePicker: Boolean = false,
   val loading: Boolean = false,
-)
+  val onAction: (TickUiAction) -> Unit,
+) : UiState
