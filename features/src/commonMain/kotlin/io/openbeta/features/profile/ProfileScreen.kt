@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,15 +34,11 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import co.touchlab.kermit.Logger
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import io.openbeta.data.media.Image
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.common.icons.Icons
@@ -62,8 +57,6 @@ import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.features.profile.ProfileUiAction.ViewLogbookClick
-import io.openbeta.navigation.Screen
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
@@ -71,63 +64,37 @@ import openbeta.features.generated.resources.profile_screen_show_all_images_butt
 import openbeta.features.generated.resources.profile_screen_sign_out_button_label
 import openbeta.features.generated.resources.profile_screen_view_logbook_button_label
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 
 private const val MIN_GALLERY_IMAGE = 6
 
-@Serializable
-data class ProfileScreen(
-  val userId: String,
-) : Screen {
-
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<ProfileViewModel> { parametersOf(userId) }
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-    val images = viewModel.images.collectAsLazyPagingItems()
-
-    ProfileScreenScaffold(
-      viewState = viewState,
-      images = images,
-      onUiAction = viewModel::onUiAction,
-    )
-  }
-}
-
 @Composable
-internal fun ProfileScreenScaffold(
-  viewState: ProfileViewState,
-  images: LazyPagingItems<Image>,
-  onUiAction: (ProfileUiAction) -> Unit,
-) = Scaffold(
-  topBar = { TopAppBar(onUiAction = onUiAction) },
+internal fun ProfileScreen(uiState: ProfileUiState) = Scaffold(
+  topBar = { TopAppBar(uiState = uiState) },
   modifier = Modifier.fillMaxSize(),
 ) { paddingValues ->
-  when (viewState) {
-    is ProfileViewState.Loading -> Loading()
-    is ProfileViewState.Content -> ProfileScreenContent(
+  when (val content = uiState.content) {
+    is ProfileContent.Loading -> Loading()
+    is ProfileContent.Loaded -> ProfileScreenContent(
       modifier = Modifier.padding(paddingValues),
-      viewState = viewState,
-      images = images,
-      onUiAction = onUiAction,
+      content = content,
+      uiState = uiState,
     )
 
-    is ProfileViewState.NetworkError -> NetworkError(onUiAction = onUiAction)
-    is ProfileViewState.UnknownError -> UnknownError(onUiAction = onUiAction)
+    is ProfileContent.NetworkError -> NetworkError(uiState = uiState)
+    is ProfileContent.UnknownError -> UnknownError(uiState = uiState)
   }
 }
 
 @Composable
-private fun TopAppBar(onUiAction: (ProfileUiAction) -> Unit) = TopAppBar(
+private fun TopAppBar(uiState: ProfileUiState) = TopAppBar(
   title = { },
-  navigationIcon = { BackButton(onUiAction = onUiAction) },
-  actions = { ShareButton(onUiAction = onUiAction) },
+  navigationIcon = { BackButton(onClick = { uiState.onAction(BackClick) }) },
+  actions = { ShareButton(onClick = { uiState.onAction(ShareClick) }) },
 )
 
 @Composable
-private fun BackButton(onUiAction: (ProfileUiAction) -> Unit) = IconButton(
-  onClick = { onUiAction(BackClick) },
+private fun BackButton(onClick: () -> Unit) = IconButton(
+  onClick = onClick,
 ) {
   Icon(
     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -136,9 +103,9 @@ private fun BackButton(onUiAction: (ProfileUiAction) -> Unit) = IconButton(
 }
 
 @Composable
-private fun ShareButton(onUiAction: (ProfileUiAction) -> Unit) {
+private fun ShareButton(onClick: () -> Unit) {
   IconButton(
-    onClick = { onUiAction(ShareClick) },
+    onClick = onClick,
   ) {
     Icon(
       imageVector = Icons.Filled.Share,
@@ -157,20 +124,19 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 
 @Composable
 private fun ProfileScreenContent(
-  viewState: ProfileViewState.Content,
-  images: LazyPagingItems<Image>,
-  onUiAction: (ProfileUiAction) -> Unit,
+  content: ProfileContent.Loaded,
+  uiState: ProfileUiState,
   modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier.fillMaxSize()
     .padding(16.dp),
   horizontalAlignment = Alignment.CenterHorizontally,
 ) {
-  ProfileImage(url = viewState.user.profileImage)
+  ProfileImage(url = content.user.profileImage)
 
   Text(
     modifier = Modifier.padding(top = 16.dp),
-    text = viewState.user.name,
+    text = content.user.name,
     style = MaterialTheme.typography.headlineMedium,
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
@@ -179,24 +145,24 @@ private fun ProfileScreenContent(
   Text(
     color = MaterialTheme.colorScheme.onSurface
       .copy(alpha = .5f),
-    text = viewState.user.username,
+    text = content.user.username,
     style = MaterialTheme.typography.headlineSmall,
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
   )
 
-  if (viewState.user.bio.isNotBlank()) {
+  if (content.user.bio.isNotBlank()) {
     Text(
       modifier = Modifier.padding(top = 16.dp),
       color = MaterialTheme.colorScheme.onSurface,
-      text = viewState.user.bio,
+      text = content.user.bio,
       style = MaterialTheme.typography.bodyLarge,
     )
   }
 
-  if (!viewState.isCurrentUser) {
+  if (!content.isCurrentUser) {
     OutlinedButton(
-      onClick = { onUiAction(ViewLogbookClick) },
+      onClick = { uiState.onAction(ViewLogbookClick) },
       modifier = Modifier
         .fillMaxWidth()
         .padding(top = 16.dp),
@@ -215,19 +181,18 @@ private fun ProfileScreenContent(
       .padding(top = 16.dp),
     enter = fadeIn(),
     exit = fadeOut(),
-    visible = images.itemCount > 0,
+    visible = uiState.images.itemCount > 0,
   ) {
     UserImages(
       modifier = Modifier.fillMaxWidth(),
-      images = images,
-      onUiAction = onUiAction,
+      uiState = uiState,
     )
   }
 
   Spacer(modifier = Modifier.weight(1f))
 
-  if (viewState.isCurrentUser) {
-    SignOutButton(onUiAction = onUiAction)
+  if (content.isCurrentUser) {
+    SignOutButton(onClick = { uiState.onAction(SignOutClick) })
   }
 }
 
@@ -267,22 +232,21 @@ private fun ProfileImage(
 
 @Composable
 private fun UserImages(
-  images: LazyPagingItems<Image>,
-  onUiAction: (ProfileUiAction) -> Unit,
+  uiState: ProfileUiState,
   modifier: Modifier = Modifier,
 ) = Column(modifier = modifier) {
   ImageCarousel(
     modifier = Modifier
       .fillMaxWidth()
       .height(250.dp),
-    images = images,
+    images = uiState.images,
     shouldDisplayTags = true,
     canAddImage = false,
-    onImageClick = { index -> onUiAction(ImageClick(index)) },
-    onTagClick = { tag -> onUiAction(ImageTagClick(tag)) },
+    onImageClick = { index -> uiState.onAction(ImageClick(index)) },
+    onTagClick = { tag -> uiState.onAction(ImageTagClick(tag)) },
   )
 
-  if (images.itemCount < MIN_GALLERY_IMAGE) return@Column
+  if (uiState.images.itemCount < MIN_GALLERY_IMAGE) return@Column
 
   Row(
     modifier = Modifier.fillMaxWidth()
@@ -291,7 +255,7 @@ private fun UserImages(
     horizontalArrangement = Arrangement.End,
   ) {
     TextButton(
-      onClick = { onUiAction(ShowAllImagesClick) },
+      onClick = { uiState.onAction(ShowAllImagesClick) },
     ) {
       Text(stringResource(Res.string.profile_screen_show_all_images_button_label))
     }
@@ -299,9 +263,9 @@ private fun UserImages(
 }
 
 @Composable
-private fun SignOutButton(onUiAction: (ProfileUiAction) -> Unit) = Button(
+private fun SignOutButton(onClick: () -> Unit) = Button(
   modifier = Modifier.width(280.dp),
-  onClick = { onUiAction(SignOutClick) },
+  onClick = onClick,
 ) {
   Icon(
     imageVector = Icons.AutoMirrored.Outlined.Logout,
@@ -313,26 +277,26 @@ private fun SignOutButton(onUiAction: (ProfileUiAction) -> Unit) = Button(
 
 @Composable
 private fun NetworkError(
+  uiState: ProfileUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (ProfileUiAction) -> Unit,
 ) = ErrorPlaceholder(
   modifier = modifier.fillMaxSize(),
   image = Icons.Rounded.WifiOff,
   message = stringResource(Res.string.common_network_error_message),
   showRetry = true,
-  onRetryClick = { onUiAction(RetryClick) },
+  onRetryClick = { uiState.onAction(RetryClick) },
 )
 
 @Composable
 private fun UnknownError(
+  uiState: ProfileUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (ProfileUiAction) -> Unit,
 ) = ErrorPlaceholder(
   modifier = modifier.fillMaxSize(),
   image = Icons.Rounded.Warning,
   message = stringResource(Res.string.common_generic_error_message),
   showRetry = true,
-  onRetryClick = { onUiAction(RetryClick) },
+  onRetryClick = { uiState.onAction(RetryClick) },
 )
 
 private val imageLogger = Logger.withTag("Profile Image")

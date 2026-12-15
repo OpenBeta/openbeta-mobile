@@ -3,7 +3,7 @@ package io.openbeta.features.ticklist
 import androidx.compose.animation.togetherWith
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.tick.TickRepository
-import io.openbeta.features.profile.ProfileScreen
+import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.ui.common.animation.defaultFadeIn
@@ -21,7 +21,7 @@ internal val tickListModule = module {
   ) { navKey, backStack ->
     val navigator = TickListNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
-      onGoToProfile = dropUnlessResumed { userId: String -> backStack.add(ProfileScreen(userId = userId)) },
+      onGoToProfile = dropUnlessResumed { userId: String -> backStack.add(ProfileNavKey(userId = userId)) },
     )
     val uiModel = koinInject<TickListUiModel> { parametersOf(navKey, navigator) }
 

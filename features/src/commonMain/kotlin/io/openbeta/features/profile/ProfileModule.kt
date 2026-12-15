@@ -1,28 +1,52 @@
 package io.openbeta.features.profile
 
+import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.user.UserRepository
+import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.homeMenuPopTransition
 import io.openbeta.features.home.homeMenuTransition
-import io.openbeta.navigation.Navigator
+import io.openbeta.features.imageviewer.ImageViewerScreen
+import io.openbeta.features.logbook.LogbookScreen
+import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.share.ShareLauncher
-import org.koin.core.module.dsl.viewModel
+import org.koin.compose.koinInject
+import org.koin.core.parameter.parametersOf
 import org.koin.dsl.module
+import io.openbeta.features.gallery.Source as GallerySource
 
 internal val profileModule = module {
-  navDestination<ProfileScreen>(
+  navDestination<ProfileNavKey>(
     transition = homeMenuTransition,
     popTransition = homeMenuPopTransition,
-  ) { navKey, _ -> navKey.Content() }
+  ) { navKey, backStack ->
+    val navigator = ProfileNavigator(
+      onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
+      onGoToImageViewer = dropUnlessResumed { imageViewerScreen: ImageViewerScreen ->
+        backStack.add(imageViewerScreen)
+      },
+      onGoToArea = dropUnlessResumed { areaScreen: AreaScreen -> backStack.add(areaScreen) },
+      onGoToClimb = dropUnlessResumed { climbScreen: ClimbScreen -> backStack.add(climbScreen) },
+      onGoToGallery = dropUnlessResumed { userId: String ->
+        backStack.add(GalleryNavKey(id = userId, source = GallerySource.User.name))
+      },
+      onGoToLogbook = dropUnlessResumed { userId: String -> backStack.add(LogbookScreen(userId = userId)) },
+    )
+    val uiModel = koinInject<ProfileUiModel> { parametersOf(navKey, navigator) }
 
-  viewModel<ProfileViewModel> { parameters ->
-    ProfileViewModel(
-      userId = parameters.get<String>(),
+    ProfileScreen(uiState = uiModel.produceState())
+  }
+
+  factory<ProfileUiModel> { parameters ->
+    ProfileUiModel(
+      navKey = parameters.get<ProfileNavKey>(),
+      navigator = parameters.get<ProfileNavigator>(),
       userRepository = get<UserRepository>(),
       authenticationService = get<AuthenticationService>(),
-      navigator = get<Navigator>(),
       snackbarManager = get<SnackbarManager>(),
       shareLauncher = get<ShareLauncher>(),
     )

@@ -11,7 +11,7 @@ import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaScreen
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.imageviewer.ImageViewerScreen
-import io.openbeta.features.profile.ProfileScreen
+import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
@@ -62,4 +62,4 @@ internal val galleryModule = module {
   }
 }
 
-private fun NavKey?.isGalleryParent() = this is AreaScreen || this is ClimbScreen || this is ProfileScreen
+private fun NavKey?.isGalleryParent() = this is AreaScreen || this is ClimbScreen || this is ProfileNavKey

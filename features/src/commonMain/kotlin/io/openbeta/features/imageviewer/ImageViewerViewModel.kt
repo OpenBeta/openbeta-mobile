@@ -16,7 +16,7 @@ import io.openbeta.features.imageviewer.ImageViewerUiAction.BackClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.ScreenClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.TagClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.UsernameClick
-import io.openbeta.features.profile.ProfileScreen
+import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.log.log
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -93,7 +93,7 @@ internal class ImageViewerViewModel(
   }
 
   private fun onUsernameClick(userId: String) {
-    val screen = ProfileScreen(userId = userId)
+    val screen = ProfileNavKey(userId = userId)
     viewModelScope.launch { navigator.navigate(screen) }
   }
 

@@ -1,8 +1,9 @@
 package io.openbeta.features.profile
 
 import io.openbeta.data.media.Image
+import io.openbeta.ui.common.uimodel.UiAction
 
-internal sealed interface ProfileUiAction {
+internal sealed interface ProfileUiAction : UiAction {
 
   data object BackClick : ProfileUiAction
 
