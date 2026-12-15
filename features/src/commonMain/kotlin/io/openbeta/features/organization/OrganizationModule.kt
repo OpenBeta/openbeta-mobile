@@ -14,7 +14,12 @@ internal val organizationModule = module {
     val navigator = OrganizationNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
     )
-    val uiModel = koinInject<OrganizationUiModel> { parametersOf(navKey, navigator) }
+    val uiModel = koinInject<OrganizationUiModel> {
+      parametersOf(
+        navKey,
+        navigator,
+      )
+    }
 
     OrganizationDialog(uiState = uiModel.produceState())
   }

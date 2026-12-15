@@ -33,20 +33,17 @@ internal class AboutUiModel(
     val scope = retainCoroutineScope()
 
     return AboutUiState(
-      onAction = { action -> scope.launch { onAction(action) } },
+      onAction = { action ->
+        log.i { "Ui Action: $action" }
+        when (action) {
+          BackClick -> navigator.goBack()
+          InstagramClick -> scope.launch { openUrl(Res.string.common_urls_open_beta_instagram) }
+          DiscordClick -> scope.launch { openUrl(Res.string.common_urls_open_beta_discord) }
+          GithubClick -> scope.launch { openUrl(Res.string.common_urls_open_beta_github) }
+          DonateClick -> scope.launch { openUrl(Res.string.common_urls_open_beta_donate) }
+        }
+      },
     )
-  }
-
-  private suspend fun onAction(action: AboutUiAction) {
-    log.i { "Ui Action: $action" }
-
-    when (action) {
-      BackClick -> navigator.goBack()
-      InstagramClick -> openUrl(Res.string.common_urls_open_beta_instagram)
-      DiscordClick -> openUrl(Res.string.common_urls_open_beta_discord)
-      GithubClick -> openUrl(Res.string.common_urls_open_beta_github)
-      DonateClick -> openUrl(Res.string.common_urls_open_beta_donate)
-    }
   }
 
   private suspend fun openUrl(url: StringResource) {

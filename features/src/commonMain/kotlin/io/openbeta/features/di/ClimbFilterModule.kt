@@ -18,7 +18,12 @@ internal val climbFilterModule = module {
     val navigator = ClimbFilterNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
     )
-    val uiModel = koinInject<ClimbFilterUiModel> { parametersOf(navKey, navigator) }
+    val uiModel = koinInject<ClimbFilterUiModel> {
+      parametersOf(
+        navKey,
+        navigator,
+      )
+    }
 
     ClimbFilterBottomSheet(uiState = uiModel.produceState())
   }
