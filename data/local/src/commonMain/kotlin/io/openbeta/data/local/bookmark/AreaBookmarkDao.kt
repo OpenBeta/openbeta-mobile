@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 internal interface AreaBookmarkDao {
 
   @Query("SELECT EXISTS(SELECT * FROM bookmarked_areas WHERE id = :id)")
-  suspend fun isAreaBookmarked(id: String): Boolean
+  fun isAreaBookmarked(id: String): Flow<Boolean>
 
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   suspend fun putAreaBookmark(bookmark: AreaBookmark)

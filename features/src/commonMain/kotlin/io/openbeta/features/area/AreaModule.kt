@@ -1,6 +1,7 @@
 package io.openbeta.features.area
 
 import androidx.compose.animation.togetherWith
+import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.area.AreaDownloadService
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
@@ -11,10 +12,16 @@ import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.edit.EditAreaContentArgs
 import io.openbeta.features.area.edit.EditAreaContentDialog
 import io.openbeta.features.area.edit.EditAreaContentViewModel
+import io.openbeta.features.climb.ClimbScreen
+import io.openbeta.features.climbfilter.ClimbFilterNavKey
+import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.HomeScreen
+import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.map.MapController
+import io.openbeta.features.organization.OrganizationNavKey
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.Navigator
+import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.navigation.navKey
 import io.openbeta.notification.snackbar.SnackbarManager
@@ -26,26 +33,69 @@ import io.openbeta.ui.common.animation.scaleAndFadeIn
 import io.openbeta.ui.common.animation.slideInUp
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
+import org.koin.compose.koinInject
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.parameter.parametersOf
 import org.koin.dsl.module
+import io.openbeta.features.gallery.Source as GallerySource
 
 internal val areaModule = module {
-  navDestination<AreaScreen>(
+  navDestination<AreaNavKey>(
     transition = { scaleAndFadeIn() togetherWith defaultFadeOut() },
     popTransition = {
       val enter = if (targetState.navKey is HomeScreen) fadeIn() else defaultFadeIn()
       enter togetherWith fadeOut()
     },
-  ) { navKey, _ -> navKey.Content() }
+  ) { navKey, backStack ->
+    val navigator = AreaNavigator(
+      onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
+      onGoToHome = dropUnlessResumed {
+        val homeIndex = backStack.indexOfLast { it is HomeScreen }
+        if (homeIndex != -1) repeat(backStack.size - homeIndex) { backStack.removeLastOrNull() }
+        backStack.add(HomeScreen)
+      },
+      onGoToArea = dropUnlessResumed { areaNavKey: AreaNavKey -> backStack.add(areaNavKey) },
+      onGoToClimb = dropUnlessResumed { climbScreen: ClimbScreen -> backStack.add(climbScreen) },
+      onGoToOrganization = dropUnlessResumed { organizationNavKey: OrganizationNavKey ->
+        backStack.add(organizationNavKey)
+      },
+      onGoToClimbFilter = dropUnlessResumed { isBoulderingArea: Boolean ->
+        backStack.add(ClimbFilterNavKey(isBoulderingArea = isBoulderingArea))
+      },
+      onGoToGallery = dropUnlessResumed { areaId: String ->
+        backStack.add(
+          GalleryNavKey(
+            id = areaId,
+            source = GallerySource.Area.name,
+          ),
+        )
+      },
+      onGoToImageViewer = dropUnlessResumed { imageViewerNavKey: ImageViewerNavKey ->
+        backStack.add(imageViewerNavKey)
+      },
+      onGoToEditAreaContent = dropUnlessResumed { editAreaContentDialog: EditAreaContentDialog ->
+        backStack.add(editAreaContentDialog)
+      },
+    )
+    val uiModel = koinInject<AreaUiModel> {
+      parametersOf(
+        navKey,
+        navigator,
+      )
+    }
+
+    AreaScreen(uiState = uiModel.produceState())
+  }
 
   navDestination<EditAreaContentDialog>(
     transition = { slideInUp() togetherWith defaultFadeOut() },
     popTransition = { defaultFadeIn() togetherWith fadeOut() },
   ) { navKey, _ -> navKey.Content() }
 
-  viewModel<AreaViewModel> { parameters ->
-    AreaViewModel(
-      args = parameters.get<AreaScreenArgs>(),
+  factory<AreaUiModel> { parameters ->
+    AreaUiModel(
+      navKey = parameters.get<AreaNavKey>(),
+      navigator = parameters.get<AreaNavigator>(),
       areaRepository = get<AreaRepository>(),
       areaDownloadService = get<AreaDownloadService>(),
       bookmarkRepository = get<BookmarkRepository>(),
@@ -53,12 +103,11 @@ internal val areaModule = module {
       userRepository = get<UserRepository>(),
       mapLauncher = get<MapLauncher>(),
       shareLauncher = get<ShareLauncher>(),
-      navigator = get<Navigator>(),
       snackbarManager = get<SnackbarManager>(),
       mapController = get<MapController>(),
       imageUploadService = get<ImageUploadService>(),
       filePickerController = get<FilePickerController>(),
-      areaImagePagingSourceFactory = get<AreaImagePagingSourceFactory>(),
+      imagePagingSourceFactory = get<AreaImagePagingSourceFactory>(),
     )
   }
 

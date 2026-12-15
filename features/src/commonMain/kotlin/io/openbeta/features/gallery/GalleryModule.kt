@@ -8,7 +8,7 @@ import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.data.user.UserRepository
-import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.profile.ProfileNavKey
@@ -62,4 +62,4 @@ internal val galleryModule = module {
   }
 }
 
-private fun NavKey?.isGalleryParent() = this is AreaScreen || this is ClimbScreen || this is ProfileNavKey
+private fun NavKey?.isGalleryParent() = this is AreaNavKey || this is ClimbScreen || this is ProfileNavKey

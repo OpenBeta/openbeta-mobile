@@ -21,13 +21,13 @@ internal class AreaBookmarkRoomDataSource(
       emit(Err(Error.DbError.ReadError))
     }
 
-  override suspend fun isAreaBookmarked(id: String) = try {
-    Ok(areaBookmarkDao.isAreaBookmarked(id))
-  } catch (e: SQLiteException) {
-    log.e(e) { "Error checking db for area bookmark with id: $id" }
+  override fun isAreaBookmarked(id: String) = areaBookmarkDao.isAreaBookmarked(id)
+    .map { Ok(it) as ErrorOr<Boolean> }
+    .catch { e ->
+      log.e(e) { "Error checking db for area bookmark with id: $id" }
 
-    Err(Error.DbError.ReadError)
-  }
+      emit(Err(Error.DbError.ReadError))
+    }
 
   override suspend fun putAreaBookmark(bookmark: AreaBookmark) = try {
     areaBookmarkDao.putAreaBookmark(bookmark)
