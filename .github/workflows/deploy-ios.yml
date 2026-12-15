@@ -111,6 +111,9 @@ jobs:
           CERT_PATH: /tmp/cert.p12
           PROFILE_PATH: /tmp/profile.mobileprovision
           APP_STORE_CERT_PASSWORD: ${{ secrets.APP_STORE_CERT_PASSWORD }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
         run: fastlane build
 
