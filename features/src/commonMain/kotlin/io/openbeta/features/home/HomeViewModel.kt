@@ -17,7 +17,7 @@ import io.openbeta.data.search.SearchService
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.about.AboutNavKey
-import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.bookmarks.BookmarksNavKey
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.home.HomeUiAction.AreaFilterClick
@@ -319,7 +319,7 @@ internal class HomeViewModel(
 
     val result = (viewState.value as ShowingResults).areaSearchResults
       .first { it.id == id }
-    val areaScreen = AreaScreen(
+    val areaScreen = AreaNavKey(
       id = id,
       name = result.name,
       path = result.pathTokens,
@@ -349,7 +349,7 @@ internal class HomeViewModel(
   }
 
   private fun onBottomSheetAreaClick(area: CragMapArea) {
-    val areaScreen = AreaScreen(
+    val areaScreen = AreaNavKey(
       id = area.id,
       name = area.name,
       path = area.path,

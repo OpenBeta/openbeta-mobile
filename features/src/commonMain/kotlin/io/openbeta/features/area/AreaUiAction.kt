@@ -2,8 +2,9 @@ package io.openbeta.features.area
 
 import io.openbeta.data.area.Area
 import io.openbeta.data.media.Image
+import io.openbeta.ui.common.uimodel.UiAction
 
-internal sealed interface AreaUiAction {
+internal sealed interface AreaUiAction : UiAction {
   data object BackClick : AreaUiAction
 
   data object HomeClick : AreaUiAction

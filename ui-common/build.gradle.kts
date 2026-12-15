@@ -21,6 +21,7 @@ kotlin {
       api(libs.compose.material3)
       api(libs.compose.runtime)
       api(libs.compose.ui)
+      api(libs.jetbrains.lifecycle.runtime.compose)
       api(libs.koin.compose)
       api(libs.koin.core)
       api(libs.kotlin.result)

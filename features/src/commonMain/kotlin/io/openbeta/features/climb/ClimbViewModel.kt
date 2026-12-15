@@ -15,7 +15,7 @@ import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.user.UserRepository
-import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
 import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
@@ -254,7 +254,7 @@ internal class ClimbViewModel(
     val ancestorId = climb.ancestorIds[pathIndex]
     val ancestorPath = climb.pathTokens.subList(fromIndex = 0, toIndex = pathIndex + 1)
 
-    val areaScreen = AreaScreen(
+    val areaScreen = AreaNavKey(
       id = ancestorId,
       name = pathSection,
       path = ancestorPath,

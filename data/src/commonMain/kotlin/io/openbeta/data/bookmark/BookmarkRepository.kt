@@ -16,9 +16,9 @@ interface BookmarkRepository {
   val bookmarks: Flow<ErrorOr<List<Bookmark>>>
 
   /**
-   * @return true if the area with the given [id] is bookmarked.
+   * Flow of whether the area with the given [id] is bookmarked.
    */
-  suspend fun isAreaBookmarked(id: String): ErrorOr<Boolean>
+  fun isAreaBookmarked(id: String): Flow<ErrorOr<Boolean>>
 
   /**
    * Bookmarks the given [area].

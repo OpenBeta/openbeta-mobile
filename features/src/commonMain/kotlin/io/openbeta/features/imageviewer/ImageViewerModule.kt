@@ -5,7 +5,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.user.UserImagePagingSourceFactory
-import io.openbeta.features.area.AreaScreen
+import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbScreen
 import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.navigation.dropUnlessResumed
@@ -25,7 +25,7 @@ internal val imageViewerModule = module {
   ) { navKey, backStack ->
     val navigator = ImageViewerNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
-      onGoToArea = dropUnlessResumed { areaScreen: AreaScreen -> backStack.add(areaScreen) },
+      onGoToArea = dropUnlessResumed { areaNavKey: AreaNavKey -> backStack.add(areaNavKey) },
       onGoToClimb = dropUnlessResumed { climbScreen: ClimbScreen -> backStack.add(climbScreen) },
       onGoToProfile = dropUnlessResumed { userId: String -> backStack.add(ProfileNavKey(userId = userId)) },
     )

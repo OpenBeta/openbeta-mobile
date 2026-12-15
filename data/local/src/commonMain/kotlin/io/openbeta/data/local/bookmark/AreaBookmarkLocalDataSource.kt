@@ -14,9 +14,9 @@ interface AreaBookmarkLocalDataSource {
   val bookmarks: Flow<ErrorOr<List<AreaBookmark>>>
 
   /**
-   * @return true if the area with the given [id] is bookmarked.
+   * Flow of whether the area with the given [id] is bookmarked.
    */
-  suspend fun isAreaBookmarked(id: String): ErrorOr<Boolean>
+  fun isAreaBookmarked(id: String): Flow<ErrorOr<Boolean>>
 
   /**
    * Saves [bookmark], replacing any existing bookmark for the same area.

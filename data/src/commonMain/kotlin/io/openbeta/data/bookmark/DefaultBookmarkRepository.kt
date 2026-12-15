@@ -28,9 +28,8 @@ internal class DefaultBookmarkRepository(
     }
   }.flowOn(coroutineContext)
 
-  override suspend fun isAreaBookmarked(id: String) = withContext(coroutineContext) {
-    areaBookmarkLocalDataSource.isAreaBookmarked(id)
-  }
+  override fun isAreaBookmarked(id: String) = areaBookmarkLocalDataSource.isAreaBookmarked(id)
+    .flowOn(coroutineContext)
 
   override suspend fun bookmarkArea(area: Area) = withContext(coroutineContext) {
     areaBookmarkLocalDataSource.putAreaBookmark(area.toBookmark())
