@@ -22,14 +22,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.RopedAttemptTypes
 import io.openbeta.data.tick.TickStyle
@@ -40,14 +38,14 @@ import io.openbeta.features.common.icons.outlined.Close
 import io.openbeta.features.tick.TickUiAction.AttemptTypeChange
 import io.openbeta.features.tick.TickUiAction.CloseClick
 import io.openbeta.features.tick.TickUiAction.DateClick
+import io.openbeta.features.tick.TickUiAction.DatePickerDismiss
+import io.openbeta.features.tick.TickUiAction.DateSelected
 import io.openbeta.features.tick.TickUiAction.NotesChange
 import io.openbeta.features.tick.TickUiAction.SaveClick
 import io.openbeta.features.tick.TickUiAction.StyleChange
-import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_save_button_label
 import openbeta.features.generated.resources.tick_dialog_attempt_type_label
@@ -57,137 +55,74 @@ import openbeta.features.generated.resources.tick_dialog_style_label
 import openbeta.features.generated.resources.tick_dialog_title
 import openbeta.features.generated.resources.tick_dialog_title_editing
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 
-@Serializable
-data class TickDialog(
-  val isEditing: Boolean,
-  val tickId: String? = null,
-  val date: Long,
-  val climbId: String?,
-  val climbName: String,
-  val climbGrade: String?,
-  val isBoulder: Boolean,
-  val style: String? = null,
-  val attemptType: String? = null,
-  val notes: String = "",
-) : Screen {
+@Composable
+internal fun TickDialog(uiState: TickUiState) {
+  Scaffold(
+    modifier = Modifier.fillMaxSize(),
+    topBar = { TopAppBar(uiState = uiState) },
+  ) { padding ->
+    Column(
+      modifier = Modifier.fillMaxSize()
+        .padding(top = padding.calculateTopPadding())
+        .padding(horizontal = 16.dp),
+    ) {
+      DateField(uiState = uiState)
 
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<TickViewModel> {
-      val args = TickArgs(
-        tickId = tickId,
-        editing = isEditing,
-        date = date,
-        climbId = climbId,
-        climbName = climbName,
-        climbGrade = climbGrade,
-        style = style?.let { TickStyle.valueOf(it) },
-        attemptType = attemptType?.let { AttemptType.valueOf(it) },
-        isBoulder = isBoulder,
-        notes = notes,
+      AnimatedVisibility(
+        visible = uiState.styleVisible,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+      ) {
+        StyleField(
+          modifier = Modifier.padding(top = 16.dp),
+          uiState = uiState,
+        )
+      }
+
+      AnimatedVisibility(
+        visible = uiState.attemptTypeVisible,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+      ) {
+        AttemptTypeField(
+          modifier = Modifier.padding(top = 16.dp),
+          uiState = uiState,
+        )
+      }
+
+      NotesField(
+        modifier = Modifier.padding(top = 16.dp),
+        uiState = uiState,
       )
-      parametersOf(args)
     }
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+  }
 
-    TickDialogContent(
-      viewState = viewState,
-      onUiAction = viewModel::onUiAction,
+  if (uiState.showingDatePicker) {
+    DatePickerDialog(
+      initialSelectedDate = uiState.date,
+      onDateSelected = { date -> uiState.onAction(DateSelected(date)) },
+      onDismiss = { uiState.onAction(DatePickerDismiss) },
     )
-
-    if (viewState.showingDatePicker) {
-      DatePickerDialog(
-        initialSelectedDate = date,
-        onDateSelected = viewModel::onDateSelected,
-        onDismiss = viewModel::onDatePickerDismiss,
-      )
-    }
   }
 }
 
 @Composable
-internal fun TickDialogContent(
-  viewState: TickViewState,
-  onUiAction: (TickUiAction) -> Unit,
-) = Scaffold(
-  modifier = Modifier.fillMaxSize(),
-  topBar = {
-    TopAppBar(
-      editing = viewState.editing,
-      loading = viewState.loading,
-      onUiAction = onUiAction,
-    )
+private fun TopAppBar(uiState: TickUiState) = TopAppBar(
+  title = {
+    Text(stringResource(if (uiState.editing) Res.string.tick_dialog_title_editing else Res.string.tick_dialog_title))
   },
-) { padding ->
-  Column(
-    modifier = Modifier.fillMaxSize()
-      .padding(top = padding.calculateTopPadding())
-      .padding(horizontal = 16.dp),
-  ) {
-    DateField(
-      date = viewState.date,
-      enabled = !viewState.loading,
-      onUiAction = onUiAction,
-    )
-
-    AnimatedVisibility(
-      visible = viewState.styleVisible,
-      enter = fadeIn() + expandVertically(),
-      exit = fadeOut() + shrinkVertically(),
-    ) {
-      StyleField(
-        modifier = Modifier.padding(top = 16.dp),
-        styles = (TickStyle.entries - TickStyle.Boulder).toList(),
-        selectedStyle = viewState.selectedStyle,
-        enabled = !viewState.loading,
-        onUiAction = onUiAction,
-      )
-    }
-
-    AnimatedVisibility(
-      visible = viewState.attemptTypeVisible,
-      enter = fadeIn() + expandVertically(),
-      exit = fadeOut() + shrinkVertically(),
-    ) {
-      AttemptTypeField(
-        modifier = Modifier.padding(top = 16.dp),
-        attemptTypes = viewState.attemptTypes,
-        selectedAttemptType = viewState.attemptType,
-        enabled = !viewState.loading,
-        onUiAction = onUiAction,
-      )
-    }
-
-    NotesField(
-      modifier = Modifier.padding(top = 16.dp),
-      notes = viewState.notes,
-      enabled = !viewState.loading,
-      onUiAction = onUiAction,
-    )
-  }
-}
-
-@Composable
-private fun TopAppBar(
-  editing: Boolean,
-  loading: Boolean,
-  onUiAction: (TickUiAction) -> Unit,
-) = TopAppBar(
-  title = { Text(stringResource(if (editing) Res.string.tick_dialog_title_editing else Res.string.tick_dialog_title)) },
-  navigationIcon = { CloseButton(onUiAction = onUiAction) },
-  actions = { SaveButton(loading = loading, onUiAction = onUiAction) },
+  navigationIcon = { CloseButton(onClick = { uiState.onAction(CloseClick) }) },
+  actions = { SaveButton(uiState = uiState) },
 )
 
 @Composable
-private fun CloseButton(onUiAction: (TickUiAction) -> Unit) {
+private fun CloseButton(onClick: () -> Unit) {
   val keyboardController = LocalSoftwareKeyboardController.current
   IconButton(
     onClick = {
       keyboardController?.hide()
-      onUiAction(CloseClick)
+      onClick()
     },
   ) {
     Icon(
@@ -198,19 +133,16 @@ private fun CloseButton(onUiAction: (TickUiAction) -> Unit) {
 }
 
 @Composable
-private fun SaveButton(
-  loading: Boolean,
-  onUiAction: (TickUiAction) -> Unit,
-) {
+private fun SaveButton(uiState: TickUiState) {
   val keyboardController = LocalSoftwareKeyboardController.current
   TextButton(
     onClick = {
       keyboardController?.hide()
-      onUiAction(SaveClick)
+      uiState.onAction(SaveClick)
     },
-    enabled = !loading,
+    enabled = !uiState.loading,
   ) {
-    if (loading) {
+    if (uiState.loading) {
       CircularProgressIndicator(
         strokeWidth = 2.dp,
         modifier = Modifier.size(ButtonDefaults.IconSize),
@@ -222,23 +154,19 @@ private fun SaveButton(
 }
 
 @Composable
-private fun DateField(
-  date: Long,
-  enabled: Boolean,
-  onUiAction: (TickUiAction) -> Unit,
-) {
+private fun DateField(uiState: TickUiState) {
   val focusManager = LocalFocusManager.current
   OutlinedTextField(
     modifier = Modifier.fillMaxWidth()
       .onFocusChanged { focusState ->
         if (!focusState.isFocused) return@onFocusChanged
 
-        onUiAction(DateClick)
+        uiState.onAction(DateClick)
         focusManager.clearFocus()
       },
-    enabled = enabled,
+    enabled = !uiState.loading,
     label = { Text(stringResource(Res.string.tick_dialog_date_label)) },
-    value = date.toLocalDate().monthDayYearFormat(),
+    value = uiState.date.toLocalDate().monthDayYearFormat(),
     singleLine = true,
     onValueChange = { },
   )
@@ -246,53 +174,46 @@ private fun DateField(
 
 @Composable
 private fun StyleField(
-  styles: List<TickStyle>,
-  selectedStyle: TickStyle?,
-  enabled: Boolean,
-  onUiAction: (TickUiAction) -> Unit,
+  uiState: TickUiState,
   modifier: Modifier = Modifier,
 ) {
+  val styles = (TickStyle.entries - TickStyle.Boulder).toList()
   MenuTextField(
     modifier = modifier.fillMaxWidth(),
     label = { Text(stringResource(Res.string.tick_dialog_style_label)) },
-    enabled = enabled,
+    enabled = !uiState.loading,
     options = styles.map { stringResource(it.displayName) },
-    selectedIndex = selectedStyle?.let { styles.indexOf(it) },
-    onSelectedIndexChange = { onUiAction(StyleChange(styles[it])) },
+    selectedIndex = uiState.selectedStyle?.let { styles.indexOf(it) },
+    onSelectedIndexChange = { uiState.onAction(StyleChange(styles[it])) },
   )
 }
 
 @Composable
 private fun AttemptTypeField(
-  attemptTypes: List<AttemptType>,
-  selectedAttemptType: AttemptType?,
-  enabled: Boolean,
-  onUiAction: (TickUiAction) -> Unit,
+  uiState: TickUiState,
   modifier: Modifier = Modifier,
 ) {
   MenuTextField(
     modifier = modifier.fillMaxWidth(),
     label = { Text(stringResource(Res.string.tick_dialog_attempt_type_label)) },
-    enabled = enabled,
-    options = attemptTypes.map { stringResource(it.displayName) },
-    selectedIndex = selectedAttemptType?.let { attemptTypes.indexOf(it) },
-    onSelectedIndexChange = { onUiAction(AttemptTypeChange(attemptTypes[it])) },
+    enabled = !uiState.loading,
+    options = uiState.attemptTypes.map { stringResource(it.displayName) },
+    selectedIndex = uiState.attemptType?.let { uiState.attemptTypes.indexOf(it) },
+    onSelectedIndexChange = { uiState.onAction(AttemptTypeChange(uiState.attemptTypes[it])) },
   )
 }
 
 @Composable
 private fun NotesField(
-  notes: String,
-  enabled: Boolean,
-  onUiAction: (TickUiAction) -> Unit,
+  uiState: TickUiState,
   modifier: Modifier = Modifier,
 ) {
   OutlinedTextField(
     modifier = modifier.fillMaxWidth()
       .height(250.dp),
-    enabled = enabled,
-    value = notes,
-    onValueChange = { onUiAction(NotesChange(it)) },
+    enabled = !uiState.loading,
+    value = uiState.notes,
+    onValueChange = { uiState.onAction(NotesChange(it)) },
     label = { Text(stringResource(Res.string.tick_dialog_notes_label)) },
   )
 }
@@ -301,14 +222,14 @@ private fun NotesField(
 @Composable
 private fun TickDialogEmptyPreview() = OpenBetaTheme {
   Surface(modifier = Modifier.fillMaxSize()) {
-    TickDialogContent(
-      viewState = TickViewState(
+    TickDialog(
+      uiState = TickUiState(
         editing = false,
         date = 0L,
         attemptTypeVisible = true,
         attemptTypes = RopedAttemptTypes.toList(),
+        onAction = {},
       ),
-      onUiAction = {},
     )
   }
 }
@@ -317,8 +238,8 @@ private fun TickDialogEmptyPreview() = OpenBetaTheme {
 @Composable
 private fun TickDialogPreview() = OpenBetaTheme {
   Surface(modifier = Modifier.fillMaxSize()) {
-    TickDialogContent(
-      viewState = TickViewState(
+    TickDialog(
+      uiState = TickUiState(
         editing = false,
         date = 0L,
         selectedStyle = TickStyle.Lead,
@@ -327,8 +248,8 @@ private fun TickDialogPreview() = OpenBetaTheme {
         attemptTypes = RopedAttemptTypes.toList(),
         attemptType = AttemptType.FellHung,
         notes = "Redpoint attempt, fell at the third bolt.",
+        onAction = {},
       ),
-      onUiAction = {},
     )
   }
 }
@@ -337,8 +258,8 @@ private fun TickDialogPreview() = OpenBetaTheme {
 @Composable
 private fun TickDialogLoadingPreview() = OpenBetaTheme {
   Surface(modifier = Modifier.fillMaxSize()) {
-    TickDialogContent(
-      viewState = TickViewState(
+    TickDialog(
+      uiState = TickUiState(
         editing = false,
         date = 0L,
         attemptTypes = RopedAttemptTypes.toList(),
@@ -348,8 +269,8 @@ private fun TickDialogLoadingPreview() = OpenBetaTheme {
         attemptType = AttemptType.FellHung,
         notes = "Redpoint attempt, fell at the third bolt.",
         loading = true,
+        onAction = {},
       ),
-      onUiAction = {},
     )
   }
 }

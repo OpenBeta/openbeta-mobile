@@ -13,7 +13,7 @@ import io.openbeta.features.logbook.LogbookUiAction.DeleteTick
 import io.openbeta.features.logbook.LogbookUiAction.EditTickClick
 import io.openbeta.features.logbook.LogbookUiAction.RetryClick
 import io.openbeta.features.logbook.LogbookUiAction.TickClick
-import io.openbeta.features.tick.TickDialog
+import io.openbeta.features.tick.TickNavKey
 import io.openbeta.navigation.Navigator
 import io.openbeta.notification.snackbar.SnackbarAction
 import io.openbeta.notification.snackbar.SnackbarManager
@@ -114,7 +114,7 @@ internal class LogbookViewModel(
   }
 
   private fun onEditTickClick(tick: Tick) {
-    val tickDialog = TickDialog(
+    val tickDialog = TickNavKey(
       isEditing = true,
       tickId = tick.id,
       date = tick.dateClimbed,
@@ -122,8 +122,8 @@ internal class LogbookViewModel(
       climbName = tick.name,
       climbGrade = tick.grade,
       isBoulder = tick.isBoulder,
-      style = tick.style?.name,
-      attemptType = tick.attemptType?.name,
+      style = tick.style,
+      attemptType = tick.attemptType,
       notes = tick.notes,
     )
     viewModelScope.launch { navigator.navigate(tickDialog) }

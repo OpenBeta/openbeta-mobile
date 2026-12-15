@@ -1,19 +1,20 @@
 package io.openbeta.features.tick
 
+import androidx.navigation3.runtime.NavKey
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.TickStyle
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class TickArgs(
-  val editing: Boolean,
-  val tickId: String?,
+data class TickNavKey(
+  val isEditing: Boolean,
+  val tickId: String? = null,
   val date: Long,
   val climbId: String?,
   val climbName: String,
   val climbGrade: String?,
-  val style: TickStyle?,
-  val attemptType: AttemptType?,
   val isBoulder: Boolean,
-  val notes: String,
-)
+  val style: TickStyle? = null,
+  val attemptType: AttemptType? = null,
+  val notes: String = "",
+) : NavKey

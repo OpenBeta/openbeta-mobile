@@ -2,8 +2,9 @@ package io.openbeta.features.tick
 
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.TickStyle
+import io.openbeta.ui.common.uimodel.UiAction
 
-internal sealed interface TickUiAction {
+internal sealed interface TickUiAction : UiAction {
   data class StyleChange(val style: TickStyle) : TickUiAction
 
   data class AttemptTypeChange(val type: AttemptType) : TickUiAction
