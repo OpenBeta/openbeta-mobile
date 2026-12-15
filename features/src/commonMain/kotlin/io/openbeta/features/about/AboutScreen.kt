@@ -36,11 +36,9 @@ import io.openbeta.features.about.AboutUiAction.InstagramClick
 import io.openbeta.features.common.TosAndPrivacyPolicyText
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
-import io.openbeta.navigation.Screen
 import io.openbeta.ui.common.compose.underline
 import io.openbeta.ui.common.compose.url
 import io.openbeta.ui.common.theme.OpenBetaTheme
-import kotlinx.serialization.Serializable
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.about_screen_body
 import openbeta.features.generated.resources.about_screen_donate_button_label
@@ -56,21 +54,9 @@ import openbeta.features.generated.resources.ic_github
 import openbeta.features.generated.resources.ic_instagram
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-
-@Serializable
-data object AboutScreen : Screen {
-
-  @Composable
-  override fun Content() {
-    val viewModel = koinViewModel<AboutViewModel>()
-
-    AboutScreenScaffold(onUiAction = viewModel::onUiAction)
-  }
-}
 
 @Composable
-internal fun AboutScreenScaffold(onUiAction: (AboutUiAction) -> Unit) {
+internal fun AboutScreen(uiState: AboutUiState) {
   val scrollState = rememberScrollState()
   val topAppBarState = rememberTopAppBarState()
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
@@ -88,7 +74,7 @@ internal fun AboutScreenScaffold(onUiAction: (AboutUiAction) -> Unit) {
     topBar = {
       TopAppBar(
         scrollBehavior = scrollBehavior,
-        onUiAction = onUiAction,
+        onBackClick = { uiState.onAction(BackClick) },
       )
     },
   ) { paddingValues ->
@@ -97,7 +83,7 @@ internal fun AboutScreenScaffold(onUiAction: (AboutUiAction) -> Unit) {
         .padding(paddingValues)
         .fillMaxSize(),
       scrollState = scrollState,
-      onUiAction = onUiAction,
+      uiState = uiState,
     )
   }
 }
@@ -105,17 +91,17 @@ internal fun AboutScreenScaffold(onUiAction: (AboutUiAction) -> Unit) {
 @Composable
 private fun TopAppBar(
   scrollBehavior: TopAppBarScrollBehavior,
-  onUiAction: (AboutUiAction) -> Unit,
+  onBackClick: () -> Unit,
 ) = TopAppBar(
   title = { Text(stringResource(Res.string.about_screen_title)) },
-  navigationIcon = { BackButton(onUiAction = onUiAction) },
+  navigationIcon = { BackButton(onClick = onBackClick) },
   scrollBehavior = scrollBehavior,
 )
 
 @Composable
-private fun BackButton(onUiAction: (AboutUiAction) -> Unit) {
+private fun BackButton(onClick: () -> Unit) {
   IconButton(
-    onClick = { onUiAction(BackClick) },
+    onClick = onClick,
   ) {
     Icon(
       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -127,7 +113,7 @@ private fun BackButton(onUiAction: (AboutUiAction) -> Unit) {
 @Composable
 private fun AboutScreenContent(
   scrollState: ScrollState,
-  onUiAction: (AboutUiAction) -> Unit,
+  uiState: AboutUiState,
   modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier
@@ -139,7 +125,7 @@ private fun AboutScreenContent(
   GetInvolvedHeader(modifier = Modifier.padding(top = 16.dp))
   GetInvolvedBody()
 
-  SocialButtonRow(onUiAction = onUiAction)
+  SocialButtonRow(uiState = uiState)
 
   DonateHeader(
     modifier = Modifier.padding(top = 16.dp),
@@ -148,7 +134,7 @@ private fun AboutScreenContent(
   DonateButton(
     modifier = Modifier.align(CenterHorizontally)
       .padding(top = 16.dp),
-    onUiAction = onUiAction,
+    uiState = uiState,
   )
 
   Spacer(modifier = Modifier.weight(1f))
@@ -168,20 +154,20 @@ private fun Body() = Text(
 
 @Composable
 private fun SocialButtonRow(
+  uiState: AboutUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (AboutUiAction) -> Unit,
 ) = Row(
   modifier = modifier,
 ) {
-  InstagramButton(onUiAction = onUiAction)
-  DiscordButton(onUiAction = onUiAction)
-  GithubButton(onUiAction = onUiAction)
+  InstagramButton(uiState = uiState)
+  DiscordButton(uiState = uiState)
+  GithubButton(uiState = uiState)
 }
 
 @Composable
-private fun InstagramButton(onUiAction: (AboutUiAction) -> Unit) {
+private fun InstagramButton(uiState: AboutUiState) {
   IconButton(
-    onClick = { onUiAction(InstagramClick) },
+    onClick = { uiState.onAction(InstagramClick) },
   ) {
     Icon(
       modifier = Modifier.size(24.dp),
@@ -192,9 +178,9 @@ private fun InstagramButton(onUiAction: (AboutUiAction) -> Unit) {
 }
 
 @Composable
-private fun DiscordButton(onUiAction: (AboutUiAction) -> Unit) {
+private fun DiscordButton(uiState: AboutUiState) {
   IconButton(
-    onClick = { onUiAction(DiscordClick) },
+    onClick = { uiState.onAction(DiscordClick) },
   ) {
     Icon(
       modifier = Modifier.size(24.dp),
@@ -205,9 +191,9 @@ private fun DiscordButton(onUiAction: (AboutUiAction) -> Unit) {
 }
 
 @Composable
-private fun GithubButton(onUiAction: (AboutUiAction) -> Unit) {
+private fun GithubButton(uiState: AboutUiState) {
   IconButton(
-    onClick = { onUiAction(GithubClick) },
+    onClick = { uiState.onAction(GithubClick) },
   ) {
     Icon(
       modifier = Modifier.size(24.dp),
@@ -258,12 +244,12 @@ private fun DonateBody() = Text(
 
 @Composable
 private fun DonateButton(
+  uiState: AboutUiState,
   modifier: Modifier = Modifier,
-  onUiAction: (AboutUiAction) -> Unit,
 ) {
   FilledTonalButton(
     modifier = modifier.width(280.dp),
-    onClick = { onUiAction(DonateClick) },
+    onClick = { uiState.onAction(DonateClick) },
   ) {
     Text(stringResource(Res.string.about_screen_donate_button_label))
   }
@@ -272,5 +258,5 @@ private fun DonateButton(
 @PreviewLightDark
 @Composable
 private fun AboutScreenPreview() = OpenBetaTheme {
-  AboutScreenScaffold(onUiAction = {})
+  AboutScreen(uiState = AboutUiState(onAction = {}))
 }
