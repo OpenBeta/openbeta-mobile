@@ -13,7 +13,7 @@ internal val signInModule = module {
   navDestination<SignInScreen>(
     transition = { scaleAndFadeIn() togetherWith defaultFadeOut() },
     popTransition = { defaultFadeIn() togetherWith fadeOut() },
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   viewModelOf(::SignInViewModel)
 }

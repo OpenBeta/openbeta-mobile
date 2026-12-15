@@ -10,7 +10,7 @@ internal val aboutModule = module {
   navDestination<AboutScreen>(
     transition = homeMenuTransition,
     popTransition = homeMenuPopTransition,
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   viewModelOf(::AboutViewModel)
 }

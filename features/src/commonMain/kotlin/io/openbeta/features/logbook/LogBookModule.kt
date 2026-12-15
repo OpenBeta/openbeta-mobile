@@ -14,7 +14,7 @@ internal val logbookModule = module {
   navDestination<LogbookScreen>(
     transition = homeMenuTransition,
     popTransition = homeMenuPopTransition,
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   viewModel<LogbookViewModel> { parameters ->
     LogbookViewModel(

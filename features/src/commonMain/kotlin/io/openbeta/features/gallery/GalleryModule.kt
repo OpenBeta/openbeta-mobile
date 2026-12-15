@@ -33,7 +33,7 @@ internal val galleryModule = module {
       val enter = if (targetState.navKey.isGalleryParent()) slideInRight() else defaultFadeIn()
       enter togetherWith slideOutRight()
     },
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   viewModel<GalleryViewModel> { parameters ->
     GalleryViewModel(

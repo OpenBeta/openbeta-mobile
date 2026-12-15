@@ -33,12 +33,12 @@ internal val climbModule = module {
       val enter = if (targetState.navKey is HomeScreen) fadeIn() else defaultFadeIn()
       enter togetherWith fadeOut()
     },
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   navDestination<EditClimbContentDialog>(
     transition = { slideInUp() togetherWith defaultFadeOut() },
     popTransition = { defaultFadeIn() togetherWith fadeOut() },
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   viewModel<ClimbViewModel> { parameters ->
     ClimbViewModel(

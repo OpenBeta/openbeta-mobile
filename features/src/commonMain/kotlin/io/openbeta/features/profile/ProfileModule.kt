@@ -15,7 +15,7 @@ internal val profileModule = module {
   navDestination<ProfileScreen>(
     transition = homeMenuTransition,
     popTransition = homeMenuPopTransition,
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   viewModel<ProfileViewModel> { parameters ->
     ProfileViewModel(

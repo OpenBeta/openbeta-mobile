@@ -16,7 +16,7 @@ internal val tickModule = module {
   navDestination<TickDialog>(
     transition = { slideInUp() togetherWith defaultFadeOut() },
     popTransition = { defaultFadeIn() togetherWith fadeOut() },
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   viewModel<TickViewModel> { parameters ->
     TickViewModel(

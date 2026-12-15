@@ -16,7 +16,7 @@ internal val imageViewerModule = module {
   navDestination<ImageViewerScreen>(
     transition = { scaleAndFadeIn() togetherWith defaultFadeOut() },
     popTransition = { defaultFadeIn() togetherWith fadeOut() },
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   viewModel<ImageViewerViewModel> { parameters ->
     ImageViewerViewModel(

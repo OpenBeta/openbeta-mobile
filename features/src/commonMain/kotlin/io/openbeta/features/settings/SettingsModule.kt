@@ -10,7 +10,7 @@ internal val settingsModule = module {
   navDestination<SettingsScreen>(
     transition = homeMenuTransition,
     popTransition = homeMenuPopTransition,
-  )
+  ) { navKey, _ -> navKey.Content() }
 
   viewModelOf(::SettingsViewModel)
 }
