@@ -13,7 +13,7 @@ import io.openbeta.ui.common.animation.slideOutLeft
 import io.openbeta.ui.common.animation.slideOutRight
 
 internal val homeMenuTransition: NavTransitionSpec = {
-  if (initialState.navKey is HomeScreen) {
+  if (initialState.navKey is HomeNavKey) {
     slideInRight() togetherWith slideOutRight()
   } else {
     scaleAndFadeIn() togetherWith defaultFadeOut()
@@ -21,7 +21,7 @@ internal val homeMenuTransition: NavTransitionSpec = {
 }
 
 internal val homeMenuPopTransition: NavTransitionSpec = {
-  if (targetState.navKey is HomeScreen) {
+  if (targetState.navKey is HomeNavKey) {
     slideInLeft() togetherWith slideOutLeft()
   } else {
     defaultFadeIn() togetherWith fadeOut()

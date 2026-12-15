@@ -12,7 +12,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
-import io.openbeta.features.home.HomeScreen
+import io.openbeta.features.home.HomeNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.navigation.BottomSheetSceneStrategy
 import io.openbeta.navigation.NavDestination
@@ -42,7 +42,10 @@ internal fun MainNavGraph(
       serializersModule = navKeySerializersModule(destinations)
     }
   }
-  val backStack = rememberNavBackStack(savedStateConfiguration, HomeScreen)
+  val backStack = rememberNavBackStack(
+    savedStateConfiguration,
+    HomeNavKey,
+  )
 
   val currentNavKey = backStack.lastOrNull()
   val isSystemInDarkTheme = isSystemInDarkTheme()

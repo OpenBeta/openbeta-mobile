@@ -16,7 +16,7 @@ import io.openbeta.features.area.edit.EditAreaContentUiModel
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.climbfilter.ClimbFilterNavKey
 import io.openbeta.features.gallery.GalleryNavKey
-import io.openbeta.features.home.HomeScreen
+import io.openbeta.features.home.HomeNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.map.MapController
 import io.openbeta.features.organization.OrganizationNavKey
@@ -42,16 +42,16 @@ internal val areaModule = module {
   navDestination<AreaNavKey>(
     transition = { scaleAndFadeIn() togetherWith defaultFadeOut() },
     popTransition = {
-      val enter = if (targetState.navKey is HomeScreen) fadeIn() else defaultFadeIn()
+      val enter = if (targetState.navKey is HomeNavKey) fadeIn() else defaultFadeIn()
       enter togetherWith fadeOut()
     },
   ) { navKey, backStack ->
     val navigator = AreaNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
       onGoToHome = dropUnlessResumed {
-        val homeIndex = backStack.indexOfLast { it is HomeScreen }
+        val homeIndex = backStack.indexOfLast { it is HomeNavKey }
         if (homeIndex != -1) repeat(backStack.size - homeIndex) { backStack.removeLastOrNull() }
-        backStack.add(HomeScreen)
+        backStack.add(HomeNavKey)
       },
       onGoToArea = dropUnlessResumed { areaNavKey: AreaNavKey -> backStack.add(areaNavKey) },
       onGoToClimb = dropUnlessResumed { climbScreen: ClimbNavKey -> backStack.add(climbScreen) },

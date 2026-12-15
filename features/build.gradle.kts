@@ -19,10 +19,10 @@ kotlin {
     commonMain.dependencies {
       api(projects.data)
       api(projects.location)
-      api(projects.navigation)
 
       implementation(projects.featureFlags)
       implementation(projects.file)
+      implementation(projects.navigation)
       implementation(projects.notification)
       implementation(projects.uiCommon)
       implementation(projects.util.common)
