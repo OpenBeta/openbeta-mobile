@@ -22,7 +22,6 @@ import io.openbeta.features.gallery.GalleryUiAction.ImageClick
 import io.openbeta.features.gallery.Source.Area
 import io.openbeta.features.gallery.Source.Climb
 import io.openbeta.features.gallery.Source.User
-import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.file.FilePickerController
 import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
@@ -71,31 +70,23 @@ internal class GalleryUiModel(
     return GalleryUiState(
       addImageButtonVisible = source != User && currentlyLoggedInUser != null,
       images = images.collectAsLazyPagingItems(),
-      onAction = { action -> scope.launch { onAction(action) } },
+      onAction = { action ->
+        log.i { "Ui Action: $action" }
+        when (action) {
+          BackClick -> navigator.goBack()
+          is ImageClick -> navigator.goToImageViewer(
+            id = navKey.id,
+            source = source.toImageViewerSource().name,
+            index = action.index,
+          )
+
+          AddImageClick -> scope.launch { addImage() }
+        }
+      },
     )
   }
 
-  private suspend fun onAction(action: GalleryUiAction) {
-    log.i { "Ui Action: $action" }
-
-    when (action) {
-      BackClick -> navigator.goBack()
-      is ImageClick -> onImageClick(action.index)
-      AddImageClick -> onAddImageClick()
-    }
-  }
-
-  private fun onImageClick(index: Int) {
-    navigator.goToImageViewer(
-      ImageViewerNavKey(
-        id = navKey.id,
-        source = source.toImageViewerSource().name,
-        index = index,
-      ),
-    )
-  }
-
-  private suspend fun onAddImageClick() {
+  private suspend fun addImage() {
     filePickerController.pickImage()?.let { imageSource ->
       imageUploadService.uploadImage(
         source = imageSource,

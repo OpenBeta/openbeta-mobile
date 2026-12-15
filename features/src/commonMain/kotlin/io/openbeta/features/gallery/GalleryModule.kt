@@ -39,11 +39,16 @@ internal val galleryModule = module {
   ) { navKey, backStack ->
     val navigator = GalleryNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
-      onGoToImageViewer = dropUnlessResumed { imageViewerScreen: ImageViewerNavKey ->
-        backStack.add(imageViewerScreen)
+      onGoToImageViewer = dropUnlessResumed { imageViewerNavKey: ImageViewerNavKey ->
+        backStack.add(imageViewerNavKey)
       },
     )
-    val uiModel = koinInject<GalleryUiModel> { parametersOf(navKey, navigator) }
+    val uiModel = koinInject<GalleryUiModel> {
+      parametersOf(
+        navKey,
+        navigator,
+      )
+    }
 
     GalleryScreen(uiState = uiModel.produceState())
   }
