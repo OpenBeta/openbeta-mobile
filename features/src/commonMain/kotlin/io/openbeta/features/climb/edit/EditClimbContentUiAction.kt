@@ -1,6 +1,8 @@
 package io.openbeta.features.climb.edit
 
-internal sealed interface EditClimbContentUiAction {
+import io.openbeta.ui.common.uimodel.UiAction
+
+internal sealed interface EditClimbContentUiAction : UiAction {
   data object CloseClick : EditClimbContentUiAction
 
   data object SaveClick : EditClimbContentUiAction
