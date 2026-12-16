@@ -52,6 +52,7 @@ kotlin {
       implementation(libs.kotlin.test)
       implementation(libs.kotlinx.coroutines.test)
       implementation(libs.kotlinx.io.core)
+      implementation(libs.ktor.client.mock)
       implementation(libs.turbine)
     }
     iosMain.dependencies {
