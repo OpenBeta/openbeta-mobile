@@ -47,6 +47,7 @@ include(
   ":data:auth:remote",
   ":data:local",
   ":data:remote",
+  ":data:testFixtures",
   ":deeplink",
   ":feature-flags",
   ":features",
