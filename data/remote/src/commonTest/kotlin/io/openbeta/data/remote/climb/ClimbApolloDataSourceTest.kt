@@ -1,0 +1,182 @@
+package io.openbeta.data.remote.climb
+
+import app.cash.turbine.test
+import co.touchlab.kermit.CommonWriter
+import co.touchlab.kermit.Logger
+import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.testing.enqueueTestNetworkError
+import com.apollographql.apollo.testing.enqueueTestResponse
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
+import io.openbeta.data.remote.ClimbQuery
+import io.openbeta.data.remote.UpdateClimbDescriptionMutation
+import io.openbeta.data.remote.UpdateClimbLocationMutation
+import io.openbeta.data.remote.UpdateClimbProtectionMutation
+import io.openbeta.data.remote.testApolloClient
+import io.openbeta.data.testfixtures.remote.climbFragment
+import io.openbeta.data.testfixtures.remote.climbQueryClimb
+import io.openbeta.util.common.error.Error
+import kotlinx.coroutines.test.runTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class ClimbApolloDataSourceTest {
+
+  private val apolloClient = testApolloClient()
+  private val dataSource = ClimbApolloDataSource(apolloClient)
+
+  @BeforeTest
+  fun setUp() {
+    Logger.setLogWriters(CommonWriter())
+  }
+
+  @Test
+  fun getClimbEmitsClimbFromNetwork() = runTest {
+    val climb = climbQueryClimb(climbFragment(uuid = "climb"))
+    apolloClient.enqueueTestResponse(ClimbQuery(Optional.present("climb")), ClimbQuery.Data(climb))
+
+    dataSource.getClimb("climb").test {
+      assertEquals(Ok(climb), awaitItem())
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun missingClimbEmitsNotFoundAndCompletes() = runTest {
+    apolloClient.enqueueTestResponse(ClimbQuery(Optional.present("climb")), ClimbQuery.Data(climb = null))
+
+    dataSource.getClimb("climb").test {
+      assertEquals(Err(Error.HttpError.NotFoundError), awaitItem())
+      awaitComplete()
+    }
+  }
+
+  @Test
+  fun networkFailureEmitsNetworkErrorAndCompletes() = runTest {
+    apolloClient.enqueueTestNetworkError()
+
+    dataSource.getClimb("climb").test {
+      assertEquals(Err(Error.Network), awaitItem())
+      awaitComplete()
+    }
+  }
+
+  @Test
+  fun updatesSucceedWhenClimbIsReturned() = runTest {
+    apolloClient.enqueueTestResponse(
+      UpdateClimbDescriptionMutation(
+        id = "climb",
+        description = Optional.present("Fun"),
+      ),
+      UpdateClimbDescriptionMutation.Data(
+        UpdateClimbDescriptionMutation.UpdateClimb(
+          __typename = "Climb",
+          uuid = "climb",
+          content = UpdateClimbDescriptionMutation.Content(
+            __typename = "Content",
+            description = "Fun",
+          ),
+          authorMetadata = UpdateClimbDescriptionMutation.AuthorMetadata(
+            __typename = "AuthorMetadata",
+            updatedAt = 0L,
+          ),
+        ),
+      ),
+    )
+    apolloClient.enqueueTestResponse(
+      UpdateClimbLocationMutation(
+        id = "climb",
+        location = Optional.present("Left"),
+      ),
+      UpdateClimbLocationMutation.Data(
+        UpdateClimbLocationMutation.UpdateClimb(
+          __typename = "Climb",
+          uuid = "climb",
+          content = UpdateClimbLocationMutation.Content(
+            __typename = "Content",
+            location = "Left",
+          ),
+          authorMetadata = UpdateClimbLocationMutation.AuthorMetadata(
+            __typename = "AuthorMetadata",
+            updatedAt = 0L,
+          ),
+        ),
+      ),
+    )
+    apolloClient.enqueueTestResponse(
+      UpdateClimbProtectionMutation(
+        id = "climb",
+        protection = Optional.present("Bolts"),
+      ),
+      UpdateClimbProtectionMutation.Data(
+        UpdateClimbProtectionMutation.UpdateClimb(
+          __typename = "Climb",
+          uuid = "climb",
+          content = UpdateClimbProtectionMutation.Content(
+            __typename = "Content",
+            protection = "Bolts",
+          ),
+          authorMetadata = UpdateClimbProtectionMutation.AuthorMetadata(
+            __typename = "AuthorMetadata",
+            updatedAt = 0L,
+          ),
+        ),
+      ),
+    )
+
+    assertEquals(
+      Ok(Unit),
+      dataSource.updateClimbDescription(
+        id = "climb",
+        description = "Fun",
+      ),
+    )
+    assertEquals(
+      Ok(Unit),
+      dataSource.updateClimbLocation(
+        id = "climb",
+        location = "Left",
+      ),
+    )
+    assertEquals(
+      Ok(Unit),
+      dataSource.updateClimbProtection(
+        id = "climb",
+        protection = "Bolts",
+      ),
+    )
+  }
+
+  @Test
+  fun updateNetworkFailureReturnsNetworkError() = runTest {
+    apolloClient.enqueueTestNetworkError()
+
+    assertEquals(
+      Err(Error.Network),
+      dataSource.updateClimbDescription(
+        id = "climb",
+        description = "Fun",
+      ),
+    )
+  }
+
+  @Test
+  fun updateOfMissingClimbThrows() = runTest {
+    apolloClient.enqueueTestResponse(
+      UpdateClimbDescriptionMutation(
+        id = "climb",
+        description = Optional.present("Fun"),
+      ),
+      UpdateClimbDescriptionMutation.Data(updateClimb = null),
+    )
+
+    assertFailsWith<IllegalArgumentException> {
+      dataSource.updateClimbDescription(
+        id = "climb",
+        description = "Fun",
+      )
+    }
+  }
+}
