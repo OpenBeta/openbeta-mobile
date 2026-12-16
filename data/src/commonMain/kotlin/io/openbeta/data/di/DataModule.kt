@@ -54,8 +54,6 @@ import io.openbeta.data.user.DefaultUserRepository
 import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.data.user.UserRepository
 import io.openbeta.data.user.UserUpdater
-import io.openbeta.notification.banner.BannerManager
-import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.util.common.platform.Platform
 import io.openbeta.util.coroutines.di.IoContext
 import org.koin.core.module.dsl.singleOf
@@ -95,8 +93,6 @@ val dataModule = module {
     DefaultAreaDownloadService(
       areaRemoteDataSource = get<AreaRemoteDataSource>(),
       imageDownloadService = get<ImageDownloadService>(),
-      bannerManager = get<BannerManager>(),
-      snackbarManager = get<SnackbarManager>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }
@@ -182,8 +178,6 @@ val dataModule = module {
       signedUrlService = get<SignedUrlService>(),
       mediaRemoteDataSource = get<MediaRemoteDataSource>(),
       userRepository = get<UserRepository>(),
-      bannerManager = get<BannerManager>(),
-      snackbarManager = get<SnackbarManager>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }
