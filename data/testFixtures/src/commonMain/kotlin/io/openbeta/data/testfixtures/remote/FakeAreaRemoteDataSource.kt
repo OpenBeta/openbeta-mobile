@@ -1,0 +1,85 @@
+package io.openbeta.data.testfixtures.remote
+
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
+import io.openbeta.data.remote.AreaMediaQuery
+import io.openbeta.data.remote.AreaQuery
+import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.ErrorOr
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+
+/**
+ * In-memory [AreaRemoteDataSource] where areas that were not added are not found.
+ */
+class FakeAreaRemoteDataSource : AreaRemoteDataSource {
+
+  private val areas = MutableStateFlow(emptyMap<String, ErrorOr<AreaQuery.Area>>())
+
+  /**
+   * Ancestor ids of every area download.
+   */
+  val downloads = mutableListOf<List<String>>()
+
+  /**
+   * Description updates as pairs of area id and new description.
+   */
+  val descriptionUpdates = mutableListOf<Pair<String, String>>()
+
+  /**
+   * Location updates as pairs of area id and new location.
+   */
+  val locationUpdates = mutableListOf<Pair<String, String>>()
+
+  /**
+   * Result returned by every download and update.
+   */
+  var updateResult: ErrorOr<Unit> = Ok(Unit)
+
+  /**
+   * Media returned by every media metadata download.
+   */
+  var media: ErrorOr<List<AreaMediaQuery.Medium>> = Ok(emptyList())
+
+  /**
+   * Sets the [result] returned for the area with the given [id].
+   */
+  fun setArea(
+    id: String,
+    result: ErrorOr<AreaQuery.Area>,
+  ) {
+    areas.value += id to result
+  }
+
+  override fun getArea(id: String): Flow<ErrorOr<AreaQuery.Area>> = areas.map { areas ->
+    areas[id] ?: Err(Error.HttpError.NotFoundError)
+  }
+
+  override suspend fun downloadArea(ancestors: List<String>): ErrorOr<Unit> {
+    downloads += ancestors
+    return updateResult
+  }
+
+  override suspend fun downloadAreaMediaMetadata(
+    ancestors: List<String>,
+    areaId: String,
+  ): ErrorOr<List<AreaMediaQuery.Medium>> = media
+
+  override suspend fun updateAreaDescription(
+    id: String,
+    description: String,
+  ): ErrorOr<Unit> {
+    descriptionUpdates += id to description
+    return updateResult
+  }
+
+  override suspend fun updateAreaLocation(
+    id: String,
+    location: String,
+  ): ErrorOr<Unit> {
+    locationUpdates += id to location
+    return updateResult
+  }
+}
