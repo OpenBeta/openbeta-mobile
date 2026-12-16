@@ -1,8 +1,8 @@
-package io.openbeta.features.home
+package io.openbeta.features.map
 
 import io.openbeta.features.area.AreaNavKey
 
-internal class HomeNavigator(
+internal class CragMapNavigator(
   private val onGoToArea: (AreaNavKey) -> Unit,
 ) {
   fun goToArea(

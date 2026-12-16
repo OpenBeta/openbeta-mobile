@@ -92,11 +92,13 @@ import io.openbeta.features.common.icons.outlined.Landscape
 import io.openbeta.features.common.icons.rounded.Search
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.features.common.icons.rounded.WifiOff
-import io.openbeta.features.home.HomeUiAction.BottomSheetAreaClick
-import io.openbeta.features.home.HomeUiAction.CompassClick
-import io.openbeta.features.home.HomeUiAction.SatelliteButtonClick
-import io.openbeta.features.home.HomeUiAction.UserLocationClick
 import io.openbeta.features.map.CragMap
+import io.openbeta.features.map.CragMapUiAction
+import io.openbeta.features.map.CragMapUiAction.BottomSheetAreaClick
+import io.openbeta.features.map.CragMapUiAction.CompassClick
+import io.openbeta.features.map.CragMapUiAction.SatelliteButtonClick
+import io.openbeta.features.map.CragMapUiAction.UserLocationClick
+import io.openbeta.features.map.CragMapUiState
 import io.openbeta.features.map.LocalCragMapState
 import io.openbeta.features.navdrawer.NavDrawer
 import io.openbeta.features.navdrawer.NavDrawerUiState
@@ -149,7 +151,7 @@ internal fun HomeScreen(uiState: HomeUiState) {
     initialValue = DrawerValue.Closed,
   )
 
-  val satelliteEnabled = uiState.satelliteEnabled
+  val satelliteEnabled = uiState.map.satelliteEnabled
   val lightStatusBars by remember(satelliteEnabled) {
     derivedStateOf {
       satelliteEnabled &&
@@ -188,7 +190,7 @@ private fun HomeNavigationDrawer(
   },
   gesturesEnabled = navDrawerState.isOpen,
 ) {
-  val onHomeUiAction = uiState.onAction
+  val onCragMapUiAction = uiState.map.onAction
   val cragMapState = LocalCragMapState.current
   val selectedArea by cragMapState.selectedArea
   val coroutineScope = rememberCoroutineScope()
@@ -219,7 +221,7 @@ private fun HomeNavigationDrawer(
         CragMapBottomSheet(
           modifier = Modifier.animateContentSize(),
           area = area,
-          onViewAreaClick = { onHomeUiAction(BottomSheetAreaClick(it)) },
+          onViewAreaClick = { onCragMapUiAction(BottomSheetAreaClick(it)) },
         )
       }
     },
@@ -229,7 +231,7 @@ private fun HomeNavigationDrawer(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
       CragMap(
         modifier = Modifier.fillMaxSize(),
-        satelliteEnabled = uiState.satelliteEnabled,
+        satelliteEnabled = uiState.map.satelliteEnabled,
       )
 
       Column(
@@ -277,8 +279,8 @@ private fun HomeNavigationDrawer(
           modifier = Modifier
             .align(Alignment.End)
             .padding(top = 16.dp),
-          enabled = uiState.satelliteEnabled,
-          onHomeUiAction = onHomeUiAction,
+          enabled = uiState.map.satelliteEnabled,
+          onCragMapUiAction = onCragMapUiAction,
         )
 
         Compass(
@@ -286,11 +288,11 @@ private fun HomeNavigationDrawer(
             .align(Alignment.End)
             .padding(top = 8.dp),
           mapBearing = cragMapState.mapState.cameraPosition.bearing,
-          onHomeUiAction = onHomeUiAction,
+          onCragMapUiAction = onCragMapUiAction,
         )
       }
 
-      AnimatedVisibility(uiState.displayCurrentLocation) {
+      AnimatedVisibility(uiState.map.displayCurrentLocation) {
         val bottomSheetState = bottomSheetScaffoldState.bottomSheetState
         val density = LocalDensity.current
         val navBarPadding = WindowInsets.navigationBars.getBottom(density)
@@ -310,7 +312,7 @@ private fun HomeNavigationDrawer(
               )
             }
             .padding(16.dp),
-          onHomeUiAction = onHomeUiAction,
+          onCragMapUiAction = onCragMapUiAction,
         )
       }
     }
@@ -724,13 +726,13 @@ private fun ClimbSearchResult(
 @Composable
 private fun SatelliteButton(
   enabled: Boolean,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onCragMapUiAction: (CragMapUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   SmallFloatingActionButton(
     modifier = modifier,
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    onClick = { onHomeUiAction(SatelliteButtonClick) },
+    onClick = { onCragMapUiAction(SatelliteButtonClick) },
   ) {
     Icon(
       imageVector = if (enabled) Icons.Filled.Landscape else Icons.Outlined.Landscape,
@@ -742,14 +744,14 @@ private fun SatelliteButton(
 @Composable
 private fun Compass(
   mapBearing: Double,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onCragMapUiAction: (CragMapUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   SmallFloatingActionButton(
     modifier = modifier,
     shape = CircleShape,
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    onClick = { onHomeUiAction(CompassClick) },
+    onClick = { onCragMapUiAction(CompassClick) },
   ) {
     Icon(
       modifier = Modifier.rotate(-mapBearing.toFloat()),
@@ -762,12 +764,12 @@ private fun Compass(
 @Composable
 private fun UserLocationButton(
   modifier: Modifier = Modifier,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onCragMapUiAction: (CragMapUiAction) -> Unit,
 ) = Box(modifier = modifier) {
   FloatingActionButton(
     modifier = Modifier.align(Alignment.CenterEnd),
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
-    onClick = { onHomeUiAction(UserLocationClick) },
+    onClick = { onCragMapUiAction(UserLocationClick) },
   ) {
     Icon(
       imageVector = Icons.Filled.MyLocation,
@@ -830,14 +832,16 @@ private fun InactivePreview() = OpenBetaTheme {
         content = SearchContent.ShowingHistory(),
         onAction = {},
       ),
-      satelliteEnabled = false,
-      displayCurrentLocation = false,
+      map = CragMapUiState(
+        satelliteEnabled = false,
+        displayCurrentLocation = false,
+        onAction = {},
+      ),
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
         onAction = {},
       ),
-      onAction = {},
     ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
@@ -859,14 +863,16 @@ private fun NoResultsPreview() = OpenBetaTheme {
         content = SearchContent.ShowingResults(),
         onAction = {},
       ),
-      satelliteEnabled = false,
-      displayCurrentLocation = false,
+      map = CragMapUiState(
+        satelliteEnabled = false,
+        displayCurrentLocation = false,
+        onAction = {},
+      ),
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
         onAction = {},
       ),
-      onAction = {},
     ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
@@ -931,14 +937,16 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
         ),
         onAction = {},
       ),
-      satelliteEnabled = false,
-      displayCurrentLocation = false,
+      map = CragMapUiState(
+        satelliteEnabled = false,
+        displayCurrentLocation = false,
+        onAction = {},
+      ),
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
         onAction = {},
       ),
-      onAction = {},
     ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
@@ -966,14 +974,16 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
         ),
         onAction = {},
       ),
-      satelliteEnabled = false,
-      displayCurrentLocation = false,
+      map = CragMapUiState(
+        satelliteEnabled = false,
+        displayCurrentLocation = false,
+        onAction = {},
+      ),
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
         onAction = {},
       ),
-      onAction = {},
     ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
@@ -995,14 +1005,16 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
         content = SearchContent.NetworkError,
         onAction = {},
       ),
-      satelliteEnabled = false,
-      displayCurrentLocation = false,
+      map = CragMapUiState(
+        satelliteEnabled = false,
+        displayCurrentLocation = false,
+        onAction = {},
+      ),
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
         onAction = {},
       ),
-      onAction = {},
     ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
@@ -1024,14 +1036,16 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
         content = SearchContent.UnknownError,
         onAction = {},
       ),
-      satelliteEnabled = false,
-      displayCurrentLocation = false,
+      map = CragMapUiState(
+        satelliteEnabled = false,
+        displayCurrentLocation = false,
+        onAction = {},
+      ),
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
         onAction = {},
       ),
-      onAction = {},
     ),
     navDrawerState = rememberDrawerState(
       initialValue = DrawerValue.Closed,
