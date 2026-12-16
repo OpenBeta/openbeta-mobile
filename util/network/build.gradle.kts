@@ -16,7 +16,6 @@ kotlin {
       implementation(libs.kotlinx.io.core)
     }
     commonTest.dependencies {
-      implementation(libs.kotlin.test)
       implementation(libs.okio)
     }
   }

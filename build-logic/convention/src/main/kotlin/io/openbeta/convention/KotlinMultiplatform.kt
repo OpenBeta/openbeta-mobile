@@ -14,6 +14,13 @@ internal fun Project.configureKotlinMultiplatform() {
     iosSimulatorArm64()
 
     applyDefaultHierarchyTemplate()
+
+    sourceSets.named("commonTest") {
+      dependencies {
+        implementation(libs.findLibrary("kotlin-test").get())
+        implementation(libs.findLibrary("kotlinx-coroutines-test").get())
+      }
+    }
   }
 }
 

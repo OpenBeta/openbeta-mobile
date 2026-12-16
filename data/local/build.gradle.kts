@@ -26,9 +26,6 @@ kotlin {
     }
     commonTest.dependencies {
       implementation(projects.data.testFixtures)
-
-      implementation(libs.kotlin.test)
-      implementation(libs.kotlinx.coroutines.test)
     }
   }
 }
