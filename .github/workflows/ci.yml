@@ -25,6 +25,8 @@ jobs:
     outputs:
       android: ${{ steps.filter.outputs.android }}
       ios: ${{ steps.filter.outputs.ios }}
+      ktlint: ${{ steps.lint-filter.outputs.ktlint }}
+      detekt: ${{ steps.lint-filter.outputs.detekt }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -55,6 +57,28 @@ jobs:
               - '!detekt.yml'
               - '!renovate.json'
               - '!scripts/**'
+
+      - name: Filter lint paths
+        id: lint-filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            ktlint:
+              - '**/*.{kt,kts}'
+              - '.editorconfig'
+              - 'gradle/**'
+              - 'gradle.properties'
+              - 'build-logic/**'
+              - '.github/workflows/ci.yml'
+              - '.github/actions/**'
+            detekt:
+              - '**/*.{kt,kts}'
+              - 'detekt.yml'
+              - 'gradle/**'
+              - 'gradle.properties'
+              - 'build-logic/**'
+              - '.github/workflows/ci.yml'
+              - '.github/actions/**'
 
   build-android:
     name: Build Android Debug
@@ -88,6 +112,8 @@ jobs:
 
   ktlint:
     name: Ktlint Check
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.ktlint == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -109,7 +135,13 @@ jobs:
     name: Detekt Check
     runs-on: ubuntu-26.04
     timeout-minutes: 20
-    needs: build-android
+    needs:
+      - changes
+      - build-android
+    if: >-
+      !cancelled() &&
+      needs.build-android.result != 'failure' &&
+      (github.event_name != 'pull_request' || needs.changes.outputs.detekt == 'true')
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -123,6 +155,7 @@ jobs:
           cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Restore build cache from build-android
+        if: needs.build-android.result == 'success'
         uses: actions/download-artifact@v8
         with:
           name: gradle-build-cache
