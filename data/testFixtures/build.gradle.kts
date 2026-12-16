@@ -5,10 +5,13 @@ plugins {
 kotlin {
   sourceSets {
     commonMain.dependencies {
+      api(projects.data.local)
       api(projects.data.remote)
+      api(projects.util.common)
 
       api(libs.androidx.datastore)
       api(libs.androidx.datastore.preferences)
+      api(libs.kotlin.result)
       api(libs.kotlinx.coroutines.core)
     }
   }
