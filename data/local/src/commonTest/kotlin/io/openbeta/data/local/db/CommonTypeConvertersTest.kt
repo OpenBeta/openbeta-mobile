@@ -22,4 +22,14 @@ class CommonTypeConvertersTest {
     assertEquals("5.10a=3,V4=12", converters.stringIntMapToString(map))
     assertEquals(map, converters.stringToIntStringMap(converters.stringIntMapToString(map)))
   }
+
+  @Test
+  fun emptyListRoundTrips() {
+    assertEquals(emptyList(), converters.stringToList(converters.listToString(emptyList())))
+  }
+
+  @Test
+  fun emptyMapRoundTrips() {
+    assertEquals(emptyMap(), converters.stringToIntStringMap(converters.stringIntMapToString(emptyMap())))
+  }
 }
