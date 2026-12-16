@@ -25,6 +25,7 @@ internal fun Project.configureLibraryAndroid() {
   extensions.configure<KotlinMultiplatformExtension> {
     targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
       namespace = moduleNamespace
+      withHostTest {}
     }
   }
 }
