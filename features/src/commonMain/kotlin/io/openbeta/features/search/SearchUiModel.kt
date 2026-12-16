@@ -4,10 +4,8 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,20 +52,12 @@ internal class SearchUiModel(
     FlowPreview::class,
     ExperimentalCoroutinesApi::class,
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
   )
   @Composable
   override fun produceState(): SearchUiState {
     val scope = retainCoroutineScope()
     val animationScope = rememberCoroutineScope()
-    val motionScheme = MaterialTheme.motionScheme
-    val searchBarState = retain {
-      SearchBarState(
-        initialValue = SearchBarValue.Collapsed,
-        animationSpecForExpand = motionScheme.slowSpatialSpec(),
-        animationSpecForCollapse = motionScheme.defaultSpatialSpec(),
-      )
-    }
+    val searchBarState = rememberSearchBarState()
     val searchQuery = retain { TextFieldState() }
     val searchHistory by searchHistoryRepository.searchHistory.collectAsStateWithLifecycle()
     var retryCount by retain { mutableIntStateOf(0) }
