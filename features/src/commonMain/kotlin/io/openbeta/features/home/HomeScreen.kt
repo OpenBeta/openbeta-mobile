@@ -106,6 +106,7 @@ import io.openbeta.features.search.SearchContent
 import io.openbeta.features.search.SearchUiAction
 import io.openbeta.features.search.SearchUiAction.AreaFilterClick
 import io.openbeta.features.search.SearchUiAction.AreaSearchResultClick
+import io.openbeta.features.search.SearchUiAction.BackClick
 import io.openbeta.features.search.SearchUiAction.ClearClick
 import io.openbeta.features.search.SearchUiAction.ClimbFilterClick
 import io.openbeta.features.search.SearchUiAction.ClimbSearchResultClick
@@ -364,7 +365,6 @@ private fun SearchBarInputField(
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
   val collapsed = searchBarState.targetValue == SearchBarValue.Expanded
-  val coroutineScope = rememberCoroutineScope()
 
   InputField(
     modifier = modifier,
@@ -382,7 +382,7 @@ private fun SearchBarInputField(
         enter = fadeIn(),
         exit = fadeOut(),
       ) {
-        BackButton(onClick = { coroutineScope.launch { searchBarState.animateToCollapsed() } })
+        BackButton(onClick = { onSearchUiAction(BackClick) })
       }
       AnimatedVisibility(
         visible = !collapsed,

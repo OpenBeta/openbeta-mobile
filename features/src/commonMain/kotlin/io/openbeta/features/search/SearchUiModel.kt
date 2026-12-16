@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -22,6 +23,7 @@ import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchService
 import io.openbeta.features.search.SearchUiAction.AreaFilterClick
 import io.openbeta.features.search.SearchUiAction.AreaSearchResultClick
+import io.openbeta.features.search.SearchUiAction.BackClick
 import io.openbeta.features.search.SearchUiAction.ClearClick
 import io.openbeta.features.search.SearchUiAction.ClimbFilterClick
 import io.openbeta.features.search.SearchUiAction.ClimbSearchResultClick
@@ -57,6 +59,7 @@ internal class SearchUiModel(
   @Composable
   override fun produceState(): SearchUiState {
     val scope = retainCoroutineScope()
+    val animationScope = rememberCoroutineScope()
     val motionScheme = MaterialTheme.motionScheme
     val searchBarState = retain {
       SearchBarState(
@@ -97,7 +100,7 @@ internal class SearchUiModel(
           climbFilterSelected = climbFilterSelected,
         )
       },
-      failure = { error -> if (error is Error.Network) SearchContent.NetworkError else SearchContent.UnknownError },
+      failure = ::errorContent,
     ) ?: SearchContent.ShowingHistory(searchHistory = searchHistory.filter { it.isNotBlank() })
 
     return SearchUiState(
@@ -126,6 +129,7 @@ internal class SearchUiModel(
             scope.launch { saveSearchQuery(query) }
           }
 
+          BackClick -> animationScope.launch { searchBarState.animateToCollapsed() }
           ClearClick -> {
             searchQuery.clearText()
             areaFilterSelected = true
@@ -138,6 +142,12 @@ internal class SearchUiModel(
         }
       },
     )
+  }
+
+  private fun errorContent(error: Error): SearchContent = if (error is Error.Network) {
+    SearchContent.NetworkError
+  } else {
+    SearchContent.UnknownError
   }
 
   private suspend fun saveSearchQuery(query: String) {
