@@ -1,0 +1,184 @@
+package io.openbeta.data.remote.cache
+
+import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.testing.enqueueTestResponse
+import com.apollographql.cache.normalized.FetchPolicy.CacheOnly
+import com.apollographql.cache.normalized.fetchPolicy
+import io.openbeta.data.remote.AreaImagesQuery
+import io.openbeta.data.remote.AreaMediaQuery
+import io.openbeta.data.remote.AreaQuery
+import io.openbeta.data.remote.BulkAreaQuery
+import io.openbeta.data.remote.ClimbImagesQuery
+import io.openbeta.data.remote.fragment.BulkAreaFragment
+import io.openbeta.data.remote.testApolloClient
+import io.openbeta.data.testfixtures.remote.areaFragment
+import io.openbeta.data.testfixtures.remote.mediaFragment
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+
+private val ancestors = listOf("area")
+
+private val areaMediaIds = listOf(
+  "media-1",
+  "media-2",
+  "media-3",
+)
+
+class EntityRootCacheResolverTest {
+
+  private val apolloClient = testApolloClient()
+
+  @Test
+  fun downloadedAreaIsReadableById() = runTest {
+    apolloClient.enqueueTestResponse(
+      BulkAreaQuery(ancestors),
+      BulkAreaQuery.Data(
+        listOf(
+          BulkAreaQuery.BulkArea(
+            __typename = "Area",
+            uuid = "area",
+            bulkAreaFragment = BulkAreaFragment(
+              __typename = "Area",
+              children = emptyList(),
+              climbs = emptyList(),
+              uuid = "area",
+              areaFragment = areaFragment(uuid = "area"),
+            ),
+          ),
+        ),
+      ),
+    )
+    apolloClient.query(BulkAreaQuery(ancestors)).execute()
+
+    val area = apolloClient.query(AreaQuery(Optional.present("area")))
+      .fetchPolicy(CacheOnly)
+      .execute()
+      .data
+      ?.area
+
+    assertEquals("area", area?.uuid)
+  }
+
+  @Test
+  fun areaMediaIsPagedFromCache() = runTest {
+    downloadMedia()
+
+    val firstPage = areaImages(
+      after = null,
+      numberPerPage = 2,
+    )
+    assertEquals(listOf("media-1", "media-2"), firstPage?.edges?.map { it.node?.id })
+    assertEquals(3, firstPage?.pageInfo?.totalItems)
+    assertEquals(true, firstPage?.pageInfo?.hasNextPage)
+
+    val lastPage = areaImages(
+      after = "media-2",
+      numberPerPage = 2,
+    )
+    assertEquals(listOf("media-3"), lastPage?.edges?.map { it.node?.id })
+    assertEquals(false, lastPage?.pageInfo?.hasNextPage)
+  }
+
+  @Test
+  fun pageOfNoMediaKeepsTotal() = runTest {
+    downloadMedia()
+
+    val page = areaImages(
+      after = null,
+      numberPerPage = 0,
+    )
+
+    assertEquals(emptyList(), page?.edges)
+    assertEquals(3, page?.pageInfo?.totalItems)
+    assertEquals(false, page?.pageInfo?.hasNextPage)
+  }
+
+  @Test
+  fun unknownCursorIsACacheMiss() = runTest {
+    downloadMedia()
+
+    assertNull(
+      areaImages(
+        after = "missing",
+        numberPerPage = 2,
+      ),
+    )
+  }
+
+  @Test
+  fun climbMediaIsPagedFromCache() = runTest {
+    downloadMedia()
+
+    val page = apolloClient.query(
+      ClimbImagesQuery(
+        uuid = Optional.present("climb"),
+        after = Optional.absent(),
+        numberPerPage = Optional.present(10),
+      ),
+    )
+      .fetchPolicy(CacheOnly)
+      .execute()
+      .data
+      ?.climb
+      ?.mediaPagination
+      ?.mediaConnection
+
+    assertNotNull(page)
+    assertEquals(listOf("climb-media"), page.edges.map { it.node?.id })
+  }
+
+  private suspend fun downloadMedia() {
+    apolloClient.enqueueTestResponse(
+      AreaMediaQuery(ancestors),
+      AreaMediaQuery.Data(
+        listOf(
+          AreaMediaQuery.BulkArea(
+            __typename = "Area",
+            uuid = "area",
+            media = areaMediaIds.map { id ->
+              AreaMediaQuery.Medium(
+                __typename = "MediaWithTags",
+                id = id,
+                mediaFragment = mediaFragment(id = id),
+              )
+            },
+            climbs = listOf(
+              AreaMediaQuery.Climb(
+                __typename = "Climb",
+                uuid = "climb",
+                media = listOf(
+                  AreaMediaQuery.Medium1(
+                    __typename = "MediaWithTags",
+                    id = "climb-media",
+                    mediaFragment = mediaFragment(id = "climb-media"),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    )
+    apolloClient.query(AreaMediaQuery(ancestors)).execute()
+  }
+
+  private suspend fun areaImages(
+    after: String?,
+    numberPerPage: Int,
+  ) = apolloClient.query(
+    AreaImagesQuery(
+      uuid = Optional.present("area"),
+      after = Optional.presentIfNotNull(after),
+      numberPerPage = Optional.present(numberPerPage),
+    ),
+  )
+    .fetchPolicy(CacheOnly)
+    .execute()
+    .data
+    ?.area
+    ?.mediaPagination
+    ?.mediaConnection
+}
