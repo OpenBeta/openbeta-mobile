@@ -1,6 +1,7 @@
 package io.openbeta.data.climbfilter
 
 import com.github.michaelbull.result.get
+import com.github.michaelbull.result.map
 import io.openbeta.data.local.climbfilter.ClimbFilterLocalDataSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,7 +20,7 @@ internal class DefaultClimbFilterRepository(
 
   override val climbFilter = localDataSource.climbFilter
     .flowOn(coroutineContext)
-    .mapNotNull { it.get()?.toClimbFilter() }
+    .mapNotNull { result -> result.map { it?.toClimbFilter() ?: ClimbFilter() }.get() }
     .stateIn(
       initialValue = ClimbFilter(),
       scope = coroutineScope,

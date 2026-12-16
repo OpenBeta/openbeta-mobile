@@ -55,6 +55,20 @@ class DefaultClimbFilterRepositoryTest {
   }
 
   @Test
+  fun climbFilterResetsToDefaultWhenDeleted() = runTest(testDispatcher) {
+    repository.climbFilter.test {
+      awaitItem()
+      repository.saveClimbFilter(ClimbFilter(type = ClimbFilter.Type.SPORT))
+      awaitItem()
+
+      repository.deleteClimbFilter()
+
+      val reset = awaitItem()
+      assertEquals(ClimbFilter(id = reset.id), reset)
+    }
+  }
+
+  @Test
   fun writeErrorIsReturned() = runTest(testDispatcher) {
     dataSource.writeError = Error.DbError.WriteError
 
