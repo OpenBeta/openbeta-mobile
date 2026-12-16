@@ -1,7 +1,7 @@
 package io.openbeta.data.remote.area
 
-import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
+import io.openbeta.data.remote.fragment.MediaFragment
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
@@ -35,7 +35,7 @@ interface AreaRemoteDataSource {
   suspend fun downloadAreaMediaMetadata(
     ancestors: List<String>,
     areaId: String,
-  ): ErrorOr<List<AreaMediaQuery.Medium>>
+  ): ErrorOr<List<MediaFragment>>
 
   /**
    * Sets the general description of the area with the given [id] to [description].

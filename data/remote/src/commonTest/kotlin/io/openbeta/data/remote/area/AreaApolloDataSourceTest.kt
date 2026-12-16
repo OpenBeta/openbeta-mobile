@@ -9,6 +9,7 @@ import com.apollographql.apollo.testing.enqueueTestResponse
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.get
+import com.github.michaelbull.result.map
 import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.BulkAreaQuery
@@ -205,11 +206,45 @@ class AreaApolloDataSourceTest {
     )
 
     assertEquals(
-      Ok(listOf(areaMedia, subAreaMedia)),
+      Ok(listOf(areaMedia.mediaFragment, subAreaMedia.mediaFragment)),
       dataSource.downloadAreaMediaMetadata(
         ancestors = ancestors,
         areaId = "area",
       ),
+    )
+  }
+
+  @Test
+  fun mediaMetadataIncludesClimbMediaOnce() = runTest {
+    val sharedMedia = areaMedium("shared-media")
+    apolloClient.enqueueTestResponse(
+      areaMediaQuery,
+      AreaMediaQuery.Data(
+        listOf(
+          mediaArea(
+            uuid = "area",
+            media = listOf(sharedMedia),
+            climbs = listOf(
+              AreaMediaQuery.Climb(
+                __typename = "Climb",
+                uuid = "climb",
+                media = listOf(
+                  climbMedium("climb-media"),
+                  climbMedium("shared-media"),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    )
+
+    assertEquals(
+      Ok(listOf("shared-media", "climb-media")),
+      dataSource.downloadAreaMediaMetadata(
+        ancestors = ancestors,
+        areaId = "area",
+      ).map { media -> media.map { it.id } },
     )
   }
 
@@ -296,13 +331,23 @@ class AreaApolloDataSourceTest {
     ),
   )
 
+  private fun climbMedium(id: String) = AreaMediaQuery.Medium1(
+    __typename = "MediaWithTags",
+    id = id,
+    mediaFragment = mediaFragment(
+      id = id,
+      mediaUrl = "/$id.jpg",
+    ),
+  )
+
   private fun mediaArea(
     uuid: String,
     media: List<AreaMediaQuery.Medium?>?,
+    climbs: List<AreaMediaQuery.Climb?>? = null,
   ) = AreaMediaQuery.BulkArea(
     __typename = "Area",
     uuid = uuid,
     media = media,
-    climbs = null,
+    climbs = climbs,
   )
 }

@@ -14,6 +14,7 @@ import io.openbeta.data.remote.BulkAreaQuery
 import io.openbeta.data.remote.UpdateAreaDescriptionMutation
 import io.openbeta.data.remote.UpdateAreaLocationMutation
 import io.openbeta.data.remote.cache.doNotWriteToDisk
+import io.openbeta.data.remote.fragment.MediaFragment
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
@@ -73,7 +74,7 @@ internal class AreaApolloDataSource(
   override suspend fun downloadAreaMediaMetadata(
     ancestors: List<String>,
     areaId: String,
-  ): ErrorOr<List<AreaMediaQuery.Medium>> {
+  ): ErrorOr<List<MediaFragment>> {
     log.i { "Downloading media metadata for area $areaId" }
 
     val query = AreaMediaQuery(ancestors = ancestors)
@@ -89,7 +90,13 @@ internal class AreaApolloDataSource(
 
     log.i { "Successfully downloaded media metadata for area $areaId" }
 
-    val media = areas.flatMap { area -> area.mediaFilterNotNull().orEmpty() }
+    val media = areas.flatMap { area ->
+      val areaMedia = area.mediaFilterNotNull().orEmpty().map { it.mediaFragment }
+      val climbMedia = area.climbs.orEmpty().filterNotNull().flatMap { climb ->
+        climb.mediaFilterNotNull().orEmpty().map { it.mediaFragment }
+      }
+      areaMedia + climbMedia
+    }.distinctBy { it.id }
     return Ok(media)
   }
 

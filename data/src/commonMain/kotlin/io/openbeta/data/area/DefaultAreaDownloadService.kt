@@ -64,7 +64,7 @@ internal class DefaultAreaDownloadService(
     ancestors = ancestors,
     areaId = areaId,
   ).map { mediaList ->
-    val urls = mediaList.map { media -> "$MEDIA_BASE_URL${media.mediaFragment.mediaUrl}" }
+    val urls = mediaList.map { media -> "$MEDIA_BASE_URL${media.mediaUrl}" }
     imageDownloadService.download(urls)
   }
 

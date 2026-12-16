@@ -2,9 +2,9 @@ package io.openbeta.data.testfixtures.remote
 
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
-import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.data.remote.fragment.MediaFragment
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
@@ -41,7 +41,7 @@ class FakeAreaRemoteDataSource : AreaRemoteDataSource {
   /**
    * Media returned by every media metadata download.
    */
-  var media: ErrorOr<List<AreaMediaQuery.Medium>> = Ok(emptyList())
+  var media: ErrorOr<List<MediaFragment>> = Ok(emptyList())
 
   /**
    * Sets the [result] returned for the area with the given [id].
@@ -65,7 +65,7 @@ class FakeAreaRemoteDataSource : AreaRemoteDataSource {
   override suspend fun downloadAreaMediaMetadata(
     ancestors: List<String>,
     areaId: String,
-  ): ErrorOr<List<AreaMediaQuery.Medium>> = media
+  ): ErrorOr<List<MediaFragment>> = media
 
   override suspend fun updateAreaDescription(
     id: String,
