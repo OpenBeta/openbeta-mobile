@@ -92,23 +92,26 @@ import io.openbeta.features.common.icons.outlined.Landscape
 import io.openbeta.features.common.icons.rounded.Search
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.features.common.icons.rounded.WifiOff
-import io.openbeta.features.home.HomeUiAction.AreaFilterClick
-import io.openbeta.features.home.HomeUiAction.AreaSearchResultClick
-import io.openbeta.features.home.HomeUiAction.BackClick
 import io.openbeta.features.home.HomeUiAction.BottomSheetAreaClick
-import io.openbeta.features.home.HomeUiAction.ClearClick
-import io.openbeta.features.home.HomeUiAction.ClimbFilterClick
-import io.openbeta.features.home.HomeUiAction.ClimbSearchResultClick
 import io.openbeta.features.home.HomeUiAction.CompassClick
-import io.openbeta.features.home.HomeUiAction.RetryClick
 import io.openbeta.features.home.HomeUiAction.SatelliteButtonClick
-import io.openbeta.features.home.HomeUiAction.Search
-import io.openbeta.features.home.HomeUiAction.SearchHistoryEntryClick
 import io.openbeta.features.home.HomeUiAction.UserLocationClick
 import io.openbeta.features.map.CragMap
 import io.openbeta.features.map.LocalCragMapState
 import io.openbeta.features.navdrawer.NavDrawer
 import io.openbeta.features.navdrawer.NavDrawerUiState
+import io.openbeta.features.search.SearchContent
+import io.openbeta.features.search.SearchUiAction
+import io.openbeta.features.search.SearchUiAction.AreaFilterClick
+import io.openbeta.features.search.SearchUiAction.AreaSearchResultClick
+import io.openbeta.features.search.SearchUiAction.BackClick
+import io.openbeta.features.search.SearchUiAction.ClearClick
+import io.openbeta.features.search.SearchUiAction.ClimbFilterClick
+import io.openbeta.features.search.SearchUiAction.ClimbSearchResultClick
+import io.openbeta.features.search.SearchUiAction.RetryClick
+import io.openbeta.features.search.SearchUiAction.Search
+import io.openbeta.features.search.SearchUiAction.SearchHistoryEntryClick
+import io.openbeta.features.search.SearchUiState
 import io.openbeta.ui.common.animation.fadeIn
 import io.openbeta.ui.common.systembar.SystemBarsController
 import io.openbeta.ui.common.theme.OpenBetaTheme
@@ -238,34 +241,34 @@ private fun HomeNavigationDrawer(
           modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars)
             .padding(top = 16.dp),
           searchBarState = searchBarState,
-          queryState = uiState.searchQuery,
+          queryState = uiState.search.query,
           onMenuClick = { coroutineScope.launch { navDrawerState.open() } },
-          onHomeUiAction = onHomeUiAction,
+          onSearchUiAction = uiState.search.onAction,
         ) {
-          AnimatedVisibility(uiState.loading) {
+          AnimatedVisibility(uiState.search.loading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
           }
-          when (val content = uiState.content) {
-            is HomeContent.ShowingHistory -> SearchHistoryList(
+          when (val content = uiState.search.content) {
+            is SearchContent.ShowingHistory -> SearchHistoryList(
               modifier = Modifier.fillMaxSize(),
               history = content.searchHistory,
-              onHomeUiAction = onHomeUiAction,
+              onSearchUiAction = uiState.search.onAction,
             )
 
-            is HomeContent.ShowingResults -> ShowingResults(
+            is SearchContent.ShowingResults -> ShowingResults(
               modifier = Modifier.fillMaxSize(),
               content = content,
-              onHomeUiAction = onHomeUiAction,
+              onSearchUiAction = uiState.search.onAction,
             )
 
-            HomeContent.NetworkError -> NetworkError(
-              loading = uiState.loading,
-              onHomeUiAction = onHomeUiAction,
+            SearchContent.NetworkError -> NetworkError(
+              loading = uiState.search.loading,
+              onSearchUiAction = uiState.search.onAction,
             )
 
-            HomeContent.UnknownError -> UnknownError(
-              loading = uiState.loading,
-              onHomeUiAction = onHomeUiAction,
+            SearchContent.UnknownError -> UnknownError(
+              loading = uiState.search.loading,
+              onSearchUiAction = uiState.search.onAction,
             )
           }
         }
@@ -319,7 +322,7 @@ private fun SearchBar(
   searchBarState: SearchBarState,
   queryState: TextFieldState,
   onMenuClick: () -> Unit,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onSearchUiAction: (SearchUiAction) -> Unit,
   modifier: Modifier = Modifier,
   content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -330,7 +333,7 @@ private fun SearchBar(
         state = queryState,
         searchBarState = searchBarState,
         onMenuClick = onMenuClick,
-        onHomeUiAction = onHomeUiAction,
+        onSearchUiAction = onSearchUiAction,
       )
     },
     modifier = modifier,
@@ -344,7 +347,7 @@ private fun SearchBar(
           state = queryState,
           searchBarState = searchBarState,
           onMenuClick = onMenuClick,
-          onHomeUiAction = onHomeUiAction,
+          onSearchUiAction = onSearchUiAction,
         )
       },
       content = content,
@@ -357,7 +360,7 @@ private fun SearchBarInputField(
   state: TextFieldState,
   searchBarState: SearchBarState,
   onMenuClick: () -> Unit,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onSearchUiAction: (SearchUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
@@ -369,7 +372,7 @@ private fun SearchBarInputField(
     textFieldState = state,
     searchBarState = searchBarState,
     onSearch = { query ->
-      onHomeUiAction(Search(query))
+      onSearchUiAction(Search(query))
       keyboardController?.hide()
     },
     enabled = true,
@@ -382,7 +385,7 @@ private fun SearchBarInputField(
       ) {
         BackButton(onClick = {
           coroutineScope.launch { searchBarState.animateToCollapsed() }
-          onHomeUiAction(BackClick)
+          onSearchUiAction(BackClick)
         })
       }
       AnimatedVisibility(
@@ -399,7 +402,7 @@ private fun SearchBarInputField(
         enter = fadeIn(),
         exit = fadeOut(),
       ) {
-        ClearButton(onHomeUiAction = onHomeUiAction)
+        ClearButton(onSearchUiAction = onSearchUiAction)
       }
     },
   )
@@ -433,9 +436,9 @@ private fun MenuButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun ClearButton(onHomeUiAction: (HomeUiAction) -> Unit) {
+private fun ClearButton(onSearchUiAction: (SearchUiAction) -> Unit) {
   IconButton(
-    onClick = { onHomeUiAction(ClearClick) },
+    onClick = { onSearchUiAction(ClearClick) },
   ) {
     Icon(
       imageVector = Icons.Filled.Clear,
@@ -446,8 +449,8 @@ private fun ClearButton(onHomeUiAction: (HomeUiAction) -> Unit) {
 
 @Composable
 private fun ShowingResults(
-  content: HomeContent.ShowingResults,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  content: SearchContent.ShowingResults,
+  onSearchUiAction: (SearchUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) = Box {
   if (content.hasNoResults || content.allResultsFiltered) {
@@ -456,21 +459,21 @@ private fun ShowingResults(
   SearchResultsList(
     modifier = modifier,
     content = content,
-    onHomeUiAction = onHomeUiAction,
+    onSearchUiAction = onSearchUiAction,
   )
 }
 
 @Composable
 private fun SearchResultsList(
-  content: HomeContent.ShowingResults,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  content: SearchContent.ShowingResults,
+  onSearchUiAction: (SearchUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) = LazyColumn(modifier = modifier) {
   item(key = "filters") {
     FilterRow(
       areaFilterSelected = content.areaFilterSelected,
       climbFilterSelected = content.climbFilterSelected,
-      onHomeUiAction = onHomeUiAction,
+      onSearchUiAction = onSearchUiAction,
     )
   }
   if (content.climbSearchResults.isNotEmpty() && content.allFiltersSelected) {
@@ -484,7 +487,7 @@ private fun SearchResultsList(
       ClimbSearchResult(
         modifier = Modifier.animateItem(),
         result = searchResult,
-        onHomeUiAction = onHomeUiAction,
+        onSearchUiAction = onSearchUiAction,
       )
 
       if (index < content.climbSearchResults.size - 1) {
@@ -506,7 +509,7 @@ private fun SearchResultsList(
       AreaSearchResult(
         modifier = Modifier.animateItem(),
         result = areaSearchResult,
-        onHomeUiAction = onHomeUiAction,
+        onSearchUiAction = onSearchUiAction,
       )
       if (index < content.areaSearchResults.size - 1) {
         HorizontalDivider(
@@ -527,11 +530,11 @@ private fun SearchResultsList(
 @Composable
 private fun SearchHistoryList(
   history: List<String>,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onSearchUiAction: (SearchUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) = LazyColumn(modifier = modifier) {
   items(history) {
-    SearchHistoryEntry(text = it, onHomeUiAction = onHomeUiAction)
+    SearchHistoryEntry(text = it, onSearchUiAction = onSearchUiAction)
   }
   item("nav-bar-padding") {
     Spacer(
@@ -544,7 +547,7 @@ private fun SearchHistoryList(
 @Composable
 private fun SearchHistoryEntry(
   text: String,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onSearchUiAction: (SearchUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
@@ -553,7 +556,7 @@ private fun SearchHistoryEntry(
     modifier = modifier
       .clickable {
         keyboardController?.hide()
-        onHomeUiAction(SearchHistoryEntryClick(text))
+        onSearchUiAction(SearchHistoryEntryClick(text))
       },
     leadingContent = {
       Icon(
@@ -573,7 +576,7 @@ private fun SearchHistoryEntry(
 private fun FilterRow(
   areaFilterSelected: Boolean,
   climbFilterSelected: Boolean,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onSearchUiAction: (SearchUiAction) -> Unit,
 ) = Row(
   modifier = Modifier
     .fillMaxWidth()
@@ -586,7 +589,7 @@ private fun FilterRow(
   FilterChip(
     modifier = Modifier.animateContentSize(),
     selected = areaFilterSelected,
-    onClick = { onHomeUiAction(AreaFilterClick) },
+    onClick = { onSearchUiAction(AreaFilterClick) },
     label = { Text(stringResource(Res.string.search_screen_area_filter_text)) },
     leadingIcon = {
       AnimatedVisibility(
@@ -606,7 +609,7 @@ private fun FilterRow(
   FilterChip(
     modifier = Modifier.animateContentSize(),
     selected = climbFilterSelected,
-    onClick = { onHomeUiAction(ClimbFilterClick) },
+    onClick = { onSearchUiAction(ClimbFilterClick) },
     label = { Text(stringResource(Res.string.search_screen_climb_filter_text)) },
     leadingIcon = {
       AnimatedVisibility(
@@ -636,7 +639,7 @@ private fun AreaSearchResultsHeader(modifier: Modifier = Modifier) = Text(
 @Composable
 private fun AreaSearchResult(
   result: AreaSearchResult,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onSearchUiAction: (SearchUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
@@ -644,7 +647,7 @@ private fun AreaSearchResult(
   ListItem(
     modifier = modifier.clickable {
       keyboardController?.hide()
-      onHomeUiAction(AreaSearchResultClick(result.id))
+      onSearchUiAction(AreaSearchResultClick(result.id))
     },
     colors = ListItemDefaults.colors(
       containerColor = Color.Transparent,
@@ -692,7 +695,7 @@ private fun ClimbSearchResultsHeader(modifier: Modifier = Modifier) = Text(
 @Composable
 private fun ClimbSearchResult(
   result: ClimbSearchResult,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onSearchUiAction: (SearchUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
@@ -700,7 +703,7 @@ private fun ClimbSearchResult(
   ListItem(
     modifier = modifier.clickable {
       keyboardController?.hide()
-      onHomeUiAction(ClimbSearchResultClick(result.id))
+      onSearchUiAction(ClimbSearchResultClick(result.id))
     },
     overlineContent = {
       Text(
@@ -786,7 +789,7 @@ private fun NoResultsError() = Box(modifier = Modifier.fillMaxSize()) {
 @Composable
 private fun NetworkError(
   loading: Boolean,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onSearchUiAction: (SearchUiAction) -> Unit,
 ) = Box(modifier = Modifier.fillMaxSize()) {
   ErrorPlaceholder(
     modifier = Modifier.align(Alignment.Center)
@@ -795,14 +798,14 @@ private fun NetworkError(
     message = stringResource(Res.string.common_network_error_message),
     enabled = !loading,
     showRetry = true,
-    onRetryClick = { onHomeUiAction(RetryClick) },
+    onRetryClick = { onSearchUiAction(RetryClick) },
   )
 }
 
 @Composable
 private fun UnknownError(
   loading: Boolean,
-  onHomeUiAction: (HomeUiAction) -> Unit,
+  onSearchUiAction: (SearchUiAction) -> Unit,
 ) = Box(modifier = Modifier.fillMaxSize()) {
   ErrorPlaceholder(
     modifier = Modifier.align(Alignment.Center)
@@ -811,7 +814,7 @@ private fun UnknownError(
     message = stringResource(Res.string.common_generic_error_message),
     enabled = !loading,
     showRetry = true,
-    onRetryClick = { onHomeUiAction(RetryClick) },
+    onRetryClick = { onSearchUiAction(RetryClick) },
   )
 }
 
@@ -821,9 +824,12 @@ private fun UnknownError(
 private fun InactivePreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
-      searchQuery = TextFieldState(),
-      loading = false,
-      content = HomeContent.ShowingHistory(),
+      search = SearchUiState(
+        query = TextFieldState(),
+        loading = false,
+        content = SearchContent.ShowingHistory(),
+        onAction = {},
+      ),
       satelliteEnabled = false,
       displayCurrentLocation = false,
       navDrawer = NavDrawerUiState(
@@ -847,9 +853,12 @@ private fun InactivePreview() = OpenBetaTheme {
 private fun NoResultsPreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
-      searchQuery = TextFieldState("Atlantis"),
-      loading = false,
-      content = HomeContent.ShowingResults(),
+      search = SearchUiState(
+        query = TextFieldState("Atlantis"),
+        loading = false,
+        content = SearchContent.ShowingResults(),
+        onAction = {},
+      ),
       satelliteEnabled = false,
       displayCurrentLocation = false,
       navDrawer = NavDrawerUiState(
@@ -873,51 +882,54 @@ private fun NoResultsPreview() = OpenBetaTheme {
 private fun ShowingSearchResultsPreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
-      searchQuery = TextFieldState("Atlantis"),
-      loading = false,
-      content = HomeContent.ShowingResults(
-        climbSearchResults = listOf(
-          ClimbSearchResult(
-            id = "c1",
-            name = "Atlantis",
-            path = listOf(
-              "USA",
-              "Utah",
-              "Southwest Utah",
-              "Saint George",
-              "Black Rocks",
-              "Shady Side",
+      search = SearchUiState(
+        query = TextFieldState("Atlantis"),
+        loading = false,
+        content = SearchContent.ShowingResults(
+          climbSearchResults = listOf(
+            ClimbSearchResult(
+              id = "c1",
+              name = "Atlantis",
+              path = listOf(
+                "USA",
+                "Utah",
+                "Southwest Utah",
+                "Saint George",
+                "Black Rocks",
+                "Shady Side",
+              ),
+              grade = "5.10b",
+              type = "sport",
             ),
-            grade = "5.10b",
-            type = "sport",
+          ),
+          areaSearchResults = listOf(
+            AreaSearchResult(
+              id = "a1",
+              name = "Atlantis",
+              pathTokens = listOf(
+                "USA",
+                "Arizona",
+                "Central Arizona",
+                "Queen Creek Canyon",
+                "Atlantis",
+              ),
+              totalClimbs = 50,
+            ),
+            AreaSearchResult(
+              id = "a2",
+              name = "Atlantis Area",
+              pathTokens = listOf(
+                "USA",
+                "California",
+                "Joshua Tree National Park",
+                "Lost Horse Area",
+                "Atlantis Area",
+              ),
+              totalClimbs = 50,
+            ),
           ),
         ),
-        areaSearchResults = listOf(
-          AreaSearchResult(
-            id = "a1",
-            name = "Atlantis",
-            pathTokens = listOf(
-              "USA",
-              "Arizona",
-              "Central Arizona",
-              "Queen Creek Canyon",
-              "Atlantis",
-            ),
-            totalClimbs = 50,
-          ),
-          AreaSearchResult(
-            id = "a2",
-            name = "Atlantis Area",
-            pathTokens = listOf(
-              "USA",
-              "California",
-              "Joshua Tree National Park",
-              "Lost Horse Area",
-              "Atlantis Area",
-            ),
-            totalClimbs = 50,
-          ),
-        ),
+        onAction = {},
       ),
       satelliteEnabled = false,
       displayCurrentLocation = false,
@@ -942,14 +954,17 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
 private fun ShowingHistoryPreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
-      searchQuery = TextFieldState(),
-      loading = false,
-      content = HomeContent.ShowingHistory(
-        searchHistory = listOf(
-          "Atlantis",
-          "The Pond",
-          "Yosemite",
+      search = SearchUiState(
+        query = TextFieldState(),
+        loading = false,
+        content = SearchContent.ShowingHistory(
+          searchHistory = listOf(
+            "Atlantis",
+            "The Pond",
+            "Yosemite",
+          ),
         ),
+        onAction = {},
       ),
       satelliteEnabled = false,
       displayCurrentLocation = false,
@@ -974,9 +989,12 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
 private fun NetworkErrorPreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
-      searchQuery = TextFieldState(),
-      loading = false,
-      content = HomeContent.NetworkError,
+      search = SearchUiState(
+        query = TextFieldState(),
+        loading = false,
+        content = SearchContent.NetworkError,
+        onAction = {},
+      ),
       satelliteEnabled = false,
       displayCurrentLocation = false,
       navDrawer = NavDrawerUiState(
@@ -1000,9 +1018,12 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
 private fun UnknownErrorPreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
-      searchQuery = TextFieldState(),
-      loading = false,
-      content = HomeContent.UnknownError,
+      search = SearchUiState(
+        query = TextFieldState(),
+        loading = false,
+        content = SearchContent.UnknownError,
+        onAction = {},
+      ),
       satelliteEnabled = false,
       displayCurrentLocation = false,
       navDrawer = NavDrawerUiState(

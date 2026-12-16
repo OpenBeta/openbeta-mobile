@@ -12,6 +12,7 @@ import io.openbeta.features.map.mapModule
 import io.openbeta.features.navdrawer.navDrawerModule
 import io.openbeta.features.organization.organizationModule
 import io.openbeta.features.profile.profileModule
+import io.openbeta.features.search.searchModule
 import io.openbeta.features.settings.settingsModule
 import io.openbeta.features.signin.signInModule
 import io.openbeta.features.tick.tickModule
@@ -34,6 +35,7 @@ val featuresModule = module {
     navDrawerModule,
     organizationModule,
     profileModule,
+    searchModule,
     settingsModule,
     signInModule,
     tickModule,

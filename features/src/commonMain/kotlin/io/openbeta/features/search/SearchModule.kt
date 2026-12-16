@@ -1,0 +1,15 @@
+package io.openbeta.features.search
+
+import io.openbeta.data.search.SearchHistoryRepository
+import io.openbeta.data.search.SearchService
+import org.koin.dsl.module
+
+internal val searchModule = module {
+  factory<SearchUiModel> { parameters ->
+    SearchUiModel(
+      navigator = parameters.get<SearchNavigator>(),
+      searchService = get<SearchService>(),
+      searchHistoryRepository = get<SearchHistoryRepository>(),
+    )
+  }
+}
