@@ -46,9 +46,13 @@ kotlin {
       implementation(libs.maplibre.compose)
     }
     commonTest.dependencies {
+      implementation(projects.data.testFixtures)
+
+      implementation(libs.apollo.testingSupport)
       implementation(libs.kotlin.test)
       implementation(libs.kotlinx.coroutines.test)
       implementation(libs.kotlinx.io.core)
+      implementation(libs.turbine)
     }
     iosMain.dependencies {
       implementation(libs.ktor.client.darwin)
