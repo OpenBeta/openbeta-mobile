@@ -1,0 +1,110 @@
+package io.openbeta.data.search
+
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.get
+import io.openbeta.data.testfixtures.remote.FakeSearchDataSource
+import io.openbeta.util.common.error.Error
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import io.openbeta.data.remote.search.AreaSearchResult as RemoteAreaSearchResult
+import io.openbeta.data.remote.search.ClimbSearchResult as RemoteClimbSearchResult
+
+class DefaultSearchServiceTest {
+
+  private val dataSource = FakeSearchDataSource()
+  private val testDispatcher = UnconfinedTestDispatcher()
+  private val searchService = DefaultSearchService(
+    coroutineContext = testDispatcher,
+    searchDataSource = dataSource,
+  )
+
+  @Test
+  fun searchCombinesAreaAndClimbResults() = runTest(testDispatcher) {
+    dataSource.areaResults = Ok(
+      listOf(
+        RemoteAreaSearchResult(
+          id = "area",
+          name = "Area",
+          pathTokens = listOf("USA", "Utah"),
+          totalClimbs = 4,
+        ),
+      ),
+    )
+    dataSource.climbResults = Ok(
+      listOf(
+        RemoteClimbSearchResult(
+          id = "climb",
+          name = "Climb",
+          path = listOf("USA", "Utah"),
+          grade = "5.10a",
+          types = listOf("sport", "tr"),
+        ),
+      ),
+    )
+
+    assertEquals(
+      Ok(
+        SearchResults(
+          areaSearchResults = listOf(
+            AreaSearchResult(
+              id = "area",
+              name = "Area",
+              pathTokens = listOf("USA", "Utah"),
+              totalClimbs = 4,
+            ),
+          ),
+          climbSearchResults = listOf(
+            ClimbSearchResult(
+              id = "climb",
+              name = "Climb",
+              path = listOf("USA", "Utah"),
+              grade = "5.10a",
+              type = "sport, tr",
+            ),
+          ),
+        ),
+      ),
+      searchService.search("utah"),
+    )
+    assertEquals(listOf("utah", "utah"), dataSource.queries)
+  }
+
+  @Test
+  fun duplicateResultsAreRemoved() = runTest(testDispatcher) {
+    val area = RemoteAreaSearchResult(
+      id = "area",
+      name = "Area",
+      pathTokens = emptyList(),
+      totalClimbs = 0,
+    )
+    dataSource.areaResults = Ok(listOf(area, area.copy(name = "Duplicate")))
+
+    val results = searchService.search("area")
+
+    assertEquals(listOf("Area"), results.get()?.areaSearchResults?.map { it.name })
+  }
+
+  @Test
+  fun errorFromEitherSearchFailsSearch() = runTest(testDispatcher) {
+    dataSource.climbResults = Err(Error.Network)
+
+    assertEquals(Err(Error.Network), searchService.search("utah"))
+  }
+
+  @Test
+  fun subtitleSkipsMissingValues() {
+    val climb = ClimbSearchResult(
+      id = "climb",
+      name = "Climb",
+      path = emptyList(),
+      grade = "",
+      type = "trad",
+    )
+
+    assertEquals("trad", climb.subtitle)
+    assertEquals("5.9 • trad", climb.copy(grade = "5.9").subtitle)
+  }
+}
