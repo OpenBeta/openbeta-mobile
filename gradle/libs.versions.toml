@@ -54,6 +54,7 @@ okio = "3.18.2"
 paging = "3.5.3"
 profileinstaller = "1.4.1"
 spm = "1.9.7"
+turbine = "1.2.1"
 uiautomator = "2.4.1"
 zoomable = "0.19.0"
 
@@ -147,6 +148,7 @@ moko-permissions-location = { group = "dev.icerock.moko", name = "permissions-lo
 okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
 paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging" }
 paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
+turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 zoomable = { group = "me.saket.telephoto", name = "zoomable", version.ref = "zoomable" }
 
 [plugins]
