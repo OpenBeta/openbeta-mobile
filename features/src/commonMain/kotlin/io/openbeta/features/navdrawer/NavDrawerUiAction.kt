@@ -1,6 +1,8 @@
 package io.openbeta.features.navdrawer
 
-internal sealed interface NavDrawerUiAction {
+import io.openbeta.ui.common.uimodel.UiAction
+
+internal sealed interface NavDrawerUiAction : UiAction {
   data object LogBookClick : NavDrawerUiAction
 
   data object BookmarksClick : NavDrawerUiAction

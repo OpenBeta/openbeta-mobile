@@ -19,7 +19,6 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
@@ -72,28 +71,13 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-@NonRestartableComposable
-internal fun NavDrawer(
-  onUiAction: (NavDrawerUiAction) -> Unit,
-  viewState: NavDrawerViewState,
-) {
-  NavDrawerContent(
-    viewState = viewState,
-    onUiAction = onUiAction,
-  )
-}
-
-@Composable
-private fun NavDrawerContent(
-  viewState: NavDrawerViewState,
-  onUiAction: (NavDrawerUiAction) -> Unit,
-) = ModalDrawerSheet {
-  if (viewState.user == null) {
+internal fun NavDrawer(uiState: NavDrawerUiState) = ModalDrawerSheet {
+  if (uiState.user == null) {
     Header(modifier = Modifier.padding(16.dp))
   } else {
     UserHeader(
       modifier = Modifier.padding(16.dp),
-      user = viewState.user,
+      user = uiState.user,
     )
   }
 
@@ -102,40 +86,40 @@ private fun NavDrawerContent(
       .padding(vertical = 16.dp),
   )
 
-  if (viewState.user != null) {
+  if (uiState.user != null) {
     ProfileDrawerItem(
-      onClick = { onUiAction(ProfileClick) },
+      onClick = { uiState.onAction(ProfileClick) },
     )
 
     LogBookDrawerItem(
-      onClick = { onUiAction(LogBookClick) },
+      onClick = { uiState.onAction(LogBookClick) },
     )
   }
 
   BookmarksDrawerItem(
-    onClick = { onUiAction(BookmarksClick) },
+    onClick = { uiState.onAction(BookmarksClick) },
   )
 
   ForumsDrawerItem(
-    onClick = { onUiAction(ForumsClick) },
+    onClick = { uiState.onAction(ForumsClick) },
   )
 
   SettingsDrawerItem(
-    onClick = { onUiAction(SettingsClick) },
+    onClick = { uiState.onAction(SettingsClick) },
   )
 
   AboutDrawerItem(
-    onClick = { onUiAction(AboutClick) },
+    onClick = { uiState.onAction(AboutClick) },
   )
 
-  if (viewState.user == null) {
+  if (uiState.user == null) {
     SignInButton(
       modifier = Modifier.padding(
         top = 16.dp,
         start = 16.dp,
         end = 16.dp,
       ).fillMaxWidth(),
-      onClick = { onUiAction(SignInClick) },
+      onClick = { uiState.onAction(SignInClick) },
     )
   }
 
@@ -144,13 +128,13 @@ private fun NavDrawerContent(
   VersionText(
     modifier = Modifier.padding(bottom = 8.dp)
       .align(CenterHorizontally),
-    version = viewState.version,
+    version = uiState.version,
   )
 
   RateAndFeedbackRow(
     modifier = Modifier.align(CenterHorizontally)
       .padding(bottom = 8.dp),
-    onUiAction = onUiAction,
+    onUiAction = uiState.onAction,
   )
 }
 
@@ -391,8 +375,11 @@ private fun RateAndFeedbackRow(
 @Composable
 private fun SearchScreenNavDrawerPreview() = OpenBetaTheme {
   NavDrawer(
-    onUiAction = {},
-    viewState = NavDrawerViewState(version = "1.0.0"),
+    uiState = NavDrawerUiState(
+      user = null,
+      version = "1.0.0",
+      onAction = {},
+    ),
   )
 }
 
@@ -400,15 +387,16 @@ private fun SearchScreenNavDrawerPreview() = OpenBetaTheme {
 @Composable
 private fun AuthenticatedNavDrawerPreview() = OpenBetaTheme {
   NavDrawer(
-    onUiAction = {},
-    viewState = NavDrawerViewState(
-      User(
+    uiState = NavDrawerUiState(
+      user = User(
         id = "",
         name = "Madam Honda",
         username = "madam.honda@gmail.com",
         bio = "",
         profileImage = "",
       ),
+      version = "1.0.0",
+      onAction = {},
     ),
   )
 }

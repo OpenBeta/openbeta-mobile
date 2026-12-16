@@ -9,8 +9,10 @@ import io.openbeta.features.home.homeModule
 import io.openbeta.features.imageviewer.imageViewerModule
 import io.openbeta.features.logbook.logbookModule
 import io.openbeta.features.map.mapModule
+import io.openbeta.features.navdrawer.navDrawerModule
 import io.openbeta.features.organization.organizationModule
 import io.openbeta.features.profile.profileModule
+import io.openbeta.features.search.searchModule
 import io.openbeta.features.settings.settingsModule
 import io.openbeta.features.signin.signInModule
 import io.openbeta.features.tick.tickModule
@@ -30,8 +32,10 @@ val featuresModule = module {
     imageViewerModule,
     logbookModule,
     mapModule,
+    navDrawerModule,
     organizationModule,
     profileModule,
+    searchModule,
     settingsModule,
     signInModule,
     tickModule,
