@@ -1,6 +1,7 @@
 package io.openbeta.data.tick
 
 import com.apollographql.apollo.api.Optional
+import io.openbeta.data.media.MEDIA_BASE_URL
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.UpdateTickMutation
 import io.openbeta.data.remote.fragment.TickFragment as RemoteTick
@@ -73,7 +74,7 @@ internal fun RemoteTick.toDomainModel(): Tick {
     notes = notes.orEmpty(),
     userId = user.userUuid,
     userName = username,
-    userAvatar = user.avatar,
+    userAvatar = user.avatar?.let { "$MEDIA_BASE_URL$it" },
   )
 }
 
