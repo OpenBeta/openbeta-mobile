@@ -18,7 +18,7 @@ interface AuthenticationService {
   ): ErrorOr<Unit>
 
   /**
-   * Signs the user out and deletes all tokens and user data.
+   * Signs the user out, revokes their refresh token and deletes all tokens and user data.
    *
    * @return an [ErrorOr] indicating whether the operation was successful.
    */

@@ -11,6 +11,7 @@ import kotlin.coroutines.CoroutineContext
 
 internal class DefaultTokenService(
   private val tokenApi: TokenApi,
+  private val logoutApi: LogoutApi,
   private val tokensDataSource: TokensDataSource,
   private val coroutineContext: CoroutineContext,
 ) : TokenService {
@@ -55,6 +56,24 @@ internal class DefaultTokenService(
     } catch (e: Exception) {
       val error = e.toApiError()
       logger.e(e) { "Error refreshing token: $error" }
+
+      Err(error)
+    }
+  }
+
+  @Suppress("detekt:TooGenericExceptionCaught", "detekt:SuspendFunSwallowedCancellation")
+  override suspend fun revokeToken(): ErrorOr<Unit> = withContext(coroutineContext) {
+    val refreshToken = tokensDataSource.getRefreshToken()
+    if (refreshToken.isNullOrEmpty()) return@withContext Ok(Unit)
+
+    return@withContext try {
+      val request = LogoutRequest(refreshToken = refreshToken)
+      logoutApi.logout(body = request)
+
+      Ok(Unit)
+    } catch (e: Exception) {
+      val error = e.toApiError()
+      logger.e(e) { "Error revoking token: $error" }
 
       Err(error)
     }

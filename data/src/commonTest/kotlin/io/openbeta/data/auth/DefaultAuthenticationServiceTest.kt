@@ -107,12 +107,28 @@ class DefaultAuthenticationServiceTest {
   }
 
   @Test
+  fun signOutRevokesToken() = runTest(testDispatcher) {
+    assertEquals(Ok(Unit), authenticationService.signOut())
+    assertEquals(1, tokenService.revocations)
+  }
+
+  @Test
+  fun signOutDeletesTokensWhenRevocationFails() = runTest(testDispatcher) {
+    tokensDataSource.setAccessToken("access")
+    tokenService.revokeResult = Err(Error.Network)
+
+    assertEquals(Ok(Unit), authenticationService.signOut())
+    assertNull(tokensDataSource.getAccessToken())
+  }
+
+  @Test
   fun signOutKeepsTokensWhenUserIsNotDeleted() = runTest(testDispatcher) {
     tokensDataSource.setAccessToken("access")
     userLocalDataSource.writeError = Error.DbError.WriteError
 
     assertEquals(Err(Error.DbError.WriteError), authenticationService.signOut())
     assertEquals("access", tokensDataSource.getAccessToken())
+    assertEquals(0, tokenService.revocations)
   }
 
   private fun idToken(userId: String): String {

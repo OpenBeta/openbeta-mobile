@@ -14,8 +14,10 @@ import io.ktor.serialization.kotlinx.json.json
 import io.openbeta.data.auth.local.TokensDataSource
 import io.openbeta.data.auth.remote.BearerTokenProvider
 import io.openbeta.data.auth.remote.DefaultTokenService
+import io.openbeta.data.auth.remote.LogoutApi
 import io.openbeta.data.auth.remote.TokenApi
 import io.openbeta.data.auth.remote.TokenService
+import io.openbeta.data.auth.remote.createLogoutApi
 import io.openbeta.data.auth.remote.createTokenApi
 import io.openbeta.util.coroutines.di.IoContext
 import io.openbeta.util.network.KermitKtorLogger
@@ -51,6 +53,7 @@ val remoteAuthModule = module {
       }
       install(Auth) {
         bearer {
+          cacheTokens = false
           loadTokens { get<BearerTokenProvider>().loadTokens() }
           refreshTokens { get<BearerTokenProvider>().refreshTokens() }
         }
@@ -104,6 +107,10 @@ val remoteAuthModule = module {
     get<Ktorfit>(Unauthenticated).createTokenApi()
   }
 
+  single<LogoutApi> {
+    get<Ktorfit>().createLogoutApi()
+  }
+
   single<BearerTokenProvider> {
     BearerTokenProvider(
       tokensDataSource = get<TokensDataSource>(),
@@ -114,6 +121,7 @@ val remoteAuthModule = module {
   single<DefaultTokenService> {
     DefaultTokenService(
       tokenApi = get<TokenApi>(),
+      logoutApi = get<LogoutApi>(),
       tokensDataSource = get<TokensDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )

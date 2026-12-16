@@ -3,7 +3,7 @@ package io.openbeta.data.auth.remote
 import io.openbeta.util.common.result.ErrorOr
 
 /**
- * Service get or refresh tokens.
+ * Service to get, refresh or revoke tokens.
  */
 interface TokenService {
 
@@ -23,4 +23,11 @@ interface TokenService {
    * @return an [ErrorOr] with the refreshed token, or with null if there is no saved token to refresh.
    */
   suspend fun refreshToken(): ErrorOr<Token?>
+
+  /**
+   * Revokes the saved refresh token so it can no longer be used to get new tokens.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun revokeToken(): ErrorOr<Unit>
 }

@@ -34,5 +34,8 @@ internal class DefaultAuthenticationService(
   }
 
   override suspend fun signOut() = userRepository.deleteUser()
-    .onOk { tokensDataSource.clearTokens() }
+    .onOk {
+      tokenService.revokeToken()
+      tokensDataSource.clearTokens()
+    }
 }
