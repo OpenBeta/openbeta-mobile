@@ -33,6 +33,8 @@ kotlin {
       implementation(libs.okio)
     }
     commonTest.dependencies {
+      implementation(projects.data.testFixtures)
+
       implementation(libs.kotlin.test)
     }
   }

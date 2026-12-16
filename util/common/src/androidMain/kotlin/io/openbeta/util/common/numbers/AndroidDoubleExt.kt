@@ -1,6 +1,6 @@
 package io.openbeta.util.common.numbers
 
-import android.icu.text.DecimalFormat
+import java.text.DecimalFormat
 
 /**
  * @return the number formatted with the decimal format [pattern], e.g. "####.00000".

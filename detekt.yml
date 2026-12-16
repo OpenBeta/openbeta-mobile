@@ -40,6 +40,8 @@ style:
   MagicNumber:
     ignorePropertyDeclaration: true
     ignoreExtensionFunctions: false
+    excludes:
+      - '**/testFixtures/**'
     ignoreAnnotated:
       - 'Preview'
       - 'PreviewLightDark'
@@ -77,6 +79,8 @@ complexity:
   LongParameterList:
     ignoreAnnotated:
       - 'Composable'
+    excludes:
+      - '**/testFixtures/**'
   LongMethod:
     ignoreAnnotated:
       - 'Composable'
@@ -89,6 +93,7 @@ complexity:
     excludes:
       - '**/icons/**'
       - '**/*PreviewParameterProvider.kt'
+      - '**/testFixtures/**'
   TooManyFunctions:
     active: false
   LabeledExpression:
