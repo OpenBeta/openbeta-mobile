@@ -1,6 +1,7 @@
 package io.openbeta.data.tick
 
 import com.apollographql.apollo.api.Optional
+import io.openbeta.data.media.MEDIA_BASE_URL
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.UpdateTickMutation
 import io.openbeta.data.testfixtures.remote.tickFragment
@@ -28,7 +29,7 @@ class TickMapperTest {
       userId = "user",
       username = "climber",
       displayName = "Climber",
-      avatar = "https://example.com/avatar.png",
+      avatar = "/avatar.png",
     ).toDomainModel()
 
     assertEquals(
@@ -38,7 +39,7 @@ class TickMapperTest {
         isBoulder = false,
         userId = "user",
         userName = "Climber",
-        userAvatar = "https://example.com/avatar.png",
+        userAvatar = "$MEDIA_BASE_URL/avatar.png",
         name = "Crack",
         path = listOf("USA", "Utah"),
         dateClimbed = 1_000L,
