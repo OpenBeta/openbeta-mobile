@@ -59,11 +59,12 @@ internal class DefaultTickRepository(
     log.i { "Scheduling deletion for tick $tickId with delay $delay" }
 
     // Cancel any existing deletion job for this tick
-    pendingDeletions[tickId]?.job?.cancel()
+    val existingDeletion = pendingDeletions.remove(tickId)
+    existingDeletion?.job?.cancel()
 
     coroutineScope.launch {
       // Eagerly remove from cache so UI can react immediately
-      val removedTick = remoteDataSource.removeTickFromCache(
+      val removedTick = existingDeletion?.tick ?: remoteDataSource.removeTickFromCache(
         tickId = tickId,
         userId = currentlyLoggedInUser.id,
       )
