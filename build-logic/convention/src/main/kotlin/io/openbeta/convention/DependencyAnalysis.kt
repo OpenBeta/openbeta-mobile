@@ -101,6 +101,10 @@ private fun DependenciesHandler.configureKmpBundles() {
     primary("org.jetbrains.androidx.navigation3:navigation3-ui")
     include("(org\\.jetbrains\\.)?androidx\\.navigation3:.*")
   }
+  bundle("navigationevent") {
+    primary("org.jetbrains.androidx.navigationevent:navigationevent-compose")
+    include("(org\\.jetbrains\\.)?androidx\\.navigationevent:.*")
+  }
   bundle("kermit") {
     primary("co.touchlab:kermit")
     include("co\\.touchlab:kermit(-core)?(-android)?")
