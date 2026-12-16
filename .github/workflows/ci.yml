@@ -23,6 +23,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
+      android: ${{ steps.filter.outputs.android }}
       ios: ${{ steps.filter.outputs.ios }}
     steps:
       - name: Checkout code
@@ -34,6 +35,18 @@ jobs:
         with:
           predicate-quantifier: every
           filters: |
+            android:
+              - '**'
+              - '!ios/**'
+              - '!**/src/iosMain/**'
+              - '!**/src/swift/**'
+              - '!**/*.md'
+              - '!.editorconfig'
+              - '!.githooks/**'
+              - '!detekt.yml'
+              - '!renovate.json'
+              - '!.github/workflows/deploy-*.yml'
+              - '!.github/workflows/renovate.yml'
             ios:
               - '**'
               - '!android/**'
@@ -45,6 +58,8 @@ jobs:
 
   build-android:
     name: Build Android Debug
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.android == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
