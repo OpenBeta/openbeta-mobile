@@ -87,7 +87,11 @@ internal class TickApolloDataSource(
       return Err(e.toApiError())
     }
 
-    val climb = response.dataAssertNoErrors.climb
+    response.errors?.let { errors ->
+      log.w { "Partial ticks for climb $climbId: $errors" }
+    }
+
+    val climb = response.data?.climb
     requireNotNull(climb) { "No climb found with id $climbId" }
 
     val ticks = climb.ticks
