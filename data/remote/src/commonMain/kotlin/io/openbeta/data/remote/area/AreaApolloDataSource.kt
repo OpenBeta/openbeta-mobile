@@ -8,12 +8,17 @@ import com.apollographql.cache.normalized.fetchPolicy
 import com.apollographql.cache.normalized.watch
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.map
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
+import com.github.michaelbull.result.toResultOr
 import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.BulkAreaQuery
 import io.openbeta.data.remote.UpdateAreaDescriptionMutation
 import io.openbeta.data.remote.UpdateAreaLocationMutation
 import io.openbeta.data.remote.cache.doNotWriteToDisk
+import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
@@ -64,10 +69,11 @@ internal class AreaApolloDataSource(
     }
 
     val areas = response.dataAssertNoErrors.bulkAreas?.filterNotNull()
-    require(!areas.isNullOrEmpty()) { "No area found with ancestors $ancestors" }
-
-    log.i { "Successfully downloaded area with ancestors: $ancestors" }
-    return Ok(Unit)
+    return areas.takeUnless { it.isNullOrEmpty() }
+      .toResultOr { Error.HttpError.NotFoundError }
+      .onErr { log.e { "No area found with ancestors $ancestors" } }
+      .onOk { log.i { "Successfully downloaded area with ancestors: $ancestors" } }
+      .map { }
   }
 
   override suspend fun downloadAreaMediaMetadata(
@@ -85,12 +91,11 @@ internal class AreaApolloDataSource(
     }
 
     val areas = response.dataAssertNoErrors.bulkAreas?.filterNotNull()
-    require(!areas.isNullOrEmpty()) { "No area found with id $areaId" }
-
-    log.i { "Successfully downloaded media metadata for area $areaId" }
-
-    val media = areas.flatMap { area -> area.mediaFilterNotNull().orEmpty() }
-    return Ok(media)
+    return areas.takeUnless { it.isNullOrEmpty() }
+      .toResultOr { Error.HttpError.NotFoundError }
+      .onErr { log.e { "No area found with id $areaId" } }
+      .onOk { log.i { "Successfully downloaded media metadata for area $areaId" } }
+      .map { foundAreas -> foundAreas.flatMap { area -> area.mediaFilterNotNull().orEmpty() } }
   }
 
   override suspend fun updateAreaDescription(
@@ -111,11 +116,11 @@ internal class AreaApolloDataSource(
       return Err(e.toApiError())
     }
 
-    val updatedArea = result.dataAssertNoErrors.updateArea
-    requireNotNull(updatedArea) { "No area found with id $id" }
-
-    log.i { "Successfully updated description of area $id" }
-    return Ok(Unit)
+    return result.dataAssertNoErrors.updateArea
+      .toResultOr { Error.HttpError.NotFoundError }
+      .onErr { log.e { "No area found with id $id" } }
+      .onOk { log.i { "Successfully updated description of area $id" } }
+      .map { }
   }
 
   override suspend fun updateAreaLocation(
@@ -136,10 +141,10 @@ internal class AreaApolloDataSource(
       return Err(e.toApiError())
     }
 
-    val updatedArea = result.dataAssertNoErrors.updateArea
-    requireNotNull(updatedArea) { "No area found with id $id" }
-
-    log.i { "Successfully updated location of area $id" }
-    return Ok(Unit)
+    return result.dataAssertNoErrors.updateArea
+      .toResultOr { Error.HttpError.NotFoundError }
+      .onErr { log.e { "No area found with id $id" } }
+      .onOk { log.i { "Successfully updated location of area $id" } }
+      .map { }
   }
 }

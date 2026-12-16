@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 private val firstTick = tickFragment(
   id = "first",
@@ -124,13 +123,16 @@ class TickApolloDataSourceTest {
   }
 
   @Test
-  fun ticksForMissingClimbThrow() = runTest {
+  fun ticksForMissingClimbReturnNotFound() = runTest {
     apolloClient.enqueueTestResponse(
       ClimbTicksQuery(climbId = Optional.present("climb")),
       ClimbTicksQuery.Data(climb = null),
     )
 
-    assertFailsWith<IllegalArgumentException> { dataSource.getTicksForClimb("climb") }
+    assertEquals(
+      Err(Error.HttpError.NotFoundError),
+      dataSource.getTicksForClimb("climb"),
+    )
   }
 
   @Test

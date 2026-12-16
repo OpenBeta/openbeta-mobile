@@ -24,7 +24,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 private val ancestors = listOf(
   "usa-id",
@@ -165,12 +164,13 @@ class AreaApolloDataSourceTest {
   }
 
   @Test
-  fun downloadWithoutAreasThrows() = runTest {
+  fun downloadWithoutAreasReturnsNotFound() = runTest {
     apolloClient.enqueueTestResponse(bulkAreaQuery, BulkAreaQuery.Data(emptyList()))
 
-    assertFailsWith<IllegalArgumentException> {
-      dataSource.downloadArea(ancestors)
-    }
+    assertEquals(
+      Err(Error.HttpError.NotFoundError),
+      dataSource.downloadArea(ancestors),
+    )
   }
 
   @Test
@@ -261,18 +261,19 @@ class AreaApolloDataSourceTest {
   }
 
   @Test
-  fun updateOfMissingAreaThrows() = runTest {
+  fun updateOfMissingAreaReturnsNotFound() = runTest {
     apolloClient.enqueueTestResponse(
       updateDescriptionMutation,
       UpdateAreaDescriptionMutation.Data(updateArea = null),
     )
 
-    assertFailsWith<IllegalArgumentException> {
+    assertEquals(
+      Err(Error.HttpError.NotFoundError),
       dataSource.updateAreaDescription(
         id = "area",
         description = "Fun",
-      )
-    }
+      ),
+    )
   }
 
   private fun bulkArea() = BulkAreaQuery.BulkArea(

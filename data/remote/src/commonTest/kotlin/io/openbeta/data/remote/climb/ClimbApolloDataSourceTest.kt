@@ -20,7 +20,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class ClimbApolloDataSourceTest {
 
@@ -163,7 +162,7 @@ class ClimbApolloDataSourceTest {
   }
 
   @Test
-  fun updateOfMissingClimbThrows() = runTest {
+  fun updateOfMissingClimbReturnsNotFound() = runTest {
     apolloClient.enqueueTestResponse(
       UpdateClimbDescriptionMutation(
         id = "climb",
@@ -172,11 +171,12 @@ class ClimbApolloDataSourceTest {
       UpdateClimbDescriptionMutation.Data(updateClimb = null),
     )
 
-    assertFailsWith<IllegalArgumentException> {
+    assertEquals(
+      Err(Error.HttpError.NotFoundError),
       dataSource.updateClimbDescription(
         id = "climb",
         description = "Fun",
-      )
-    }
+      ),
+    )
   }
 }

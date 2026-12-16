@@ -11,6 +11,9 @@ import com.apollographql.cache.normalized.memoryCacheOnly
 import com.apollographql.cache.normalized.watch
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.map
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.toResultOr
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.ClimbTicksQuery
 import io.openbeta.data.remote.DeleteTickMutation
@@ -95,14 +98,14 @@ internal class TickApolloDataSource(
       return Err(e.toApiError())
     }
 
-    val climb = response.dataAssertNoErrors.climb
-    requireNotNull(climb) { "No climb found with id $climbId" }
-
-    val ticks = climb.ticks
-      ?.mapNotNull { it?.tickFragment }
-      .orEmpty()
-
-    return Ok(ticks)
+    return response.dataAssertNoErrors.climb
+      .toResultOr { Error.HttpError.NotFoundError }
+      .onErr { log.e { "No climb found with id $climbId" } }
+      .map { climb ->
+        climb.ticks
+          ?.mapNotNull { it?.tickFragment }
+          .orEmpty()
+      }
   }
 
   override suspend fun deleteTick(tickId: String): ErrorOr<Unit> {
