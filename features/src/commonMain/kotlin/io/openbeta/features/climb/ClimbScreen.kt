@@ -83,6 +83,8 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
 import openbeta.features.generated.resources.climb_screen_description_placeholder_signed_in
 import openbeta.features.generated.resources.climb_screen_description_placeholder_signed_out
+import openbeta.features.generated.resources.climb_screen_images_placeholder_signed_in
+import openbeta.features.generated.resources.climb_screen_images_placeholder_signed_out
 import openbeta.features.generated.resources.climb_screen_location_header
 import openbeta.features.generated.resources.climb_screen_location_placeholder_signed_in
 import openbeta.features.generated.resources.climb_screen_location_placeholder_signed_out
@@ -219,6 +221,11 @@ private fun Content(
     shouldDisplayTags = false,
     canAddImage = uiState.canAddImage,
     onImageClick = { uiState.onAction(ImageClick(it)) },
+    emptyText = if (uiState.canAddImage) {
+      stringResource(Res.string.climb_screen_images_placeholder_signed_in)
+    } else {
+      stringResource(Res.string.climb_screen_images_placeholder_signed_out)
+    },
     onAddImageClick = { uiState.onAction(AddImageClick) },
   )
 
