@@ -171,6 +171,30 @@ class DefaultTickRepositoryTest {
   }
 
   @Test
+  fun reschedulingPendingDeletionRestartsDelay() = runTest(testDispatcher) {
+    signIn()
+    remoteDataSource.setTicks("user", listOf(olderTick, newerTick))
+    repository.scheduleDeletion(
+      tickId = "newer",
+      delay = 5.seconds,
+    )
+    advanceTimeBy(4.seconds)
+    runCurrent()
+
+    repository.scheduleDeletion(
+      tickId = "newer",
+      delay = 5.seconds,
+    )
+    advanceTimeBy(4.seconds)
+    runCurrent()
+    assertEquals(emptyList(), remoteDataSource.deletedTickIds)
+
+    advanceTimeBy(2.seconds)
+    runCurrent()
+    assertEquals(listOf("newer"), remoteDataSource.deletedTickIds)
+  }
+
+  @Test
   fun deletingUncachedTickDoesNothing() = runTest(testDispatcher) {
     signIn()
 
