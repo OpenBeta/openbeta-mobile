@@ -100,7 +100,6 @@ import io.openbeta.features.home.HomeUiAction.ClearClick
 import io.openbeta.features.home.HomeUiAction.ClimbFilterClick
 import io.openbeta.features.home.HomeUiAction.ClimbSearchResultClick
 import io.openbeta.features.home.HomeUiAction.CompassClick
-import io.openbeta.features.home.HomeUiAction.NavDrawerClick
 import io.openbeta.features.home.HomeUiAction.RetryClick
 import io.openbeta.features.home.HomeUiAction.SatelliteButtonClick
 import io.openbeta.features.home.HomeUiAction.Search
@@ -109,7 +108,7 @@ import io.openbeta.features.home.HomeUiAction.UserLocationClick
 import io.openbeta.features.map.CragMap
 import io.openbeta.features.map.LocalCragMapState
 import io.openbeta.features.navdrawer.NavDrawer
-import io.openbeta.features.navdrawer.NavDrawerViewState
+import io.openbeta.features.navdrawer.NavDrawerUiState
 import io.openbeta.ui.common.animation.fadeIn
 import io.openbeta.ui.common.systembar.SystemBarsController
 import io.openbeta.ui.common.theme.OpenBetaTheme
@@ -182,10 +181,7 @@ private fun HomeNavigationDrawer(
 ) = ModalNavigationDrawer(
   drawerState = navDrawerState,
   drawerContent = {
-    NavDrawer(
-      onUiAction = { uiState.onAction(NavDrawerClick(it)) },
-      viewState = uiState.navDrawer,
-    )
+    NavDrawer(uiState = uiState.navDrawer)
   },
   gesturesEnabled = navDrawerState.isOpen,
 ) {
@@ -830,7 +826,11 @@ private fun InactivePreview() = OpenBetaTheme {
       content = HomeContent.ShowingHistory(),
       satelliteEnabled = false,
       displayCurrentLocation = false,
-      navDrawer = NavDrawerViewState(),
+      navDrawer = NavDrawerUiState(
+        user = null,
+        version = "1.0.0",
+        onAction = {},
+      ),
       onAction = {},
     ),
     navDrawerState = rememberDrawerState(
@@ -852,7 +852,11 @@ private fun NoResultsPreview() = OpenBetaTheme {
       content = HomeContent.ShowingResults(),
       satelliteEnabled = false,
       displayCurrentLocation = false,
-      navDrawer = NavDrawerViewState(),
+      navDrawer = NavDrawerUiState(
+        user = null,
+        version = "1.0.0",
+        onAction = {},
+      ),
       onAction = {},
     ),
     navDrawerState = rememberDrawerState(
@@ -917,7 +921,11 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
       ),
       satelliteEnabled = false,
       displayCurrentLocation = false,
-      navDrawer = NavDrawerViewState(),
+      navDrawer = NavDrawerUiState(
+        user = null,
+        version = "1.0.0",
+        onAction = {},
+      ),
       onAction = {},
     ),
     navDrawerState = rememberDrawerState(
@@ -945,7 +953,11 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
       ),
       satelliteEnabled = false,
       displayCurrentLocation = false,
-      navDrawer = NavDrawerViewState(),
+      navDrawer = NavDrawerUiState(
+        user = null,
+        version = "1.0.0",
+        onAction = {},
+      ),
       onAction = {},
     ),
     navDrawerState = rememberDrawerState(
@@ -967,7 +979,11 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
       content = HomeContent.NetworkError,
       satelliteEnabled = false,
       displayCurrentLocation = false,
-      navDrawer = NavDrawerViewState(),
+      navDrawer = NavDrawerUiState(
+        user = null,
+        version = "1.0.0",
+        onAction = {},
+      ),
       onAction = {},
     ),
     navDrawerState = rememberDrawerState(
@@ -989,7 +1005,11 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
       content = HomeContent.UnknownError,
       satelliteEnabled = false,
       displayCurrentLocation = false,
-      navDrawer = NavDrawerViewState(),
+      navDrawer = NavDrawerUiState(
+        user = null,
+        version = "1.0.0",
+        onAction = {},
+      ),
       onAction = {},
     ),
     navDrawerState = rememberDrawerState(

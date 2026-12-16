@@ -4,7 +4,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Immutable
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
-import io.openbeta.features.navdrawer.NavDrawerViewState
+import io.openbeta.features.navdrawer.NavDrawerUiState
 import io.openbeta.ui.common.uimodel.UiState
 
 internal data class HomeUiState(
@@ -13,7 +13,7 @@ internal data class HomeUiState(
   val content: HomeContent,
   val satelliteEnabled: Boolean,
   val displayCurrentLocation: Boolean,
-  val navDrawer: NavDrawerViewState,
+  val navDrawer: NavDrawerUiState,
   val onAction: (HomeUiAction) -> Unit,
 ) : UiState
 
