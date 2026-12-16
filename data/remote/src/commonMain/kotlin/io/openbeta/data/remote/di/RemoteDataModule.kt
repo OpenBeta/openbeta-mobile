@@ -14,6 +14,7 @@ import com.apollographql.cache.normalized.sql.SqlNormalizedCacheFactory
 import com.apollographql.ktor.ktorClient
 import de.jensklingenberg.ktorfit.Ktorfit
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
 import io.openbeta.data.auth.authModule
 import io.openbeta.data.remote.area.AreaApolloDataSource
 import io.openbeta.data.remote.area.AreaImageApolloDataSource
@@ -52,6 +53,7 @@ import org.koin.dsl.module
 import org.maplibre.compose.resource.MapResourceProvider
 
 private const val MEMORY_CACHE_SIZE_BYTES = 30 * 1024 * 1024 // 30MB
+private const val MAP_TILER_TIMEOUT_MS = 15_000L // 15 seconds
 
 val remoteDataModule = module {
 
@@ -142,5 +144,18 @@ val remoteDataModule = module {
     )
   }
 
-  singleOf(::UserAgentMapResourceProvider) bind MapResourceProvider::class
+  @Suppress("detekt:MissingUseCall")
+  single<HttpClient>(MapTiler) {
+    HttpClient {
+      install(HttpTimeout) {
+        requestTimeoutMillis = MAP_TILER_TIMEOUT_MS
+        connectTimeoutMillis = MAP_TILER_TIMEOUT_MS
+        socketTimeoutMillis = MAP_TILER_TIMEOUT_MS
+      }
+    }
+  }
+
+  single<UserAgentMapResourceProvider> {
+    UserAgentMapResourceProvider(get<HttpClient>(MapTiler))
+  } bind MapResourceProvider::class
 }
