@@ -53,6 +53,7 @@ val remoteAuthModule = module {
       }
       install(Auth) {
         bearer {
+          cacheTokens = false
           loadTokens { get<BearerTokenProvider>().loadTokens() }
           refreshTokens { get<BearerTokenProvider>().refreshTokens() }
         }
