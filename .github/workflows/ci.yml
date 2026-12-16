@@ -146,6 +146,32 @@ jobs:
         if: always()
         run: bash ./scripts/print-android-lint-reports.sh
 
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    needs: build-android
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup environment
+        uses: ./.github/actions/environment_setup
+        with:
+          type_sense_api_key: ${{ secrets.TYPE_SENSE_API_KEY }}
+          map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
+          auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
+          cache_encryption_key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Restore build cache from build-android
+        uses: actions/download-artifact@v8
+        with:
+          name: gradle-build-cache
+          path: ~/.gradle/caches/build-cache-1
+
+      - name: Run Unit Tests
+        run: ./gradlew testAndroidHostTest --continue
+
   dependency-analysis:
     name: Dependency Analysis Check
     runs-on: ubuntu-26.04
