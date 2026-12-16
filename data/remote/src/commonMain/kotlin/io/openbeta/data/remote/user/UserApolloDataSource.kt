@@ -2,9 +2,11 @@ package io.openbeta.data.remote.user
 
 import com.apollographql.apollo.ApolloClient
 import com.github.michaelbull.result.Err
-import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.toResultOr
 import io.openbeta.data.remote.UserByUsernameQuery
 import io.openbeta.data.remote.UserQuery
+import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
@@ -24,11 +26,9 @@ internal class UserApolloDataSource(
       return Err(e.toApiError())
     }
 
-    val user = requireNotNull(response.dataAssertNoErrors.getUserPublicProfileByUuid) {
-      "No user found with id $id"
-    }
-
-    return Ok(user)
+    return response.dataAssertNoErrors.getUserPublicProfileByUuid
+      .toResultOr { Error.HttpError.NotFoundError }
+      .onErr { log.e { "No user found with id $id" } }
   }
 
   override suspend fun getUserByUsername(username: String): ErrorOr<UserByUsernameQuery.Profile> {
@@ -42,11 +42,8 @@ internal class UserApolloDataSource(
       return Err(e.toApiError())
     }
 
-    val profile = response.dataAssertNoErrors.getUserPublicPage?.profile
-    val userPage = requireNotNull(profile) {
-      "No user found with username $username"
-    }
-
-    return Ok(userPage)
+    return response.dataAssertNoErrors.getUserPublicPage?.profile
+      .toResultOr { Error.HttpError.NotFoundError }
+      .onErr { log.e { "No user found with username $username" } }
   }
 }
