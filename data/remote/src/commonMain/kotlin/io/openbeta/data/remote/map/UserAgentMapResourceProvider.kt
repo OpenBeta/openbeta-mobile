@@ -22,10 +22,14 @@ internal class UserAgentMapResourceProvider(
   private val httpClient: HttpClient,
 ) : MapResourceProvider {
 
-  override fun accepts(request: MapResourceRequest) = request.url.contains(MAP_TILER_BASE_URL)
+  override fun accepts(request: MapResourceRequest) = accepts(request.url)
 
-  override suspend fun load(request: MapResourceLoadRequest): MapResourceLoad {
-    val response = httpClient.get(request.url) {
+  override suspend fun load(request: MapResourceLoadRequest) = load(request.url)
+
+  fun accepts(url: String) = url.contains(MAP_TILER_BASE_URL)
+
+  suspend fun load(url: String): MapResourceLoad {
+    val response = httpClient.get(url) {
       header(
         key = HttpHeaders.UserAgent,
         value = USER_AGENT,
