@@ -1,16 +1,16 @@
 package io.openbeta.features.climb
 
 import androidx.compose.runtime.Immutable
-import androidx.paging.compose.LazyPagingItems
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.media.Image
+import io.openbeta.data.paging.PagedList
 import io.openbeta.ui.common.uimodel.UiState
 
 internal data class ClimbUiState(
   val name: String,
   val path: List<String>,
   val content: ClimbContent,
-  val images: LazyPagingItems<Image>,
+  val images: PagedList<Image>,
   val isUserLoggedIn: Boolean,
   val canEdit: Boolean,
   val canAddImage: Boolean,

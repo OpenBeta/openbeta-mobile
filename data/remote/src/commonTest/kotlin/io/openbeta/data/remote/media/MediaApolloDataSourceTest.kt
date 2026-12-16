@@ -51,7 +51,7 @@ class MediaApolloDataSourceTest {
   }
 
   @Test
-  fun imageIsAddedToTaggedEntity() = runTest {
+  fun addedImageIsReturned() = runTest {
     apolloClient.registerTestResponse(
       addMediaMutation,
       AddMediaMutation.Data(
@@ -66,7 +66,7 @@ class MediaApolloDataSourceTest {
     )
 
     assertEquals(
-      Ok(Unit),
+      Ok(mediaFragment()),
       dataSource.addImage(
         userId = "user",
         url = "/image.jpg",

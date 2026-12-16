@@ -9,21 +9,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import androidx.paging.compose.LazyPagingItems
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.data.media.Image
+import io.openbeta.data.paging.PagedList
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.filled.AddAPhoto
 import io.openbeta.features.common.icons.filled.BrokenImage
 import io.openbeta.util.common.log.ImageRequestLogger
+
+private const val LOAD_MORE_THRESHOLD = 2
 
 /**
  * A composable to show either a carousel of images or a placeholder if no images are present.
@@ -31,37 +34,34 @@ import io.openbeta.util.common.log.ImageRequestLogger
 @Suppress("CyclomaticComplexMethod", "ComposeModifierReused")
 @Composable
 internal fun ImageCarousel(
-  images: LazyPagingItems<Image>,
+  images: PagedList<Image>,
   shouldDisplayTags: Boolean,
   canAddImage: Boolean,
   onImageClick: (Int) -> Unit,
   modifier: Modifier = Modifier,
   onTagClick: (Image.Tag) -> Unit = { },
   onAddImageClick: () -> Unit = { },
+  onLoadMore: () -> Unit = { },
 ) = when {
-  images.itemCount == 0 && canAddImage -> AddImagePlaceholder(
+  images.items.isEmpty() && canAddImage -> AddImagePlaceholder(
     modifier = modifier,
     onClick = { onAddImageClick() },
   )
-  images.itemCount == 0 && !canAddImage -> ImagePlaceholder(
+  images.items.isEmpty() && !canAddImage -> ImagePlaceholder(
     modifier = modifier,
   )
   // Carousel with one item looks odd, so we use an Image composable here.
-  images.itemCount == 1 && !canAddImage -> images[0]?.let { image ->
-    Image(
-      modifier = modifier
-        .fillMaxSize()
-        .clip(RoundedCornerShape(32.dp)),
-      image = image,
-      tagVisible = shouldDisplayTags,
-      onClick = { onImageClick(0) },
-      onTagClick = { onTagClick(it) },
-    )
-  } ?: ImagePlaceholder(
-    modifier = modifier.fillMaxSize(),
+  images.items.size == 1 && !canAddImage -> Image(
+    modifier = modifier
+      .fillMaxSize()
+      .clip(RoundedCornerShape(32.dp)),
+    image = images.items.first(),
+    tagVisible = shouldDisplayTags,
+    onClick = { onImageClick(0) },
+    onTagClick = { onTagClick(it) },
   )
   else -> {
-    val itemCount = if (canAddImage) images.itemCount + 1 else images.itemCount
+    val itemCount = if (canAddImage) images.items.size + 1 else images.items.size
     val carouselState = rememberCarouselState(
       initialItem = 0,
       itemCount = { itemCount },
@@ -88,19 +88,18 @@ internal fun ImageCarousel(
         )
       }
 
-      images[index]?.let { image ->
-        Image(
-          modifier = Modifier
-            .fillMaxSize()
-            .maskClip(RoundedCornerShape(32.dp)),
-          image = image,
-          tagVisible = shouldDisplayTags,
-          onClick = { onImageClick(index) },
-          onTagClick = { onTagClick(it) },
-        )
-      } ?: ImagePlaceholder(
-        modifier = Modifier.fillMaxSize()
+      if (index >= images.items.size - LOAD_MORE_THRESHOLD) {
+        LaunchedEffect(images.items.size) { onLoadMore() }
+      }
+
+      Image(
+        modifier = Modifier
+          .fillMaxSize()
           .maskClip(RoundedCornerShape(32.dp)),
+        image = images.items[index],
+        tagVisible = shouldDisplayTags,
+        onClick = { onImageClick(index) },
+        onTagClick = { onTagClick(it) },
       )
     }
   }

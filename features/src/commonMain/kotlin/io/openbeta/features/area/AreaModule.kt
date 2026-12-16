@@ -3,7 +3,6 @@ package io.openbeta.features.area
 import androidx.compose.animation.togetherWith
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.area.AreaDownloadService
-import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
@@ -118,7 +117,6 @@ internal val areaModule = module {
       mapController = get<MapController>(),
       imageUploadService = get<ImageUploadService>(),
       filePickerController = get<FilePickerController>(),
-      imagePagingSourceFactory = get<AreaImagePagingSourceFactory>(),
     )
   }
 

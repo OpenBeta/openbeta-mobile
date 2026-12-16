@@ -1,5 +1,7 @@
 package io.openbeta.data.climb
 
+import io.openbeta.data.media.Image
+import io.openbeta.data.paging.PageSource
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
@@ -12,6 +14,11 @@ interface ClimbRepository {
    * @return a [Flow] of the [Climb] with the given [id].
    */
   fun getClimb(id: String): Flow<ErrorOr<Climb>>
+
+  /**
+   * @return a [PageSource] of the images of the climb with the given [climbId].
+   */
+  fun getImages(climbId: String): PageSource<String, Image>
 
   /**
    * Sets the general description of the climb with the given [id] to [description].

@@ -1,11 +1,11 @@
 package io.openbeta.data.user
 
-import androidx.paging.PagingSource
 import app.cash.turbine.test
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
-import io.openbeta.data.media.Image
+import io.openbeta.data.media.FakeImageUploadService
 import io.openbeta.data.testfixtures.local.FakeUserLocalDataSource
+import io.openbeta.data.testfixtures.remote.FakeUserImageRemoteDataSource
 import io.openbeta.data.testfixtures.remote.FakeUserRemoteDataSource
 import io.openbeta.data.testfixtures.remote.userQueryProfile
 import io.openbeta.util.common.error.Error
@@ -23,8 +23,9 @@ class UserUpdaterTest {
   private val userRepository = DefaultUserRepository(
     localDataSource = localDataSource,
     remoteDataSource = remoteDataSource,
+    imageRemoteDataSource = FakeUserImageRemoteDataSource(),
+    imageUploadService = FakeImageUploadService(),
     coroutineContext = testDispatcher,
-    userImagePagingSourceFactory = UnusedUserImagePagingSourceFactory,
   )
   private val storedUser = LocalUser(
     id = "id",
@@ -98,9 +99,5 @@ class UserUpdaterTest {
     localDataSource.user.test {
       assertEquals(Ok(null), awaitItem())
     }
-  }
-
-  private object UnusedUserImagePagingSourceFactory : UserImagePagingSourceFactory {
-    override fun createPagingSource(userId: String): PagingSource<String, Image> = error("Not used")
   }
 }

@@ -6,21 +6,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.cachedIn
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import com.github.michaelbull.result.fold
 import com.github.michaelbull.result.getOr
 import com.github.michaelbull.result.onErr
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
-import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
-import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
+import io.openbeta.data.paging.Paginator
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
@@ -29,6 +23,7 @@ import io.openbeta.features.climb.ClimbUiAction.EditDescriptionClick
 import io.openbeta.features.climb.ClimbUiAction.EditLocationClick
 import io.openbeta.features.climb.ClimbUiAction.EditProtectionClick
 import io.openbeta.features.climb.ClimbUiAction.ImageClick
+import io.openbeta.features.climb.ClimbUiAction.LoadMoreImages
 import io.openbeta.features.climb.ClimbUiAction.LocationClick
 import io.openbeta.features.climb.ClimbUiAction.PathSectionClick
 import io.openbeta.features.climb.ClimbUiAction.RetryClick
@@ -46,7 +41,6 @@ import io.openbeta.ui.common.uimodel.collectAsRetainedStateWithLifecycle
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
@@ -54,9 +48,6 @@ import openbeta.features.generated.resources.climb_screen_bookmark_error_message
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_urls_open_beta_climb
 import org.jetbrains.compose.resources.getString
-
-private const val IMAGE_PAGE_SIZE = 5
-private const val IMAGE_INITIAL_LOAD_SIZE = IMAGE_PAGE_SIZE * 2
 
 @Suppress("detekt:LongParameterList")
 internal class ClimbUiModel(
@@ -70,7 +61,6 @@ internal class ClimbUiModel(
   private val snackbarManager: SnackbarManager,
   private val imageUploadService: ImageUploadService,
   private val filePickerController: FilePickerController,
-  private val imagePagingSourceFactory: ClimbImagePagingSourceFactory,
 ) : UiModel<ClimbUiState> {
 
   @Suppress("detekt:CyclomaticComplexMethod")
@@ -79,7 +69,13 @@ internal class ClimbUiModel(
     val scope = retainCoroutineScope()
     val user by userRepository.currentlyLoggedInUser.collectAsStateWithLifecycle()
     val isUserLoggedIn = user != null
-    val images = images(scope)
+    val imagePaginator = retain {
+      Paginator(
+        scope = scope,
+        source = climbRepository.getImages(navKey.id),
+      )
+    }
+    val images by imagePaginator.pagedList.collectAsStateWithLifecycle()
     var retryCount by retain { mutableIntStateOf(0) }
     val climbResult by collectAsRetainedStateWithLifecycle(
       retryCount,
@@ -171,21 +167,11 @@ internal class ClimbUiModel(
           }
 
           RetryClick -> retryCount++
+          LoadMoreImages -> imagePaginator.loadMore()
         }
       },
     )
   }
-
-  @Composable
-  private fun images(scope: CoroutineScope): LazyPagingItems<Image> = retain {
-    val pagingConfig = PagingConfig(
-      pageSize = IMAGE_PAGE_SIZE,
-      initialLoadSize = IMAGE_INITIAL_LOAD_SIZE,
-    )
-    Pager(pagingConfig) {
-      imagePagingSourceFactory.createPagingSource(climbId = navKey.id)
-    }.flow.cachedIn(scope)
-  }.collectAsLazyPagingItems()
 
   private suspend fun toggleBookmark(
     climb: Climb,

@@ -5,6 +5,7 @@ import com.apollographql.apollo.api.Optional
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AddMediaMutation
+import io.openbeta.data.remote.fragment.MediaFragment
 import io.openbeta.data.remote.type.EmbeddedEntityInput
 import io.openbeta.data.remote.type.NewMediaObjectInput
 import io.openbeta.util.common.log.log
@@ -23,7 +24,7 @@ class MediaApolloDataSource(
     url: String,
     entityId: String,
     entityType: Int,
-  ): ErrorOr<Unit> {
+  ): ErrorOr<MediaFragment> {
     log.i { "Adding image to entity $entityId with type $entityType" }
 
     val input = NewMediaObjectInput(
@@ -50,10 +51,12 @@ class MediaApolloDataSource(
       return Err(e.toApiError())
     }
 
-    response.dataAssertNoErrors
+    val image = requireNotNull(response.dataAssertNoErrors.addMediaObjects?.firstOrNull()) {
+      "No image returned after adding image to entity $entityId"
+    }
 
-    log.i { "Adding image to entity $entityId with type $entityType" }
+    log.i { "Added image to entity $entityId with type $entityType" }
 
-    return Ok(Unit)
+    return Ok(image.mediaFragment)
   }
 }

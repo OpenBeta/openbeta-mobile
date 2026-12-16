@@ -52,6 +52,7 @@ import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.features.profile.ProfileUiAction.BackClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
+import io.openbeta.features.profile.ProfileUiAction.LoadMoreImages
 import io.openbeta.features.profile.ProfileUiAction.RetryClick
 import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
@@ -181,7 +182,7 @@ private fun ProfileScreenContent(
       .padding(top = 16.dp),
     enter = fadeIn(),
     exit = fadeOut(),
-    visible = uiState.images.itemCount > 0,
+    visible = uiState.images.items.size > 0,
   ) {
     UserImages(
       modifier = Modifier.fillMaxWidth(),
@@ -244,9 +245,10 @@ private fun UserImages(
     canAddImage = false,
     onImageClick = { index -> uiState.onAction(ImageClick(index)) },
     onTagClick = { tag -> uiState.onAction(ImageTagClick(tag)) },
+    onLoadMore = { uiState.onAction(LoadMoreImages) },
   )
 
-  if (uiState.images.itemCount < MIN_GALLERY_IMAGE) return@Column
+  if (uiState.images.items.size < MIN_GALLERY_IMAGE) return@Column
 
   Row(
     modifier = Modifier.fillMaxWidth()

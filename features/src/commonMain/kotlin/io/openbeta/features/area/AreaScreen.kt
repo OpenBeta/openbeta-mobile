@@ -52,11 +52,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.paging.PagingData
-import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Type
-import io.openbeta.data.media.Image
+import io.openbeta.data.paging.PagedList
 import io.openbeta.featureflags.FeatureFlags
 import io.openbeta.features.area.AreaUiAction.AddImageClick
 import io.openbeta.features.area.AreaUiAction.AreaClick
@@ -73,6 +71,7 @@ import io.openbeta.features.area.AreaUiAction.FilterClimbsClick
 import io.openbeta.features.area.AreaUiAction.HomeClick
 import io.openbeta.features.area.AreaUiAction.ImageClick
 import io.openbeta.features.area.AreaUiAction.ImageTagClick
+import io.openbeta.features.area.AreaUiAction.LoadMoreImages
 import io.openbeta.features.area.AreaUiAction.LocationClick
 import io.openbeta.features.area.AreaUiAction.OrganizationClick
 import io.openbeta.features.area.AreaUiAction.PathSectionClick
@@ -106,7 +105,6 @@ import io.openbeta.ui.common.compose.url
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthYearFormat
 import io.openbeta.util.common.numbers.toMb
-import kotlinx.coroutines.flow.MutableStateFlow
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_description_header
 import openbeta.features.generated.resources.area_screen_description_placeholder_signed_in
@@ -267,6 +265,7 @@ private fun Content(
     onImageClick = { uiState.onAction(ImageClick(it)) },
     onTagClick = { uiState.onAction(ImageTagClick(it)) },
     onAddImageClick = { uiState.onAction(AddImageClick) },
+    onLoadMore = { uiState.onAction(LoadMoreImages) },
   )
 
   Row(
@@ -290,7 +289,7 @@ private fun Content(
       firstAscent = null,
     )
 
-    if (uiState.images.itemCount < MIN_GALLERY_IMAGE) return@Row
+    if (uiState.images.items.size < MIN_GALLERY_IMAGE) return@Row
 
     TextButton(
       onClick = { uiState.onAction(ShowAllImagesClick) },
@@ -1076,9 +1075,6 @@ private fun UnknownError(
 @PreviewLightDark
 @Composable
 private fun LoadingPreview() = OpenBetaTheme {
-  val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
-
   Surface {
     AreaScreen(
       uiState = AreaUiState(
@@ -1091,7 +1087,7 @@ private fun LoadingPreview() = OpenBetaTheme {
           "Lower Devil's Canyon",
         ),
         content = AreaContent.Loading,
-        images = images,
+        images = PagedList(),
         canEdit = false,
         canAddImage = false,
         onAction = {},
@@ -1105,9 +1101,6 @@ private fun LoadingPreview() = OpenBetaTheme {
 private fun AreaScreenPreview(
   @PreviewParameter(AreaPreviewParameterProvider::class) area: Area,
 ) = OpenBetaTheme {
-  val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
-
   Surface {
     AreaScreen(
       uiState = AreaUiState(
@@ -1117,7 +1110,7 @@ private fun AreaScreenPreview(
           area = area,
           isBookmarked = false,
         ),
-        images = images,
+        images = PagedList(),
         canEdit = false,
         canAddImage = false,
         onAction = {},
@@ -1129,9 +1122,6 @@ private fun AreaScreenPreview(
 @PreviewLightDark
 @Composable
 private fun NetworkErrorPreview() = OpenBetaTheme {
-  val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
-
   Surface {
     AreaScreen(
       uiState = AreaUiState(
@@ -1144,7 +1134,7 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
           "Lower Devil's Canyon",
         ),
         content = AreaContent.NetworkError,
-        images = images,
+        images = PagedList(),
         canEdit = false,
         canAddImage = false,
         onAction = {},
@@ -1156,9 +1146,6 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
 @PreviewLightDark
 @Composable
 private fun UnknownErrorPreview() = OpenBetaTheme {
-  val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
-
   Surface {
     AreaScreen(
       uiState = AreaUiState(
@@ -1171,7 +1158,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
           "Lower Devil's Canyon",
         ),
         content = AreaContent.UnknownError,
-        images = images,
+        images = PagedList(),
         canEdit = false,
         canAddImage = false,
         onAction = {},

@@ -31,7 +31,9 @@ import io.openbeta.data.map.DefaultMapSettingsRepository
 import io.openbeta.data.map.MapSettingsRepository
 import io.openbeta.data.media.DefaultImageUploadService
 import io.openbeta.data.media.ImageUploadService
+import io.openbeta.data.remote.area.AreaImageRemoteDataSource
 import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.data.remote.climb.ClimbImageRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.di.remoteDataModule
 import io.openbeta.data.remote.media.ImageDownloadService
@@ -40,6 +42,7 @@ import io.openbeta.data.remote.media.SignedUrlService
 import io.openbeta.data.remote.search.SearchDataSource
 import io.openbeta.data.remote.tick.TickRemoteDataSource
 import io.openbeta.data.remote.user.IdTokenParser
+import io.openbeta.data.remote.user.UserImageRemoteDataSource
 import io.openbeta.data.remote.user.UserRemoteDataSource
 import io.openbeta.data.search.DefaultSearchHistoryRepository
 import io.openbeta.data.search.DefaultSearchService
@@ -85,6 +88,8 @@ val dataModule = module {
   single {
     DefaultAreaRepository(
       remoteDataSource = get<AreaRemoteDataSource>(),
+      imageRemoteDataSource = get<AreaImageRemoteDataSource>(),
+      imageUploadService = get<ImageUploadService>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind AreaRepository::class
@@ -100,6 +105,8 @@ val dataModule = module {
   single {
     DefaultClimbRepository(
       remoteDataSource = get<ClimbRemoteDataSource>(),
+      imageRemoteDataSource = get<ClimbImageRemoteDataSource>(),
+      imageUploadService = get<ImageUploadService>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind ClimbRepository::class
@@ -123,7 +130,8 @@ val dataModule = module {
     DefaultUserRepository(
       localDataSource = get<UserLocalDataSource>(),
       remoteDataSource = get<UserRemoteDataSource>(),
-      userImagePagingSourceFactory = get<UserImagePagingSourceFactory>(),
+      imageRemoteDataSource = get<UserImageRemoteDataSource>(),
+      imageUploadService = get<ImageUploadService>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind UserRepository::class
@@ -177,7 +185,7 @@ val dataModule = module {
     DefaultImageUploadService(
       signedUrlService = get<SignedUrlService>(),
       mediaRemoteDataSource = get<MediaRemoteDataSource>(),
-      userRepository = get<UserRepository>(),
+      userLocalDataSource = get<UserLocalDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }

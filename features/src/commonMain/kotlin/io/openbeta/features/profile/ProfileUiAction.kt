@@ -20,4 +20,6 @@ internal sealed interface ProfileUiAction : UiAction {
   data object SignOutClick : ProfileUiAction
 
   data object RetryClick : ProfileUiAction
+
+  data object LoadMoreImages : ProfileUiAction
 }

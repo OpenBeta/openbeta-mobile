@@ -6,19 +6,18 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.cachedIn
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import com.github.michaelbull.result.fold
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.media.Image
+import io.openbeta.data.paging.Paginator
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.profile.ProfileUiAction.BackClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
+import io.openbeta.features.profile.ProfileUiAction.LoadMoreImages
 import io.openbeta.features.profile.ProfileUiAction.RetryClick
 import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
@@ -32,7 +31,6 @@ import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
@@ -60,6 +58,13 @@ internal class ProfileUiModel(
     val scope = retainCoroutineScope()
     val currentUser by userRepository.currentlyLoggedInUser.collectAsStateWithLifecycle()
     var retryCount by retain { mutableIntStateOf(0) }
+    val imagePaginator = retain {
+      Paginator(
+        scope = scope,
+        source = userRepository.getImages(navKey.userId),
+      )
+    }
+    val images by imagePaginator.pagedList.collectAsStateWithLifecycle()
     val userResult by collectAsRetainedStateWithLifecycle(
       retryCount,
       initialValue = null,
@@ -80,7 +85,7 @@ internal class ProfileUiModel(
     val user = (content as? ProfileContent.Loaded)?.user
     return ProfileUiState(
       content = content,
-      images = images(scope),
+      images = images,
       onAction = { action ->
         log.i { "Ui Action: $action" }
         when (action) {
@@ -99,16 +104,11 @@ internal class ProfileUiModel(
           ViewLogbookClick -> user?.let { navigator.goToLogbook(it.id) }
           SignOutClick -> scope.launch { signOut() }
           RetryClick -> retryCount++
+          LoadMoreImages -> imagePaginator.loadMore()
         }
       },
     )
   }
-
-  @Composable
-  private fun images(scope: CoroutineScope): LazyPagingItems<Image> = retain {
-    userRepository.getUserImagesPaginated(navKey.userId)
-      .cachedIn(scope)
-  }.collectAsLazyPagingItems()
 
   private suspend fun share(user: User) {
     val url = getString(
