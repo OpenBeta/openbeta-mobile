@@ -1,10 +1,10 @@
 package io.openbeta.data.local.search
 
 import androidx.datastore.core.IOException
+import app.cash.turbine.test
 import co.touchlab.kermit.CommonWriter
 import co.touchlab.kermit.Logger
 import io.openbeta.data.testfixtures.FakePreferencesDataStore
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -21,44 +21,47 @@ class SearchHistoryDataStoreTest {
   }
 
   @Test
-  fun searchHistoryIsEmptyByDefault() = runTest {
-    assertEquals(emptyList(), searchHistory.searchHistory().first())
-  }
+  fun searchHistoryIsNewestFirstWithoutDuplicates() = runTest {
+    searchHistory.searchHistory().test {
+      assertEquals(emptyList(), awaitItem())
 
-  @Test
-  fun searchHistoryIsNewestFirst() = runTest {
-    searchHistory.addSearchQuery("red rocks")
-    searchHistory.addSearchQuery("yosemite")
+      searchHistory.addSearchQuery("red rocks")
+      assertEquals(listOf("red rocks"), awaitItem())
 
-    assertEquals(listOf("yosemite", "red rocks"), searchHistory.searchHistory().first())
-  }
+      searchHistory.addSearchQuery("yosemite")
+      assertEquals(listOf("yosemite", "red rocks"), awaitItem())
 
-  @Test
-  fun addingExistingQueryMovesItToTop() = runTest {
-    searchHistory.addSearchQuery("red rocks")
-    searchHistory.addSearchQuery("yosemite")
-    searchHistory.addSearchQuery("red rocks")
-
-    assertEquals(listOf("red rocks", "yosemite"), searchHistory.searchHistory().first())
+      searchHistory.addSearchQuery("red rocks")
+      assertEquals(listOf("red rocks", "yosemite"), awaitItem())
+    }
   }
 
   @Test
   fun searchHistoryKeepsFiveMostRecentQueries() = runTest {
-    (1..7).forEach { searchHistory.addSearchQuery("query $it") }
+    searchHistory.searchHistory().test {
+      assertEquals(emptyList(), awaitItem())
 
-    assertEquals(
-      listOf("query 7", "query 6", "query 5", "query 4", "query 3"),
-      searchHistory.searchHistory().first(),
-    )
+      (1..7).forEach { searchHistory.addSearchQuery("query $it") }
+
+      skipItems(6)
+      assertEquals(
+        listOf("query 7", "query 6", "query 5", "query 4", "query 3"),
+        awaitItem(),
+      )
+    }
   }
 
   @Test
   fun writeErrorIsIgnored() = runTest {
-    searchHistory.addSearchQuery("red rocks")
-    dataStore.writeError = IOException("disk full")
+    searchHistory.searchHistory().test {
+      assertEquals(emptyList(), awaitItem())
 
-    searchHistory.addSearchQuery("yosemite")
+      searchHistory.addSearchQuery("red rocks")
+      assertEquals(listOf("red rocks"), awaitItem())
 
-    assertEquals(listOf("red rocks"), searchHistory.searchHistory().first())
+      dataStore.writeError = IOException("disk full")
+      searchHistory.addSearchQuery("yosemite")
+      expectNoEvents()
+    }
   }
 }
