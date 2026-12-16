@@ -6,6 +6,7 @@ kotlin {
   sourceSets {
     commonMain.dependencies {
       api(projects.data.auth.local)
+      api(projects.data.auth.remote)
       api(projects.data.local)
       api(projects.data.remote)
       api(projects.util.common)

@@ -1,0 +1,43 @@
+package io.openbeta.data.testfixtures.auth
+
+import com.github.michaelbull.result.Ok
+import io.openbeta.data.auth.remote.Token
+import io.openbeta.data.auth.remote.TokenService
+import io.openbeta.util.common.result.ErrorOr
+
+/**
+ * [TokenService] that returns the same token for every request.
+ */
+class FakeTokenService : TokenService {
+
+  /**
+   * Result of every sign in.
+   */
+  var tokenResult: ErrorOr<Token> = Ok(
+    Token(
+      accessToken = "access",
+      refreshToken = "refresh",
+      idToken = "id",
+    ),
+  )
+
+  /**
+   * Result of every token refresh.
+   */
+  var refreshResult: ErrorOr<Token?> = Ok(null)
+
+  /**
+   * Username and password of every sign in.
+   */
+  val signIns = mutableListOf<Pair<String, String>>()
+
+  override suspend fun getToken(
+    username: String,
+    password: String,
+  ): ErrorOr<Token> {
+    signIns += username to password
+    return tokenResult
+  }
+
+  override suspend fun refreshToken(): ErrorOr<Token?> = refreshResult
+}
