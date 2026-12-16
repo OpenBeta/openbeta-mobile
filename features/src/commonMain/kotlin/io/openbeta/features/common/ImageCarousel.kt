@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
@@ -36,15 +37,21 @@ internal fun ImageCarousel(
   canAddImage: Boolean,
   onImageClick: (Int) -> Unit,
   modifier: Modifier = Modifier,
+  emptyText: String? = null,
   onTagClick: (Image.Tag) -> Unit = { },
   onAddImageClick: () -> Unit = { },
 ) = when {
+  images.itemCount == 0 && images.loadState.refresh is LoadState.Loading -> ImagePlaceholder(
+    modifier = modifier,
+  )
   images.itemCount == 0 && canAddImage -> AddImagePlaceholder(
     modifier = modifier,
+    text = emptyText,
     onClick = { onAddImageClick() },
   )
   images.itemCount == 0 && !canAddImage -> ImagePlaceholder(
     modifier = modifier,
+    text = emptyText,
   )
   // Carousel with one item looks odd, so we use an Image composable here.
   images.itemCount == 1 && !canAddImage -> images[0]?.let { image ->
@@ -146,10 +153,12 @@ fun Image(
 @Composable
 private fun AddImagePlaceholder(
   modifier: Modifier = Modifier,
+  text: String? = null,
   onClick: () -> Unit,
 ) = ImagePlaceholder(
   modifier = modifier,
   icon = Icons.Default.AddAPhoto,
+  text = text,
   onClick = { onClick() },
 )
 

@@ -116,6 +116,8 @@ import openbeta.features.generated.resources.area_screen_download_dialog_include
 import openbeta.features.generated.resources.area_screen_download_dialog_title
 import openbeta.features.generated.resources.area_screen_empty_area_header
 import openbeta.features.generated.resources.area_screen_empty_area_placeholder
+import openbeta.features.generated.resources.area_screen_images_placeholder_signed_in
+import openbeta.features.generated.resources.area_screen_images_placeholder_signed_out
 import openbeta.features.generated.resources.area_screen_location_header
 import openbeta.features.generated.resources.area_screen_location_placeholder_signed_in
 import openbeta.features.generated.resources.area_screen_location_placeholder_signed_out
@@ -265,6 +267,11 @@ private fun Content(
     shouldDisplayTags = true,
     canAddImage = uiState.canAddImage,
     onImageClick = { uiState.onAction(ImageClick(it)) },
+    emptyText = if (uiState.canAddImage) {
+      stringResource(Res.string.area_screen_images_placeholder_signed_in)
+    } else {
+      stringResource(Res.string.area_screen_images_placeholder_signed_out)
+    },
     onTagClick = { uiState.onAction(ImageTagClick(it)) },
     onAddImageClick = { uiState.onAction(AddImageClick) },
   )
