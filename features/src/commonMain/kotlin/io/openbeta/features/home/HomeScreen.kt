@@ -77,6 +77,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.features.common.ErrorPlaceholder
@@ -210,6 +213,12 @@ private fun HomeNavigationDrawer(
       }
     }
   }
+
+  NavigationBackHandler(
+    state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+    isBackEnabled = selectedArea != null,
+    onBackCompleted = { cragMapState.clearSelection() },
+  )
 
   BottomSheetScaffold(
     scaffoldState = bottomSheetScaffoldState,
