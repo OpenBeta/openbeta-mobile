@@ -1,5 +1,2 @@
 <resources>
-  <string name="area_downloading_message">Download in progress…</string>
-  <string name="area_download_failed_message">Download failed</string>
-  <string name="area_download_success_message">Download complete!</string>
 </resources>

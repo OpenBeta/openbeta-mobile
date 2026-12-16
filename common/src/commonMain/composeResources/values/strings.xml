@@ -1,4 +1,7 @@
 <resources>
+  <string name="area_downloading_message">Download in progress…</string>
+  <string name="area_download_failed_message">Download failed</string>
+  <string name="area_download_success_message">Download complete!</string>
   <string name="image_uploading_message">Image upload in progress…</string>
   <string name="image_upload_failed_message">Image upload failed</string>
   <string name="image_upload_success_message">Image uploaded successfully</string>

@@ -1,9 +1,23 @@
 package io.openbeta.data.area
 
+import io.openbeta.util.common.result.ErrorOr
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+
 /**
  * Service for downloading areas so that they are available offline.
  */
 interface AreaDownloadService {
+
+  /**
+   * Flow of whether an area is being downloaded.
+   */
+  val isDownloading: StateFlow<Boolean>
+
+  /**
+   * Flow of the results of finished downloads.
+   */
+  val downloadResults: Flow<ErrorOr<Unit>>
 
   /**
    * Downloads the area with the given [areaId], including its sub-areas and climbs, for offline use.
@@ -12,7 +26,7 @@ interface AreaDownloadService {
    * @param areaId Id of the area to download.
    * @param includeImages True to also download the images of the area and its sub-areas and climbs.
    */
-  suspend fun downloadArea(
+  fun downloadArea(
     ancestors: List<String>,
     areaId: String,
     includeImages: Boolean,

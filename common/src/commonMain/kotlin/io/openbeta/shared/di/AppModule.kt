@@ -1,5 +1,6 @@
 package io.openbeta.shared.di
 
+import io.openbeta.data.area.AreaDownloadService
 import io.openbeta.data.di.dataModule
 import io.openbeta.data.map.MapSettingsRepository
 import io.openbeta.data.media.ImageUploadService
@@ -10,7 +11,6 @@ import io.openbeta.file.di.fileModule
 import io.openbeta.location.LocationService
 import io.openbeta.location.di.locationModule
 import io.openbeta.network.networkModule
-import io.openbeta.notification.banner.BannerManager
 import io.openbeta.notification.di.notificationModule
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.shared.AppUiModel
@@ -37,9 +37,9 @@ val appModule = module {
       settingsRepository = get<SettingsRepository>(),
       mapSettingsRepository = get<MapSettingsRepository>(),
       locationService = get<LocationService>(),
-      bannerManager = get<BannerManager>(),
       snackbarManager = get<SnackbarManager>(),
       imageUploadService = get<ImageUploadService>(),
+      areaDownloadService = get<AreaDownloadService>(),
     )
   }
 }
