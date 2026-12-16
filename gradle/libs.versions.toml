@@ -29,6 +29,7 @@ firebaseBom = "35.3.0"
 google-services = "4.6.0"
 jetbrains-lifecycle = "2.11.0"
 jetbrains-navigation3 = "1.2.0"
+jetbrains-navigationevent = "1.1.0"
 junit = "1.3.0"
 junit4 = "4.13.2"
 kermit = "2.2.1"
@@ -114,6 +115,7 @@ firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashly
 firebase-crashlytics-ndk = { group = "com.google.firebase", name = "firebase-crashlytics-ndk" }
 jetbrains-lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "jetbrains-lifecycle" }
 jetbrains-navigation3-ui = { group = "org.jetbrains.androidx.navigation3", name = "navigation3-ui", version.ref = "jetbrains-navigation3" }
+jetbrains-navigationevent-compose = { group = "org.jetbrains.androidx.navigationevent", name = "navigationevent-compose", version.ref = "jetbrains-navigationevent" }
 junit4 = { group = "junit", name = "junit", version.ref = "junit4" }
 kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
 kermit-crashlytics = { group = "co.touchlab", name = "kermit-crashlytics", version.ref = "kermit" }

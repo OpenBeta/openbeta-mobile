@@ -38,6 +38,7 @@ kotlin {
       api(libs.compose.ui)
       api(libs.jetbrains.lifecycle.runtime.compose)
       api(libs.jetbrains.navigation3.ui)
+      api(libs.jetbrains.navigationevent.compose)
       api(libs.koin.compose)
       api(libs.koin.core)
       api(libs.koalaplot.core)
