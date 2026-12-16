@@ -60,10 +60,12 @@ internal class EntityRootCacheResolver : CacheResolver {
 
     if (mediaRefs.isEmpty()) return null
 
-    val first = field.argumentValue(
-      name = "input.first",
+    val input = field.argumentValue(
+      name = "input",
       variables = variables,
-    ).getOrNull() as? Int ?: mediaRefs.size
+    ).getOrNull() as? Map<*, *>
+
+    val first = (input?.get("first") as? Number)?.toInt() ?: mediaRefs.size
 
     val areaUuid = parent["uuid"] as? String
 
@@ -75,10 +77,7 @@ internal class EntityRootCacheResolver : CacheResolver {
       )
     }
 
-    val after = field.argumentValue(
-      name = "input.after",
-      variables = variables,
-    ).getOrNull() as? String
+    val after = input?.get("after") as? String
 
     val startIndex = after?.let { cursor ->
       val index = mediaRefs.indexOfFirst { it.matchesCursor(cursor) }
