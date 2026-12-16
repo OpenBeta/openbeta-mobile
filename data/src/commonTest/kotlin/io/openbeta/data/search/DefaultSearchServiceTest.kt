@@ -6,9 +6,11 @@ import com.github.michaelbull.result.get
 import io.openbeta.data.testfixtures.remote.FakeSearchDataSource
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
 import io.openbeta.data.remote.search.AreaSearchResult as RemoteAreaSearchResult
 import io.openbeta.data.remote.search.ClimbSearchResult as RemoteClimbSearchResult
 
@@ -92,6 +94,15 @@ class DefaultSearchServiceTest {
     dataSource.climbResults = Err(Error.Network)
 
     assertEquals(Err(Error.Network), searchService.search("utah"))
+  }
+
+  @Test
+  fun areaAndClimbSearchesRunAtTheSameTime() = runTest(testDispatcher) {
+    dataSource.searchDuration = 1.seconds
+
+    searchService.search("utah")
+
+    assertEquals(1.seconds.inWholeMilliseconds, currentTime)
   }
 
   @Test

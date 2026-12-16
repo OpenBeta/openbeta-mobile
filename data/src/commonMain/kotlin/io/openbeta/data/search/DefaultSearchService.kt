@@ -12,12 +12,12 @@ internal class DefaultSearchService(
 ) : SearchService {
 
   override suspend fun search(query: String) = withContext(coroutineContext) {
-    val areas = async { searchDataSource.searchForAreas(query) }.await()
-    val climbs = async { searchDataSource.searchForClimbs(query) }.await()
+    val areas = async { searchDataSource.searchForAreas(query) }
+    val climbs = async { searchDataSource.searchForClimbs(query) }
 
     return@withContext zip(
-      { areas },
-      { climbs },
+      { areas.await() },
+      { climbs.await() },
     ) { areasSearchResults, climbSearchResults ->
       SearchResults(
         areaSearchResults = areasSearchResults
