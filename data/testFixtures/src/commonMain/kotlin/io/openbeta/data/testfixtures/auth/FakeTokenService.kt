@@ -27,6 +27,17 @@ class FakeTokenService : TokenService {
   var refreshResult: ErrorOr<Token?> = Ok(null)
 
   /**
+   * Result of every token revocation.
+   */
+  var revokeResult: ErrorOr<Unit> = Ok(Unit)
+
+  /**
+   * Number of token revocations.
+   */
+  var revocations = 0
+    private set
+
+  /**
    * Username and password of every sign in.
    */
   val signIns = mutableListOf<Pair<String, String>>()
@@ -40,4 +51,9 @@ class FakeTokenService : TokenService {
   }
 
   override suspend fun refreshToken(): ErrorOr<Token?> = refreshResult
+
+  override suspend fun revokeToken(): ErrorOr<Unit> {
+    revocations++
+    return revokeResult
+  }
 }

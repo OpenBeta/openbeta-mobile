@@ -17,10 +17,12 @@ import kotlin.test.assertNull
 class DefaultTokenServiceTest {
 
   private val tokenApi = FakeTokenApi()
+  private val logoutApi = FakeLogoutApi()
   private val tokensDataSource = FakeTokensDataSource()
   private val testDispatcher = UnconfinedTestDispatcher()
   private val tokenService = DefaultTokenService(
     tokenApi = tokenApi,
+    logoutApi = logoutApi,
     tokensDataSource = tokensDataSource,
     coroutineContext = testDispatcher,
   )
@@ -113,6 +115,28 @@ class DefaultTokenServiceTest {
 
     assertEquals(Err(Error.Network), tokenService.refreshToken())
     assertEquals("old-refresh", tokensDataSource.getRefreshToken())
+  }
+
+  @Test
+  fun revokeTokenWithoutSavedTokenDoesNothing() = runTest(testDispatcher) {
+    assertEquals(Ok(Unit), tokenService.revokeToken())
+    assertEquals(emptyList(), logoutApi.logoutRequests)
+  }
+
+  @Test
+  fun revokeTokenSendsSavedRefreshToken() = runTest(testDispatcher) {
+    tokensDataSource.setRefreshToken("refresh")
+
+    assertEquals(Ok(Unit), tokenService.revokeToken())
+    assertEquals(listOf(LogoutRequest(refreshToken = "refresh")), logoutApi.logoutRequests)
+  }
+
+  @Test
+  fun revokeTokenFailureReturnsApiError() = runTest(testDispatcher) {
+    tokensDataSource.setRefreshToken("refresh")
+    logoutApi.error = IOException("offline")
+
+    assertEquals(Err(Error.Network), tokenService.revokeToken())
   }
 
   @Test
