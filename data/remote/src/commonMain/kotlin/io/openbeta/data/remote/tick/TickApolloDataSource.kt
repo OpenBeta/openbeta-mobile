@@ -150,6 +150,7 @@ internal class TickApolloDataSource(
     apolloStore.writeOperation(
       operation = query,
       data = updatedData,
+      publish = true,
     )
 
     log.d { "Removed tick $tickId from cache by updating UserTicksQuery" }
@@ -181,6 +182,7 @@ internal class TickApolloDataSource(
     apolloStore.writeOperation(
       operation = query,
       data = updatedData,
+      publish = true,
     )
 
     log.d { "Restored tick ${tick._id.orEmpty()} to cache" }
