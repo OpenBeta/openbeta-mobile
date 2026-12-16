@@ -8,83 +8,151 @@ This project was developed and is maintained entirely by volunteer effort. Fello
 
 ### Architecture 
 The App architecture can roughly be divided into two main layers, the Data layer and the UI layer. 
-<img width="446" alt="Screenshot 2024-10-28 at 4 21 52 PM" src="https://github.com/user-attachments/assets/39f4015a-c584-461e-a66d-d03cd16ca8a3">
 
-The data layer has two major components: Repositories and Data Sources. Data sources are generally a lightweight wrapper around either Room, Android's SQL wrapper, or Apollo, the GraphQL client we use. The main job of Data Sources is to catch exceptions and map them to our custom `Error` sealed class and to wrap the resulting data in our `Result` class. This nicely separates out third party integrations from the core logic of our app and allows us to avoid using try/catch blocks throughout the UI layer. Repositories provide a layer of abstraction on top of Data Sources that allows consumers to be ignorant of whether data comes from the network or from a local source. Repositories can also combine data from multiple sources and they are responsible for defined which Dispatcher async operations run on. 
-
-The UI Layer is comprised of ViewModels and Screens. ViewModels consume data from the Data layer and expose it via a `StateFlow` of ViewState objects. ViewState are immutable data classes (or sealed classes) that represent the current state of the view and generally follow the LCE (Loading, Content, Error) pattern. The Screen makes up what the user actually sees. It is a view made up of Composable functions that lay out the UI. The UI layer follows a unidirectional flow of data, where the Screen observes ViewState emissions from the ViewModel, but can never directly modify the ViewState in any way. It calls ui event methods on the ViewModel and the ViewModel then updates the ViewState accordingly. 
-
-A typical screen looks like this
+```mermaid
+flowchart LR
+  subgraph Data
+    Apollo[Apollo / GraphQL] --> DataSource[Data Source]
+    Room[(Room)] --> DataSource
+    DataSource -->|ErrorOr| Repository
+  end
+  subgraph UI
+    UiModel -->|UiState| Screen
+    Screen -->|UiAction| UiModel
+    UiModel --> Navigator
+    Navigator -->|NavKey| BackStack[Back Stack]
+  end
+  Repository -->|Flow| UiModel
 ```
-// This allows the various Composable functions to access the ActionHandler interface without "Prop Drilling" and passing many lambdas throughout the Composable heirarchy
-private val LocalActionHandler = compositionLocalOf<BookmarksActionHandler> { } 
 
+The data layer has two major components: Repositories and Data Sources. Data sources are generally a lightweight wrapper around either Room, Android's SQL wrapper, or Apollo, the GraphQL client we use. The main job of Data Sources is to catch exceptions and map them to our custom `Error` sealed class and to wrap the resulting data in an `ErrorOr` result ([kotlin-result](https://github.com/michaelbull/kotlin-result)). This nicely separates out third party integrations from the core logic of our app and allows us to avoid using try/catch blocks throughout the UI layer. Repositories provide a layer of abstraction on top of Data Sources that allows consumers to be ignorant of whether data comes from the network or from a local source. Repositories can also combine data from multiple sources and they are responsible for defining which Dispatcher async operations run on. Wherever data can change, repositories expose it as an observable `Flow` so the UI updates automatically.
+
+The UI layer is built from Compose-based presenters on [Navigation 3](https://developer.android.com/guide/navigation/navigation-3). Each screen has the following pieces:
+
+- **NavKey**: a `@Serializable` `NavKey` that identifies the destination and holds its arguments.
+- **UiState**: an immutable data class describing everything the screen renders, plus an `onAction` callback. Loadable content is a sealed `XContent` interface that generally follows the LCE (Loading, Content, Error) pattern.
+- **UiAction**: a sealed interface of every user interaction on the screen.
+- **UiModel**: the presenter. Its `@Composable produceState()` function reads data from the Data layer and returns the current `UiState`.
+- **Navigator**: a small class that turns navigation requests into `NavKey`s, so the UiModel never touches the back stack directly.
+- **Screen**: a composable `XScreen(uiState)` that lays out the UI. It only reads the `UiState` and sends `UiAction`s back through `onAction`.
+
+The UI layer follows a unidirectional flow of data. The Screen can never modify the `UiState`; it sends an action, and the UiModel produces a new state.
+
+UiModels are written declaratively. Repositories expose `Flow`s, and the UiModel collects them with `collectAsRetainedStateWithLifecycle` and derives its content from the latest values. Avoid `combine`, `launchIn`, `LaunchedEffect` loads and helper functions inside `produceState()`. State that must survive leaving and returning to the screen is held with `retain {}`. Only actions that call suspend functions launch a coroutine, using the scope from `retainCoroutineScope()`.
+
+Every screen is registered in its feature's Koin module with `navDestination`, which wires the Navigator to the back stack and injects the UiModel.
+
+A typical screen looks like this:
+```kotlin
 @Serializable
-class BookmarksScreen : Screen {
+data object BookmarksNavKey : NavKey
 
-  @Composable
-  override fun Content() {
-    // Get the ViewModel from Koin
-    val viewModel = koinViewModel<BookmarksViewModel>()
-    // Observe ViewState changes
-    val viewState by viewModel.viewState.collectAsStateWithLifecycle()
+internal data class BookmarksUiState(
+  val content: BookmarksContent,
+  val onAction: (BookmarksUiAction) -> Unit,
+) : UiState
 
-    CompositionLocalProvider(LocalActionHandler provides viewModel) {
+internal sealed interface BookmarksContent {
 
-      BookmarksScaffold(viewState = viewState)
-    }
-  }
+  data object Loading : BookmarksContent
 
-  @Composable
-  internal fun BookmarksScaffold(viewState: BookmarksViewState) {
-    // Your composable UI code would go here
-  }
-}
-
-@Immutable
-internal sealed interface BookmarksViewState {
-
-  data object Loading : BookmarksViewState
-
-  data class Content(
+  data class Loaded(
     val bookmarks: List<Bookmark>,
-  ) : BookmarksViewState
+  ) : BookmarksContent
 
-  data object Error : BookmarksViewState
+  data object Error : BookmarksContent
 }
 
-internal interface BookmarksActionHandler {
+internal sealed interface BookmarksUiAction : UiAction {
 
-  fun onBackClick() = Unit
+  data object BackClick : BookmarksUiAction
 
-  fun onBookmarkClick(bookmark: Bookmark) = Unit
+  data class BookmarkClick(val bookmark: Bookmark) : BookmarksUiAction
+
+  data class DeleteBookmark(val id: String) : BookmarksUiAction
+
+  data object RetryClick : BookmarksUiAction
 }
 
-internal class BookmarksViewModel(
-  private val bookmarksRepository: BookmarkRepository,
-  private val navigator: Navigator,
-) : ViewModel(), BookmarksActionHandler {
+internal class BookmarksNavigator(
+  private val onGoBack: () -> Unit,
+  private val onGoToArea: (AreaNavKey) -> Unit,
+) {
+  fun goBack() = onGoBack()
 
-  // Private backing value for the ViewState to prevent 
-  private val _viewState = MutableStateFlow<BookmarksViewState>(Loading)
-  val viewState = _viewState.asStateFlow()
+  fun goToArea(
+    id: String,
+    name: String,
+  ) = onGoToArea(
+    AreaNavKey(
+      id = id,
+      name = name,
+    ),
+  )
+}
 
-  init {
-    bookmarksRepository.bookmarks
-      .onEach { results -> onBookmarkResults(results) }
-      .launchIn(viewModelScope)
+internal class BookmarksUiModel(
+  private val navigator: BookmarksNavigator,
+  private val bookmarkRepository: BookmarkRepository,
+) : UiModel<BookmarksUiState> {
+
+  @Composable
+  override fun produceState(): BookmarksUiState {
+    val scope = retainCoroutineScope()
+    var retryCount by retain { mutableIntStateOf(0) }
+    // Changing retryCount recreates the flow
+    val bookmarksResult by collectAsRetainedStateWithLifecycle(
+      retryCount,
+      initialValue = null,
+    ) {
+      bookmarkRepository.bookmarks
+    }
+
+    val content = bookmarksResult?.fold(
+      success = { bookmarks -> BookmarksContent.Loaded(bookmarks = bookmarks) },
+      failure = { BookmarksContent.Error },
+    ) ?: BookmarksContent.Loading
+
+    return BookmarksUiState(
+      content = content,
+      onAction = { action ->
+        when (action) {
+          BackClick -> navigator.goBack()
+          is BookmarkClick -> navigator.goToArea(
+            id = action.bookmark.id,
+            name = action.bookmark.name,
+          )
+
+          is DeleteBookmark -> scope.launch { bookmarkRepository.removeBookmark(action.id) }
+          RetryClick -> retryCount++
+        }
+      },
+    )
+  }
+}
+
+@Composable
+internal fun BookmarksScreen(uiState: BookmarksUiState) {
+  // Your composable UI code would go here
+}
+
+internal val bookmarksModule = module {
+  navDestination<BookmarksNavKey> { navKey, backStack ->
+    val navigator = BookmarksNavigator(
+      onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
+      onGoToArea = dropUnlessResumed { areaNavKey: AreaNavKey -> backStack.add(areaNavKey) },
+    )
+    val uiModel = koinInject<BookmarksUiModel> { parametersOf(navigator) }
+
+    BookmarksScreen(uiState = uiModel.produceState())
   }
 
-  private fun onBookmarkResults(result: Result<List<Bookmark>>) = result.onSuccess(::onFetchBookmarksSuccess)
-    .onFailure { onFetchBookmarksFailure() }
-
-  private fun onFetchBookmarksSuccess(bookmarks: List<Bookmark>) = _viewState.update {
-    Content(bookmarks = bookmarks)
+  factory<BookmarksUiModel> { parameters ->
+    BookmarksUiModel(
+      navigator = parameters.get<BookmarksNavigator>(),
+      bookmarkRepository = get<BookmarkRepository>(),
+    )
   }
-
-  fun onBackClick() = navigator.popBackStack()
-
-  fun onBookmarkClick(bookmark: Bookmark) = navigate.navigate(AreaScreen( // etc...
 }
 ```
 
@@ -103,4 +171,4 @@ fix -> A bug fix
 documentation -> Documentation or readme changes
 ```
 If none of these scopes fit, feel free to file an issue to propose a new scope. 
-Please keep PRs and commits small and use multiple commits per PR if necessary. Provide detailed descriptions for PR and commit messages. When merging _ALWAYS_ use "Merge Commit" and make sure all github workflows are passing before merging. Please get at least one review before merging. 
+Please keep PRs and commits small and use multiple commits per PR if necessary. Provide detailed descriptions for PR and commit messages.
