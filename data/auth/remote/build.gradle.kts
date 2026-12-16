@@ -33,6 +33,13 @@ kotlin {
       implementation(libs.ktor.serialization)
       implementation(libs.ktorfit)
     }
+    commonTest.dependencies {
+      implementation(projects.data.testFixtures)
+
+      implementation(libs.kotlin.test)
+      implementation(libs.kotlinx.coroutines.test)
+      implementation(libs.kotlinx.io.core)
+    }
     iosMain.dependencies {
       implementation(libs.ktor.client.darwin)
     }
