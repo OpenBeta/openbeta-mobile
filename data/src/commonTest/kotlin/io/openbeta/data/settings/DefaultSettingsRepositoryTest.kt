@@ -13,6 +13,7 @@ import okio.IOException
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class DefaultSettingsRepositoryTest {
 
@@ -21,6 +22,12 @@ class DefaultSettingsRepositoryTest {
   private val repository = DefaultSettingsRepository(
     dataSource = dataSource,
     coroutineContext = testDispatcher,
+    dynamicColorSchemeSupported = true,
+  )
+  private val repositoryWithoutDynamicColor = DefaultSettingsRepository(
+    dataSource = dataSource,
+    coroutineContext = testDispatcher,
+    dynamicColorSchemeSupported = false,
   )
 
   @BeforeTest
@@ -49,6 +56,23 @@ class DefaultSettingsRepositoryTest {
       dataSource.writeError = IOException("disk full")
       assertEquals(Err(Error.DbError.WriteError), repository.setTheme(Theme.Dark))
       expectNoEvents()
+    }
+  }
+
+  @Test
+  fun dynamicColorSchemeIsSavedWhenSupported() = runTest(testDispatcher) {
+    repository.dynamicColorSchemeEnabled.test {
+      assertEquals(false, awaitItem())
+
+      assertEquals(Ok(Unit), repository.setDynamicColorSchemeEnabled(true))
+      assertEquals(true, awaitItem())
+    }
+  }
+
+  @Test
+  fun dynamicColorSchemeCannotBeSetWhenUnsupported() = runTest(testDispatcher) {
+    assertFailsWith<IllegalStateException> {
+      repositoryWithoutDynamicColor.setDynamicColorSchemeEnabled(true)
     }
   }
 

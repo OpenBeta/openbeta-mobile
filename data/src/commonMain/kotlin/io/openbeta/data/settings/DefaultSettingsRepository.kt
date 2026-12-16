@@ -4,7 +4,6 @@ import com.github.michaelbull.result.Err
 import io.openbeta.data.local.settings.SettingsDataSource
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.platform.Platform
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
 import kotlinx.coroutines.flow.map
@@ -12,11 +11,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import okio.IOException
 import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.coroutineContext
 
 internal class DefaultSettingsRepository(
   private val dataSource: SettingsDataSource,
-  coroutineContext: CoroutineContext,
+  private val coroutineContext: CoroutineContext,
+  private val dynamicColorSchemeSupported: Boolean,
 ) : SettingsRepository {
 
   // This repository is a singleton that lives for the duration of the app so there is no need to cancel this scope.
@@ -48,7 +47,7 @@ internal class DefaultSettingsRepository(
   }
 
   override suspend fun setDynamicColorSchemeEnabled(enabled: Boolean) = withContext(coroutineContext) {
-    check(Platform.dynamicColorSchemeSupported) { "Dynamic color scheme is not supported!" }
+    check(dynamicColorSchemeSupported) { "Dynamic color scheme is not supported!" }
 
     try {
       dataSource.setDynamicColorSchemeEnabled(enabled)

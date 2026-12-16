@@ -56,6 +56,7 @@ import io.openbeta.data.user.UserRepository
 import io.openbeta.data.user.UserUpdater
 import io.openbeta.notification.banner.BannerManager
 import io.openbeta.notification.snackbar.SnackbarManager
+import io.openbeta.util.common.platform.Platform
 import io.openbeta.util.coroutines.di.IoContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -118,6 +119,7 @@ val dataModule = module {
     DefaultSettingsRepository(
       dataSource = get<SettingsDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
+      dynamicColorSchemeSupported = Platform.dynamicColorSchemeSupported,
     )
   } bind SettingsRepository::class
 
