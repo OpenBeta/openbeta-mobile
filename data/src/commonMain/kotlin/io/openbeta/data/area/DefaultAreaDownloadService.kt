@@ -27,7 +27,7 @@ internal class DefaultAreaDownloadService(
   private val coroutineScope = CoroutineScope(SupervisorJob() + coroutineContext)
   private val downloadCount = MutableStateFlow(0)
 
-  override val isDownloading = downloadCount
+  override val downloadInProgress = downloadCount
     .map { count -> count > 0 }
     .stateIn(
       scope = coroutineScope,

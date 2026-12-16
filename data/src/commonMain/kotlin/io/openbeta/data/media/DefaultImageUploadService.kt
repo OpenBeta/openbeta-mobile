@@ -34,7 +34,7 @@ internal class DefaultImageUploadService(
   private val currentlyLoggedInUser: User?
     get() = userRepository.currentlyLoggedInUser.value
 
-  override val isUploading = uploadCount
+  override val uploadInProgress = uploadCount
     .map { count -> count > 0 }
     .stateIn(
       scope = coroutineScope,
