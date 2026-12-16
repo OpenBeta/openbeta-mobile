@@ -74,6 +74,7 @@ kotlin {
       implementation(libs.jetbrains.lifecycle.runtime.compose)
       implementation(libs.jetbrains.navigation3.ui)
       implementation(libs.koin.core)
+      implementation(libs.kotlin.result)
       implementation(libs.kotlinx.coroutines.core)
       implementation(libs.kotlinx.serialization)
     }

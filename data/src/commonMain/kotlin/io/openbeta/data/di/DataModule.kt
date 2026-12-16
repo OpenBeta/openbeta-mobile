@@ -182,8 +182,6 @@ val dataModule = module {
       signedUrlService = get<SignedUrlService>(),
       mediaRemoteDataSource = get<MediaRemoteDataSource>(),
       userRepository = get<UserRepository>(),
-      bannerManager = get<BannerManager>(),
-      snackbarManager = get<SnackbarManager>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }
