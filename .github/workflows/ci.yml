@@ -54,9 +54,13 @@ jobs:
               - '!android/**'
               - '!**/src/androidMain/**'
               - '!**/*.md'
+              - '!.editorconfig'
+              - '!.githooks/**'
               - '!detekt.yml'
               - '!renovate.json'
               - '!scripts/**'
+              - '!.github/workflows/deploy-*.yml'
+              - '!.github/workflows/renovate.yml'
 
       - name: Filter lint paths
         id: lint-filter
