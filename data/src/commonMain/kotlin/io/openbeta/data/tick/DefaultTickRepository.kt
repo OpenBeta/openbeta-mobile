@@ -1,9 +1,14 @@
 package io.openbeta.data.tick
 
+import androidx.paging.InvalidatingPagingSourceFactory
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import androidx.paging.filter
 import com.github.michaelbull.result.map
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
-import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.data.remote.tick.TickRemoteDataSource
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
@@ -12,12 +17,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
+
+private const val TICK_PAGE_SIZE = 20
 
 internal class DefaultTickRepository(
   private val userRepository: UserRepository,
@@ -30,22 +43,43 @@ internal class DefaultTickRepository(
 
   private val coroutineScope = CoroutineScope(SupervisorJob() + coroutineContext)
 
-  // Map of tickId to pending deletion
-  private val pendingDeletions = mutableMapOf<String, PendingDeletion>()
+  private val pendingDeletions = mutableMapOf<String, Job>()
+  private val hiddenTickIds = MutableStateFlow(emptySet<String>())
+  private val ticksChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
   override suspend fun addTick(tickUpdate: TickUpdate) = withContext(coroutineContext) {
     val tickMutation = tickUpdate.toAddTickMutation(userId = currentlyLoggedInUser.id)
     remoteDataSource.addTick(tickMutation)
+      .onOk { ticksChanged.tryEmit(Unit) }
   }
 
   override suspend fun updateTick(tickUpdate: TickUpdate) = withContext(coroutineContext) {
     val tickMutation = tickUpdate.toUpdateTickMutation(userId = currentlyLoggedInUser.id)
     remoteDataSource.updateTick(tickMutation)
+      .onOk { ticksChanged.tryEmit(Unit) }
   }
 
-  override fun getTicksForUser(userId: String) = remoteDataSource.getTicksForUser(userId)
-    .map { result -> result.map { it.toDomainModels().sortedByDescending { tick -> tick.dateClimbed } } }
-    .flowOn(coroutineContext)
+  override fun getTicksForUser(
+    userId: String,
+    scope: CoroutineScope,
+  ): Flow<PagingData<Tick>> {
+    val pagingSourceFactory = InvalidatingPagingSourceFactory {
+      TickPagingSource(
+        userId = userId,
+        remoteDataSource = remoteDataSource,
+      )
+    }
+    ticksChanged.onEach { pagingSourceFactory.invalidate() }
+      .launchIn(scope)
+
+    return Pager(
+      config = PagingConfig(pageSize = TICK_PAGE_SIZE),
+      pagingSourceFactory = pagingSourceFactory,
+    ).flow
+      .flowOn(coroutineContext)
+      .cachedIn(scope)
+      .combine(hiddenTickIds) { ticks, hiddenIds -> ticks.filter { tick -> tick.id !in hiddenIds } }
+  }
 
   override suspend fun getTicksForClimb(climbId: String) = withContext(coroutineContext) {
     remoteDataSource.getTicksForClimb(climbId)
@@ -58,46 +92,17 @@ internal class DefaultTickRepository(
   ) {
     log.i { "Scheduling deletion for tick $tickId with delay $delay" }
 
-    // Cancel any existing deletion job for this tick
-    val existingDeletion = pendingDeletions.remove(tickId)
-    existingDeletion?.job?.cancel()
+    pendingDeletions.remove(tickId)?.cancel()
+    hiddenTickIds.update { it + tickId }
 
-    coroutineScope.launch {
-      // Eagerly remove from cache so UI can react immediately
-      val removedTick = existingDeletion?.tick ?: remoteDataSource.removeTickFromCache(
-        tickId = tickId,
-        userId = currentlyLoggedInUser.id,
-      )
+    pendingDeletions[tickId] = coroutineScope.launch {
+      delay(delay)
 
-      if (removedTick == null) {
-        log.w { "Attempted to schedule deletion for tick $tickId but it was not found in cache" }
-        return@launch
-      }
-
-      // Schedule the actual backend deletion
-      val deletionJob = launch {
-        delay(delay)
-
-        log.d { "Executing deletion for tick $tickId" }
-        remoteDataSource.deleteTick(tickId)
-          .onOk {
-            pendingDeletions.remove(tickId)
-
-            log.i { "Successfully deleted tick $tickId" }
-          }
-          .onErr {
-            remoteDataSource.restoreTickToCache(
-              tick = removedTick,
-              userId = currentlyLoggedInUser.id,
-            )
-            pendingDeletions.remove(tickId)
-          }
-      }
-
-      pendingDeletions[tickId] = PendingDeletion(
-        tick = removedTick,
-        job = deletionJob,
-      )
+      log.d { "Executing deletion for tick $tickId" }
+      remoteDataSource.deleteTick(tickId)
+        .onOk { log.i { "Successfully deleted tick $tickId" } }
+        .onErr { hiddenTickIds.update { ids -> ids - tickId } }
+      pendingDeletions.remove(tickId)
     }
   }
 
@@ -105,20 +110,7 @@ internal class DefaultTickRepository(
     log.i { "Cancelling deletion for tick $tickId" }
 
     val pendingDeletion = pendingDeletions.remove(tickId) ?: return
-    pendingDeletion.job.cancel()
-
-    coroutineScope.launch {
-      remoteDataSource.restoreTickToCache(
-        tick = pendingDeletion.tick,
-        userId = currentlyLoggedInUser.id,
-      )
-
-      log.i { "Successfully cancelled deletion of tick $tickId." }
-    }
+    pendingDeletion.cancel()
+    hiddenTickIds.update { it - tickId }
   }
 }
-
-private data class PendingDeletion(
-  val tick: TickFragment,
-  val job: Job,
-)

@@ -1,6 +1,8 @@
 package io.openbeta.data.tick
 
+import androidx.paging.PagingData
 import androidx.paging.PagingSource
+import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
 import co.touchlab.kermit.CommonWriter
 import co.touchlab.kermit.Logger
@@ -16,6 +18,7 @@ import io.openbeta.data.user.DefaultUserRepository
 import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -94,11 +97,48 @@ class DefaultTickRepositoryTest {
   }
 
   @Test
-  fun ticksForUserAreNewestFirstWithoutUndatedTicks() = runTest(testDispatcher) {
-    remoteDataSource.setTicks("user", listOf(olderTick, undatedTick, newerTick))
+  fun ticksForUserLeaveOutUndatedTicks() = runTest(testDispatcher) {
+    remoteDataSource.setTicks("user", listOf(newerTick, undatedTick, olderTick))
 
-    repository.getTicksForUser("user").test {
+    repository.getTicksForUser(
+      userId = "user",
+      scope = backgroundScope,
+    ).test {
       assertEquals(listOf("newer", "older"), awaitItem().ids())
+    }
+  }
+
+  @Test
+  fun addedTickReloadsTicksForUser() = runTest(testDispatcher) {
+    signIn()
+    remoteDataSource.setTicks("user", listOf(olderTick))
+
+    repository.getTicksForUser(
+      userId = "user",
+      scope = backgroundScope,
+    ).test {
+      assertEquals(listOf("older"), awaitItem().ids())
+
+      remoteDataSource.setTicks("user", listOf(newerTick, olderTick))
+      repository.addTick(tickUpdate())
+      assertEquals(listOf("newer", "older"), awaitItem().ids())
+    }
+  }
+
+  @Test
+  fun updatedTickReloadsTicksForUser() = runTest(testDispatcher) {
+    signIn()
+    remoteDataSource.setTicks("user", listOf(olderTick))
+
+    repository.getTicksForUser(
+      userId = "user",
+      scope = backgroundScope,
+    ).test {
+      assertEquals(listOf("Slab"), awaitItem().names())
+
+      remoteDataSource.setTicks("user", listOf(olderTick.copy(name = "Arete")))
+      repository.updateTick(tickUpdate(tickId = "older"))
+      assertEquals(listOf("Arete"), awaitItem().names())
     }
   }
 
@@ -110,11 +150,13 @@ class DefaultTickRepositoryTest {
   }
 
   @Test
-  fun scheduledTickIsRemovedFromCacheThenDeletedAfterDelay() = runTest(testDispatcher) {
-    signIn()
-    remoteDataSource.setTicks("user", listOf(olderTick, newerTick))
+  fun scheduledTickIsHiddenThenDeletedAfterDelay() = runTest(testDispatcher) {
+    remoteDataSource.setTicks("user", listOf(newerTick, olderTick))
 
-    repository.getTicksForUser("user").test {
+    repository.getTicksForUser(
+      userId = "user",
+      scope = backgroundScope,
+    ).test {
       assertEquals(listOf("newer", "older"), awaitItem().ids())
 
       repository.scheduleDeletion(
@@ -134,46 +176,53 @@ class DefaultTickRepositoryTest {
   }
 
   @Test
-  fun cancelledDeletionRestoresTick() = runTest(testDispatcher) {
-    signIn()
-    remoteDataSource.setTicks("user", listOf(olderTick, newerTick))
-    repository.scheduleDeletion(
-      tickId = "newer",
-      delay = 5.seconds,
-    )
-    runCurrent()
+  fun cancelledDeletionShowsTickAgain() = runTest(testDispatcher) {
+    remoteDataSource.setTicks("user", listOf(newerTick, olderTick))
 
-    repository.cancelDeletion("newer")
-    advanceUntilIdle()
+    repository.getTicksForUser(
+      userId = "user",
+      scope = backgroundScope,
+    ).test {
+      awaitItem()
+      repository.scheduleDeletion(
+        tickId = "newer",
+        delay = 5.seconds,
+      )
+      assertEquals(listOf("older"), awaitItem().ids())
 
-    assertEquals(emptyList(), remoteDataSource.deletedTickIds)
-    repository.getTicksForUser("user").test {
+      repository.cancelDeletion("newer")
       assertEquals(listOf("newer", "older"), awaitItem().ids())
     }
+
+    advanceUntilIdle()
+    assertEquals(emptyList(), remoteDataSource.deletedTickIds)
   }
 
   @Test
-  fun failedDeletionRestoresTick() = runTest(testDispatcher) {
-    signIn()
-    remoteDataSource.setTicks("user", listOf(olderTick, newerTick))
+  fun failedDeletionShowsTickAgain() = runTest(testDispatcher) {
+    remoteDataSource.setTicks("user", listOf(newerTick, olderTick))
     remoteDataSource.deleteResult = Err(Error.Network)
 
-    repository.scheduleDeletion(
-      tickId = "newer",
-      delay = 5.seconds,
-    )
-    advanceUntilIdle()
+    repository.getTicksForUser(
+      userId = "user",
+      scope = backgroundScope,
+    ).test {
+      awaitItem()
+      repository.scheduleDeletion(
+        tickId = "newer",
+        delay = 5.seconds,
+      )
+      assertEquals(listOf("older"), awaitItem().ids())
 
-    assertEquals(listOf("newer"), remoteDataSource.deletedTickIds)
-    repository.getTicksForUser("user").test {
+      advanceUntilIdle()
       assertEquals(listOf("newer", "older"), awaitItem().ids())
     }
+
+    assertEquals(listOf("newer"), remoteDataSource.deletedTickIds)
   }
 
   @Test
   fun reschedulingPendingDeletionRestartsDelay() = runTest(testDispatcher) {
-    signIn()
-    remoteDataSource.setTicks("user", listOf(olderTick, newerTick))
     repository.scheduleDeletion(
       tickId = "newer",
       delay = 5.seconds,
@@ -192,19 +241,6 @@ class DefaultTickRepositoryTest {
     advanceTimeBy(2.seconds)
     runCurrent()
     assertEquals(listOf("newer"), remoteDataSource.deletedTickIds)
-  }
-
-  @Test
-  fun deletingUncachedTickDoesNothing() = runTest(testDispatcher) {
-    signIn()
-
-    repository.scheduleDeletion(
-      tickId = "missing",
-      delay = 5.seconds,
-    )
-    advanceUntilIdle()
-
-    assertEquals(emptyList(), remoteDataSource.deletedTickIds)
   }
 
   private suspend fun signIn() {
@@ -231,6 +267,10 @@ class DefaultTickRepositoryTest {
   )
 
   private fun ErrorOr<List<Tick>>.ids() = get()?.map { it.id }
+
+  private suspend fun PagingData<Tick>.ids() = flowOf(this).asSnapshot().map { it.id }
+
+  private suspend fun PagingData<Tick>.names() = flowOf(this).asSnapshot().map { it.name }
 
   private object UnusedUserImagePagingSourceFactory : UserImagePagingSourceFactory {
     override fun createPagingSource(userId: String): PagingSource<String, Image> = error("Not used")

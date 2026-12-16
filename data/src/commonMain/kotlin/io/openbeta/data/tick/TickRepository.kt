@@ -1,6 +1,8 @@
 package io.openbeta.data.tick
 
+import androidx.paging.PagingData
 import io.openbeta.util.common.result.ErrorOr
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -25,9 +27,13 @@ interface TickRepository {
   suspend fun updateTick(tickUpdate: TickUpdate): ErrorOr<Unit>
 
   /**
-   * @return a [Flow] of the ticks recorded by the user with the given [userId].
+   * @return a [Flow] of pages of the ticks recorded by the user with the given [userId], most recent first, cached in
+   * [scope]. Ticks scheduled for deletion are left out, and the pages reload when a tick is added or updated.
    */
-  fun getTicksForUser(userId: String): Flow<ErrorOr<List<Tick>>>
+  fun getTicksForUser(
+    userId: String,
+    scope: CoroutineScope,
+  ): Flow<PagingData<Tick>>
 
   /**
    * @return the ticks recorded by all users for the climb with the given [climbId], most recent first.
@@ -35,7 +41,7 @@ interface TickRepository {
   suspend fun getTicksForClimb(climbId: String): ErrorOr<List<Tick>>
 
   /**
-   * Schedules a tick for deletion with a delay. The tick removed from the cache optimistically, but the actual
+   * Schedules a tick for deletion with a delay. The tick is hidden from [getTicksForUser] immediately, but the actual
    * deletion is propagated to the server after the specified [delay] unless cancelled via [cancelDeletion].
    *
    * @param tickId The ID of the tick to delete.
@@ -47,7 +53,7 @@ interface TickRepository {
   )
 
   /**
-   * Cancels a pending deletion and restores the tick to the cache.
+   * Cancels a pending deletion and shows the tick in [getTicksForUser] again.
    *
    * @param tickId The ID of the tick to restore.
    */

@@ -1,5 +1,5 @@
-query UserTicksQuery($userId: MUUID) {
-  userTicks(userId: $userId) {
+query UserTicksQuery($userId: MUUID, $limit: Int, $offset: Int) {
+  userTicks(userId: $userId, limit: $limit, offset: $offset) {
     ...tickFragment
   }
 }
