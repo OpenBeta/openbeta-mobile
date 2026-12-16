@@ -8,5 +8,6 @@ internal data class ImageViewerUiState(
   val index: Int,
   val images: LazyPagingItems<Image>,
   val uiVisible: Boolean,
+  val tagsSheetTags: List<Image.Tag>?,
   val onAction: (ImageViewerUiAction) -> Unit,
 ) : UiState
