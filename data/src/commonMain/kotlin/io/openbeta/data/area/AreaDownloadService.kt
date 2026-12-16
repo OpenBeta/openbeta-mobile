@@ -12,7 +12,7 @@ interface AreaDownloadService {
   /**
    * Flow of whether an area is being downloaded.
    */
-  val isDownloading: StateFlow<Boolean>
+  val downloadInProgress: StateFlow<Boolean>
 
   /**
    * Flow of the results of finished downloads.

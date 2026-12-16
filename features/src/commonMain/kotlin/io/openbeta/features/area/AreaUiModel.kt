@@ -202,12 +202,10 @@ internal class AreaUiModel(
           is DownloadImagesCheckedChange -> downloadImagesChecked = action.checked
           DownloadDialogConfirmClick -> if (area != null) {
             showDownloadDialog = false
-            scope.launch {
-              download(
-                area = area,
-                includeImages = downloadImagesChecked,
-              )
-            }
+            download(
+              area = area,
+              includeImages = downloadImagesChecked,
+            )
           }
 
           RetryClick -> retryCount++
@@ -245,7 +243,7 @@ internal class AreaUiModel(
     navigator.goToHome()
   }
 
-  private suspend fun download(
+  private fun download(
     area: Area,
     includeImages: Boolean,
   ) {

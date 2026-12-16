@@ -13,7 +13,7 @@ interface ImageUploadService {
   /**
    * Flow of whether an image is being uploaded.
    */
-  val isUploading: StateFlow<Boolean>
+  val uploadInProgress: StateFlow<Boolean>
 
   /**
    * Flow of the results of finished uploads.

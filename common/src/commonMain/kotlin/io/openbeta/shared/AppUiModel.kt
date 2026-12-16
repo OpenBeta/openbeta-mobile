@@ -38,8 +38,8 @@ internal class AppUiModel(
     val dynamicColorSchemeEnabled by settingsRepository.dynamicColorSchemeEnabled.collectAsStateWithLifecycle()
     val satelliteEnabled by mapSettingsRepository.satelliteEnabled.collectAsStateWithLifecycle()
     val deviceLocation by locationService.deviceLocation.collectAsStateWithLifecycle(initialValue = null)
-    val isUploadingImage by imageUploadService.isUploading.collectAsStateWithLifecycle()
-    val isDownloadingArea by areaDownloadService.isDownloading.collectAsStateWithLifecycle()
+    val imageUploadInProgress by imageUploadService.uploadInProgress.collectAsStateWithLifecycle()
+    val areaDownloadInProgress by areaDownloadService.downloadInProgress.collectAsStateWithLifecycle()
 
     LaunchedEffect(imageUploadService) {
       imageUploadService.uploadResults.collect { result ->
@@ -69,12 +69,12 @@ internal class AppUiModel(
       satelliteEnabled = satelliteEnabled,
       deviceLocation = deviceLocation,
       bannerState = when {
-        isUploadingImage -> BannerState.Visible(
+        imageUploadInProgress -> BannerState.Visible(
           message = stringResource(Res.string.image_uploading_message),
           type = BannerType.Info,
           showProgress = true,
         )
-        isDownloadingArea -> BannerState.Visible(
+        areaDownloadInProgress -> BannerState.Visible(
           message = stringResource(Res.string.area_downloading_message),
           type = BannerType.Info,
           showProgress = true,
