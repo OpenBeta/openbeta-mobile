@@ -16,7 +16,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 private val userQuery = UserQuery("user")
 
@@ -41,12 +40,13 @@ class UserApolloDataSourceTest {
   }
 
   @Test
-  fun missingUserByIdThrows() = runTest {
+  fun missingUserByIdReturnsNotFound() = runTest {
     apolloClient.enqueueTestResponse(userQuery, UserQuery.Data(getUserPublicProfileByUuid = null))
 
-    assertFailsWith<IllegalArgumentException> {
-      dataSource.getUserById("user")
-    }
+    assertEquals(
+      Err(Error.HttpError.NotFoundError),
+      dataSource.getUserById("user"),
+    )
   }
 
   @Test
@@ -73,12 +73,13 @@ class UserApolloDataSourceTest {
   }
 
   @Test
-  fun missingUserByUsernameThrows() = runTest {
+  fun missingUserByUsernameReturnsNotFound() = runTest {
     apolloClient.enqueueTestResponse(usernameQuery, UserByUsernameQuery.Data(getUserPublicPage = null))
 
-    assertFailsWith<IllegalArgumentException> {
-      dataSource.getUserByUsername("climber")
-    }
+    assertEquals(
+      Err(Error.HttpError.NotFoundError),
+      dataSource.getUserByUsername("climber"),
+    )
   }
 
   @Test
