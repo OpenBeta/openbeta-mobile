@@ -5,17 +5,27 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -37,13 +47,18 @@ import coil3.size.Size.Companion.ORIGINAL
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ImagePlaceholder
 import io.openbeta.features.common.ImageTag
+import io.openbeta.features.common.MoreImageTags
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.features.common.icons.filled.BrokenImage
 import io.openbeta.features.common.icons.outlined.Person
+import io.openbeta.features.common.icons.outlined.Sell
+import io.openbeta.features.common.sortedForDisplay
 import io.openbeta.features.imageviewer.ImageViewerUiAction.BackClick
+import io.openbeta.features.imageviewer.ImageViewerUiAction.MoreTagsClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.ScreenClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.TagClick
+import io.openbeta.features.imageviewer.ImageViewerUiAction.TagsSheetDismiss
 import io.openbeta.features.imageviewer.ImageViewerUiAction.UsernameClick
 import io.openbeta.util.common.log.ImageRequestLogger
 import me.saket.telephoto.zoomable.EnabledZoomGestures
@@ -51,6 +66,12 @@ import me.saket.telephoto.zoomable.ZoomableContentLocation.Companion.scaledInsid
 import me.saket.telephoto.zoomable.ZoomableState
 import me.saket.telephoto.zoomable.rememberZoomableState
 import me.saket.telephoto.zoomable.zoomable
+import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.image_viewer_tags_sheet_areas_header
+import openbeta.features.generated.resources.image_viewer_tags_sheet_climbs_header
+import org.jetbrains.compose.resources.stringResource
+
+private const val MAX_VISIBLE_TAGS = 3
 
 @Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
@@ -59,6 +80,12 @@ internal fun ImageViewerScreen(uiState: ImageViewerUiState) = Scaffold(
   topBar = { TopAppBar(uiState = uiState) },
 ) {
   ImageViewerContent(uiState = uiState)
+  uiState.tagsSheetTags?.let { tags ->
+    TagsSheet(
+      tags = tags,
+      onAction = uiState.onAction,
+    )
+  }
 }
 
 @Composable
@@ -173,18 +200,85 @@ private fun Tags(
 ) = Column(
   modifier = modifier
     .systemBarsPadding()
-    .padding(16.dp),
+    .padding(vertical = 16.dp),
+  verticalArrangement = Arrangement.spacedBy(4.dp),
 ) {
+  val sortedTags = tags.sortedForDisplay()
+  val visibleTags = sortedTags.take(MAX_VISIBLE_TAGS)
   ImageTag(
+    modifier = Modifier.padding(horizontal = 16.dp),
     name = username,
     icon = Icons.Outlined.Person,
     onClick = { onAction(UsernameClick(userId)) },
   )
-  for (tag in tags) {
-    ImageTag(
-      name = tag.name,
-      onClick = { onAction(TagClick(tag)) },
-    )
+  LazyRow(
+    contentPadding = PaddingValues(horizontal = 16.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    items(
+      items = visibleTags,
+      key = { it.id },
+    ) { tag ->
+      ImageTag(
+        name = tag.name,
+        onClick = { onAction(TagClick(tag)) },
+      )
+    }
+    if (sortedTags.size > visibleTags.size) {
+      item {
+        MoreImageTags(
+          count = sortedTags.size - visibleTags.size,
+          onClick = { onAction(MoreTagsClick(sortedTags)) },
+        )
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TagsSheet(
+  tags: List<Image.Tag>,
+  onAction: (ImageViewerUiAction) -> Unit,
+) = ModalBottomSheet(
+  onDismissRequest = { onAction(TagsSheetDismiss) },
+) {
+  val tagsByType = tags.groupBy { it.type }
+  LazyColumn {
+    for ((type, typeTags) in tagsByType) {
+      item(key = type) {
+        Text(
+          modifier = Modifier.padding(
+            horizontal = 16.dp,
+            vertical = 8.dp,
+          ),
+          text = stringResource(
+            when (type) {
+              Image.Tag.Type.Climb -> Res.string.image_viewer_tags_sheet_climbs_header
+              Image.Tag.Type.Area -> Res.string.image_viewer_tags_sheet_areas_header
+            },
+          ),
+          style = MaterialTheme.typography.titleSmall,
+          color = MaterialTheme.colorScheme.primary,
+        )
+      }
+      items(
+        items = typeTags,
+        key = { it.id },
+      ) { tag ->
+        ListItem(
+          modifier = Modifier.clickable { onAction(TagClick(tag)) },
+          leadingContent = {
+            Icon(
+              imageVector = Icons.Outlined.Sell,
+              contentDescription = null,
+            )
+          },
+        ) {
+          Text(text = tag.name)
+        }
+      }
+    }
   }
 }
 
