@@ -4,7 +4,7 @@ import io.openbeta.data.remote.fragment.MediaFragment.EntityTag
 import kotlin.jvm.JvmName
 import io.openbeta.data.remote.fragment.MediaFragment as RemoteImage
 
-internal fun RemoteImage.toDomainModel(targetId: String) = Image(
+internal fun RemoteImage.toDomainModel(targetId: String? = null) = Image(
   id = id,
   url = "$MEDIA_BASE_URL$mediaUrl",
   username = user?.username.orEmpty(),

@@ -18,7 +18,7 @@ interface ImageUploadService {
   /**
    * Flow of the results of finished uploads.
    */
-  val uploadResults: Flow<ErrorOr<Unit>>
+  val uploadResults: Flow<ErrorOr<Image>>
 
   /**
    * Upload an image and associate it with a climb or area.

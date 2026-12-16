@@ -2,6 +2,7 @@ package io.openbeta.data.media
 
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.andThen
+import com.github.michaelbull.result.map
 import io.ktor.utils.io.ByteReadChannel
 import io.openbeta.data.remote.media.MediaRemoteDataSource
 import io.openbeta.data.remote.media.SignedUrlService
@@ -42,7 +43,7 @@ internal class DefaultImageUploadService(
       initialValue = false,
     )
 
-  override val uploadResults = MutableSharedFlow<ErrorOr<Unit>>()
+  override val uploadResults = MutableSharedFlow<ErrorOr<Image>>()
 
   override fun uploadImage(
     source: RawSource,
@@ -66,7 +67,7 @@ internal class DefaultImageUploadService(
     source: RawSource,
     entityId: String,
     entityType: MediaEntityType,
-  ): ErrorOr<Unit> {
+  ): ErrorOr<Image> {
     val userId = currentlyLoggedInUser?.id ?: return Err(Error.HttpError.ForbiddenError)
 
     return signedUrlService.getSignedUrl()
@@ -83,6 +84,7 @@ internal class DefaultImageUploadService(
           )
         }
       }
+      .map { image -> image.toDomainModel() }
   }
 
   private suspend fun uploadFile(
