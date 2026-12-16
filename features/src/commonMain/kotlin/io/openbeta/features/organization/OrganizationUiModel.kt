@@ -32,18 +32,15 @@ internal class OrganizationUiModel(
       description = navKey.description,
       facebookUrl = navKey.facebookUrl,
       instagramUrl = navKey.instagramUrl,
-      onAction = { action -> scope.launch { onAction(action) } },
+      onAction = { action ->
+        log.i { "Ui Action: $action" }
+        when (action) {
+          DismissRequest -> navigator.goBack()
+          FacebookClick -> scope.launch { openUrl(checkNotNull(navKey.facebookUrl)) }
+          InstagramClick -> scope.launch { openUrl(checkNotNull(navKey.instagramUrl)) }
+        }
+      },
     )
-  }
-
-  private suspend fun onAction(action: OrganizationUiAction) {
-    log.i { "Ui Action: $action" }
-
-    when (action) {
-      DismissRequest -> navigator.goBack()
-      FacebookClick -> openUrl(requireNotNull(navKey.facebookUrl))
-      InstagramClick -> openUrl(requireNotNull(navKey.instagramUrl))
-    }
   }
 
   private suspend fun openUrl(url: String) {

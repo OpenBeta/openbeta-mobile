@@ -44,19 +44,16 @@ internal class ClimbFilterUiModel(
       isBoulderingArea = navKey.isBoulderingArea,
       onAction = { action ->
         log.i { "Ui Action: $action" }
-
-        scope.launch {
-          when (action) {
-            ApplyClick -> saveClimbFilter(climbFilter)
-            is TypeSelect -> climbFilter = climbFilter.copy(type = ClimbFilter.Type.entries[action.index])
-            is PitchSelect -> climbFilter = climbFilter.copy(pitches = ClimbFilter.Pitch.entries[action.index])
-            is MinRopeGradeSelect -> climbFilter = climbFilter.copy(minRopeGrade = action.minRopeGrade)
-            is MaxRopeGradeSelect -> climbFilter = climbFilter.copy(maxRopeGrade = action.maxRopeGrade)
-            is MinBoulderGradeSelect -> climbFilter = climbFilter.copy(minBoulderGrade = action.minBoulderGrade)
-            is MaxBoulderGradeSelect -> climbFilter = climbFilter.copy(maxBoulderGrade = action.maxBoulderGrade)
-            ClearClick -> climbFilter = ClimbFilter()
-            CancelClick -> navigator.goBack()
-          }
+        when (action) {
+          ApplyClick -> scope.launch { saveClimbFilter(climbFilter) }
+          is TypeSelect -> climbFilter = climbFilter.copy(type = ClimbFilter.Type.entries[action.index])
+          is PitchSelect -> climbFilter = climbFilter.copy(pitches = ClimbFilter.Pitch.entries[action.index])
+          is MinRopeGradeSelect -> climbFilter = climbFilter.copy(minRopeGrade = action.minRopeGrade)
+          is MaxRopeGradeSelect -> climbFilter = climbFilter.copy(maxRopeGrade = action.maxRopeGrade)
+          is MinBoulderGradeSelect -> climbFilter = climbFilter.copy(minBoulderGrade = action.minBoulderGrade)
+          is MaxBoulderGradeSelect -> climbFilter = climbFilter.copy(maxBoulderGrade = action.maxBoulderGrade)
+          ClearClick -> climbFilter = ClimbFilter()
+          CancelClick -> navigator.goBack()
         }
       },
     )

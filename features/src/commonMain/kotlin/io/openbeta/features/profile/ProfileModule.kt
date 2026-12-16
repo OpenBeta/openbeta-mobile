@@ -32,11 +32,21 @@ internal val profileModule = module {
       onGoToArea = dropUnlessResumed { areaScreen: AreaNavKey -> backStack.add(areaScreen) },
       onGoToClimb = dropUnlessResumed { climbScreen: ClimbNavKey -> backStack.add(climbScreen) },
       onGoToGallery = dropUnlessResumed { userId: String ->
-        backStack.add(GalleryNavKey(id = userId, source = GallerySource.User.name))
+        backStack.add(
+          GalleryNavKey(
+            id = userId,
+            source = GallerySource.User.name,
+          ),
+        )
       },
       onGoToLogbook = dropUnlessResumed { userId: String -> backStack.add(LogbookNavKey(userId = userId)) },
     )
-    val uiModel = koinInject<ProfileUiModel> { parametersOf(navKey, navigator) }
+    val uiModel = koinInject<ProfileUiModel> {
+      parametersOf(
+        navKey,
+        navigator,
+      )
+    }
 
     ProfileScreen(uiState = uiModel.produceState())
   }

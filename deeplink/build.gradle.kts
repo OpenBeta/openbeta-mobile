@@ -5,14 +5,13 @@ plugins {
 kotlin {
   sourceSets {
     commonMain.dependencies {
+      api(libs.jetbrains.navigation3.ui)
       api(libs.koin.core)
-
-      api(projects.navigation)
+      api(libs.kotlinx.coroutines.core)
 
       implementation(projects.features)
       implementation(projects.util.common)
 
-      implementation(libs.jetbrains.navigation3.ui)
       implementation(libs.kermit)
     }
   }

@@ -1,11 +1,11 @@
 package io.openbeta.features.profile
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.cachedIn
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -27,10 +27,13 @@ import io.openbeta.features.profile.ProfileUiAction.ViewLogbookClick
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.uimodel.UiModel
+import io.openbeta.ui.common.uimodel.collectAsRetainedStateWithLifecycle
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -51,36 +54,51 @@ internal class ProfileUiModel(
     check(navKey.userId.isNotEmpty()) { "User ID cannot be empty" }
   }
 
+  @Suppress("detekt:CyclomaticComplexMethod")
   @Composable
   override fun produceState(): ProfileUiState {
     val scope = retainCoroutineScope()
-    var content by retain { mutableStateOf<ProfileContent>(ProfileContent.Loading) }
-
-    LaunchedEffect(Unit) {
-      if (content == ProfileContent.Loading) content = fetchUser()
+    val currentUser by userRepository.currentlyLoggedInUser.collectAsStateWithLifecycle()
+    var retryCount by retain { mutableIntStateOf(0) }
+    val userResult by collectAsRetainedStateWithLifecycle(
+      retryCount,
+      initialValue = null,
+    ) {
+      flow<ErrorOr<User>?> { emit(userRepository.getUserWithId(navKey.userId)) }
     }
 
+    val content = userResult?.fold(
+      success = { user ->
+        ProfileContent.Loaded(
+          user = user,
+          isCurrentUser = currentUser?.id == user.id,
+        )
+      },
+      failure = { error -> if (error is Error.Network) ProfileContent.NetworkError else ProfileContent.UnknownError },
+    ) ?: ProfileContent.Loading
+
+    val user = (content as? ProfileContent.Loaded)?.user
     return ProfileUiState(
       content = content,
       images = images(scope),
       onAction = { action ->
         log.i { "Ui Action: $action" }
-
-        scope.launch {
-          val user = (content as? ProfileContent.Loaded)?.user
-          when (action) {
-            BackClick -> navigator.goBack()
-            ShareClick -> user?.let { share(it) }
-            is ImageClick -> user?.let { goToImageViewer(user = it, index = action.index) }
-            is ImageTagClick -> goToImageTag(action.tag)
-            ShowAllImagesClick -> user?.let { navigator.goToGallery(it.id) }
-            ViewLogbookClick -> user?.let { navigator.goToLogbook(it.id) }
-            SignOutClick -> signOut()
-            RetryClick -> {
-              content = ProfileContent.Loading
-              content = fetchUser()
-            }
+        when (action) {
+          BackClick -> navigator.goBack()
+          ShareClick -> user?.let { scope.launch { share(it) } }
+          is ImageClick -> if (user != null) {
+            navigator.goToImageViewer(
+              id = user.id,
+              source = ImageViewerSource.User.name,
+              index = action.index,
+            )
           }
+
+          is ImageTagClick -> goToImageTag(action.tag)
+          ShowAllImagesClick -> user?.let { navigator.goToGallery(it.id) }
+          ViewLogbookClick -> user?.let { navigator.goToLogbook(it.id) }
+          SignOutClick -> scope.launch { signOut() }
+          RetryClick -> retryCount++
         }
       },
     )
@@ -92,17 +110,6 @@ internal class ProfileUiModel(
       .cachedIn(scope)
   }.collectAsLazyPagingItems()
 
-  private suspend fun fetchUser(): ProfileContent = userRepository.getUserWithId(navKey.userId).fold(
-    success = { user ->
-      ProfileContent.Loaded(
-        user = user,
-        // If this is the currently signed-in user profile, we can allow for editing.
-        isCurrentUser = userRepository.currentlyLoggedInUser.value?.id == user.id,
-      )
-    },
-    failure = { error -> if (error is Error.Network) ProfileContent.NetworkError else ProfileContent.UnknownError },
-  )
-
   private suspend fun share(user: User) {
     val url = getString(
       resource = Res.string.common_urls_open_beta_user,
@@ -110,17 +117,6 @@ internal class ProfileUiModel(
     )
     shareLauncher.launchShareMenu(url)
       .onErr { showErrorSnackbar() }
-  }
-
-  private fun goToImageViewer(
-    user: User,
-    index: Int,
-  ) {
-    navigator.goToImageViewer(
-      id = user.id,
-      source = ImageViewerSource.User.name,
-      index = index,
-    )
   }
 
   private fun goToImageTag(tag: Image.Tag) {

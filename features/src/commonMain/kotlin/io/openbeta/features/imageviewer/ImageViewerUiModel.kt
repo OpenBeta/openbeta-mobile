@@ -21,7 +21,6 @@ import io.openbeta.features.imageviewer.ImageViewerUiAction.UsernameClick
 import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.log.log
-import kotlinx.coroutines.launch
 
 private const val IMAGE_PAGE_SIZE = 5
 
@@ -63,14 +62,11 @@ internal class ImageViewerUiModel(
       uiVisible = uiVisible,
       onAction = { action ->
         log.i { "Ui Action: $action" }
-
-        scope.launch {
-          when (action) {
-            BackClick -> navigator.goBack()
-            ScreenClick -> uiVisible = !uiVisible
-            is TagClick -> onTagClick(action.tag)
-            is UsernameClick -> navigator.goToProfile(action.userId)
-          }
+        when (action) {
+          BackClick -> navigator.goBack()
+          ScreenClick -> uiVisible = !uiVisible
+          is TagClick -> onTagClick(action.tag)
+          is UsernameClick -> navigator.goToProfile(action.userId)
         }
       },
     )

@@ -1,43 +1,37 @@
 package io.openbeta.deeplink
 
+import androidx.navigation3.runtime.NavKey
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.profile.ProfileNavKey
-import io.openbeta.navigation.Navigator
 import io.openbeta.util.common.log.log
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 
 /**
  * This class is responsible for handling deeplinks and navigating appropriately.
  */
-class DeeplinkHandler(
-  private val navigator: Navigator,
-) {
+class DeeplinkHandler {
+
+  private val _navKeys = Channel<NavKey>(capacity = 1)
+
+  /**
+   * Flow of destinations to navigate to for received deeplinks.
+   */
+  val navKeys: Flow<NavKey> = _navKeys.receiveAsFlow()
 
   /**
    * Navigates to the appropriate screen based on the [deeplink].
    */
   suspend fun handleDeeplink(deeplink: Deeplink) {
     log.i { "Deeplink received: $deeplink" }
-    when (deeplink.path) {
-      "area" -> handleAreaDeeplink(deeplink)
-      "climb" -> handleClimbDeeplink(deeplink)
-      "u" -> handleProfileDeeplink(deeplink)
+    val navKey = when (deeplink.path) {
+      "area" -> AreaNavKey(id = deeplink.parameters.first())
+      "climb" -> ClimbNavKey(id = deeplink.parameters.first())
+      "u" -> ProfileNavKey(userId = deeplink.parameters.first())
       else -> error("Unknown deeplink path: ${deeplink.path}")
     }
-  }
-
-  private suspend fun handleAreaDeeplink(deeplink: Deeplink) {
-    val areaScreen = AreaNavKey(id = deeplink.parameters.first())
-    navigator.navigate(areaScreen)
-  }
-
-  private suspend fun handleClimbDeeplink(deeplink: Deeplink) {
-    val areaScreen = ClimbNavKey(id = deeplink.parameters.first())
-    navigator.navigate(areaScreen)
-  }
-
-  private suspend fun handleProfileDeeplink(deeplink: Deeplink) {
-    val areaScreen = ProfileNavKey(userId = deeplink.parameters.first())
-    navigator.navigate(areaScreen)
+    _navKeys.send(navKey)
   }
 }

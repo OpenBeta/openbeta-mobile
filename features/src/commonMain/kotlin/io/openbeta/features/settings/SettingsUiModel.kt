@@ -33,18 +33,15 @@ internal class SettingsUiModel(
     return SettingsUiState(
       theme = theme,
       dynamicColorSchemeEnabled = dynamicColorSchemeEnabled,
-      onAction = { action -> scope.launch { onAction(action) } },
+      onAction = { action ->
+        log.i { "Ui Action: $action" }
+        when (action) {
+          BackClick -> navigator.goBack()
+          is ThemeSelected -> scope.launch { setTheme(action.theme) }
+          is DynamicColorSchemeCheckChange -> scope.launch { setDynamicColorSchemeEnabled(action.enabled) }
+        }
+      },
     )
-  }
-
-  private suspend fun onAction(action: SettingsUiAction) {
-    log.i { "Ui Action: $action" }
-
-    when (action) {
-      BackClick -> navigator.goBack()
-      is ThemeSelected -> setTheme(action.theme)
-      is DynamicColorSchemeCheckChange -> setDynamicColorSchemeEnabled(action.enabled)
-    }
   }
 
   private suspend fun setTheme(theme: Theme) {

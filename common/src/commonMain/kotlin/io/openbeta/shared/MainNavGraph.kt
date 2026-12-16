@@ -5,22 +5,20 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import io.openbeta.deeplink.DeeplinkHandler
 import io.openbeta.features.home.HomeNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.navigation.BottomSheetSceneStrategy
 import io.openbeta.navigation.NavDestination
-import io.openbeta.navigation.Navigator
 import io.openbeta.navigation.navKeyMetadata
 import io.openbeta.navigation.navKeySerializersModule
 import io.openbeta.navigation.rememberRetainedNavEntryDecorator
-import io.openbeta.navigation.util.navigate
 import io.openbeta.ui.common.animation.defaultFadeIn
 import io.openbeta.ui.common.animation.defaultFadeOut
 import io.openbeta.ui.common.systembar.SystemBarsController
@@ -29,7 +27,7 @@ import org.koin.compose.koinInject
 
 @Composable
 internal fun MainNavGraph(
-  navigator: Navigator = koinInject(),
+  deeplinkHandler: DeeplinkHandler = koinInject(),
   systemBarsController: SystemBarsController = koinInject<SystemBarsController>(),
 ) {
   val koin = getKoin()
@@ -62,7 +60,6 @@ internal fun MainNavGraph(
     onBack = { backStack.removeLastOrNull() },
     entryDecorators = listOf(
       rememberSaveableStateHolderNavEntryDecorator(),
-      rememberViewModelStoreNavEntryDecorator(),
       rememberRetainedNavEntryDecorator(),
     ),
     sceneStrategies = listOf(
@@ -80,7 +77,7 @@ internal fun MainNavGraph(
     },
   )
 
-  LaunchedEffect(navigator, backStack) {
-    navigator.navEvents.collect(backStack::navigate)
+  LaunchedEffect(deeplinkHandler, backStack) {
+    deeplinkHandler.navKeys.collect(backStack::add)
   }
 }
