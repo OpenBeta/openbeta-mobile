@@ -1,12 +1,16 @@
 package io.openbeta.features.search
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SearchBarState
 import androidx.compose.runtime.Immutable
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
 import io.openbeta.ui.common.uimodel.UiState
 
+@OptIn(ExperimentalMaterial3Api::class)
 internal data class SearchUiState(
+  val searchBarState: SearchBarState,
   val query: TextFieldState,
   val loading: Boolean,
   val content: SearchContent,

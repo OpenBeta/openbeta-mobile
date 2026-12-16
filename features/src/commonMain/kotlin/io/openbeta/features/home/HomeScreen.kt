@@ -106,7 +106,6 @@ import io.openbeta.features.search.SearchContent
 import io.openbeta.features.search.SearchUiAction
 import io.openbeta.features.search.SearchUiAction.AreaFilterClick
 import io.openbeta.features.search.SearchUiAction.AreaSearchResultClick
-import io.openbeta.features.search.SearchUiAction.BackClick
 import io.openbeta.features.search.SearchUiAction.ClearClick
 import io.openbeta.features.search.SearchUiAction.ClimbFilterClick
 import io.openbeta.features.search.SearchUiAction.ClimbSearchResultClick
@@ -139,7 +138,7 @@ import kotlin.math.roundToInt
 internal fun HomeScreen(uiState: HomeUiState) {
   val systemBarsController = koinInject<SystemBarsController>()
 
-  val searchBarState = rememberSearchBarState()
+  val searchBarState = uiState.search.searchBarState
   val bottomSheetState = rememberBottomSheetState(
     initialValue = Hidden,
   )
@@ -172,7 +171,6 @@ internal fun HomeScreen(uiState: HomeUiState) {
     uiState = uiState,
     navDrawerState = navDrawerState,
     bottomSheetScaffoldState = bottomSheetScaffoldState,
-    searchBarState = searchBarState,
   )
 }
 
@@ -182,7 +180,6 @@ private fun HomeNavigationDrawer(
   uiState: HomeUiState,
   navDrawerState: DrawerState,
   bottomSheetScaffoldState: BottomSheetScaffoldState,
-  searchBarState: SearchBarState,
 ) = ModalNavigationDrawer(
   drawerState = navDrawerState,
   drawerContent = {
@@ -242,7 +239,7 @@ private fun HomeNavigationDrawer(
         SearchBar(
           modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars)
             .padding(top = 16.dp),
-          searchBarState = searchBarState,
+          searchBarState = uiState.search.searchBarState,
           queryState = uiState.search.query,
           onMenuClick = { coroutineScope.launch { navDrawerState.open() } },
           onSearchUiAction = uiState.search.onAction,
@@ -385,10 +382,7 @@ private fun SearchBarInputField(
         enter = fadeIn(),
         exit = fadeOut(),
       ) {
-        BackButton(onClick = {
-          coroutineScope.launch { searchBarState.animateToCollapsed() }
-          onSearchUiAction(BackClick)
-        })
+        BackButton(onClick = { coroutineScope.launch { searchBarState.animateToCollapsed() } })
       }
       AnimatedVisibility(
         visible = !collapsed,
@@ -827,6 +821,7 @@ private fun InactivePreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
       search = SearchUiState(
+        searchBarState = rememberSearchBarState(),
         query = TextFieldState(),
         loading = false,
         content = SearchContent.ShowingHistory(),
@@ -847,7 +842,6 @@ private fun InactivePreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    searchBarState = rememberSearchBarState(),
   )
 }
 
@@ -858,6 +852,7 @@ private fun NoResultsPreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
       search = SearchUiState(
+        searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState("Atlantis"),
         loading = false,
         content = SearchContent.ShowingResults(),
@@ -878,7 +873,6 @@ private fun NoResultsPreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
   )
 }
 
@@ -889,6 +883,7 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
       search = SearchUiState(
+        searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState("Atlantis"),
         loading = false,
         content = SearchContent.ShowingResults(
@@ -952,7 +947,6 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
   )
 }
 
@@ -963,6 +957,7 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
       search = SearchUiState(
+        searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState(),
         loading = false,
         content = SearchContent.ShowingHistory(
@@ -989,7 +984,6 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
   )
 }
 
@@ -1000,6 +994,7 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
       search = SearchUiState(
+        searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState(),
         loading = false,
         content = SearchContent.NetworkError,
@@ -1020,7 +1015,6 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
   )
 }
 
@@ -1031,6 +1025,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
   HomeNavigationDrawer(
     uiState = HomeUiState(
       search = SearchUiState(
+        searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState(),
         loading = false,
         content = SearchContent.UnknownError,
@@ -1051,6 +1046,5 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
       initialValue = DrawerValue.Closed,
     ),
     bottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
-    searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
   )
 }

@@ -3,7 +3,13 @@ package io.openbeta.features.search
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SearchBarState
+import androidx.compose.material3.SearchBarValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -16,7 +22,6 @@ import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchService
 import io.openbeta.features.search.SearchUiAction.AreaFilterClick
 import io.openbeta.features.search.SearchUiAction.AreaSearchResultClick
-import io.openbeta.features.search.SearchUiAction.BackClick
 import io.openbeta.features.search.SearchUiAction.ClearClick
 import io.openbeta.features.search.SearchUiAction.ClimbFilterClick
 import io.openbeta.features.search.SearchUiAction.ClimbSearchResultClick
@@ -43,15 +48,36 @@ internal class SearchUiModel(
   private val searchHistoryRepository: SearchHistoryRepository,
 ) : UiModel<SearchUiState> {
 
-  @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+  @OptIn(
+    FlowPreview::class,
+    ExperimentalCoroutinesApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+  )
   @Composable
   override fun produceState(): SearchUiState {
     val scope = retainCoroutineScope()
+    val motionScheme = MaterialTheme.motionScheme
+    val searchBarState = retain {
+      SearchBarState(
+        initialValue = SearchBarValue.Collapsed,
+        animationSpecForExpand = motionScheme.slowSpatialSpec(),
+        animationSpecForCollapse = motionScheme.defaultSpatialSpec(),
+      )
+    }
     val searchQuery = retain { TextFieldState() }
     val searchHistory by searchHistoryRepository.searchHistory.collectAsStateWithLifecycle()
     var retryCount by retain { mutableIntStateOf(0) }
     var areaFilterSelected by retain { mutableStateOf(true) }
     var climbFilterSelected by retain { mutableStateOf(true) }
+
+    LaunchedEffect(searchBarState.currentValue) {
+      if (searchBarState.currentValue == SearchBarValue.Collapsed) {
+        searchQuery.clearText()
+        areaFilterSelected = true
+        climbFilterSelected = true
+      }
+    }
     val search by collectAsRetainedStateWithLifecycle(
       retryCount,
       initialValue = null,
@@ -75,6 +101,7 @@ internal class SearchUiModel(
     ) ?: SearchContent.ShowingHistory(searchHistory = searchHistory.filter { it.isNotBlank() })
 
     return SearchUiState(
+      searchBarState = searchBarState,
       query = searchQuery,
       loading = query.isNotBlank() && search?.first != query,
       content = content,
@@ -99,7 +126,7 @@ internal class SearchUiModel(
             scope.launch { saveSearchQuery(query) }
           }
 
-          BackClick, ClearClick -> {
+          ClearClick -> {
             searchQuery.clearText()
             areaFilterSelected = true
             climbFilterSelected = true
