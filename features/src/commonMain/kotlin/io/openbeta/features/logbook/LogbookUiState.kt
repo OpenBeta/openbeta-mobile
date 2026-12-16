@@ -1,5 +1,6 @@
 package io.openbeta.features.logbook
 
+import androidx.paging.compose.LazyPagingItems
 import io.openbeta.data.tick.Tick
 import io.openbeta.ui.common.uimodel.UiState
 
@@ -15,12 +16,7 @@ internal sealed interface LogbookContent {
 
   data class Loaded(
     val isCurrentUser: Boolean,
-    val ticks: List<Tick>,
-    val totalTicks: Int,
+    val ticks: LazyPagingItems<Tick>,
     val lastTickDate: Long?,
   ) : LogbookContent
-
-  data object NetworkError : LogbookContent
-
-  data object UnknownError : LogbookContent
 }

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -28,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -42,15 +42,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import io.openbeta.data.tick.Tick
-import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.features.common.icons.filled.Delete
 import io.openbeta.features.common.icons.filled.Edit
 import io.openbeta.features.common.icons.outlined.Book
-import io.openbeta.features.common.icons.rounded.Warning
-import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.features.logbook.LogbookUiAction.BackClick
 import io.openbeta.features.logbook.LogbookUiAction.DeleteTick
 import io.openbeta.features.logbook.LogbookUiAction.EditTickClick
@@ -62,18 +63,17 @@ import io.openbeta.ui.common.compose.url
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.date.toLocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
-import openbeta.features.generated.resources.common_network_error_message
+import openbeta.features.generated.resources.common_retry_label
 import openbeta.features.generated.resources.common_urls_open_beta
 import openbeta.features.generated.resources.common_urls_open_beta_no_scheme
 import openbeta.features.generated.resources.logbook_screen_empty_ticks_header
 import openbeta.features.generated.resources.logbook_screen_empty_ticks_message
 import openbeta.features.generated.resources.logbook_screen_subtitle_last_tick
-import openbeta.features.generated.resources.logbook_screen_subtitle_tick_count
 import openbeta.features.generated.resources.logbook_screen_title
 import openbeta.features.generated.resources.logbook_screen_user_title
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -106,9 +106,6 @@ internal fun LogbookScreen(uiState: LogbookUiState) {
         content = content,
         uiState = uiState,
       )
-
-      LogbookContent.NetworkError -> NetworkError(uiState = uiState)
-      LogbookContent.UnknownError -> UnknownError(uiState = uiState)
     }
   }
 }
@@ -128,10 +125,10 @@ private fun TopAppBar(
 
       val content = uiState.content
       AnimatedVisibility(
-        visible = content is LogbookContent.Loaded && content.ticks.isNotEmpty(),
+        visible = content is LogbookContent.Loaded && content.lastTickDate != null,
       ) {
-        if (content is LogbookContent.Loaded) {
-          Subtitle(content = content)
+        if (content is LogbookContent.Loaded && content.lastTickDate != null) {
+          Subtitle(lastTickDate = content.lastTickDate)
         }
       }
     }
@@ -154,28 +151,12 @@ private fun Title(username: String?) {
 }
 
 @Composable
-private fun Subtitle(content: LogbookContent.Loaded) {
-  val subtitleText = buildString {
-    append(
-      pluralStringResource(
-        resource = Res.plurals.logbook_screen_subtitle_tick_count,
-        quantity = content.totalTicks,
-        formatArgs = arrayOf(content.totalTicks),
-      ),
-    )
-
-    content.lastTickDate?.let { date ->
-      append(" • ")
-      append(
-        stringResource(
-          resource = Res.string.logbook_screen_subtitle_last_tick,
-          formatArgs = arrayOf(date.toLocalDate().monthDayYearFormat()),
-        ),
-      )
-    }
-  }
+private fun Subtitle(lastTickDate: Long) {
   Text(
-    text = subtitleText,
+    text = stringResource(
+      resource = Res.string.logbook_screen_subtitle_last_tick,
+      formatArgs = arrayOf(lastTickDate.toLocalDate().monthDayYearFormat()),
+    ),
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
   )
@@ -208,7 +189,7 @@ private fun TickList(
   content: LogbookContent.Loaded,
   uiState: LogbookUiState,
   modifier: Modifier = Modifier,
-) = if (content.ticks.isEmpty()) {
+) = if (content.ticks.itemCount == 0 && content.ticks.loadState.refresh is LoadState.NotLoading) {
   EmptyContent(modifier = modifier)
 } else {
   LazyColumn(
@@ -216,19 +197,54 @@ private fun TickList(
     state = lazyListState,
   ) {
     items(
-      items = content.ticks,
-      key = { it.id },
-    ) { tick ->
-      TickListItem(
-        tick = tick,
-        isCurrentUser = content.isCurrentUser,
-        uiState = uiState,
-        modifier = Modifier.animateItem(),
-      )
+      count = content.ticks.itemCount,
+      key = content.ticks.itemKey { it.id },
+    ) { index ->
+      content.ticks[index]?.let { tick ->
+        TickListItem(
+          tick = tick,
+          isCurrentUser = content.isCurrentUser,
+          uiState = uiState,
+          modifier = Modifier.animateItem(),
+        )
+      }
+    }
+    val loadState = content.ticks.loadState
+    if (loadState.refresh is LoadState.Error || loadState.append is LoadState.Error) {
+      item("load-error") { LoadError(onRetryClick = { uiState.onAction(RetryClick) }) }
+    } else if (loadState.append is LoadState.Loading) {
+      item("append-loading") { AppendLoading() }
     }
     item("nav-bar-padding") {
       Spacer(modifier = Modifier.navigationBarsPadding())
     }
+  }
+}
+
+@Composable
+private fun AppendLoading() = Box(
+  modifier = Modifier
+    .fillMaxWidth()
+    .padding(16.dp),
+  contentAlignment = Alignment.Center,
+) {
+  CircularProgressIndicator()
+}
+
+@Composable
+private fun LoadError(onRetryClick: () -> Unit) = Column(
+  modifier = Modifier
+    .fillMaxWidth()
+    .padding(16.dp),
+  horizontalAlignment = Alignment.CenterHorizontally,
+) {
+  Text(
+    text = stringResource(Res.string.common_generic_error_message),
+    style = MaterialTheme.typography.bodyMedium,
+    textAlign = TextAlign.Center,
+  )
+  TextButton(onClick = onRetryClick) {
+    Text(stringResource(Res.string.common_retry_label))
   }
 }
 
@@ -372,34 +388,6 @@ private fun EmptyContent(modifier: Modifier = Modifier) = Column(
   )
 }
 
-@Composable
-private fun NetworkError(
-  uiState: LogbookUiState,
-  modifier: Modifier = Modifier,
-) {
-  ErrorPlaceholder(
-    modifier = modifier.fillMaxSize(),
-    image = Icons.Rounded.WifiOff,
-    message = stringResource(Res.string.common_network_error_message),
-    showRetry = true,
-    onRetryClick = { uiState.onAction(RetryClick) },
-  )
-}
-
-@Composable
-private fun UnknownError(
-  uiState: LogbookUiState,
-  modifier: Modifier = Modifier,
-) {
-  ErrorPlaceholder(
-    modifier = modifier.fillMaxSize(),
-    image = Icons.Rounded.Warning,
-    message = stringResource(Res.string.common_generic_error_message),
-    showRetry = true,
-    onRetryClick = { uiState.onAction(RetryClick) },
-  )
-}
-
 @PreviewLightDark
 @Composable
 private fun LogbookScreenPreview(
@@ -407,4 +395,42 @@ private fun LogbookScreenPreview(
   uiState: LogbookUiState,
 ) = OpenBetaTheme {
   LogbookScreen(uiState = uiState)
+}
+
+@PreviewLightDark
+@Composable
+private fun LogbookScreenEmptyPreview() = OpenBetaTheme {
+  val ticks = MutableStateFlow(PagingData.empty<Tick>())
+    .collectAsLazyPagingItems()
+
+  LogbookScreen(
+    uiState = LogbookUiState(
+      username = null,
+      content = LogbookContent.Loaded(
+        isCurrentUser = true,
+        ticks = ticks,
+        lastTickDate = null,
+      ),
+      onAction = {},
+    ),
+  )
+}
+
+@PreviewLightDark
+@Composable
+private fun LogbookScreenTicksPreview() = OpenBetaTheme {
+  val ticks = MutableStateFlow(PagingData.from(logbookPreviewTicks))
+    .collectAsLazyPagingItems()
+
+  LogbookScreen(
+    uiState = LogbookUiState(
+      username = "madam honda",
+      content = LogbookContent.Loaded(
+        isCurrentUser = true,
+        ticks = ticks,
+        lastTickDate = logbookPreviewTicks.first().dateClimbed,
+      ),
+      onAction = {},
+    ),
+  )
 }

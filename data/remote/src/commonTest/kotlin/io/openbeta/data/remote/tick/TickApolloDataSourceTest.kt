@@ -1,6 +1,5 @@
 package io.openbeta.data.remote.tick
 
-import app.cash.turbine.test
 import co.touchlab.kermit.CommonWriter
 import co.touchlab.kermit.Logger
 import com.apollographql.apollo.api.Optional
@@ -48,56 +47,31 @@ class TickApolloDataSourceTest {
   }
 
   @Test
-  fun ticksForUserFollowCacheRemovalAndRestore() = runTest {
+  fun ticksForUserAreReturned() = runTest {
     enqueueUserTicks(firstTick, secondTick)
 
-    dataSource.getTicksForUser("user").test {
-      assertEquals(listOf("first", "second"), awaitItem().ids())
-
-      assertEquals(
-        "first",
-        dataSource.removeTickFromCache(
-          tickId = "first",
-          userId = "user",
-        )?._id,
-      )
-      assertEquals(listOf("second"), awaitItem().ids())
-
-      dataSource.restoreTickToCache(
-        tick = firstTick,
-        userId = "user",
-      )
-      assertEquals(listOf("second", "first"), awaitItem().ids())
-
-      cancelAndIgnoreRemainingEvents()
-    }
-  }
-
-  @Test
-  fun removingUncachedTickReturnsNull() = runTest {
-    enqueueUserTicks(secondTick)
-    dataSource.getTicksForUser("user").test {
-      awaitItem()
-      cancelAndIgnoreRemainingEvents()
-    }
-
     assertEquals(
-      null,
-      dataSource.removeTickFromCache(
-        tickId = "first",
+      listOf("first", "second"),
+      dataSource.getTicksForUser(
         userId = "user",
-      ),
+        offset = 20,
+        limit = 10,
+      ).ids(),
     )
   }
 
   @Test
-  fun ticksForUserNetworkFailureEmitsNetworkErrorAndCompletes() = runTest {
+  fun ticksForUserNetworkFailureReturnsNetworkError() = runTest {
     apolloClient.enqueueTestNetworkError()
 
-    dataSource.getTicksForUser("user").test {
-      assertEquals(Err(Error.Network), awaitItem())
-      awaitComplete()
-    }
+    assertEquals(
+      Err(Error.Network),
+      dataSource.getTicksForUser(
+        userId = "user",
+        offset = 0,
+        limit = 10,
+      ),
+    )
   }
 
   @Test
@@ -181,7 +155,11 @@ class TickApolloDataSourceTest {
 
   private fun enqueueUserTicks(vararg ticks: TickFragment) {
     apolloClient.enqueueTestResponse(
-      UserTicksQuery(userId = Optional.present("user")),
+      UserTicksQuery(
+        userId = Optional.present("user"),
+        limit = Optional.present(10),
+        offset = Optional.present(20),
+      ),
       UserTicksQuery.Data(
         ticks.map { tick ->
           UserTicksQuery.UserTick(

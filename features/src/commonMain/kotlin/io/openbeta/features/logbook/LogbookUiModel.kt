@@ -2,11 +2,10 @@ package io.openbeta.features.logbook
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.retain.retain
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.github.michaelbull.result.fold
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.user.UserRepository
@@ -18,9 +17,7 @@ import io.openbeta.features.logbook.LogbookUiAction.TickClick
 import io.openbeta.notification.snackbar.SnackbarAction
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
-import io.openbeta.ui.common.uimodel.collectAsRetainedStateWithLifecycle
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
-import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
@@ -41,25 +38,22 @@ internal class LogbookUiModel(
   override fun produceState(): LogbookUiState {
     val scope = retainCoroutineScope()
     val user by userRepository.currentlyLoggedInUser.collectAsStateWithLifecycle()
-    var retryCount by retain { mutableIntStateOf(0) }
-    val ticksResult by collectAsRetainedStateWithLifecycle(
-      retryCount,
-      initialValue = null,
-    ) {
-      tickRepository.getTicksForUser(navKey.userId)
-    }
+    val ticks = retain {
+      tickRepository.getTicksForUser(
+        userId = navKey.userId,
+        scope = scope,
+      )
+    }.collectAsLazyPagingItems()
 
-    val content = ticksResult?.fold(
-      success = { ticks ->
-        LogbookContent.Loaded(
-          isCurrentUser = navKey.userId == user?.id,
-          ticks = ticks,
-          totalTicks = ticks.size,
-          lastTickDate = ticks.maxOfOrNull { tick -> tick.dateClimbed },
-        )
-      },
-      failure = { error -> if (error is Error.Network) LogbookContent.NetworkError else LogbookContent.UnknownError },
-    ) ?: LogbookContent.Loading
+    val content = if (ticks.loadState.refresh is LoadState.Loading && ticks.itemCount == 0) {
+      LogbookContent.Loading
+    } else {
+      LogbookContent.Loaded(
+        isCurrentUser = navKey.userId == user?.id,
+        ticks = ticks,
+        lastTickDate = ticks.itemSnapshotList.items.firstOrNull()?.dateClimbed,
+      )
+    }
 
     return LogbookUiState(
       username = navKey.username,
@@ -79,7 +73,7 @@ internal class LogbookUiModel(
 
           is EditTickClick -> navigator.goToTick(tick = action.tick)
           is DeleteTick -> scope.launch { deleteTick(action.tick) }
-          RetryClick -> retryCount++
+          RetryClick -> ticks.retry()
         }
       },
     )

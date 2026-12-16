@@ -1,22 +1,20 @@
 package io.openbeta.data.testfixtures.remote
 
+import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.UpdateTickMutation
 import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.data.remote.tick.TickRemoteDataSource
+import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
 
 /**
- * In-memory [TickRemoteDataSource] that keeps each user's cached ticks and records every write.
+ * In-memory [TickRemoteDataSource] that keeps each user's ticks and records every write.
  */
 class FakeTickRemoteDataSource : TickRemoteDataSource {
 
-  private val ticksByUser = MutableStateFlow(emptyMap<String, List<TickFragment>>())
+  private val ticksByUser = mutableMapOf<String, List<TickFragment>>()
 
   /**
    * Every add tick mutation sent.
@@ -44,18 +42,23 @@ class FakeTickRemoteDataSource : TickRemoteDataSource {
   var deleteResult: ErrorOr<Unit> = Ok(Unit)
 
   /**
+   * Error returned by every user tick request, or null to return the user's ticks.
+   */
+  var userTicksError: Error? = null
+
+  /**
    * Result of every climb tick request.
    */
   var climbTicks: ErrorOr<List<TickFragment>> = Ok(emptyList())
 
   /**
-   * Replaces the cached ticks of the user with the given [userId].
+   * Replaces the ticks of the user with the given [userId].
    */
   fun setTicks(
     userId: String,
     ticks: List<TickFragment>,
   ) {
-    ticksByUser.update { it + (userId to ticks) }
+    ticksByUser[userId] = ticks
   }
 
   override suspend fun addTick(tick: AddTickMutation): ErrorOr<Unit> {
@@ -68,30 +71,22 @@ class FakeTickRemoteDataSource : TickRemoteDataSource {
     return writeResult
   }
 
-  override fun getTicksForUser(userId: String): Flow<ErrorOr<List<TickFragment>>> = ticksByUser.map { ticks ->
-    Ok(ticks[userId].orEmpty())
-  }
+  override suspend fun getTicksForUser(
+    userId: String,
+    offset: Int,
+    limit: Int,
+  ): ErrorOr<List<TickFragment>> = userTicksError?.let { Err(it) } ?: Ok(
+    ticksByUser[userId].orEmpty()
+      .asSequence()
+      .drop(offset)
+      .take(limit)
+      .toList(),
+  )
 
   override suspend fun getTicksForClimb(climbId: String) = climbTicks
 
   override suspend fun deleteTick(tickId: String): ErrorOr<Unit> {
     deletedTickIds += tickId
     return deleteResult
-  }
-
-  override suspend fun removeTickFromCache(
-    tickId: String,
-    userId: String,
-  ): TickFragment? {
-    val tick = ticksByUser.value[userId].orEmpty().find { it._id == tickId } ?: return null
-    ticksByUser.update { ticks -> ticks + (userId to ticks[userId].orEmpty() - tick) }
-    return tick
-  }
-
-  override suspend fun restoreTickToCache(
-    tick: TickFragment,
-    userId: String,
-  ) {
-    ticksByUser.update { ticks -> ticks + (userId to ticks[userId].orEmpty() + tick) }
   }
 }

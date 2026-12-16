@@ -36,6 +36,7 @@ kotlin {
 
       implementation(libs.kotlin.test)
       implementation(libs.kotlinx.coroutines.test)
+      implementation(libs.paging.testing)
       implementation(libs.turbine)
     }
   }

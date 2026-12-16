@@ -2,13 +2,11 @@ package io.openbeta.data.remote.tick
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.exception.ApolloException
-import com.apollographql.apollo.exception.ApolloNetworkException
-import com.apollographql.apollo.exception.CacheMissException
 import com.apollographql.cache.normalized.ApolloStore
+import com.apollographql.cache.normalized.FetchPolicy.NetworkOnly
 import com.apollographql.cache.normalized.api.CacheKey
+import com.apollographql.cache.normalized.fetchPolicy
 import com.apollographql.cache.normalized.memoryCacheOnly
-import com.apollographql.cache.normalized.watch
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AddTickMutation
@@ -17,14 +15,9 @@ import io.openbeta.data.remote.DeleteTickMutation
 import io.openbeta.data.remote.UpdateTickMutation
 import io.openbeta.data.remote.UserTicksQuery
 import io.openbeta.data.remote.fragment.TickFragment
-import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
 
 internal class TickApolloDataSource(
   private val apolloClient: ApolloClient,
@@ -55,33 +48,32 @@ internal class TickApolloDataSource(
     return Ok(Unit)
   }
 
-  override fun getTicksForUser(userId: String): Flow<ErrorOr<List<TickFragment>>> {
-    log.i { "Fetching ticks for user $userId" }
+  override suspend fun getTicksForUser(
+    userId: String,
+    offset: Int,
+    limit: Int,
+  ): ErrorOr<List<TickFragment>> {
+    log.i { "Fetching $limit ticks from $offset for user $userId" }
 
-    val query = UserTicksQuery(userId = Optional.present(userId))
-    return apolloClient.query(query)
-      .memoryCacheOnly(true)
-      .watch()
-      .filter { it.exception !is CacheMissException }
-      .map { response ->
-        response.exception?.let { throw it }
+    val query = UserTicksQuery(
+      userId = Optional.present(userId),
+      limit = Optional.present(limit),
+      offset = Optional.present(offset),
+    )
+    val response = apolloClient.query(query)
+      .fetchPolicy(NetworkOnly)
+      .execute()
 
-        val ticks = response.data?.userTicks
-          ?.mapNotNull { it?.tickFragment }
-          .orEmpty()
+    response.exception?.let { e ->
+      log.e(e) { "Error fetching ticks for user $userId" }
+      return Err(e.toApiError())
+    }
 
-        Ok(ticks) as ErrorOr<List<TickFragment>>
-      }
-      .catch { e ->
-        log.e(e) { "Error fetching ticks for user $userId" }
+    val ticks = response.dataAssertNoErrors.userTicks
+      ?.mapNotNull { it?.tickFragment }
+      .orEmpty()
 
-        val error = when (e) {
-          is ApolloNetworkException -> Error.Network
-          is ApolloException -> Error.HttpError.UnknownError
-          else -> throw e
-        }
-        emit(Err(error))
-      }
+    return Ok(ticks)
   }
 
   override suspend fun getTicksForClimb(climbId: String): ErrorOr<List<TickFragment>> {
@@ -123,68 +115,5 @@ internal class TickApolloDataSource(
 
     log.i { "Successfully deleted tick $tickId" }
     return Ok(Unit)
-  }
-
-  /*
-   * Apollo has no way of updating a query that returns a list of items if you simply add or delete the item from the
-   * normalized cache (meaning observers of this query will not receive an update). We need to instead manually update
-   * the query result that is cached in the query root. The actual removal from the cache will happen when we delete in
-   * the deleteTick method above.
-   */
-  override suspend fun removeTickFromCache(
-    tickId: String,
-    userId: String,
-  ): TickFragment? {
-    log.d { "Removing tick $tickId from cache for user $userId" }
-
-    // Read the current UserTicksQuery cache
-    val query = UserTicksQuery(userId = Optional.present(userId))
-    val currentData = apolloStore.readOperation(operation = query).dataAssertNoErrors
-
-    // Find and remove the deleted tick
-    val removedTick = currentData.userTicks?.find { it?._id == tickId }?.tickFragment
-    val updatedTicks = currentData.userTicks?.filterNot { it?._id == tickId }
-    val updatedData = currentData.copy(userTicks = updatedTicks)
-
-    // Write the updated query to cache
-    apolloStore.writeOperation(
-      operation = query,
-      data = updatedData,
-      publish = true,
-    )
-
-    log.d { "Removed tick $tickId from cache by updating UserTicksQuery" }
-    return removedTick
-  }
-
-  /*
-   * See comment on removeTickFromCache for more information on why we modify the query instead of cached ticks.
-   */
-  override suspend fun restoreTickToCache(
-    tick: TickFragment,
-    userId: String,
-  ) {
-    log.d { "Restoring tick ${tick._id.orEmpty()} to cache for user $userId" }
-
-    // Read the current UserTicksQuery cache
-    val query = UserTicksQuery(userId = Optional.present(userId))
-    val currentData = apolloStore.readOperation(query).dataAssertNoErrors
-
-    // Add the tick back to the list
-    val restoredTicks = currentData.userTicks.orEmpty() + UserTicksQuery.UserTick(
-      __typename = "TickType",
-      _id = tick._id,
-      tickFragment = tick,
-    )
-    val updatedData = currentData.copy(userTicks = restoredTicks)
-
-    // Write the updated query to cache
-    apolloStore.writeOperation(
-      operation = query,
-      data = updatedData,
-      publish = true,
-    )
-
-    log.d { "Restored tick ${tick._id.orEmpty()} to cache" }
   }
 }
