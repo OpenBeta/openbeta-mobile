@@ -23,6 +23,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import com.apollographql.apollo.api.Error as GraphQLError
 
 private val firstTick = tickFragment(
   id = "first",
@@ -92,6 +93,29 @@ class TickApolloDataSourceTest {
           uuid = "climb",
         ),
       ),
+    )
+
+    assertEquals(listOf("first"), dataSource.getTicksForClimb("climb").ids())
+  }
+
+  @Test
+  fun ticksForClimbWithGraphQLErrorsReturnPartialData() = runTest {
+    apolloClient.enqueueTestResponse(
+      operation = ClimbTicksQuery(climbId = Optional.present("climb")),
+      data = ClimbTicksQuery.Data(
+        ClimbTicksQuery.Climb(
+          __typename = "Climb",
+          ticks = listOf(
+            ClimbTicksQuery.Tick(
+              __typename = "TickType",
+              _id = "first",
+              tickFragment = firstTick,
+            ),
+          ),
+          uuid = "climb",
+        ),
+      ),
+      errors = listOf(GraphQLError.Builder("value.getTime is not a function").build()),
     )
 
     assertEquals(listOf("first"), dataSource.getTicksForClimb("climb").ids())
