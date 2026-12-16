@@ -7,9 +7,11 @@ import co.touchlab.kermit.Logger
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.get
+import io.openbeta.data.media.FakeImageUploadService
 import io.openbeta.data.media.Image
 import io.openbeta.data.testfixtures.local.FakeUserLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeTickRemoteDataSource
+import io.openbeta.data.testfixtures.remote.FakeUserImageRemoteDataSource
 import io.openbeta.data.testfixtures.remote.FakeUserRemoteDataSource
 import io.openbeta.data.testfixtures.remote.tickFragment
 import io.openbeta.data.user.DefaultUserRepository
@@ -54,6 +56,8 @@ class DefaultTickRepositoryTest {
   private val userRepository = DefaultUserRepository(
     localDataSource = userLocalDataSource,
     remoteDataSource = FakeUserRemoteDataSource(),
+    imageRemoteDataSource = FakeUserImageRemoteDataSource(),
+    imageUploadService = FakeImageUploadService(),
     coroutineContext = UnconfinedTestDispatcher(testDispatcher.scheduler),
     userImagePagingSourceFactory = UnusedUserImagePagingSourceFactory,
   )

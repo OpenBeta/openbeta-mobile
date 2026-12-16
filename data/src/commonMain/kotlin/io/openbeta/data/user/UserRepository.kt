@@ -2,6 +2,7 @@ package io.openbeta.data.user
 
 import androidx.paging.PagingData
 import io.openbeta.data.media.Image
+import io.openbeta.data.paging.PageSource
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,4 +58,9 @@ interface UserRepository {
    * @return a [Flow] of pages of the images uploaded by the user with the given [userId].
    */
   fun getUserImagesPaginated(userId: String): Flow<PagingData<Image>>
+
+  /**
+   * @return a [PageSource] of the images uploaded by the user with the given [userId].
+   */
+  fun getImages(userId: String): PageSource<String, Image>
 }

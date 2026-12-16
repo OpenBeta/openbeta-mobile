@@ -4,11 +4,17 @@ import androidx.paging.PagingSource
 import app.cash.turbine.test
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import io.openbeta.data.media.FakeImageUploadService
 import io.openbeta.data.media.Image
+import io.openbeta.data.media.toDomainModel
+import io.openbeta.data.paging.Page
 import io.openbeta.data.remote.UserByUsernameQuery
 import io.openbeta.data.remote.UserQuery
 import io.openbeta.data.testfixtures.local.FakeUserLocalDataSource
+import io.openbeta.data.testfixtures.remote.FakeUserImageRemoteDataSource
 import io.openbeta.data.testfixtures.remote.FakeUserRemoteDataSource
+import io.openbeta.data.testfixtures.remote.mediaFragment
+import io.openbeta.data.testfixtures.remote.userImagesPage
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -16,14 +22,27 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
+private val image = mediaFragment(
+  id = "image",
+  userId = "id",
+)
+private val otherUsersImage = mediaFragment(
+  id = "other-image",
+  userId = "other",
+)
+
 class DefaultUserRepositoryTest {
 
   private val localDataSource = FakeUserLocalDataSource()
   private val remoteDataSource = FakeUserRemoteDataSource()
+  private val imageRemoteDataSource = FakeUserImageRemoteDataSource()
+  private val imageUploadService = FakeImageUploadService()
   private val testDispatcher = UnconfinedTestDispatcher()
   private val repository = DefaultUserRepository(
     localDataSource = localDataSource,
     remoteDataSource = remoteDataSource,
+    imageRemoteDataSource = imageRemoteDataSource,
+    imageUploadService = imageUploadService,
     coroutineContext = testDispatcher,
     userImagePagingSourceFactory = UnusedUserImagePagingSourceFactory,
   )
@@ -79,6 +98,37 @@ class DefaultUserRepositoryTest {
     localDataSource.writeError = Error.DbError.WriteError
 
     assertEquals(Err(Error.DbError.WriteError), repository.setCurrentUser(user))
+  }
+
+  @Test
+  fun getImagesLoadsPageOfUserImages() = runTest(testDispatcher) {
+    imageRemoteDataSource.pages[null] = Ok(
+      userImagesPage(
+        images = listOf(image),
+        hasNextPage = true,
+      ),
+    )
+
+    assertEquals(
+      Ok(
+        Page(
+          items = listOf(image.toDomainModel(targetId = "id")),
+          nextKey = "image",
+        ),
+      ),
+      repository.getImages("id").load(null),
+    )
+  }
+
+  @Test
+  fun imageUploadedByUserIsCreated() = runTest(testDispatcher) {
+    repository.getImages("id").createdItems.test {
+      imageUploadService.uploadResults.emit(Ok(otherUsersImage.toDomainModel()))
+      imageUploadService.uploadResults.emit(Err(Error.Network))
+      imageUploadService.uploadResults.emit(Ok(image.toDomainModel()))
+
+      assertEquals(image.toDomainModel(), awaitItem())
+    }
   }
 
   private fun remoteUser() = UserQuery.GetUserPublicProfileByUuid(
