@@ -198,7 +198,7 @@ private fun ProfileImage(
       .size(48.dp)
       .clip(CircleShape),
     model = profileImageRequest,
-    contentScale = ContentScale.Fit,
+    contentScale = ContentScale.Crop,
     contentDescription = null,
     placeholder = defaultProfileImagePainter,
     fallback = defaultProfileImagePainter,
