@@ -36,5 +36,5 @@ internal fun LocalUser.toDomainModel() = User(
   name = name,
   username = username,
   bio = bio,
-  profileImage = profileImage?.let { "$MEDIA_BASE_URL$it" },
+  profileImage = profileImage,
 )

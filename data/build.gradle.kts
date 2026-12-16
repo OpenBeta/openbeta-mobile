@@ -32,5 +32,8 @@ kotlin {
       implementation(libs.ktor.client.core)
       implementation(libs.okio)
     }
+    commonTest.dependencies {
+      implementation(libs.kotlin.test)
+    }
   }
 }
