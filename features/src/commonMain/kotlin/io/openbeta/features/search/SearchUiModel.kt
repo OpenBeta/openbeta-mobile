@@ -3,10 +3,15 @@ package io.openbeta.features.search
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -43,15 +48,29 @@ internal class SearchUiModel(
   private val searchHistoryRepository: SearchHistoryRepository,
 ) : UiModel<SearchUiState> {
 
-  @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+  @OptIn(
+    FlowPreview::class,
+    ExperimentalCoroutinesApi::class,
+    ExperimentalMaterial3Api::class,
+  )
   @Composable
   override fun produceState(): SearchUiState {
     val scope = retainCoroutineScope()
+    val animationScope = rememberCoroutineScope()
+    val searchBarState = rememberSearchBarState()
     val searchQuery = retain { TextFieldState() }
     val searchHistory by searchHistoryRepository.searchHistory.collectAsStateWithLifecycle()
     var retryCount by retain { mutableIntStateOf(0) }
     var areaFilterSelected by retain { mutableStateOf(true) }
     var climbFilterSelected by retain { mutableStateOf(true) }
+
+    LaunchedEffect(searchBarState.currentValue) {
+      if (searchBarState.currentValue == SearchBarValue.Collapsed) {
+        searchQuery.clearText()
+        areaFilterSelected = true
+        climbFilterSelected = true
+      }
+    }
     val search by collectAsRetainedStateWithLifecycle(
       retryCount,
       initialValue = null,
@@ -71,10 +90,11 @@ internal class SearchUiModel(
           climbFilterSelected = climbFilterSelected,
         )
       },
-      failure = { error -> if (error is Error.Network) SearchContent.NetworkError else SearchContent.UnknownError },
+      failure = ::errorContent,
     ) ?: SearchContent.ShowingHistory(searchHistory = searchHistory.filter { it.isNotBlank() })
 
     return SearchUiState(
+      searchBarState = searchBarState,
       query = searchQuery,
       loading = query.isNotBlank() && search?.first != query,
       content = content,
@@ -99,7 +119,8 @@ internal class SearchUiModel(
             scope.launch { saveSearchQuery(query) }
           }
 
-          BackClick, ClearClick -> {
+          BackClick -> animationScope.launch { searchBarState.animateToCollapsed() }
+          ClearClick -> {
             searchQuery.clearText()
             areaFilterSelected = true
             climbFilterSelected = true
@@ -111,6 +132,12 @@ internal class SearchUiModel(
         }
       },
     )
+  }
+
+  private fun errorContent(error: Error): SearchContent = if (error is Error.Network) {
+    SearchContent.NetworkError
+  } else {
+    SearchContent.UnknownError
   }
 
   private suspend fun saveSearchQuery(query: String) {
