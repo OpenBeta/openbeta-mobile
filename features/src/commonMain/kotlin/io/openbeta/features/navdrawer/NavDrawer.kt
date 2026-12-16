@@ -174,7 +174,7 @@ private fun UserHeader(
     modifier = Modifier.size(64.dp)
       .clip(CircleShape),
     model = profileImageRequest,
-    contentScale = ContentScale.Fit,
+    contentScale = ContentScale.Crop,
     contentDescription = null,
     placeholder = defaultProfileImagePainter,
     fallback = defaultProfileImagePainter,
