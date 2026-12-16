@@ -2,12 +2,12 @@ package io.openbeta.data.media
 
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.andThen
+import com.github.michaelbull.result.get
 import com.github.michaelbull.result.map
 import io.ktor.utils.io.ByteReadChannel
+import io.openbeta.data.local.user.UserLocalDataSource
 import io.openbeta.data.remote.media.MediaRemoteDataSource
 import io.openbeta.data.remote.media.SignedUrlService
-import io.openbeta.data.user.User
-import io.openbeta.data.user.UserRepository
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.CoroutineScope
@@ -15,6 +15,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -26,14 +27,12 @@ import kotlin.coroutines.CoroutineContext
 internal class DefaultImageUploadService(
   private val signedUrlService: SignedUrlService,
   private val mediaRemoteDataSource: MediaRemoteDataSource,
-  private val userRepository: UserRepository,
+  private val userLocalDataSource: UserLocalDataSource,
   coroutineContext: CoroutineContext,
 ) : ImageUploadService {
 
   private val coroutineScope = CoroutineScope(SupervisorJob() + coroutineContext)
   private val uploadCount = MutableStateFlow(0)
-  private val currentlyLoggedInUser: User?
-    get() = userRepository.currentlyLoggedInUser.value
 
   override val uploadInProgress = uploadCount
     .map { count -> count > 0 }
@@ -68,7 +67,7 @@ internal class DefaultImageUploadService(
     entityId: String,
     entityType: MediaEntityType,
   ): ErrorOr<Image> {
-    val userId = currentlyLoggedInUser?.id ?: return Err(Error.HttpError.ForbiddenError)
+    val userId = userLocalDataSource.user.first().get()?.id ?: return Err(Error.HttpError.ForbiddenError)
 
     return signedUrlService.getSignedUrl()
       .andThen { response ->

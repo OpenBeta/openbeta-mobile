@@ -177,7 +177,7 @@ val dataModule = module {
     DefaultImageUploadService(
       signedUrlService = get<SignedUrlService>(),
       mediaRemoteDataSource = get<MediaRemoteDataSource>(),
-      userRepository = get<UserRepository>(),
+      userLocalDataSource = get<UserLocalDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }
