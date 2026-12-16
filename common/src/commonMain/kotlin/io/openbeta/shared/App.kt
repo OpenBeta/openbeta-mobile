@@ -28,20 +28,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
-import io.openbeta.data.map.MapSettingsRepository
-import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.features.map.LocalCragMapState
 import io.openbeta.features.map.rememberCragMapState
-import io.openbeta.location.LocationService
-import io.openbeta.notification.banner.BannerManager
 import io.openbeta.notification.banner.BannerState
 import io.openbeta.notification.banner.BannerType
 import io.openbeta.notification.banner.BannerType.Error
@@ -61,32 +55,24 @@ import org.koin.compose.koinInject
 @Composable
 fun App() {
   val imageLoader = koinInject<ImageLoader>()
-  val settingsRepository = koinInject<SettingsRepository>()
   val systemBarsController = koinInject<SystemBarsController>()
-  val bannerManager = koinInject<BannerManager>()
-  val theme by settingsRepository.theme.collectAsState()
-  val dynamicColorSchemeEnabled by settingsRepository.dynamicColorSchemeEnabled.collectAsState()
-  val bannerState by bannerManager.bannerState.collectAsState()
-  val mapSettingsRepository = koinInject<MapSettingsRepository>()
-  val locationService = koinInject<LocationService>()
-
-  val satelliteEnabled by mapSettingsRepository.satelliteEnabled.collectAsState()
-  val deviceLocation by locationService.deviceLocation.collectAsState(null)
+  val uiModel = koinInject<AppUiModel>()
+  val uiState = uiModel.produceState()
 
   val cragMapState = rememberCragMapState(
-    satelliteEnabled = satelliteEnabled,
-    deviceLocation = deviceLocation,
+    satelliteEnabled = uiState.satelliteEnabled,
+    deviceLocation = uiState.deviceLocation,
   )
 
   setSingletonImageLoaderFactory { imageLoader }
 
-  LaunchedEffect(theme) {
-    systemBarsController.setIconColor(theme)
+  LaunchedEffect(uiState.theme) {
+    systemBarsController.setIconColor(uiState.theme)
   }
 
   OpenBetaTheme(
-    theme = theme,
-    dynamicColorSchemeEnabled = dynamicColorSchemeEnabled,
+    theme = uiState.theme,
+    dynamicColorSchemeEnabled = uiState.dynamicColorSchemeEnabled,
   ) {
     val snackbarHostState = remember { SnackbarHostState() }
     ObserveSnackbarEvents(snackbarHostState = snackbarHostState)
@@ -102,12 +88,13 @@ fun App() {
       }
 
       AnimatedVisibility(
-        visible = bannerState is BannerState.Visible,
+        visible = uiState.bannerState is BannerState.Visible,
         enter = slideInVertically(initialOffsetY = { it }),
         exit = slideOutVertically(targetOffsetY = { it }),
       ) {
+        val bannerState = uiState.bannerState
         if (bannerState is BannerState.Visible) {
-          Banner(bannerState = bannerState as BannerState.Visible)
+          Banner(bannerState = bannerState)
         }
       }
     }
