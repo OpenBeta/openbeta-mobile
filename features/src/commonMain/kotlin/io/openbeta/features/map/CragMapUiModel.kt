@@ -39,18 +39,15 @@ internal class CragMapUiModel(
     val scope = retainCoroutineScope()
     val satelliteEnabled by mapSettingsRepository.satelliteEnabled.collectAsStateWithLifecycle()
     var displayCurrentLocation by retain { mutableStateOf(false) }
-    var locationPermissionRequested by retain { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-      if (locationPermissionRequested) return@LaunchedEffect
-      locationPermissionRequested = true
-
       scope.launch {
-        if (requestLocationPermission()) {
-          displayCurrentLocation = true
-          locationService.startLocationTracking()
-          centerMapOnDeviceLocation()
-        }
+        if (!requestLocationPermissionIfNeeded()) return@launch
+        displayCurrentLocation = true
+        if (locationService.isLocationTrackingActive()) return@launch
+
+        locationService.startLocationTracking()
+        centerMapOnDeviceLocation()
       }
     }
 
@@ -77,12 +74,10 @@ internal class CragMapUiModel(
     )
   }
 
-  private suspend fun requestLocationPermission(): Boolean {
-    if (permissionsService.isLocationPermissionGranted()) {
-      return !locationService.isLocationTrackingActive()
-    }
-
-    return permissionsService.requestLocationPermission().isOk
+  private suspend fun requestLocationPermissionIfNeeded(): Boolean = when {
+    permissionsService.isLocationPermissionGranted() -> true
+    permissionsService.isLocationPermissionDenied() -> false
+    else -> permissionsService.requestLocationPermission().isOk
   }
 
   private suspend fun centerMapOnDeviceLocation() {
