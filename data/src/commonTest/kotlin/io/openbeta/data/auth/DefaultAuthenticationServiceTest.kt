@@ -1,12 +1,10 @@
 package io.openbeta.data.auth
 
-import androidx.paging.PagingSource
 import app.cash.turbine.test
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.auth.remote.Token
 import io.openbeta.data.media.FakeImageUploadService
-import io.openbeta.data.media.Image
 import io.openbeta.data.remote.UserQuery
 import io.openbeta.data.remote.user.IdTokenParser
 import io.openbeta.data.testfixtures.auth.FakeTokenService
@@ -15,7 +13,6 @@ import io.openbeta.data.testfixtures.local.FakeUserLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeUserImageRemoteDataSource
 import io.openbeta.data.testfixtures.remote.FakeUserRemoteDataSource
 import io.openbeta.data.user.DefaultUserRepository
-import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -39,7 +36,6 @@ class DefaultAuthenticationServiceTest {
     imageRemoteDataSource = FakeUserImageRemoteDataSource(),
     imageUploadService = FakeImageUploadService(),
     coroutineContext = testDispatcher,
-    userImagePagingSourceFactory = UnusedUserImagePagingSourceFactory,
   )
   private val authenticationService = DefaultAuthenticationService(
     tokenService = tokenService,
@@ -134,8 +130,4 @@ class DefaultAuthenticationServiceTest {
     username = "climber",
     website = null,
   )
-
-  private object UnusedUserImagePagingSourceFactory : UserImagePagingSourceFactory {
-    override fun createPagingSource(userId: String): PagingSource<String, Image> = error("Not used")
-  }
 }

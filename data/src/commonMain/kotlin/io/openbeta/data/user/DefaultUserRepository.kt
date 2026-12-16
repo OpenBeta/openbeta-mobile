@@ -1,7 +1,5 @@
 package io.openbeta.data.user
 
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.get
 import com.github.michaelbull.result.map
@@ -27,13 +25,8 @@ internal class DefaultUserRepository(
   private val imageRemoteDataSource: UserImageRemoteDataSource,
   private val imageUploadService: ImageUploadService,
   private val coroutineContext: CoroutineContext,
-  private val userImagePagingSourceFactory: UserImagePagingSourceFactory,
 ) : UserRepository {
 
-  private val pagingConfig = PagingConfig(
-    pageSize = 20,
-    enablePlaceholders = false,
-  )
   private val coroutineScope = CoroutineScope(coroutineContext)
 
   override val currentlyLoggedInUser = localDataSource.user
@@ -67,14 +60,6 @@ internal class DefaultUserRepository(
   override suspend fun setCurrentUser(user: User) = withContext(coroutineContext) {
     localDataSource.setUser(user.toLocalModel())
   }
-
-  override fun getUserImagesPaginated(userId: String) = Pager(
-    config = pagingConfig,
-    pagingSourceFactory = {
-      userImagePagingSourceFactory.createPagingSource(userId = userId)
-    },
-  ).flow
-    .flowOn(coroutineContext)
 
   override fun getImages(userId: String) = ImagePageSource(
     createdItems = imageUploadService.uploadResults.imagesUploadedBy(userId),

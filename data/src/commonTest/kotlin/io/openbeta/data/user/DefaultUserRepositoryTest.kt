@@ -1,11 +1,9 @@
 package io.openbeta.data.user
 
-import androidx.paging.PagingSource
 import app.cash.turbine.test
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.media.FakeImageUploadService
-import io.openbeta.data.media.Image
 import io.openbeta.data.media.toDomainModel
 import io.openbeta.data.paging.Page
 import io.openbeta.data.remote.UserByUsernameQuery
@@ -44,7 +42,6 @@ class DefaultUserRepositoryTest {
     imageRemoteDataSource = imageRemoteDataSource,
     imageUploadService = imageUploadService,
     coroutineContext = testDispatcher,
-    userImagePagingSourceFactory = UnusedUserImagePagingSourceFactory,
   )
   private val user = User(
     id = "id",
@@ -150,8 +147,4 @@ class DefaultUserRepositoryTest {
     username = "climber",
     website = null,
   )
-
-  private object UnusedUserImagePagingSourceFactory : UserImagePagingSourceFactory {
-    override fun createPagingSource(userId: String): PagingSource<String, Image> = error("Not used")
-  }
 }

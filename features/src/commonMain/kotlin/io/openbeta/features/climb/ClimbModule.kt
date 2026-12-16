@@ -3,7 +3,6 @@ package io.openbeta.features.climb
 import androidx.compose.animation.togetherWith
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.bookmark.BookmarkRepository
-import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.user.UserRepository
@@ -102,7 +101,6 @@ internal val climbModule = module {
       userRepository = get<UserRepository>(),
       imageUploadService = get<ImageUploadService>(),
       filePickerController = get<FilePickerController>(),
-      imagePagingSourceFactory = get<ClimbImagePagingSourceFactory>(),
     )
   }
 

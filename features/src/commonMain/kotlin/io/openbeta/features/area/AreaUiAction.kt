@@ -45,6 +45,8 @@ internal sealed interface AreaUiAction : UiAction {
 
   data object RetryClick : AreaUiAction
 
+  data object LoadMoreImages : AreaUiAction
+
   data object EditDescriptionClick : AreaUiAction
 
   data object EditLocationClick : AreaUiAction

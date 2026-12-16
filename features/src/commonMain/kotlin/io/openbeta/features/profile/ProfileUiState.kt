@@ -1,13 +1,13 @@
 package io.openbeta.features.profile
 
-import androidx.paging.compose.LazyPagingItems
 import io.openbeta.data.media.Image
+import io.openbeta.data.paging.PagedList
 import io.openbeta.data.user.User
 import io.openbeta.ui.common.uimodel.UiState
 
 internal data class ProfileUiState(
   val content: ProfileContent,
-  val images: LazyPagingItems<Image>,
+  val images: PagedList<Image>,
   val onAction: (ProfileUiAction) -> Unit,
 ) : UiState
 

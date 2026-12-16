@@ -132,7 +132,6 @@ val dataModule = module {
       remoteDataSource = get<UserRemoteDataSource>(),
       imageRemoteDataSource = get<UserImageRemoteDataSource>(),
       imageUploadService = get<ImageUploadService>(),
-      userImagePagingSourceFactory = get<UserImagePagingSourceFactory>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind UserRepository::class

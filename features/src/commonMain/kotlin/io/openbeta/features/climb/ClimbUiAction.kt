@@ -30,4 +30,6 @@ internal sealed interface ClimbUiAction : UiAction {
   data object AddImageClick : ClimbUiAction
 
   data object RetryClick : ClimbUiAction
+
+  data object LoadMoreImages : ClimbUiAction
 }

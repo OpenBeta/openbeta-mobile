@@ -41,11 +41,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.paging.PagingData
-import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Type
-import io.openbeta.data.media.Image
+import io.openbeta.data.paging.PagedList
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
 import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
@@ -53,6 +51,7 @@ import io.openbeta.features.climb.ClimbUiAction.EditDescriptionClick
 import io.openbeta.features.climb.ClimbUiAction.EditLocationClick
 import io.openbeta.features.climb.ClimbUiAction.EditProtectionClick
 import io.openbeta.features.climb.ClimbUiAction.ImageClick
+import io.openbeta.features.climb.ClimbUiAction.LoadMoreImages
 import io.openbeta.features.climb.ClimbUiAction.LocationClick
 import io.openbeta.features.climb.ClimbUiAction.PathSectionClick
 import io.openbeta.features.climb.ClimbUiAction.RetryClick
@@ -78,7 +77,6 @@ import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.date.monthYearFormat
-import kotlinx.coroutines.flow.MutableStateFlow
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
 import openbeta.features.generated.resources.climb_screen_description_placeholder_signed_in
@@ -220,6 +218,7 @@ private fun Content(
     canAddImage = uiState.canAddImage,
     onImageClick = { uiState.onAction(ImageClick(it)) },
     onAddImageClick = { uiState.onAction(AddImageClick) },
+    onLoadMore = { uiState.onAction(LoadMoreImages) },
   )
 
   Row(
@@ -246,7 +245,7 @@ private fun Content(
       onLocationClick = { uiState.onAction(LocationClick) },
     )
 
-    if (uiState.images.itemCount < MIN_GALLERY_IMAGE) return@Row
+    if (uiState.images.items.size < MIN_GALLERY_IMAGE) return@Row
 
     TextButton(
       onClick = { uiState.onAction(ShowAllImagesClick) },
@@ -659,16 +658,13 @@ private fun UnknownError(
 private fun LoadingPreview(
   @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
 ) = OpenBetaTheme {
-  val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
-
   Surface {
     ClimbScreen(
       uiState = ClimbUiState(
         name = climb.name,
         path = climb.pathTokens,
         content = ClimbContent.Loading,
-        images = images,
+        images = PagedList(),
         isUserLoggedIn = true,
         canEdit = true,
         canAddImage = true,
@@ -683,9 +679,6 @@ private fun LoadingPreview(
 private fun ClimbScreenPreview(
   @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
 ) = OpenBetaTheme {
-  val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
-
   Surface {
     ClimbScreen(
       uiState = ClimbUiState(
@@ -695,7 +688,7 @@ private fun ClimbScreenPreview(
           climb = climb,
           isBookmarked = false,
         ),
-        images = images,
+        images = PagedList(),
         isUserLoggedIn = true,
         canEdit = true,
         canAddImage = false,

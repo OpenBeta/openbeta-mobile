@@ -1,16 +1,16 @@
 package io.openbeta.features.area
 
 import androidx.compose.runtime.Immutable
-import androidx.paging.compose.LazyPagingItems
 import io.openbeta.data.area.Area
 import io.openbeta.data.media.Image
+import io.openbeta.data.paging.PagedList
 import io.openbeta.ui.common.uimodel.UiState
 
 internal data class AreaUiState(
   val name: String,
   val path: List<String>,
   val content: AreaContent,
-  val images: LazyPagingItems<Image>,
+  val images: PagedList<Image>,
   val canEdit: Boolean,
   val canAddImage: Boolean,
   val onAction: (AreaUiAction) -> Unit,
