@@ -1,12 +1,10 @@
 package io.openbeta.data.auth.remote.di
 
-import com.github.michaelbull.result.get
 import de.jensklingenberg.ktorfit.Ktorfit
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.addDefaultResponseValidation
 import io.ktor.client.plugins.auth.Auth
-import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.plugins.auth.providers.bearer
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.LogLevel
@@ -14,11 +12,11 @@ import io.ktor.client.plugins.logging.Logging
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import io.openbeta.data.auth.local.TokensDataSource
+import io.openbeta.data.auth.remote.BearerTokenProvider
 import io.openbeta.data.auth.remote.DefaultTokenService
 import io.openbeta.data.auth.remote.TokenApi
 import io.openbeta.data.auth.remote.TokenService
 import io.openbeta.data.auth.remote.createTokenApi
-import io.openbeta.data.auth.remote.toBearerTokens
 import io.openbeta.util.coroutines.di.IoContext
 import io.openbeta.util.network.KermitKtorLogger
 import kotlinx.serialization.json.Json
@@ -53,25 +51,8 @@ val remoteAuthModule = module {
       }
       install(Auth) {
         bearer {
-          loadTokens {
-            val tokensDataSource = get<TokensDataSource>()
-            val accessToken = tokensDataSource.getAccessToken()
-            val refreshToken = tokensDataSource.getRefreshToken()
-
-            if (accessToken.isNullOrEmpty() || refreshToken.isNullOrEmpty()) return@loadTokens null
-
-            BearerTokens(
-              accessToken = accessToken,
-              refreshToken = refreshToken,
-            )
-          }
-          refreshTokens {
-            val bearerTokens = get<TokenService>().refreshToken()
-              .get()
-              ?.toBearerTokens()
-
-            return@refreshTokens bearerTokens
-          }
+          loadTokens { get<BearerTokenProvider>().loadTokens() }
+          refreshTokens { get<BearerTokenProvider>().refreshTokens() }
         }
       }
       expectSuccess = true
@@ -121,6 +102,13 @@ val remoteAuthModule = module {
 
   single<TokenApi> {
     get<Ktorfit>(Unauthenticated).createTokenApi()
+  }
+
+  single<BearerTokenProvider> {
+    BearerTokenProvider(
+      tokensDataSource = get<TokensDataSource>(),
+      tokenService = get<TokenService>(),
+    )
   }
 
   single<DefaultTokenService> {
