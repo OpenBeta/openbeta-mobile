@@ -81,8 +81,12 @@ jobs:
           echo "$APP_STORE_CERT" | base64 --decode > /tmp/cert.p12
           echo "$APP_STORE_PROFILE" | base64 --decode > /tmp/profile.mobileprovision
 
+      # Installs the fastlane version pinned in ios/Gemfile.lock.
       - name: Install Fastlane
-        run: brew install fastlane
+        working-directory: ios
+        run: |
+          bundle config set --local path vendor/bundle
+          bundle install
 
       - name: Build & submit to App Store
         if: ${{ !inputs.dry_run }}
@@ -95,7 +99,7 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
-        run: fastlane release
+        run: bundle exec fastlane release
 
       - name: Build only (dry run)
         if: ${{ inputs.dry_run }}
@@ -108,7 +112,7 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
-        run: fastlane build
+        run: bundle exec fastlane build
 
       - name: Upload IPA and dSYMs as artifact
         if: always()

@@ -37,7 +37,7 @@ The following must be in place before any release can run:
 - An App Store Connect API key exists (Key ID, Issuer ID, `.p8` file)
 - A valid App Store Distribution certificate and provisioning profile have been exported and stored as GitHub Secrets (`APP_STORE_CERT`, `APP_STORE_CERT_PASSWORD`, `APP_STORE_PROFILE`)
 - The API key is stored as GitHub Secrets (`APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_CONTENT`)
-- Fastlane is installed locally (`brew install fastlane`)
+- Fastlane is installed locally at the version pinned in `Gemfile.lock` (run `bundle install` in `ios/`)
 
 See `fastlane/Fastfile` for lane definitions and `.github/workflows/deploy-ios.yml` for the CI workflow.
 
@@ -81,7 +81,7 @@ Decode the signing assets, then run Fastlane:
 ```bash
 echo "$APP_STORE_CERT" | base64 --decode > /tmp/cert.p12
 echo "$APP_STORE_PROFILE" | base64 --decode > /tmp/profile.mobileprovision
-cd ios && fastlane release
+cd ios && bundle exec fastlane release
 ```
 
 On CI, Fastlane creates a temporary keychain for the certificate (`setup_ci`). On your machine it imports the certificate into your login keychain instead, and asks for your login keychain password the first time so that `codesign` can use the key without a prompt.
