@@ -47,12 +47,11 @@ See `fastlane/Fastfile` for lane definitions and `.github/workflows/deploy-ios.y
 
 iOS releases are tagged independently from Android using the format `ios-vX.Y.Z`.
 
-1. Create and push a release tag:
+1. Publish a GitHub Release with a new `ios-vX.Y.Z` tag, either from **Releases → Draft a new release** or with the CLI:
    ```bash
-   git tag ios-v1.0.0
-   git push origin ios-v1.0.0
+   gh release create ios-v1.0.0 --title "[iOS] v1.0.0" --generate-notes
    ```
-2. The **Deploy iOS** workflow triggers automatically, builds the app, and submits it to App Store review.
+2. Publishing the release triggers the **Deploy iOS** workflow, which builds the app and submits it to App Store review. Pushing a tag on its own does not trigger it.
 
 To trigger manually or do a **dry run** (build only, no upload):
 - Go to **Actions → Deploy iOS → Run workflow**
