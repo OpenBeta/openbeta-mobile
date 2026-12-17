@@ -129,6 +129,7 @@
   <string name="edit_climb_description_dialog_title">Edit Description</string>
   <string name="edit_climb_location_dialog_title">Edit Location</string>
   <string name="edit_climb_protection_dialog_title">Edit Protection</string>
+  <string name="feature_flags_screen_title">Feature Flags</string>
 
   <string name="logbook_screen_title">Log book</string>
   <string name="logbook_screen_user_title">%1$s\'s log book</string>
