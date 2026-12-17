@@ -119,6 +119,12 @@
   <string name="edit_climb_description_dialog_title">Edit Description</string>
   <string name="edit_climb_location_dialog_title">Edit Location</string>
   <string name="edit_climb_protection_dialog_title">Edit Protection</string>
+  <string name="edit_climb_details_sheet_title">Edit details</string>
+  <string name="edit_climb_details_sheet_height_label">Height</string>
+  <string name="edit_climb_details_sheet_height_suffix">m</string>
+  <string name="edit_climb_details_sheet_pitches_label">Pitches</string>
+  <string name="edit_climb_details_sheet_remove_pitch_label">Remove pitch</string>
+  <string name="edit_climb_details_sheet_add_pitch_label">Add pitch</string>
 
   <string name="logbook_screen_title">Log book</string>
   <string name="logbook_screen_user_title">%1$s\'s log book</string>

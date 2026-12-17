@@ -1,5 +1,6 @@
 package io.openbeta.features.common
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import io.openbeta.data.location.Location
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.filled.CalendarMonth
+import io.openbeta.features.common.icons.filled.Edit
 import io.openbeta.features.common.icons.filled.EditCalendar
 import io.openbeta.features.common.icons.filled.Height
 import io.openbeta.features.common.icons.filled.LocationOn
@@ -55,6 +57,7 @@ internal fun MetadataCard(
   createdAt: String? = null,
   updatedAt: String? = null,
   firstAscent: String? = null,
+  onEditHeightClick: (() -> Unit)? = null,
   onLocationClick: () -> Unit,
 ) = Card(
   modifier = modifier,
@@ -63,12 +66,13 @@ internal fun MetadataCard(
     modifier = Modifier.padding(16.dp),
     verticalArrangement = spacedBy(8.dp),
   ) {
-    if (height != null || pitches != null) {
+    if (height != null || pitches != null || onEditHeightClick != null) {
       Height(
         modifier = Modifier.fillMaxWidth(),
         isBoulder = isBoulder,
         height = height,
         pitches = pitches,
+        onEditClick = onEditHeightClick,
       )
     }
 
@@ -111,6 +115,7 @@ private fun Height(
   isBoulder: Boolean,
   height: Int?,
   pitches: Int?,
+  onEditClick: (() -> Unit)?,
   modifier: Modifier = Modifier,
 ) = Row(
   modifier = modifier,
@@ -150,13 +155,29 @@ private fun Height(
   )
 
   Text(
-    modifier = Modifier.padding(start = 4.dp),
+    modifier = Modifier
+      .weight(
+        weight = 1f,
+        fill = false,
+      )
+      .padding(start = 4.dp),
     text = heightString,
     style = MaterialTheme.typography.titleSmall,
     maxLines = 1,
     textAlign = TextAlign.Start,
     overflow = TextOverflow.Ellipsis,
   )
+
+  if (onEditClick != null) {
+    Icon(
+      modifier = Modifier
+        .padding(start = 8.dp)
+        .size(20.dp)
+        .clickable(onClick = onEditClick),
+      imageVector = Icons.Default.Edit,
+      contentDescription = null,
+    )
+  }
 }
 
 @Composable

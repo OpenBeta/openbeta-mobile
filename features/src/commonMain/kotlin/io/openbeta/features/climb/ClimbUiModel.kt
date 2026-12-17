@@ -26,6 +26,7 @@ import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
 import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
 import io.openbeta.features.climb.ClimbUiAction.EditDescriptionClick
+import io.openbeta.features.climb.ClimbUiAction.EditDetailsClick
 import io.openbeta.features.climb.ClimbUiAction.EditLocationClick
 import io.openbeta.features.climb.ClimbUiAction.EditProtectionClick
 import io.openbeta.features.climb.ClimbUiAction.ImageClick
@@ -140,6 +141,15 @@ internal class ClimbUiModel(
             goToEditClimbContent(
               climb = climb,
               type = EditClimbContentType.Protection,
+            )
+          }
+
+          EditDetailsClick -> if (climb != null) {
+            navigator.goToEditClimbDetails(
+              climbId = navKey.id,
+              height = climb.length,
+              pitchCount = climb.pitches.size,
+              isBoulder = climb.isBoulder,
             )
           }
 

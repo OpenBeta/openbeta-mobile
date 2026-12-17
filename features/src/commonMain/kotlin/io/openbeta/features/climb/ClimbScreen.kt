@@ -50,6 +50,7 @@ import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
 import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
 import io.openbeta.features.climb.ClimbUiAction.EditDescriptionClick
+import io.openbeta.features.climb.ClimbUiAction.EditDetailsClick
 import io.openbeta.features.climb.ClimbUiAction.EditLocationClick
 import io.openbeta.features.climb.ClimbUiAction.EditProtectionClick
 import io.openbeta.features.climb.ClimbUiAction.ImageClick
@@ -246,11 +247,17 @@ private fun Content(
         .padding(top = 16.dp),
       isBoulder = isBoulder,
       height = climb.length,
+      pitches = climb.pitches.size.takeIf { it > 0 },
       location = climb.location,
       firstAscent = climb.fa,
       createdAt = climb.metadata.createdAt?.monthYearFormat(),
       updatedAt = climb.metadata.updatedAt?.monthYearFormat(),
       onLocationClick = { uiState.onAction(LocationClick) },
+      onEditHeightClick = if (uiState.canEdit) {
+        { uiState.onAction(EditDetailsClick) }
+      } else {
+        null
+      },
     )
 
     if (uiState.images.itemCount < MIN_GALLERY_IMAGE) return@Row

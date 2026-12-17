@@ -12,12 +12,17 @@ import io.openbeta.features.climb.edit.EditClimbContentDialog
 import io.openbeta.features.climb.edit.EditClimbContentNavKey
 import io.openbeta.features.climb.edit.EditClimbContentNavigator
 import io.openbeta.features.climb.edit.EditClimbContentUiModel
+import io.openbeta.features.climb.edit.EditClimbDetailsNavKey
+import io.openbeta.features.climb.edit.EditClimbDetailsNavigator
+import io.openbeta.features.climb.edit.EditClimbDetailsSheet
+import io.openbeta.features.climb.edit.EditClimbDetailsUiModel
 import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.HomeNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.tick.TickNavKey
 import io.openbeta.features.ticklist.TickListNavKey
 import io.openbeta.file.FilePickerController
+import io.openbeta.navigation.BottomSheetSceneStrategy
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.navigation.navKey
@@ -62,6 +67,9 @@ internal val climbModule = module {
       onGoToEditClimbContent = dropUnlessResumed { editClimbContentNavKey: EditClimbContentNavKey ->
         backStack.add(editClimbContentNavKey)
       },
+      onGoToEditClimbDetails = dropUnlessResumed { editClimbDetailsNavKey: EditClimbDetailsNavKey ->
+        backStack.add(editClimbDetailsNavKey)
+      },
     )
     val uiModel = koinInject<ClimbUiModel> {
       parametersOf(
@@ -90,6 +98,20 @@ internal val climbModule = module {
     EditClimbContentDialog(uiState = uiModel.produceState())
   }
 
+  navDestination<EditClimbDetailsNavKey>(metadata = BottomSheetSceneStrategy.bottomSheet()) { navKey, backStack ->
+    val navigator = EditClimbDetailsNavigator(
+      onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
+    )
+    val uiModel = koinInject<EditClimbDetailsUiModel> {
+      parametersOf(
+        navKey,
+        navigator,
+      )
+    }
+
+    EditClimbDetailsSheet(uiState = uiModel.produceState())
+  }
+
   factory<ClimbUiModel> { parameters ->
     ClimbUiModel(
       navKey = parameters.get<ClimbNavKey>(),
@@ -112,6 +134,13 @@ internal val climbModule = module {
       navigator = parameters.get<EditClimbContentNavigator>(),
       climbRepository = get<ClimbRepository>(),
       snackbarManager = get<SnackbarManager>(),
+    )
+  }
+
+  factory<EditClimbDetailsUiModel> { parameters ->
+    EditClimbDetailsUiModel(
+      navKey = parameters.get<EditClimbDetailsNavKey>(),
+      navigator = parameters.get<EditClimbDetailsNavigator>(),
     )
   }
 }
