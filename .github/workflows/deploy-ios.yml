@@ -25,6 +25,9 @@ permissions:
 jobs:
   deploy:
     name: Build & Deploy
+    # Every published release fires this workflow, including Android ones.
+    # Skip (rather than fail) unless the release tag is an iOS tag.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'ios-v')
     runs-on: macos-26
     timeout-minutes: 60
 
