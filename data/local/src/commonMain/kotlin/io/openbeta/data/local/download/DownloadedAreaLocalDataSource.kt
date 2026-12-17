@@ -19,4 +19,11 @@ interface DownloadedAreaLocalDataSource {
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun putDownloadedArea(downloadedArea: DownloadedArea): ErrorOr<Unit>
+
+  /**
+   * Deletes the downloaded area with the given [id].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun deleteDownloadedArea(id: String): ErrorOr<Unit>
 }

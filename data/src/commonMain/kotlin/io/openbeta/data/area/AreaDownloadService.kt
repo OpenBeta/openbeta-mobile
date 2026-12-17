@@ -20,6 +20,11 @@ interface AreaDownloadService {
   val downloadResults: Flow<ErrorOr<Unit>>
 
   /**
+   * Flow of all downloaded areas.
+   */
+  val downloadedAreas: Flow<ErrorOr<List<DownloadedArea>>>
+
+  /**
    * Downloads [area], including its sub-areas and climbs, for offline use.
    *
    * @param includeImages True to also download the images of the area and its sub-areas and climbs.
@@ -28,4 +33,11 @@ interface AreaDownloadService {
     area: Area,
     includeImages: Boolean,
   )
+
+  /**
+   * Removes the area with the given [id] from the downloaded areas.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun removeDownloadedArea(id: String): ErrorOr<Unit>
 }

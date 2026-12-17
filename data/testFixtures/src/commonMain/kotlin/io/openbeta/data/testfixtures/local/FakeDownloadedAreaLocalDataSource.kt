@@ -36,4 +36,10 @@ class FakeDownloadedAreaLocalDataSource : DownloadedAreaLocalDataSource {
     savedDownloadedAreas.value = savedDownloadedAreas.value.filterNot { it.id == downloadedArea.id } + downloadedArea
     return Ok(Unit)
   }
+
+  override suspend fun deleteDownloadedArea(id: String): ErrorOr<Unit> {
+    writeError?.let { return Err(it) }
+    savedDownloadedAreas.value = savedDownloadedAreas.value.filterNot { it.id == id }
+    return Ok(Unit)
+  }
 }
