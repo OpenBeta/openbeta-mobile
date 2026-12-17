@@ -34,11 +34,17 @@ jobs:
     steps:
       - name: Resolve version from tag
         id: version
+        # Pass event values through env rather than interpolating them into
+        # the script, so a crafted tag cannot inject shell commands.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag }}"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
           else
-            TAG="${{ github.event.release.tag_name }}"
+            TAG="$RELEASE_TAG"
           fi
 
           if [ -z "$TAG" ]; then
