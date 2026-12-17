@@ -13,6 +13,7 @@ import androidx.paging.cachedIn
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.github.michaelbull.result.fold
+import com.github.michaelbull.result.get
 import com.github.michaelbull.result.getOr
 import com.github.michaelbull.result.onErr
 import io.openbeta.data.area.Area
@@ -107,6 +108,15 @@ internal class AreaUiModel(
     val isBookmarked by collectAsRetainedStateWithLifecycle(initialValue = false) {
       bookmarkRepository.isAreaBookmarked(navKey.id).map { result -> result.getOr(false) }
     }
+    val ancestorIds = areaResult?.get()?.ancestorIds.orEmpty()
+    val isDownloaded by collectAsRetainedStateWithLifecycle(
+      ancestorIds,
+      initialValue = false,
+    ) {
+      areaDownloadService.isAreaDownloaded(ancestorIds).map { result -> result.getOr(false) }
+    }
+    val downloadingAreaIds by areaDownloadService.downloadingAreaIds.collectAsStateWithLifecycle()
+    val downloadInProgress = ancestorIds.any { id -> id in downloadingAreaIds }
     var showDownloadDialog by retain { mutableStateOf(false) }
     var downloadImagesChecked by retain { mutableStateOf(true) }
 
@@ -116,6 +126,8 @@ internal class AreaUiModel(
           area = area,
           filteredClimbIds = area.climbs.filter(filter).map { climb -> climb.id }.toList(),
           isBookmarked = isBookmarked,
+          isDownloaded = isDownloaded,
+          downloadInProgress = downloadInProgress,
           showDownloadDialog = showDownloadDialog,
           downloadImagesChecked = downloadImagesChecked,
         )
@@ -193,7 +205,7 @@ internal class AreaUiModel(
             }
           }
 
-          DownloadClick -> {
+          DownloadClick -> if (!downloadInProgress) {
             downloadImagesChecked = true
             showDownloadDialog = true
           }

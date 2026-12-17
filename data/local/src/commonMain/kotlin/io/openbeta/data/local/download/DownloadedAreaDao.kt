@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 internal interface DownloadedAreaDao {
 
+  @Query("SELECT EXISTS(SELECT * FROM downloaded_areas WHERE id IN (:ids))")
+  fun isAnyAreaDownloaded(ids: List<String>): Flow<Boolean>
+
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   suspend fun putDownloadedArea(downloadedArea: DownloadedArea)
 

@@ -14,6 +14,11 @@ interface DownloadedAreaLocalDataSource {
   val downloadedAreas: Flow<ErrorOr<List<DownloadedArea>>>
 
   /**
+   * Flow of whether any of the areas with the given [ids] is downloaded.
+   */
+  fun isAnyAreaDownloaded(ids: List<String>): Flow<ErrorOr<Boolean>>
+
+  /**
    * Saves [downloadedArea], replacing any existing entry for the same area.
    *
    * @return an [ErrorOr] indicating whether the operation was successful.

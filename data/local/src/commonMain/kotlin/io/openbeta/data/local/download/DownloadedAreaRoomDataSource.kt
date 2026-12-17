@@ -21,6 +21,14 @@ internal class DownloadedAreaRoomDataSource(
       emit(Err(Error.DbError.ReadError))
     }
 
+  override fun isAnyAreaDownloaded(ids: List<String>) = downloadedAreaDao.isAnyAreaDownloaded(ids)
+    .map { Ok(it) as ErrorOr<Boolean> }
+    .catch { e ->
+      log.e(e) { "Error checking database for downloaded areas with ids $ids" }
+
+      emit(Err(Error.DbError.ReadError))
+    }
+
   override suspend fun putDownloadedArea(downloadedArea: DownloadedArea) = try {
     downloadedAreaDao.putDownloadedArea(downloadedArea)
 

@@ -31,6 +31,11 @@ class FakeDownloadedAreaLocalDataSource : DownloadedAreaLocalDataSource {
     readError?.let { Err(it) } ?: Ok(downloadedAreas)
   }
 
+  override fun isAnyAreaDownloaded(ids: List<String>): Flow<ErrorOr<Boolean>> =
+    savedDownloadedAreas.map { downloadedAreas ->
+      readError?.let { Err(it) } ?: Ok(downloadedAreas.any { it.id in ids })
+    }
+
   override suspend fun putDownloadedArea(downloadedArea: DownloadedArea): ErrorOr<Unit> {
     writeError?.let { return Err(it) }
     savedDownloadedAreas.value = savedDownloadedAreas.value.filterNot { it.id == downloadedArea.id } + downloadedArea
