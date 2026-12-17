@@ -29,9 +29,14 @@ DerivedData/
 .build/
 .swiftpm/
 
-# fastlane
-fastlane/report.xml
-fastlane/Preview.html
-fastlane/screenshots/**/*.png
-fastlane/test_output
+# fastlane (lives in ios/fastlane, so match at any depth)
+**/fastlane/README.md
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/screenshots/**/*.png
+**/fastlane/test_output
+
+# Bundler
+ios/.bundle/
+ios/vendor/bundle/
 
