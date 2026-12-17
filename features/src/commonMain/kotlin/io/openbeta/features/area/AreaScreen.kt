@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
@@ -25,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
@@ -91,6 +93,7 @@ import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.features.common.icons.filled.Bookmark
 import io.openbeta.features.common.icons.filled.BookmarkBorder
 import io.openbeta.features.common.icons.filled.Download
+import io.openbeta.features.common.icons.filled.DownloadDone
 import io.openbeta.features.common.icons.filled.Edit
 import io.openbeta.features.common.icons.filled.Home
 import io.openbeta.features.common.icons.filled.Share
@@ -134,6 +137,8 @@ import openbeta.features.generated.resources.common_bookmark_button_label
 import openbeta.features.generated.resources.common_bookmarked_button_label
 import openbeta.features.generated.resources.common_cancel_button_label
 import openbeta.features.generated.resources.common_download_button_label
+import openbeta.features.generated.resources.common_downloaded_button_label
+import openbeta.features.generated.resources.common_downloading_button_label
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.common_share_button_label
@@ -311,6 +316,8 @@ private fun Content(
   ButtonRow(
     modifier = Modifier.wrapContentSize(),
     isBookmarked = content.isBookmarked,
+    isDownloaded = content.isDownloaded,
+    downloadInProgress = content.downloadInProgress,
     uiState = uiState,
   )
 
@@ -605,6 +612,8 @@ private fun Organizations(
 @Composable
 private fun ButtonRow(
   isBookmarked: Boolean,
+  isDownloaded: Boolean,
+  downloadInProgress: Boolean,
   uiState: AreaUiState,
   modifier: Modifier = Modifier,
 ) {
@@ -629,6 +638,8 @@ private fun ButtonRow(
     if (FeatureFlags.AREA_DOWNLOAD) {
       item {
         DownloadButton(
+          downloaded = isDownloaded,
+          downloadInProgress = downloadInProgress,
           onClick = { uiState.onAction(DownloadClick) },
         )
       }
@@ -735,17 +746,55 @@ private fun DownloadConfirmationDialog(
   },
 )
 
-@Suppress("detekt:UnusedPrivateMember")
 @Composable
-private fun DownloadButton(onClick: () -> Unit) = AssistChip(
+private fun DownloadButton(
+  downloaded: Boolean,
+  downloadInProgress: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) = AssistChip(
+  modifier = modifier.animateContentSize(),
   onClick = { onClick() },
   leadingIcon = {
-    Icon(
-      imageVector = Icons.Filled.Download,
-      contentDescription = null,
-    )
+    AnimatedVisibility(
+      visible = downloadInProgress,
+      enter = fadeIn(),
+      exit = fadeOut(),
+    ) {
+      CircularProgressIndicator(
+        modifier = Modifier.size(AssistChipDefaults.IconSize),
+        strokeWidth = 2.dp,
+      )
+    }
+    AnimatedVisibility(
+      visible = !downloadInProgress && downloaded,
+      enter = fadeIn(),
+      exit = fadeOut(),
+    ) {
+      Icon(
+        imageVector = Icons.Filled.DownloadDone,
+        contentDescription = null,
+      )
+    }
+    AnimatedVisibility(
+      visible = !downloadInProgress && !downloaded,
+      enter = fadeIn(),
+      exit = fadeOut(),
+    ) {
+      Icon(
+        imageVector = Icons.Filled.Download,
+        contentDescription = null,
+      )
+    }
   },
-  label = { Text(stringResource(Res.string.common_download_button_label)) },
+  label = {
+    val label = when {
+      downloadInProgress -> Res.string.common_downloading_button_label
+      downloaded -> Res.string.common_downloaded_button_label
+      else -> Res.string.common_download_button_label
+    }
+    Text(stringResource(label))
+  },
 )
 
 @Composable
