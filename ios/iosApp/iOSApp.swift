@@ -7,7 +7,7 @@ struct iOSApp: App {
 
     init() {
         FirebaseApp.configure()
-        KoinHelperKt.setUpKoin()
+        KoinHelperKt.setUpKoin(backgroundWorkTaskProvider: UIApplicationBackgroundWorkTaskProvider())
         MapLibreHelperKt.setUpMapLibre()
     }
 

@@ -43,6 +43,7 @@ private fun IssueHandler.configureIssues() {
     }
     onUnusedDependencies {
       exclude("org.jetbrains.compose.ui:ui-tooling-preview")
+      exclude(":work")
     }
     onUsedTransitiveDependencies {
       // Nullness annotations surfaced through androidx APIs; never referenced directly.

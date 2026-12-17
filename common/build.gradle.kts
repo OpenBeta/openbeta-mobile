@@ -45,6 +45,8 @@ kotlin {
       // Android is unaffected — this flag only applies to Kotlin Native
       // targets; Android produces an AAR with no concept of static/dynamic.
       isStatic = true
+
+      export(projects.work)
     }
   }
   sourceSets {
@@ -59,6 +61,7 @@ kotlin {
       implementation(projects.notification)
       implementation(projects.uiCommon)
       implementation(projects.util.coroutines)
+      implementation(projects.work)
 
       api(libs.compose.foundation)
       api(libs.compose.runtime)
@@ -77,6 +80,9 @@ kotlin {
       implementation(libs.kotlin.result)
       implementation(libs.kotlinx.coroutines.core)
       implementation(libs.kotlinx.serialization)
+    }
+    iosMain.dependencies {
+      api(projects.work)
     }
   }
 }

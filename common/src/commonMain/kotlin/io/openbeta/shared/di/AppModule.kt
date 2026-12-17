@@ -16,6 +16,7 @@ import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.shared.AppUiModel
 import io.openbeta.ui.common.di.commonUiModule
 import io.openbeta.util.coroutines.di.coroutinesModule
+import io.openbeta.work.di.workModule
 import org.koin.dsl.module
 
 val appModule = module {
@@ -30,6 +31,7 @@ val appModule = module {
     notificationModule,
     coroutinesModule,
     commonUiModule,
+    workModule,
   )
 
   factory<AppUiModel> {
