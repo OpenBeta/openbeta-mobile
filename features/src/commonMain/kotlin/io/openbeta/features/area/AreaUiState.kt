@@ -26,6 +26,7 @@ internal sealed interface AreaContent {
     // Climbs remaining after filtering
     val filteredClimbIds: List<String> = area.climbs.map { it.id },
     val isBookmarked: Boolean,
+    val canDownload: Boolean = false,
     val isDownloaded: Boolean = false,
     val downloadInProgress: Boolean = false,
     val showDownloadDialog: Boolean = false,

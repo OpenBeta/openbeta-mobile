@@ -83,7 +83,6 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
-import io.openbeta.featureflags.FeatureFlags
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
@@ -260,7 +259,7 @@ private fun HomeNavigationDrawer(
           AnimatedVisibility(uiState.search.loading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
           }
-          AnimatedVisibility(FeatureFlags.AREA_DOWNLOAD && uiState.search.offline) {
+          AnimatedVisibility(uiState.search.showOfflineBanner) {
             OfflineBanner()
           }
           when (val content = uiState.search.content) {
@@ -863,7 +862,7 @@ private fun InactivePreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(),
         query = TextFieldState(),
         loading = false,
-        offline = false,
+        showOfflineBanner = false,
         content = SearchContent.ShowingHistory(),
         onAction = {},
       ),
@@ -875,6 +874,7 @@ private fun InactivePreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
+        showDownloads = false,
         onAction = {},
       ),
     ),
@@ -895,7 +895,7 @@ private fun NoResultsPreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState("Atlantis"),
         loading = false,
-        offline = false,
+        showOfflineBanner = false,
         content = SearchContent.ShowingResults(),
         onAction = {},
       ),
@@ -907,6 +907,7 @@ private fun NoResultsPreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
+        showDownloads = false,
         onAction = {},
       ),
     ),
@@ -927,7 +928,7 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState("Atlantis"),
         loading = false,
-        offline = false,
+        showOfflineBanner = false,
         content = SearchContent.ShowingResults(
           climbSearchResults = listOf(
             ClimbSearchResult(
@@ -982,6 +983,7 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
+        showDownloads = false,
         onAction = {},
       ),
     ),
@@ -1002,7 +1004,7 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState(),
         loading = false,
-        offline = false,
+        showOfflineBanner = false,
         content = SearchContent.ShowingHistory(
           searchHistory = listOf(
             "Atlantis",
@@ -1020,6 +1022,7 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
+        showDownloads = false,
         onAction = {},
       ),
     ),
@@ -1040,7 +1043,7 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState(),
         loading = false,
-        offline = false,
+        showOfflineBanner = false,
         content = SearchContent.NetworkError,
         onAction = {},
       ),
@@ -1052,6 +1055,7 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
+        showDownloads = false,
         onAction = {},
       ),
     ),
@@ -1072,7 +1076,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState(),
         loading = false,
-        offline = false,
+        showOfflineBanner = false,
         content = SearchContent.UnknownError,
         onAction = {},
       ),
@@ -1084,6 +1088,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
+        showDownloads = false,
         onAction = {},
       ),
     ),

@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.michaelbull.result.onErr
+import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.user.UserRepository
+import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.navdrawer.NavDrawerUiAction.AboutClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.BookmarksClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.DownloadsClick
@@ -40,6 +42,7 @@ internal class NavDrawerUiModel(
   private val emailLauncher: EmailLauncher,
   private val snackbarManager: SnackbarManager,
   private val versionProvider: VersionProvider,
+  private val featureFlagRepository: FeatureFlagRepository,
 ) : UiModel<NavDrawerUiState> {
 
   @Composable
@@ -50,6 +53,7 @@ internal class NavDrawerUiModel(
     return NavDrawerUiState(
       user = user,
       version = versionProvider.version,
+      showDownloads = featureFlagRepository.isFlagEnabled(FeatureFlag.AreaDownload),
       onAction = { action ->
         log.i { "Ui Action: $action" }
         when (action) {

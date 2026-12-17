@@ -17,8 +17,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.michaelbull.result.fold
+import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchService
+import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.search.SearchUiAction.AreaFilterClick
 import io.openbeta.features.search.SearchUiAction.AreaSearchResultClick
 import io.openbeta.features.search.SearchUiAction.BackClick
@@ -49,6 +51,7 @@ internal class SearchUiModel(
   private val searchService: SearchService,
   private val searchHistoryRepository: SearchHistoryRepository,
   private val networkMonitor: NetworkMonitor,
+  private val featureFlagRepository: FeatureFlagRepository,
 ) : UiModel<SearchUiState> {
 
   @OptIn(
@@ -56,6 +59,7 @@ internal class SearchUiModel(
     ExperimentalCoroutinesApi::class,
     ExperimentalMaterial3Api::class,
   )
+  @Suppress("detekt:CyclomaticComplexMethod")
   @Composable
   override fun produceState(): SearchUiState {
     val scope = retainCoroutineScope()
@@ -101,7 +105,8 @@ internal class SearchUiModel(
       searchBarState = searchBarState,
       query = searchQuery,
       loading = query.isNotBlank() && search?.first != query,
-      offline = networkState == NetworkState.OFFLINE,
+      showOfflineBanner = featureFlagRepository.isFlagEnabled(FeatureFlag.AreaDownload) &&
+        networkState == NetworkState.OFFLINE,
       content = content,
       onAction = { action ->
         log.i { "Ui Action: $action" }

@@ -34,7 +34,6 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.data.user.User
-import io.openbeta.featureflags.FeatureFlags
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.outlined.Login
 import io.openbeta.features.common.icons.filled.AccountCircle
@@ -104,7 +103,7 @@ internal fun NavDrawer(uiState: NavDrawerUiState) = ModalDrawerSheet {
     onClick = { uiState.onAction(BookmarksClick) },
   )
 
-  if (FeatureFlags.AREA_DOWNLOAD) {
+  if (uiState.showDownloads) {
     DownloadsDrawerItem(
       onClick = { uiState.onAction(DownloadsClick) },
     )
@@ -407,6 +406,7 @@ private fun SearchScreenNavDrawerPreview() = OpenBetaTheme {
     uiState = NavDrawerUiState(
       user = null,
       version = "1.0.0",
+      showDownloads = false,
       onAction = {},
     ),
   )
@@ -425,6 +425,7 @@ private fun AuthenticatedNavDrawerPreview() = OpenBetaTheme {
         profileImage = "",
       ),
       version = "1.0.0",
+      showDownloads = false,
       onAction = {},
     ),
   )

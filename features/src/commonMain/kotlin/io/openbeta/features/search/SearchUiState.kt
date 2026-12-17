@@ -13,7 +13,7 @@ internal data class SearchUiState(
   val searchBarState: SearchBarState,
   val query: TextFieldState,
   val loading: Boolean,
-  val offline: Boolean,
+  val showOfflineBanner: Boolean,
   val content: SearchContent,
   val onAction: (SearchUiAction) -> Unit,
 ) : UiState

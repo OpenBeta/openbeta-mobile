@@ -6,5 +6,6 @@ import io.openbeta.ui.common.uimodel.UiState
 internal data class NavDrawerUiState(
   val user: User?,
   val version: String,
+  val showDownloads: Boolean,
   val onAction: (NavDrawerUiAction) -> Unit,
 ) : UiState
