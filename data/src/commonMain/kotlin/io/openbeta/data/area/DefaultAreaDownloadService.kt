@@ -3,6 +3,7 @@ package io.openbeta.data.area
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.map
+import io.openbeta.data.local.download.DownloadedAreaLocalDataSource
 import io.openbeta.data.media.MEDIA_BASE_URL
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.media.ImageDownloadService
@@ -20,6 +21,7 @@ import kotlin.coroutines.CoroutineContext
 
 internal class DefaultAreaDownloadService(
   private val areaRemoteDataSource: AreaRemoteDataSource,
+  private val downloadedAreaLocalDataSource: DownloadedAreaLocalDataSource,
   private val imageDownloadService: ImageDownloadService,
   coroutineContext: CoroutineContext,
 ) : AreaDownloadService {
@@ -38,24 +40,24 @@ internal class DefaultAreaDownloadService(
   override val downloadResults = MutableSharedFlow<ErrorOr<Unit>>()
 
   override fun downloadArea(
-    ancestors: List<String>,
-    areaId: String,
+    area: Area,
     includeImages: Boolean,
   ) {
     downloadCount.update { count -> count + 1 }
 
     coroutineScope.launch {
-      val result = areaRemoteDataSource.downloadArea(ancestors)
+      val result = areaRemoteDataSource.downloadArea(area.ancestorIds)
         .andThen {
           if (includeImages) {
             downloadImages(
-              ancestors = ancestors,
-              areaId = areaId,
+              ancestors = area.ancestorIds,
+              areaId = area.id,
             )
           } else {
             Ok(Unit)
           }
         }
+        .andThen { downloadedAreaLocalDataSource.putDownloadedArea(area.toDownloadedArea()) }
       downloadCount.update { count -> count - 1 }
       downloadResults.emit(result)
     }
