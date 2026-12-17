@@ -1,6 +1,7 @@
 package io.openbeta.features.navdrawer
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,6 +41,7 @@ import io.openbeta.features.common.icons.filled.AccountCircle
 import io.openbeta.features.common.icons.filled.Download
 import io.openbeta.features.common.icons.outlined.Book
 import io.openbeta.features.common.icons.outlined.Bookmarks
+import io.openbeta.features.common.icons.outlined.Flag
 import io.openbeta.features.common.icons.outlined.Forum
 import io.openbeta.features.common.icons.outlined.Info
 import io.openbeta.features.common.icons.outlined.Person
@@ -47,6 +49,7 @@ import io.openbeta.features.common.icons.outlined.Settings
 import io.openbeta.features.navdrawer.NavDrawerUiAction.AboutClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.BookmarksClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.DownloadsClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.FeatureFlagsClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.FeedbackClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.ForumsClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.LogBookClick
@@ -54,6 +57,7 @@ import io.openbeta.features.navdrawer.NavDrawerUiAction.ProfileClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.RateAppClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.SettingsClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.SignInClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.VersionClick
 import io.openbeta.ui.common.compose.color
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import openbeta.features.generated.resources.Res
@@ -61,6 +65,7 @@ import openbeta.features.generated.resources.common_app_title
 import openbeta.features.generated.resources.nav_drawer_about_button_label
 import openbeta.features.generated.resources.nav_drawer_bookmarks_button_label
 import openbeta.features.generated.resources.nav_drawer_downloads_button_label
+import openbeta.features.generated.resources.nav_drawer_feature_flags_button_label
 import openbeta.features.generated.resources.nav_drawer_feedback_button_label
 import openbeta.features.generated.resources.nav_drawer_forums_button_label
 import openbeta.features.generated.resources.nav_drawer_log_book_button_label
@@ -121,6 +126,12 @@ internal fun NavDrawer(uiState: NavDrawerUiState) = ModalDrawerSheet {
     onClick = { uiState.onAction(AboutClick) },
   )
 
+  if (uiState.showFeatureFlags) {
+    FeatureFlagsDrawerItem(
+      onClick = { uiState.onAction(FeatureFlagsClick) },
+    )
+  }
+
   if (uiState.user == null) {
     SignInButton(
       modifier = Modifier.padding(
@@ -138,6 +149,7 @@ internal fun NavDrawer(uiState: NavDrawerUiState) = ModalDrawerSheet {
     modifier = Modifier.padding(bottom = 8.dp)
       .align(CenterHorizontally),
     version = uiState.version,
+    onClick = { uiState.onAction(VersionClick) },
   )
 
   RateAndFeedbackRow(
@@ -341,6 +353,25 @@ private fun AboutDrawerItem(
 )
 
 @Composable
+private fun FeatureFlagsDrawerItem(
+  modifier: Modifier = Modifier,
+  onClick: () -> Unit,
+) = NavigationDrawerItem(
+  modifier = modifier,
+  icon = {
+    Icon(
+      imageVector = Icons.Outlined.Flag,
+      contentDescription = null,
+    )
+  },
+  label = {
+    Text(text = stringResource(Res.string.nav_drawer_feature_flags_button_label))
+  },
+  selected = false,
+  onClick = { onClick() },
+)
+
+@Composable
 private fun SignInButton(
   modifier: Modifier = Modifier,
   onClick: () -> Unit,
@@ -362,9 +393,14 @@ private fun SignInButton(
 @Composable
 private fun VersionText(
   version: String,
+  onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) = Text(
-  modifier = modifier,
+  modifier = modifier.clickable(
+    interactionSource = null,
+    indication = null,
+    onClick = onClick,
+  ),
   text = stringResource(
     resource = Res.string.nav_drawer_version_label,
     formatArgs = arrayOf(version),
@@ -407,6 +443,7 @@ private fun SearchScreenNavDrawerPreview() = OpenBetaTheme {
       user = null,
       version = "1.0.0",
       showDownloads = false,
+      showFeatureFlags = false,
       onAction = {},
     ),
   )
@@ -426,6 +463,7 @@ private fun AuthenticatedNavDrawerPreview() = OpenBetaTheme {
       ),
       version = "1.0.0",
       showDownloads = false,
+      showFeatureFlags = false,
       onAction = {},
     ),
   )

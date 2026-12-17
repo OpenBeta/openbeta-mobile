@@ -27,4 +27,14 @@ class FeatureFlagDataStoreTest {
       assertEquals(mapOf("AreaDownload" to false), awaitItem())
     }
   }
+
+  @Test
+  fun featureFlagsUnlockedFollowsUnlock() = runTest {
+    featureFlags.featureFlagsUnlocked.test {
+      assertEquals(false, awaitItem())
+
+      assertEquals(Ok(Unit), featureFlags.unlockFeatureFlags())
+      assertEquals(true, awaitItem())
+    }
+  }
 }

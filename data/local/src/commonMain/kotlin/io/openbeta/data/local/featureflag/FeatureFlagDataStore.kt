@@ -12,6 +12,11 @@ internal class FeatureFlagDataStore(
   private val dataStore: DataStore<Preferences>,
 ) : FeatureFlagDataSource {
 
+  private val featureFlagsUnlockedKey = booleanPreferencesKey("feature-flags-unlocked")
+
+  override val featureFlagsUnlocked = dataStore.data
+    .map { it[featureFlagsUnlockedKey] ?: false }
+
   override fun featureFlags(names: List<String>) = dataStore.data
     .map { preferences ->
       names.mapNotNull { name ->
@@ -28,6 +33,13 @@ internal class FeatureFlagDataStore(
     name = name,
     enabled = false,
   )
+
+  override suspend fun unlockFeatureFlags(): ErrorOr<Unit> {
+    dataStore.edit {
+      it[featureFlagsUnlockedKey] = true
+    }
+    return Ok(Unit)
+  }
 
   private suspend fun setEnabled(
     name: String,

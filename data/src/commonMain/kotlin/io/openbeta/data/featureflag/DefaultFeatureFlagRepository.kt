@@ -32,24 +32,35 @@ internal class DefaultFeatureFlagRepository(
       initialValue = FeatureFlag.entries.associateWith { it.defaultValue },
     )
 
+  override val featureFlagsUnlocked = dataSource.featureFlagsUnlocked
+    .stateIn(
+      scope = coroutineScope,
+      started = Eagerly,
+      initialValue = false,
+    )
+
   override fun isFlagEnabled(flag: FeatureFlag) = featureFlags.value.getValue(flag)
 
-  override suspend fun enable(featureFlag: FeatureFlag) = write(featureFlag) {
+  override suspend fun enable(featureFlag: FeatureFlag) = write("enabling $featureFlag") {
     dataSource.enable(featureFlag.name)
   }
 
-  override suspend fun disable(featureFlag: FeatureFlag) = write(featureFlag) {
+  override suspend fun disable(featureFlag: FeatureFlag) = write("disabling $featureFlag") {
     dataSource.disable(featureFlag.name)
   }
 
+  override suspend fun unlockFeatureFlags() = write("unlocking feature flags") {
+    dataSource.unlockFeatureFlags()
+  }
+
   private suspend fun write(
-    featureFlag: FeatureFlag,
+    description: String,
     block: suspend () -> ErrorOr<Unit>,
   ) = withContext(coroutineContext) {
     try {
       block()
     } catch (e: IOException) {
-      log.e(e) { "Error updating feature flag $featureFlag" }
+      log.e(e) { "Error $description" }
 
       Err(Error.DbError.WriteError)
     }

@@ -9,6 +9,11 @@ import kotlinx.coroutines.flow.Flow
 interface FeatureFlagDataSource {
 
   /**
+   * Flow of whether the feature flags menu is unlocked.
+   */
+  val featureFlagsUnlocked: Flow<Boolean>
+
+  /**
    * Flow of saved values of the feature flags called [names], keyed by name.
    */
   fun featureFlags(names: List<String>): Flow<Map<String, Boolean>>
@@ -26,4 +31,11 @@ interface FeatureFlagDataSource {
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun disable(name: String): ErrorOr<Unit>
+
+  /**
+   * Unlocks the feature flags menu.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun unlockFeatureFlags(): ErrorOr<Unit>
 }

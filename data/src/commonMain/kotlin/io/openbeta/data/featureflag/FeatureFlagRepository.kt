@@ -15,6 +15,11 @@ interface FeatureFlagRepository {
   val featureFlags: StateFlow<Map<FeatureFlag, Boolean>>
 
   /**
+   * [StateFlow] of whether the feature flags menu is unlocked.
+   */
+  val featureFlagsUnlocked: StateFlow<Boolean>
+
+  /**
    * Whether [flag] is enabled.
    */
   fun isFlagEnabled(flag: FeatureFlag): Boolean
@@ -32,4 +37,11 @@ interface FeatureFlagRepository {
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun disable(featureFlag: FeatureFlag): ErrorOr<Unit>
+
+  /**
+   * Unlocks the feature flags menu.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun unlockFeatureFlags(): ErrorOr<Unit>
 }

@@ -12,11 +12,14 @@ import kotlinx.coroutines.flow.map
 class FakeFeatureFlagDataSource : FeatureFlagDataSource {
 
   private val savedFeatureFlags = MutableStateFlow(emptyMap<String, Boolean>())
+  private val savedFeatureFlagsUnlocked = MutableStateFlow(false)
 
   /**
    * Error thrown by every write while set.
    */
   var writeError: Throwable? = null
+
+  override val featureFlagsUnlocked = savedFeatureFlagsUnlocked
 
   override fun featureFlags(names: List<String>) = savedFeatureFlags
     .map { featureFlags -> featureFlags.filterKeys { it in names } }
@@ -30,6 +33,12 @@ class FakeFeatureFlagDataSource : FeatureFlagDataSource {
   override suspend fun disable(name: String): ErrorOr<Unit> {
     writeError?.let { throw it }
     savedFeatureFlags.value += name to false
+    return Ok(Unit)
+  }
+
+  override suspend fun unlockFeatureFlags(): ErrorOr<Unit> {
+    writeError?.let { throw it }
+    savedFeatureFlagsUnlocked.value = true
     return Ok(Unit)
   }
 }

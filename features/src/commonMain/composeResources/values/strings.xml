@@ -156,6 +156,7 @@
   <string name="nav_drawer_bookmarks_button_label">Bookmarks</string>
   <string name="nav_drawer_downloads_button_label">Downloads</string>
   <string name="nav_drawer_feedback_button_label">Feedback</string>
+  <string name="nav_drawer_feature_flags_button_label">Feature Flags</string>
   <string name="nav_drawer_forums_button_label">Forums</string>
   <string name="nav_drawer_log_book_button_label">Log book</string>
   <string name="nav_drawer_profile_button_label">Profile</string>

@@ -54,6 +54,27 @@ class DefaultFeatureFlagRepositoryTest {
   }
 
   @Test
+  fun featureFlagsUnlockedFollowsUnlock() = runTest(testDispatcher) {
+    repository.featureFlagsUnlocked.test {
+      assertEquals(false, awaitItem())
+
+      assertEquals(Ok(Unit), repository.unlockFeatureFlags())
+      assertEquals(true, awaitItem())
+    }
+  }
+
+  @Test
+  fun unlockFeatureFlagsWriteErrorReturnsWriteError() = runTest(testDispatcher) {
+    repository.featureFlagsUnlocked.test {
+      assertEquals(false, awaitItem())
+
+      dataSource.writeError = IOException("disk full")
+      assertEquals(Err(Error.DbError.WriteError), repository.unlockFeatureFlags())
+      expectNoEvents()
+    }
+  }
+
+  @Test
   fun unknownSavedFeatureFlagsAreIgnored() = runTest(testDispatcher) {
     repository.featureFlags.test {
       assertEquals(mapOf(FeatureFlag.AreaDownload to false), awaitItem())
