@@ -28,6 +28,8 @@ import io.openbeta.features.search.SearchUiAction.ClimbSearchResultClick
 import io.openbeta.features.search.SearchUiAction.RetryClick
 import io.openbeta.features.search.SearchUiAction.Search
 import io.openbeta.features.search.SearchUiAction.SearchHistoryEntryClick
+import io.openbeta.network.NetworkMonitor
+import io.openbeta.network.NetworkState
 import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.collectAsRetainedStateWithLifecycle
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
@@ -46,6 +48,7 @@ internal class SearchUiModel(
   private val navigator: SearchNavigator,
   private val searchService: SearchService,
   private val searchHistoryRepository: SearchHistoryRepository,
+  private val networkMonitor: NetworkMonitor,
 ) : UiModel<SearchUiState> {
 
   @OptIn(
@@ -60,6 +63,7 @@ internal class SearchUiModel(
     val searchBarState = rememberSearchBarState()
     val searchQuery = retain { TextFieldState() }
     val searchHistory by searchHistoryRepository.searchHistory.collectAsStateWithLifecycle()
+    val networkState by networkMonitor.networkState.collectAsStateWithLifecycle()
     var retryCount by retain { mutableIntStateOf(0) }
     var areaFilterSelected by retain { mutableStateOf(true) }
     var climbFilterSelected by retain { mutableStateOf(true) }
@@ -97,6 +101,7 @@ internal class SearchUiModel(
       searchBarState = searchBarState,
       query = searchQuery,
       loading = query.isNotBlank() && search?.first != query,
+      offline = networkState == NetworkState.OFFLINE,
       content = content,
       onAction = { action ->
         log.i { "Ui Action: $action" }
