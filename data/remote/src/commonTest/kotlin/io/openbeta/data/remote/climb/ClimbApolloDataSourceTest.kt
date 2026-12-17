@@ -8,6 +8,7 @@ import com.apollographql.apollo.testing.enqueueTestNetworkError
 import com.apollographql.apollo.testing.enqueueTestResponse
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.get
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
@@ -21,6 +22,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+
+private val climbQuery = ClimbQuery(Optional.present("climb"))
 
 class ClimbApolloDataSourceTest {
 
@@ -39,6 +42,26 @@ class ClimbApolloDataSourceTest {
 
     dataSource.getClimb("climb").test {
       assertEquals(Ok(climb), awaitItem())
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun cachedClimbIsRefreshedFromNetwork() = runTest {
+    val cachedClimb = climbQueryClimb(
+      climbFragment(
+        uuid = "climb",
+        ancestors = null,
+      ),
+    )
+    val refreshedClimb = climbQueryClimb(climbFragment(uuid = "climb"))
+    apolloClient.enqueueTestResponse(climbQuery, ClimbQuery.Data(cachedClimb))
+    apolloClient.query(climbQuery).execute()
+    apolloClient.enqueueTestResponse(climbQuery, ClimbQuery.Data(refreshedClimb))
+
+    dataSource.getClimb("climb").test {
+      assertEquals(null, awaitItem().get()?.climbFragment?.ancestors)
+      assertEquals(refreshedClimb.climbFragment.ancestors, awaitItem().get()?.climbFragment?.ancestors)
       cancelAndIgnoreRemainingEvents()
     }
   }
