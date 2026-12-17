@@ -60,4 +60,5 @@ include(
   ":util:common",
   ":util:coroutines",
   ":util:network",
+  ":work",
 )
