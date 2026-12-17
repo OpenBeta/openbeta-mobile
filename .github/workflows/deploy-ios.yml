@@ -76,12 +76,6 @@ jobs:
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
 
-      - name: Cache SPM artifacts
-        uses: actions/cache@v6
-        with:
-          path: common/build/spmKmpPlugin/spmOpenBeta/.build
-          key: spm-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
-
       # Only decodes the files. The Fastfile's setup_signing lane creates the
       # temporary keychain (fastlane's setup_ci) and imports the certificate.
       - name: Decode signing assets
