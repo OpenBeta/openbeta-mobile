@@ -19,6 +19,8 @@ import io.openbeta.data.local.db.OpenBetaDataBase
 import io.openbeta.data.local.download.DownloadedAreaDao
 import io.openbeta.data.local.download.DownloadedAreaLocalDataSource
 import io.openbeta.data.local.download.DownloadedAreaRoomDataSource
+import io.openbeta.data.local.featureflag.FeatureFlagDataSource
+import io.openbeta.data.local.featureflag.FeatureFlagDataStore
 import io.openbeta.data.local.map.MapSettingsDataSource
 import io.openbeta.data.local.map.MapSettingsDataStore
 import io.openbeta.data.local.search.SearchHistoryDataSource
@@ -49,6 +51,12 @@ val localDataModule = module {
   single<DataStore<Preferences>> {
     PreferenceDataStoreFactory.createWithPath {
       get<Path>(PreferencesPath)
+    }
+  }
+
+  single<DataStore<Preferences>>(FeatureFlagPreferences) {
+    PreferenceDataStoreFactory.createWithPath {
+      checkNotNull(get<Path>(PreferencesPath).parent) / "feature_flags.preferences_pb"
     }
   }
 
@@ -90,4 +98,10 @@ val localDataModule = module {
   singleOf(::SettingsDataStore) bind SettingsDataSource::class
 
   singleOf(::MapSettingsDataStore) bind MapSettingsDataSource::class
+
+  single<FeatureFlagDataSource> {
+    FeatureFlagDataStore(
+      dataStore = get<DataStore<Preferences>>(FeatureFlagPreferences),
+    )
+  }
 }
