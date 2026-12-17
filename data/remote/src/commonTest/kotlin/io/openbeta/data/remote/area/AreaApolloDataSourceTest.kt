@@ -115,6 +115,32 @@ class AreaApolloDataSourceTest {
   }
 
   @Test
+  fun cachedAreaIsRefreshedFromNetwork() = runTest {
+    apolloClient.enqueueTestResponse(
+      areaQuery,
+      AreaQuery.Data(
+        areaQueryArea(
+          areaFragment(
+            uuid = "area",
+            ancestors = emptyList(),
+          ),
+        ),
+      ),
+    )
+    apolloClient.query(areaQuery).execute()
+    apolloClient.enqueueTestResponse(
+      areaQuery,
+      AreaQuery.Data(areaQueryArea(areaFragment(uuid = "area"))),
+    )
+
+    dataSource.getArea("area").test {
+      assertEquals(emptyList(), awaitItem().get()?.areaFragment?.ancestors)
+      assertEquals(listOf("usa-id", "colorado-id"), awaitItem().get()?.areaFragment?.ancestors)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
   fun areaFollowsDescriptionUpdates() = runTest {
     apolloClient.enqueueTestResponse(
       areaQuery,
