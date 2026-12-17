@@ -82,19 +82,15 @@ jobs:
           path: common/build/spmKmpPlugin/spmOpenBeta/.build
           key: spm-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
 
-      - name: Install signing assets
+      # Only decodes the files. The Fastfile's setup_signing lane creates the
+      # temporary keychain (fastlane's setup_ci) and imports the certificate.
+      - name: Decode signing assets
         env:
           APP_STORE_CERT: ${{ secrets.APP_STORE_CERT }}
-          APP_STORE_CERT_PASSWORD: ${{ secrets.APP_STORE_CERT_PASSWORD }}
           APP_STORE_PROFILE: ${{ secrets.APP_STORE_PROFILE }}
         run: |
           echo "$APP_STORE_CERT" | base64 --decode > /tmp/cert.p12
           echo "$APP_STORE_PROFILE" | base64 --decode > /tmp/profile.mobileprovision
-          security create-keychain -p temp build.keychain
-          security default-keychain -s build.keychain
-          security unlock-keychain -p temp build.keychain
-          security import /tmp/cert.p12 -k build.keychain -P "$APP_STORE_CERT_PASSWORD" -T /usr/bin/codesign
-          security set-key-partition-list -S apple-tool:,apple: -s -k temp build.keychain
 
       # Installs the Ruby pinned in ios/.ruby-version and the fastlane version
       # pinned in ios/Gemfile.lock (bundler-cache runs `bundle install`).
@@ -120,6 +116,4 @@ jobs:
 
       - name: Clean up signing assets
         if: always()
-        run: |
-          rm -f /tmp/cert.p12 /tmp/profile.mobileprovision
-          security delete-keychain build.keychain || true
+        run: rm -f /tmp/cert.p12 /tmp/profile.mobileprovision

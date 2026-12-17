@@ -118,6 +118,8 @@ echo "$APP_STORE_PROFILE" | base64 --decode > /tmp/profile.mobileprovision
 cd ios && bundle exec fastlane release
 ```
 
+On CI, Fastlane creates a temporary keychain for the certificate (`setup_ci`). On your machine it imports the certificate into your login keychain instead, and asks for your login keychain password the first time so that `codesign` can use the key without a prompt.
+
 ---
 
 ## Annual Certificate Rotation

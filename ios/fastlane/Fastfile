@@ -29,11 +29,17 @@ platform :ios do
       issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
       key_content: Base64.decode64(ENV["APP_STORE_CONNECT_API_KEY_CONTENT"])
     )
+    # On CI, setup_ci creates a temporary unlocked keychain and exports its
+    # name and password as MATCH_KEYCHAIN_NAME / MATCH_KEYCHAIN_PASSWORD.
+    # timeout: 0 disables auto-lock so a long Kotlin/Native build cannot lock
+    # the keychain before codesign runs. Locally setup_ci is a no-op and the
+    # certificate goes into the login keychain.
+    setup_ci(timeout: 0)
     import_certificate(
       certificate_path: ENV["CERT_PATH"],
       certificate_password: ENV["APP_STORE_CERT_PASSWORD"],
-      keychain_name: "build.keychain",
-      keychain_password: "temp"
+      keychain_name: ENV["MATCH_KEYCHAIN_NAME"] || "login.keychain",
+      keychain_password: ENV["MATCH_KEYCHAIN_PASSWORD"]
     )
     install_provisioning_profile(path: ENV["PROFILE_PATH"])
     update_code_signing_settings(
