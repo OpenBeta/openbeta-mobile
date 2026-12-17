@@ -2,10 +2,6 @@ package io.openbeta.data.remote.climb
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.exception.CacheMissException
-import com.apollographql.cache.normalized.FetchPolicy.CacheFirst
-import com.apollographql.cache.normalized.fetchPolicy
-import com.apollographql.cache.normalized.watch
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.ClimbQuery
@@ -13,12 +9,12 @@ import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
 import io.openbeta.data.remote.UpdateClimbProtectionMutation
 import io.openbeta.data.remote.cache.doNotWriteToDisk
+import io.openbeta.data.remote.cache.watchCacheAndNetwork
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
 @Suppress("detekt:StringLiteralDuplication")
@@ -32,9 +28,7 @@ internal class ClimbApolloDataSource(
     val query = ClimbQuery(Optional.present(id))
     return apolloClient.query(query)
       .doNotWriteToDisk()
-      .fetchPolicy(CacheFirst)
-      .watch()
-      .filter { it.exception !is CacheMissException }
+      .watchCacheAndNetwork()
       .map { response ->
         response.exception?.let { throw it }
 
