@@ -59,7 +59,6 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Type
 import io.openbeta.data.media.Image
-import io.openbeta.featureflags.FeatureFlags
 import io.openbeta.features.area.AreaUiAction.AddImageClick
 import io.openbeta.features.area.AreaUiAction.AreaClick
 import io.openbeta.features.area.AreaUiAction.BackClick
@@ -316,6 +315,7 @@ private fun Content(
   ButtonRow(
     modifier = Modifier.wrapContentSize(),
     isBookmarked = content.isBookmarked,
+    canDownload = content.canDownload,
     isDownloaded = content.isDownloaded,
     downloadInProgress = content.downloadInProgress,
     uiState = uiState,
@@ -612,6 +612,7 @@ private fun Organizations(
 @Composable
 private fun ButtonRow(
   isBookmarked: Boolean,
+  canDownload: Boolean,
   isDownloaded: Boolean,
   downloadInProgress: Boolean,
   uiState: AreaUiState,
@@ -635,7 +636,7 @@ private fun ButtonRow(
         },
       )
     }
-    if (FeatureFlags.AREA_DOWNLOAD) {
+    if (canDownload) {
       item {
         DownloadButton(
           downloaded = isDownloaded,

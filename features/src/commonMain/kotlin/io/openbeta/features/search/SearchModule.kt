@@ -1,5 +1,6 @@
 package io.openbeta.features.search
 
+import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.search.SearchHistoryRepository
 import io.openbeta.data.search.SearchService
 import io.openbeta.network.NetworkMonitor
@@ -12,6 +13,7 @@ internal val searchModule = module {
       searchService = get<SearchService>(),
       searchHistoryRepository = get<SearchHistoryRepository>(),
       networkMonitor = get<NetworkMonitor>(),
+      featureFlagRepository = get<FeatureFlagRepository>(),
     )
   }
 }

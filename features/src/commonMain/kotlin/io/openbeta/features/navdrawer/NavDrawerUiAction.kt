@@ -22,4 +22,8 @@ internal sealed interface NavDrawerUiAction : UiAction {
   data object RateAppClick : NavDrawerUiAction
 
   data object FeedbackClick : NavDrawerUiAction
+
+  data object VersionClick : NavDrawerUiAction
+
+  data object FeatureFlagsClick : NavDrawerUiAction
 }

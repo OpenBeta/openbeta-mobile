@@ -1,5 +1,6 @@
 package io.openbeta.features.navdrawer
 
+import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.appstore.AppStoreLauncher
@@ -18,6 +19,7 @@ internal val navDrawerModule = module {
       emailLauncher = get<EmailLauncher>(),
       snackbarManager = get<SnackbarManager>(),
       versionProvider = get<VersionProvider>(),
+      featureFlagRepository = get<FeatureFlagRepository>(),
     )
   }
 }

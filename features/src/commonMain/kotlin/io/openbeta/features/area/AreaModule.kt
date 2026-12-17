@@ -7,6 +7,7 @@ import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
+import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.edit.EditAreaContentDialog
@@ -119,6 +120,7 @@ internal val areaModule = module {
       imageUploadService = get<ImageUploadService>(),
       filePickerController = get<FilePickerController>(),
       imagePagingSourceFactory = get<AreaImagePagingSourceFactory>(),
+      featureFlagRepository = get<FeatureFlagRepository>(),
     )
   }
 

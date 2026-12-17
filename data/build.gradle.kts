@@ -9,6 +9,7 @@ plugins {
 kotlin {
   sourceSets {
     commonMain.dependencies {
+      api(projects.featureFlags)
       api(projects.util.common)
 
       api(libs.compose.components.resources)

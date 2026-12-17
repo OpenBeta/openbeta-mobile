@@ -6,6 +6,7 @@ import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.bookmarks.BookmarksNavKey
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.downloads.DownloadsNavKey
+import io.openbeta.features.featureflags.FeatureFlagsNavKey
 import io.openbeta.features.logbook.LogbookNavKey
 import io.openbeta.features.map.CragMapNavigator
 import io.openbeta.features.map.CragMapUiModel
@@ -40,6 +41,7 @@ internal val homeModule = module {
       onGoToSettings = dropUnlessResumed { backStack.add(SettingsNavKey) },
       onGoToSignIn = dropUnlessResumed { backStack.add(SignInNavKey) },
       onGoToAbout = dropUnlessResumed { backStack.add(AboutNavKey) },
+      onGoToFeatureFlags = dropUnlessResumed { backStack.add(FeatureFlagsNavKey) },
     )
     val uiModel = koinInject<HomeUiModel> {
       parametersOf(

@@ -9,6 +9,7 @@ internal class NavDrawerNavigator(
   private val onGoToSettings: () -> Unit,
   private val onGoToSignIn: () -> Unit,
   private val onGoToAbout: () -> Unit,
+  private val onGoToFeatureFlags: () -> Unit,
 ) {
   fun goToLogbook(userId: String) = onGoToLogbook(userId)
 
@@ -23,4 +24,6 @@ internal class NavDrawerNavigator(
   fun goToSignIn() = onGoToSignIn()
 
   fun goToAbout() = onGoToAbout()
+
+  fun goToFeatureFlags() = onGoToFeatureFlags()
 }
