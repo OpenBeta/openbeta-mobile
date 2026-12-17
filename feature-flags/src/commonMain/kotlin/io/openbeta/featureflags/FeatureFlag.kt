@@ -15,4 +15,8 @@ enum class FeatureFlag(
     displayName = "Area downloads",
     defaultValue = false,
   ),
+  OfflineMaps(
+    displayName = "Offline maps",
+    defaultValue = false,
+  ),
 }

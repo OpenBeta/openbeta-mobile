@@ -15,6 +15,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+private val allFlagsDisabled = FeatureFlag.entries.associateWith { false }
+
 class DefaultFeatureFlagRepositoryTest {
 
   private val dataSource = FakeFeatureFlagDataSource()
@@ -32,13 +34,13 @@ class DefaultFeatureFlagRepositoryTest {
   @Test
   fun featureFlagsFollowSavedValues() = runTest(testDispatcher) {
     repository.featureFlags.test {
-      assertEquals(mapOf(FeatureFlag.AreaDownload to false), awaitItem())
+      assertEquals(allFlagsDisabled, awaitItem())
 
       assertEquals(Ok(Unit), repository.enable(FeatureFlag.AreaDownload))
-      assertEquals(mapOf(FeatureFlag.AreaDownload to true), awaitItem())
+      assertEquals(allFlagsDisabled + (FeatureFlag.AreaDownload to true), awaitItem())
 
       assertEquals(Ok(Unit), repository.disable(FeatureFlag.AreaDownload))
-      assertEquals(mapOf(FeatureFlag.AreaDownload to false), awaitItem())
+      assertEquals(allFlagsDisabled, awaitItem())
     }
   }
 
@@ -77,7 +79,7 @@ class DefaultFeatureFlagRepositoryTest {
   @Test
   fun unknownSavedFeatureFlagsAreIgnored() = runTest(testDispatcher) {
     repository.featureFlags.test {
-      assertEquals(mapOf(FeatureFlag.AreaDownload to false), awaitItem())
+      assertEquals(allFlagsDisabled, awaitItem())
 
       dataSource.enable("RemovedFeature")
       expectNoEvents()
@@ -87,7 +89,7 @@ class DefaultFeatureFlagRepositoryTest {
   @Test
   fun enableWriteErrorReturnsWriteError() = runTest(testDispatcher) {
     repository.featureFlags.test {
-      assertEquals(mapOf(FeatureFlag.AreaDownload to false), awaitItem())
+      assertEquals(allFlagsDisabled, awaitItem())
 
       dataSource.writeError = IOException("disk full")
       assertEquals(Err(Error.DbError.WriteError), repository.enable(FeatureFlag.AreaDownload))
@@ -98,7 +100,7 @@ class DefaultFeatureFlagRepositoryTest {
   @Test
   fun disableWriteErrorReturnsWriteError() = runTest(testDispatcher) {
     repository.featureFlags.test {
-      assertEquals(mapOf(FeatureFlag.AreaDownload to false), awaitItem())
+      assertEquals(allFlagsDisabled, awaitItem())
 
       dataSource.writeError = IOException("disk full")
       assertEquals(Err(Error.DbError.WriteError), repository.disable(FeatureFlag.AreaDownload))
