@@ -18,11 +18,14 @@ import io.openbeta.data.climb.DefaultClimbImagePagingSourceFactory
 import io.openbeta.data.climb.DefaultClimbRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.climbfilter.DefaultClimbFilterRepository
+import io.openbeta.data.featureflag.DefaultFeatureFlagRepository
+import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.local.bookmark.AreaBookmarkLocalDataSource
 import io.openbeta.data.local.bookmark.ClimbBookmarkLocalDataSource
 import io.openbeta.data.local.climbfilter.ClimbFilterLocalDataSource
 import io.openbeta.data.local.di.localDataModule
 import io.openbeta.data.local.download.DownloadedAreaLocalDataSource
+import io.openbeta.data.local.featureflag.FeatureFlagDataSource
 import io.openbeta.data.local.map.MapSettingsDataSource
 import io.openbeta.data.local.search.SearchHistoryDataSource
 import io.openbeta.data.local.settings.SettingsDataSource
@@ -171,6 +174,15 @@ val dataModule = module {
   ) {
     DefaultMapSettingsRepository(
       dataSource = get<MapSettingsDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  }
+
+  single<FeatureFlagRepository>(
+    createdAtStart = true,
+  ) {
+    DefaultFeatureFlagRepository(
+      dataSource = get<FeatureFlagDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }
