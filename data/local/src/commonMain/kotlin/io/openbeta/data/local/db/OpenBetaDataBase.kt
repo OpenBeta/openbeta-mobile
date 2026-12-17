@@ -13,6 +13,7 @@ import io.openbeta.data.local.climbfilter.ClimbFilter
 import io.openbeta.data.local.climbfilter.ClimbFilterDao
 import io.openbeta.data.local.download.DownloadedArea
 import io.openbeta.data.local.download.DownloadedAreaDao
+import io.openbeta.data.local.download.DownloadedClimb
 import io.openbeta.data.local.user.User
 import io.openbeta.data.local.user.UserDao
 
@@ -22,6 +23,7 @@ import io.openbeta.data.local.user.UserDao
     ClimbBookmark::class,
     ClimbFilter::class,
     DownloadedArea::class,
+    DownloadedClimb::class,
     User::class,
   ],
   version = 7,

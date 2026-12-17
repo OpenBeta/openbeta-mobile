@@ -14,7 +14,7 @@ internal class DownloadedAreaRoomDataSource(
 ) : DownloadedAreaLocalDataSource {
 
   override val downloadedAreas = downloadedAreaDao.getAllDownloadedAreas()
-    .map { Ok(it) as ErrorOr<List<DownloadedArea>> }
+    .map { downloadedAreas -> Ok(downloadedAreas.withoutSubAreas()) as ErrorOr<List<DownloadedArea>> }
     .catch { e ->
       log.e(e) { "Error reading downloaded areas from database" }
 
@@ -29,18 +29,24 @@ internal class DownloadedAreaRoomDataSource(
       emit(Err(Error.DbError.ReadError))
     }
 
-  override suspend fun putDownloadedArea(downloadedArea: DownloadedArea) = try {
-    downloadedAreaDao.putDownloadedArea(downloadedArea)
+  override suspend fun putDownload(
+    downloadedAreas: List<DownloadedArea>,
+    downloadedClimbs: List<DownloadedClimb>,
+  ) = try {
+    downloadedAreaDao.putDownload(
+      downloadedAreas = downloadedAreas,
+      downloadedClimbs = downloadedClimbs,
+    )
 
     Ok(Unit)
   } catch (e: SQLiteException) {
-    log.e(e) { "Error writing downloaded area with id ${downloadedArea.id} to database" }
+    log.e(e) { "Error writing downloaded areas and climbs to database" }
 
     Err(Error.DbError.WriteError)
   }
 
   override suspend fun deleteDownloadedArea(id: String) = try {
-    downloadedAreaDao.deleteDownloadedArea(id)
+    downloadedAreaDao.deleteDownload(id)
 
     Ok(Unit)
   } catch (e: SQLiteException) {

@@ -2,6 +2,7 @@ package io.openbeta.data.remote.area
 
 import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
+import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
@@ -21,9 +22,9 @@ interface AreaRemoteDataSource {
    *
    * @param ancestors Ids of the areas from the root area down to the area to download.
    *
-   * @return an [ErrorOr] indicating whether the operation was successful.
+   * @return an [ErrorOr] with the area and its sub-areas.
    */
-  suspend fun downloadArea(ancestors: List<String>): ErrorOr<Unit>
+  suspend fun downloadArea(ancestors: List<String>): ErrorOr<List<BulkAreaFragment>>
 
   /**
    * Fetches the metadata of all images in the area with the given [areaId] and its sub-areas and climbs.

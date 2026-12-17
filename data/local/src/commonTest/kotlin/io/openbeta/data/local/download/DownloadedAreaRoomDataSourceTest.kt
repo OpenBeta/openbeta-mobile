@@ -12,16 +12,35 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+private val canyon = DownloadedArea(
+  id = "canyon",
+  name = "Canyon",
+  path = listOf("USA", "Canyon"),
+  ancestorIds = listOf("usa", "canyon"),
+  totalClimbs = 1,
+)
+
+private val wall = DownloadedArea(
+  id = "wall",
+  name = "Wall",
+  path = listOf("USA", "Canyon", "Wall"),
+  ancestorIds = listOf("usa", "canyon", "wall"),
+  totalClimbs = 1,
+)
+
+private val climb = DownloadedClimb(
+  id = "climb",
+  name = "Climb",
+  path = listOf("USA", "Canyon", "Wall"),
+  grade = "5.10a",
+  types = listOf("SPORT"),
+  ancestorIds = listOf("usa", "canyon", "wall"),
+)
+
 class DownloadedAreaRoomDataSourceTest {
 
   private val dao = FakeDownloadedAreaDao()
   private val dataSource = DownloadedAreaRoomDataSource(dao)
-  private val downloadedArea = DownloadedArea(
-    id = "area",
-    name = "Area",
-    path = listOf("USA", "Colorado"),
-    ancestorIds = listOf("usa", "colorado"),
-  )
 
   @BeforeTest
   fun setUp() {
@@ -33,23 +52,74 @@ class DownloadedAreaRoomDataSourceTest {
     dataSource.downloadedAreas.test {
       assertEquals(Ok(emptyList()), awaitItem())
 
-      assertEquals(Ok(Unit), dataSource.putDownloadedArea(downloadedArea))
-      assertEquals(Ok(listOf(downloadedArea)), awaitItem())
+      assertEquals(
+        Ok(Unit),
+        dataSource.putDownload(
+          downloadedAreas = listOf(wall),
+          downloadedClimbs = listOf(climb),
+        ),
+      )
+      assertEquals(Ok(listOf(wall)), awaitItem())
 
-      assertEquals(Ok(Unit), dataSource.deleteDownloadedArea("area"))
+      assertEquals(Ok(Unit), dataSource.deleteDownloadedArea("wall"))
       assertEquals(Ok(emptyList()), awaitItem())
     }
   }
 
   @Test
+  fun deletingDownloadDeletesItsSubAreasAndClimbs() = runTest {
+    dataSource.putDownload(
+      downloadedAreas = listOf(
+        canyon,
+        wall,
+      ),
+      downloadedClimbs = listOf(climb),
+    )
+
+    dataSource.deleteDownloadedArea("canyon")
+
+    dao.downloadedAreas.test {
+      assertEquals(emptyList(), awaitItem())
+    }
+    dao.downloadedClimbs.test {
+      assertEquals(emptyList(), awaitItem())
+    }
+  }
+
+  @Test
+  fun downloadedAreasExcludeAreasInsideOtherDownloads() = runTest {
+    dataSource.downloadedAreas.test {
+      assertEquals(Ok(emptyList()), awaitItem())
+
+      dataSource.putDownload(
+        downloadedAreas = listOf(wall),
+        downloadedClimbs = listOf(climb),
+      )
+      assertEquals(Ok(listOf(wall)), awaitItem())
+
+      dataSource.putDownload(
+        downloadedAreas = listOf(
+          canyon,
+          wall,
+        ),
+        downloadedClimbs = listOf(climb),
+      )
+      assertEquals(Ok(listOf(canyon)), awaitItem())
+    }
+  }
+
+  @Test
   fun isAnyAreaDownloadedFollowsPutsAndDeletes() = runTest {
-    dataSource.isAnyAreaDownloaded(listOf("usa", "area")).test {
+    dataSource.isAnyAreaDownloaded(listOf("usa", "wall")).test {
       assertEquals(Ok(false), awaitItem())
 
-      dataSource.putDownloadedArea(downloadedArea)
+      dataSource.putDownload(
+        downloadedAreas = listOf(wall),
+        downloadedClimbs = listOf(climb),
+      )
       assertEquals(Ok(true), awaitItem())
 
-      dataSource.deleteDownloadedArea("area")
+      dataSource.deleteDownloadedArea("wall")
       assertEquals(Ok(false), awaitItem())
     }
   }
@@ -62,7 +132,7 @@ class DownloadedAreaRoomDataSourceTest {
       assertEquals(Err(Error.DbError.ReadError), awaitItem())
       awaitComplete()
     }
-    dataSource.isAnyAreaDownloaded(listOf("area")).test {
+    dataSource.isAnyAreaDownloaded(listOf("wall")).test {
       assertEquals(Err(Error.DbError.ReadError), awaitItem())
       awaitComplete()
     }
@@ -72,7 +142,13 @@ class DownloadedAreaRoomDataSourceTest {
   fun writeFailuresReturnWriteError() = runTest {
     dao.error = SQLiteException("full")
 
-    assertEquals(Err(Error.DbError.WriteError), dataSource.putDownloadedArea(downloadedArea))
-    assertEquals(Err(Error.DbError.WriteError), dataSource.deleteDownloadedArea("area"))
+    assertEquals(
+      Err(Error.DbError.WriteError),
+      dataSource.putDownload(
+        downloadedAreas = listOf(wall),
+        downloadedClimbs = listOf(climb),
+      ),
+    )
+    assertEquals(Err(Error.DbError.WriteError), dataSource.deleteDownloadedArea("wall"))
   }
 }

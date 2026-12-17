@@ -5,6 +5,7 @@ import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
@@ -34,9 +35,14 @@ class FakeAreaRemoteDataSource : AreaRemoteDataSource {
   val locationUpdates = mutableListOf<Pair<String, String>>()
 
   /**
-   * Result returned by every download and update.
+   * Result returned by every update.
    */
   var updateResult: ErrorOr<Unit> = Ok(Unit)
+
+  /**
+   * Result returned by every download.
+   */
+  var downloadResult: ErrorOr<List<BulkAreaFragment>> = Ok(emptyList())
 
   /**
    * Media returned by every media metadata download.
@@ -57,9 +63,9 @@ class FakeAreaRemoteDataSource : AreaRemoteDataSource {
     areas[id] ?: Err(Error.HttpError.NotFoundError)
   }
 
-  override suspend fun downloadArea(ancestors: List<String>): ErrorOr<Unit> {
+  override suspend fun downloadArea(ancestors: List<String>): ErrorOr<List<BulkAreaFragment>> {
     downloads += ancestors
-    return updateResult
+    return downloadResult
   }
 
   override suspend fun downloadAreaMediaMetadata(

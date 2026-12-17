@@ -5,7 +5,9 @@ import kotlinx.coroutines.flow.map
 
 internal class FakeDownloadedAreaDao : DownloadedAreaDao {
 
-  private val downloadedAreas = MutableStateFlow(emptyList<DownloadedArea>())
+  val downloadedAreas = MutableStateFlow(emptyList<DownloadedArea>())
+
+  val downloadedClimbs = MutableStateFlow(emptyList<DownloadedClimb>())
 
   var error: Throwable? = null
 
@@ -14,14 +16,26 @@ internal class FakeDownloadedAreaDao : DownloadedAreaDao {
     downloadedAreas.any { it.id in ids }
   }
 
-  override suspend fun putDownloadedArea(downloadedArea: DownloadedArea) {
+  override suspend fun putDownloadedAreas(downloadedAreas: List<DownloadedArea>) {
     error?.let { throw it }
-    downloadedAreas.value = downloadedAreas.value.filterNot { it.id == downloadedArea.id } + downloadedArea
+    val ids = downloadedAreas.map { it.id }
+    this.downloadedAreas.value = this.downloadedAreas.value.filterNot { it.id in ids } + downloadedAreas
   }
 
-  override suspend fun deleteDownloadedArea(id: String) {
+  override suspend fun putDownloadedClimbs(downloadedClimbs: List<DownloadedClimb>) {
     error?.let { throw it }
-    downloadedAreas.value = downloadedAreas.value.filterNot { it.id == id }
+    val ids = downloadedClimbs.map { it.id }
+    this.downloadedClimbs.value = this.downloadedClimbs.value.filterNot { it.id in ids } + downloadedClimbs
+  }
+
+  override suspend fun deleteDownloadedAreas(id: String) {
+    error?.let { throw it }
+    downloadedAreas.value = downloadedAreas.value.filterNot { id in it.ancestorIds }
+  }
+
+  override suspend fun deleteDownloadedClimbs(id: String) {
+    error?.let { throw it }
+    downloadedClimbs.value = downloadedClimbs.value.filterNot { id in it.ancestorIds }
   }
 
   override fun getAllDownloadedAreas() = downloadedAreas.map { downloadedAreas ->

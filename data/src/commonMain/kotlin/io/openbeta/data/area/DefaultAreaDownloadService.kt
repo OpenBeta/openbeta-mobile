@@ -65,17 +65,22 @@ internal class DefaultAreaDownloadService(
 
     coroutineScope.launch {
       val result = areaRemoteDataSource.downloadArea(area.ancestorIds)
-        .andThen {
+        .andThen { bulkAreas ->
           if (includeImages) {
             downloadImages(
               ancestors = area.ancestorIds,
               areaId = area.id,
-            )
+            ).map { bulkAreas }
           } else {
-            Ok(Unit)
+            Ok(bulkAreas)
           }
         }
-        .andThen { downloadedAreaLocalDataSource.putDownloadedArea(area.toDownloadedArea()) }
+        .andThen { bulkAreas ->
+          downloadedAreaLocalDataSource.putDownload(
+            downloadedAreas = bulkAreas.map { it.toDownloadedArea() },
+            downloadedClimbs = bulkAreas.flatMap { it.toDownloadedClimbs() },
+          )
+        }
       downloadingAreaIdList.update { ids -> ids - area.id }
       downloadResults.emit(result)
     }

@@ -3,11 +3,14 @@ package io.openbeta.data.area
 import app.cash.turbine.test
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import io.openbeta.data.local.download.DownloadedClimb
 import io.openbeta.data.remote.media.ImageDownloadService
 import io.openbeta.data.testfixtures.local.FakeDownloadedAreaLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeAreaRemoteDataSource
 import io.openbeta.data.testfixtures.remote.areaFragment
 import io.openbeta.data.testfixtures.remote.areaQueryArea
+import io.openbeta.data.testfixtures.remote.bulkAreaFragment
+import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -15,14 +18,35 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private val area = areaQueryArea(
-  areaFragment(
-    uuid = "area",
-    areaName = "Main Wall",
-    pathTokens = listOf("USA", "Colorado", "Main Wall"),
-    ancestors = listOf("usa", "colorado", "area"),
+private val mainWallFragment = areaFragment(
+  uuid = "area",
+  areaName = "Main Wall",
+  pathTokens = listOf("USA", "Colorado", "Main Wall"),
+  ancestors = listOf("usa", "colorado", "area"),
+  totalClimbs = 1,
+)
+
+private val area = areaQueryArea(mainWallFragment).toDomainModel()
+
+private val bulkAreas = listOf(
+  bulkAreaFragment(mainWallFragment),
+  bulkAreaFragment(
+    areaFragment = areaFragment(
+      uuid = "sector",
+      areaName = "Sector",
+      pathTokens = listOf("USA", "Colorado", "Main Wall", "Sector"),
+      ancestors = listOf("usa", "colorado", "area", "sector"),
+      totalClimbs = 1,
+    ),
+    climbs = listOf(
+      climbFragment(
+        uuid = "climb",
+        name = "Climb",
+        pathTokens = null,
+      ),
+    ),
   ),
-).toDomainModel()
+)
 
 private val downloadedArea = DownloadedArea(
   id = "area",
@@ -32,7 +56,7 @@ private val downloadedArea = DownloadedArea(
 
 class DefaultAreaDownloadServiceTest {
 
-  private val remoteDataSource = FakeAreaRemoteDataSource()
+  private val remoteDataSource = FakeAreaRemoteDataSource().apply { downloadResult = Ok(bulkAreas) }
   private val downloadedAreaLocalDataSource = FakeDownloadedAreaLocalDataSource()
   private val imageDownloadService = FakeImageDownloadService()
   private val testDispatcher = UnconfinedTestDispatcher()
@@ -60,8 +84,36 @@ class DefaultAreaDownloadServiceTest {
   }
 
   @Test
+  fun subAreasAndClimbsAreSavedWithDownload() = runTest(testDispatcher) {
+    downloadedAreaLocalDataSource.savedDownloadedClimbs.test {
+      assertEquals(emptyList(), awaitItem())
+
+      service.downloadArea(
+        area = area,
+        includeImages = false,
+      )
+      assertEquals(
+        listOf(
+          DownloadedClimb(
+            id = "climb",
+            name = "Climb",
+            path = listOf("USA", "Colorado", "Main Wall", "Sector"),
+            grade = "5.10a",
+            types = listOf("SPORT"),
+            ancestorIds = listOf("usa", "colorado", "area", "sector"),
+          ),
+        ),
+        awaitItem(),
+      )
+    }
+    service.isAreaDownloaded(listOf("sector")).test {
+      assertEquals(Ok(true), awaitItem())
+    }
+  }
+
+  @Test
   fun failedDownloadIsNotRecorded() = runTest(testDispatcher) {
-    remoteDataSource.updateResult = Err(Error.Network)
+    remoteDataSource.downloadResult = Err(Error.Network)
 
     service.downloadResults.test {
       service.downloadArea(

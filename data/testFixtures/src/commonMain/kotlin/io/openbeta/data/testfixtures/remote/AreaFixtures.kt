@@ -3,6 +3,8 @@ package io.openbeta.data.testfixtures.remote
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.fragment.AreaFragment
 import io.openbeta.data.remote.fragment.AuthorMetadataFragment
+import io.openbeta.data.remote.fragment.BulkAreaFragment
+import io.openbeta.data.remote.fragment.ClimbFragment
 import io.openbeta.data.remote.fragment.GradesFragment
 import io.openbeta.data.remote.fragment.TypeFragment
 
@@ -203,4 +205,24 @@ fun areaQueryChild(
     __typename = "AreaMetadata",
     leftRightIndex = leftRightIndex,
   ),
+)
+
+/**
+ * @return the [BulkAreaFragment] for [areaFragment] with the given [climbs].
+ */
+fun bulkAreaFragment(
+  areaFragment: AreaFragment = areaFragment(),
+  climbs: List<ClimbFragment> = emptyList(),
+) = BulkAreaFragment(
+  __typename = "Area",
+  children = null,
+  climbs = climbs.map { climbFragment ->
+    BulkAreaFragment.Climb(
+      __typename = "Climb",
+      uuid = climbFragment.uuid,
+      climbFragment = climbFragment,
+    )
+  },
+  uuid = areaFragment.uuid,
+  areaFragment = areaFragment,
 )

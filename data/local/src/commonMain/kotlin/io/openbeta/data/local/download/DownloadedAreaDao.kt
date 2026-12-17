@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -13,10 +14,31 @@ internal interface DownloadedAreaDao {
   fun isAnyAreaDownloaded(ids: List<String>): Flow<Boolean>
 
   @Insert(onConflict = OnConflictStrategy.REPLACE)
-  suspend fun putDownloadedArea(downloadedArea: DownloadedArea)
+  suspend fun putDownloadedAreas(downloadedAreas: List<DownloadedArea>)
 
-  @Query("DELETE FROM downloaded_areas WHERE id = :id")
-  suspend fun deleteDownloadedArea(id: String)
+  @Insert(onConflict = OnConflictStrategy.REPLACE)
+  suspend fun putDownloadedClimbs(downloadedClimbs: List<DownloadedClimb>)
+
+  @Transaction
+  suspend fun putDownload(
+    downloadedAreas: List<DownloadedArea>,
+    downloadedClimbs: List<DownloadedClimb>,
+  ) {
+    putDownloadedAreas(downloadedAreas)
+    putDownloadedClimbs(downloadedClimbs)
+  }
+
+  @Query("DELETE FROM downloaded_areas WHERE ',' || ancestorIds || ',' LIKE '%,' || :id || ',%'")
+  suspend fun deleteDownloadedAreas(id: String)
+
+  @Query("DELETE FROM downloaded_climbs WHERE ',' || ancestorIds || ',' LIKE '%,' || :id || ',%'")
+  suspend fun deleteDownloadedClimbs(id: String)
+
+  @Transaction
+  suspend fun deleteDownload(id: String) {
+    deleteDownloadedAreas(id)
+    deleteDownloadedClimbs(id)
+  }
 
   @Query("SELECT * FROM downloaded_areas")
   fun getAllDownloadedAreas(): Flow<List<DownloadedArea>>

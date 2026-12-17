@@ -14,6 +14,7 @@ import io.openbeta.data.remote.BulkAreaQuery
 import io.openbeta.data.remote.UpdateAreaDescriptionMutation
 import io.openbeta.data.remote.UpdateAreaLocationMutation
 import io.openbeta.data.remote.cache.doNotWriteToDisk
+import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
@@ -52,7 +53,7 @@ internal class AreaApolloDataSource(
       }
   }
 
-  override suspend fun downloadArea(ancestors: List<String>): ErrorOr<Unit> {
+  override suspend fun downloadArea(ancestors: List<String>): ErrorOr<List<BulkAreaFragment>> {
     log.i { "Downloading area with ancestors: $ancestors" }
 
     val query = BulkAreaQuery(ancestors)
@@ -67,7 +68,7 @@ internal class AreaApolloDataSource(
     require(!areas.isNullOrEmpty()) { "No area found with ancestors $ancestors" }
 
     log.i { "Successfully downloaded area with ancestors: $ancestors" }
-    return Ok(Unit)
+    return Ok(areas.map { area -> area.bulkAreaFragment })
   }
 
   override suspend fun downloadAreaMediaMetadata(

@@ -4,12 +4,13 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /**
- * Database entity for an area downloaded for offline use.
+ * Database entity for an area downloaded for offline use, either on its own or as part of an area above it.
  *
- * @property id Id of the downloaded area.
+ * @property id Id of the area.
  * @property name Display name of the area.
- * @property path Names of the areas from the root area down to the downloaded area.
- * @property ancestorIds Ids of the areas from the root area down to the downloaded area.
+ * @property path Names of the areas from the root area down to the area.
+ * @property ancestorIds Ids of the areas from the root area down to the area.
+ * @property totalClimbs Number of climbs in the area and its sub-areas.
  */
 @Entity(tableName = "downloaded_areas")
 data class DownloadedArea(
@@ -18,4 +19,5 @@ data class DownloadedArea(
   val name: String,
   val path: List<String>,
   val ancestorIds: List<String>,
+  val totalClimbs: Int,
 )
