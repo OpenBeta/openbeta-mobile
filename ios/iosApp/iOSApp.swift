@@ -7,7 +7,7 @@ struct iOSApp: App {
 
     init() {
         FirebaseApp.configure()
-        KoinHelperKt.setUpKoin(backgroundWorkTaskProvider: UIApplicationBackgroundWorkTaskProvider())
+        KoinHelperKt.setUpKoin(backgroundWorkTaskProvider: Self.backgroundWorkTaskProvider())
         MapLibreHelperKt.setUpMapLibre()
     }
 
@@ -18,5 +18,13 @@ struct iOSApp: App {
                     DeeplinkHelperKt.handleDeeplink(url: url)
                 }
         }
+    }
+
+    private static func backgroundWorkTaskProvider() -> BackgroundWorkTaskProvider {
+        let fallback = UIApplicationBackgroundWorkTaskProvider()
+        if #available(iOS 26.0, *) {
+            return ContinuedProcessingTaskProvider(fallback: fallback)
+        }
+        return fallback
     }
 }
