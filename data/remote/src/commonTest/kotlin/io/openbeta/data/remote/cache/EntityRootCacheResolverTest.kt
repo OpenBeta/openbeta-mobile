@@ -83,6 +83,19 @@ class EntityRootCacheResolverTest {
   }
 
   @Test
+  fun serverCursorContinuesPagingFromCache() = runTest {
+    downloadMedia()
+
+    val page = areaImages(
+      after = "1700000000000_media-2",
+      numberPerPage = 2,
+    )
+
+    assertEquals(listOf("media-3"), page?.edges?.map { it.node?.id })
+    assertEquals(false, page?.pageInfo?.hasNextPage)
+  }
+
+  @Test
   fun pageOfNoMediaKeepsTotal() = runTest {
     downloadMedia()
 
