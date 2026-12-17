@@ -25,7 +25,7 @@ permissions:
 jobs:
   deploy:
     name: Build & Deploy
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
 
     steps:
@@ -62,9 +62,9 @@ jobs:
           ref: ${{ steps.version.outputs.tag }}
 
       # Pin Xcode so a runner image update cannot change the release toolchain.
-      # Bump this when GitHub retires the version from the macos-26 image.
+      # Bump this when GitHub retires the version from the xcode-27 image.
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+        run: sudo xcode-select -s /Applications/Xcode_27.1.app
 
       - name: Setup environment
         uses: ./.github/actions/environment_setup
