@@ -22,6 +22,7 @@ import io.openbeta.data.local.bookmark.AreaBookmarkLocalDataSource
 import io.openbeta.data.local.bookmark.ClimbBookmarkLocalDataSource
 import io.openbeta.data.local.climbfilter.ClimbFilterLocalDataSource
 import io.openbeta.data.local.di.localDataModule
+import io.openbeta.data.local.download.DownloadedAreaLocalDataSource
 import io.openbeta.data.local.map.MapSettingsDataSource
 import io.openbeta.data.local.search.SearchHistoryDataSource
 import io.openbeta.data.local.settings.SettingsDataSource
@@ -92,6 +93,7 @@ val dataModule = module {
   single<AreaDownloadService> {
     DefaultAreaDownloadService(
       areaRemoteDataSource = get<AreaRemoteDataSource>(),
+      downloadedAreaLocalDataSource = get<DownloadedAreaLocalDataSource>(),
       imageDownloadService = get<ImageDownloadService>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
