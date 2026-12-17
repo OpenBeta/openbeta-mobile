@@ -34,9 +34,11 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.data.user.User
+import io.openbeta.featureflags.FeatureFlags
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.outlined.Login
 import io.openbeta.features.common.icons.filled.AccountCircle
+import io.openbeta.features.common.icons.filled.Download
 import io.openbeta.features.common.icons.outlined.Book
 import io.openbeta.features.common.icons.outlined.Bookmarks
 import io.openbeta.features.common.icons.outlined.Forum
@@ -45,6 +47,7 @@ import io.openbeta.features.common.icons.outlined.Person
 import io.openbeta.features.common.icons.outlined.Settings
 import io.openbeta.features.navdrawer.NavDrawerUiAction.AboutClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.BookmarksClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.DownloadsClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.FeedbackClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.ForumsClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.LogBookClick
@@ -58,6 +61,7 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_app_title
 import openbeta.features.generated.resources.nav_drawer_about_button_label
 import openbeta.features.generated.resources.nav_drawer_bookmarks_button_label
+import openbeta.features.generated.resources.nav_drawer_downloads_button_label
 import openbeta.features.generated.resources.nav_drawer_feedback_button_label
 import openbeta.features.generated.resources.nav_drawer_forums_button_label
 import openbeta.features.generated.resources.nav_drawer_log_book_button_label
@@ -99,6 +103,12 @@ internal fun NavDrawer(uiState: NavDrawerUiState) = ModalDrawerSheet {
   BookmarksDrawerItem(
     onClick = { uiState.onAction(BookmarksClick) },
   )
+
+  if (FeatureFlags.AREA_DOWNLOAD) {
+    DownloadsDrawerItem(
+      onClick = { uiState.onAction(DownloadsClick) },
+    )
+  }
 
   ForumsDrawerItem(
     onClick = { uiState.onAction(ForumsClick) },
@@ -250,6 +260,25 @@ private fun BookmarksDrawerItem(
   },
   label = {
     Text(text = stringResource(Res.string.nav_drawer_bookmarks_button_label))
+  },
+  selected = false,
+  onClick = { onClick() },
+)
+
+@Composable
+private fun DownloadsDrawerItem(
+  modifier: Modifier = Modifier,
+  onClick: () -> Unit,
+) = NavigationDrawerItem(
+  modifier = modifier,
+  icon = {
+    Icon(
+      imageVector = Icons.Filled.Download,
+      contentDescription = null,
+    )
+  },
+  label = {
+    Text(text = stringResource(Res.string.nav_drawer_downloads_button_label))
   },
   selected = false,
   onClick = { onClick() },

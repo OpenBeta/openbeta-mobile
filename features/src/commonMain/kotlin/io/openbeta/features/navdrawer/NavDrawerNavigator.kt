@@ -5,6 +5,7 @@ internal class NavDrawerNavigator(
   private val onGoToLogbook: (String) -> Unit,
   private val onGoToProfile: (String) -> Unit,
   private val onGoToBookmarks: () -> Unit,
+  private val onGoToDownloads: () -> Unit,
   private val onGoToSettings: () -> Unit,
   private val onGoToSignIn: () -> Unit,
   private val onGoToAbout: () -> Unit,
@@ -14,6 +15,8 @@ internal class NavDrawerNavigator(
   fun goToProfile(userId: String) = onGoToProfile(userId)
 
   fun goToBookmarks() = onGoToBookmarks()
+
+  fun goToDownloads() = onGoToDownloads()
 
   fun goToSettings() = onGoToSettings()
 

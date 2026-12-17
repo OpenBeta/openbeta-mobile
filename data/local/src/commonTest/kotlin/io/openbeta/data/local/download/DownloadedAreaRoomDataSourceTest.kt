@@ -29,12 +29,15 @@ class DownloadedAreaRoomDataSourceTest {
   }
 
   @Test
-  fun downloadedAreasFollowPuts() = runTest {
+  fun downloadedAreasFollowPutsAndDeletes() = runTest {
     dataSource.downloadedAreas.test {
       assertEquals(Ok(emptyList()), awaitItem())
 
       assertEquals(Ok(Unit), dataSource.putDownloadedArea(downloadedArea))
       assertEquals(Ok(listOf(downloadedArea)), awaitItem())
+
+      assertEquals(Ok(Unit), dataSource.deleteDownloadedArea("area"))
+      assertEquals(Ok(emptyList()), awaitItem())
     }
   }
 
@@ -53,5 +56,6 @@ class DownloadedAreaRoomDataSourceTest {
     dao.error = SQLiteException("full")
 
     assertEquals(Err(Error.DbError.WriteError), dataSource.putDownloadedArea(downloadedArea))
+    assertEquals(Err(Error.DbError.WriteError), dataSource.deleteDownloadedArea("area"))
   }
 }

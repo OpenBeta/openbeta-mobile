@@ -4,6 +4,7 @@ import io.openbeta.features.about.aboutModule
 import io.openbeta.features.area.areaModule
 import io.openbeta.features.bookmarks.bookmarksModule
 import io.openbeta.features.climb.climbModule
+import io.openbeta.features.downloads.downloadsModule
 import io.openbeta.features.gallery.galleryModule
 import io.openbeta.features.home.homeModule
 import io.openbeta.features.imageviewer.imageViewerModule
@@ -27,6 +28,7 @@ val featuresModule = module {
     bookmarksModule,
     climbModule,
     climbFilterModule,
+    downloadsModule,
     galleryModule,
     homeModule,
     imageViewerModule,

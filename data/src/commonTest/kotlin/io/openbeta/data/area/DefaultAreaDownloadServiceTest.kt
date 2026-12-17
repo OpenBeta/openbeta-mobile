@@ -3,7 +3,6 @@ package io.openbeta.data.area
 import app.cash.turbine.test
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
-import io.openbeta.data.local.download.DownloadedArea
 import io.openbeta.data.remote.media.ImageDownloadService
 import io.openbeta.data.testfixtures.local.FakeDownloadedAreaLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeAreaRemoteDataSource
@@ -28,7 +27,6 @@ private val downloadedArea = DownloadedArea(
   id = "area",
   name = "Main Wall",
   path = listOf("USA", "Colorado", "Main Wall"),
-  ancestorIds = listOf("usa", "colorado", "area"),
 )
 
 class DefaultAreaDownloadServiceTest {
@@ -44,16 +42,18 @@ class DefaultAreaDownloadServiceTest {
   )
 
   @Test
-  fun successfulDownloadIsRecorded() = runTest(testDispatcher) {
-    downloadedAreaLocalDataSource.downloadedAreas.test {
+  fun downloadedAreasFollowDownloadsAndRemovals() = runTest(testDispatcher) {
+    service.downloadedAreas.test {
       assertEquals(Ok(emptyList()), awaitItem())
 
       service.downloadArea(
         area = area,
         includeImages = false,
       )
-
       assertEquals(Ok(listOf(downloadedArea)), awaitItem())
+
+      assertEquals(Ok(Unit), service.removeDownloadedArea("area"))
+      assertEquals(Ok(emptyList()), awaitItem())
     }
   }
 
@@ -69,7 +69,7 @@ class DefaultAreaDownloadServiceTest {
 
       assertEquals(Err(Error.Network), awaitItem())
     }
-    downloadedAreaLocalDataSource.downloadedAreas.test {
+    service.downloadedAreas.test {
       assertEquals(Ok(emptyList()), awaitItem())
     }
   }
@@ -85,6 +85,15 @@ class DefaultAreaDownloadServiceTest {
       )
 
       assertEquals(Err(Error.DbError.WriteError), awaitItem())
+    }
+  }
+
+  @Test
+  fun downloadedAreasReturnReadError() = runTest(testDispatcher) {
+    downloadedAreaLocalDataSource.readError = Error.DbError.ReadError
+
+    service.downloadedAreas.test {
+      assertEquals(Err(Error.DbError.ReadError), awaitItem())
     }
   }
 }

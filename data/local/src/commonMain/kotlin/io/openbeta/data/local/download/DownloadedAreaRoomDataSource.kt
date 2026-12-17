@@ -30,4 +30,14 @@ internal class DownloadedAreaRoomDataSource(
 
     Err(Error.DbError.WriteError)
   }
+
+  override suspend fun deleteDownloadedArea(id: String) = try {
+    downloadedAreaDao.deleteDownloadedArea(id)
+
+    Ok(Unit)
+  } catch (e: SQLiteException) {
+    log.e(e) { "Error deleting downloaded area with id $id from database" }
+
+    Err(Error.DbError.WriteError)
+  }
 }

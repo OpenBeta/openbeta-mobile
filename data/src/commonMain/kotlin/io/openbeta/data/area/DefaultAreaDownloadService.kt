@@ -13,17 +13,19 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
 internal class DefaultAreaDownloadService(
   private val areaRemoteDataSource: AreaRemoteDataSource,
   private val downloadedAreaLocalDataSource: DownloadedAreaLocalDataSource,
   private val imageDownloadService: ImageDownloadService,
-  coroutineContext: CoroutineContext,
+  private val coroutineContext: CoroutineContext,
 ) : AreaDownloadService {
 
   private val coroutineScope = CoroutineScope(SupervisorJob() + coroutineContext)
@@ -38,6 +40,10 @@ internal class DefaultAreaDownloadService(
     )
 
   override val downloadResults = MutableSharedFlow<ErrorOr<Unit>>()
+
+  override val downloadedAreas = downloadedAreaLocalDataSource.downloadedAreas
+    .map { result -> result.map { downloadedAreas -> downloadedAreas.map { it.toDomainModel() } } }
+    .flowOn(coroutineContext)
 
   override fun downloadArea(
     area: Area,
@@ -72,5 +78,9 @@ internal class DefaultAreaDownloadService(
   ).map { mediaList ->
     val urls = mediaList.map { media -> "$MEDIA_BASE_URL${media.mediaFragment.mediaUrl}" }
     imageDownloadService.download(urls)
+  }
+
+  override suspend fun removeDownloadedArea(id: String) = withContext(coroutineContext) {
+    downloadedAreaLocalDataSource.deleteDownloadedArea(id)
   }
 }

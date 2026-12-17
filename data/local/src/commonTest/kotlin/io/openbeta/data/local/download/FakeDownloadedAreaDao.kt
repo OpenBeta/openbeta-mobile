@@ -14,6 +14,11 @@ internal class FakeDownloadedAreaDao : DownloadedAreaDao {
     downloadedAreas.value = downloadedAreas.value.filterNot { it.id == downloadedArea.id } + downloadedArea
   }
 
+  override suspend fun deleteDownloadedArea(id: String) {
+    error?.let { throw it }
+    downloadedAreas.value = downloadedAreas.value.filterNot { it.id == id }
+  }
+
   override fun getAllDownloadedAreas() = downloadedAreas.map { downloadedAreas ->
     error?.let { throw it }
     downloadedAreas
