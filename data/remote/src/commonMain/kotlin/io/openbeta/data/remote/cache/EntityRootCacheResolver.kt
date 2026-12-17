@@ -134,5 +134,6 @@ internal class EntityRootCacheResolver : CacheResolver {
     )
   }
 
-  private fun CacheKey.matchesCursor(cursor: String): Boolean = key == cursor || key.substringAfter(':') == cursor
+  private fun CacheKey.matchesCursor(cursor: String): Boolean =
+    key == cursor || key.substringAfter(':') == cursor.substringAfter('_')
 }
