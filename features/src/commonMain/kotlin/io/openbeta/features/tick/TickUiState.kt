@@ -7,6 +7,8 @@ import io.openbeta.ui.common.uimodel.UiState
 internal data class TickUiState(
   val editing: Boolean,
   val date: Long,
+  val grades: List<String>,
+  val selectedGrade: String? = null,
   val styleVisible: Boolean = false,
   val selectedStyle: TickStyle? = null,
   val attemptTypeVisible: Boolean,

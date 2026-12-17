@@ -5,6 +5,8 @@ import io.openbeta.data.tick.TickStyle
 import io.openbeta.ui.common.uimodel.UiAction
 
 internal sealed interface TickUiAction : UiAction {
+  data class GradeChange(val grade: String) : TickUiAction
+
   data class StyleChange(val style: TickStyle) : TickUiAction
 
   data class AttemptTypeChange(val type: AttemptType) : TickUiAction
