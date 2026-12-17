@@ -4,6 +4,8 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.local.download.DownloadedArea
 import io.openbeta.data.local.download.DownloadedAreaLocalDataSource
+import io.openbeta.data.local.download.DownloadedClimb
+import io.openbeta.data.local.download.withoutSubAreas
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
@@ -11,11 +13,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 /**
- * In-memory [DownloadedAreaLocalDataSource] that keeps downloaded areas in the order they were added.
+ * In-memory [DownloadedAreaLocalDataSource] that keeps downloaded areas and climbs in the order they were added.
  */
 class FakeDownloadedAreaLocalDataSource : DownloadedAreaLocalDataSource {
 
   private val savedDownloadedAreas = MutableStateFlow(emptyList<DownloadedArea>())
+
+  /**
+   * Flow of all saved climbs.
+   */
+  val savedDownloadedClimbs = MutableStateFlow(emptyList<DownloadedClimb>())
 
   /**
    * Error emitted by every read while set.
@@ -28,7 +35,7 @@ class FakeDownloadedAreaLocalDataSource : DownloadedAreaLocalDataSource {
   var writeError: Error? = null
 
   override val downloadedAreas: Flow<ErrorOr<List<DownloadedArea>>> = savedDownloadedAreas.map { downloadedAreas ->
-    readError?.let { Err(it) } ?: Ok(downloadedAreas)
+    readError?.let { Err(it) } ?: Ok(downloadedAreas.withoutSubAreas())
   }
 
   override fun isAnyAreaDownloaded(ids: List<String>): Flow<ErrorOr<Boolean>> =
@@ -36,15 +43,42 @@ class FakeDownloadedAreaLocalDataSource : DownloadedAreaLocalDataSource {
       readError?.let { Err(it) } ?: Ok(downloadedAreas.any { it.id in ids })
     }
 
-  override suspend fun putDownloadedArea(downloadedArea: DownloadedArea): ErrorOr<Unit> {
+  override suspend fun putDownload(
+    downloadedAreas: List<DownloadedArea>,
+    downloadedClimbs: List<DownloadedClimb>,
+  ): ErrorOr<Unit> {
     writeError?.let { return Err(it) }
-    savedDownloadedAreas.value = savedDownloadedAreas.value.filterNot { it.id == downloadedArea.id } + downloadedArea
+    val areaIds = downloadedAreas.map { it.id }
+    val climbIds = downloadedClimbs.map { it.id }
+    savedDownloadedAreas.value = savedDownloadedAreas.value.filterNot { it.id in areaIds } +
+      downloadedAreas
+    savedDownloadedClimbs.value = savedDownloadedClimbs.value.filterNot { it.id in climbIds } +
+      downloadedClimbs
     return Ok(Unit)
   }
 
   override suspend fun deleteDownloadedArea(id: String): ErrorOr<Unit> {
     writeError?.let { return Err(it) }
-    savedDownloadedAreas.value = savedDownloadedAreas.value.filterNot { it.id == id }
+    savedDownloadedAreas.value = savedDownloadedAreas.value.filterNot { id in it.ancestorIds }
+    savedDownloadedClimbs.value = savedDownloadedClimbs.value.filterNot { id in it.ancestorIds }
     return Ok(Unit)
+  }
+
+  override suspend fun searchDownloadedAreas(query: String): ErrorOr<List<DownloadedArea>> {
+    readError?.let { return Err(it) }
+    return Ok(
+      savedDownloadedAreas.value
+        .filter { it.name.contains(other = query, ignoreCase = true) }
+        .sortedBy { it.name },
+    )
+  }
+
+  override suspend fun searchDownloadedClimbs(query: String): ErrorOr<List<DownloadedClimb>> {
+    readError?.let { return Err(it) }
+    return Ok(
+      savedDownloadedClimbs.value
+        .filter { it.name.contains(other = query, ignoreCase = true) }
+        .sortedBy { it.name },
+    )
   }
 }

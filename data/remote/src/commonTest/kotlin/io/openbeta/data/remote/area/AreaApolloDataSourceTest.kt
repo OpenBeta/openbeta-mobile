@@ -155,13 +155,13 @@ class AreaApolloDataSourceTest {
   }
 
   @Test
-  fun downloadSucceedsWhenAreasAreReturned() = runTest {
+  fun downloadReturnsDownloadedAreas() = runTest {
     apolloClient.enqueueTestResponse(
       bulkAreaQuery,
       BulkAreaQuery.Data(listOf(bulkArea())),
     )
 
-    assertEquals(Ok(Unit), dataSource.downloadArea(ancestors))
+    assertEquals(Ok(listOf(bulkArea().bulkAreaFragment)), dataSource.downloadArea(ancestors))
   }
 
   @Test

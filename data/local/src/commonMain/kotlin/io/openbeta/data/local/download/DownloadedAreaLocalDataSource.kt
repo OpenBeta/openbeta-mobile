@@ -4,12 +4,12 @@ import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Local storage for areas downloaded for offline use.
+ * Local storage for areas downloaded for offline use and the sub-areas and climbs downloaded with them.
  */
 interface DownloadedAreaLocalDataSource {
 
   /**
-   * Flow of all downloaded areas.
+   * Flow of all downloaded areas that were not downloaded as part of an area above them.
    */
   val downloadedAreas: Flow<ErrorOr<List<DownloadedArea>>>
 
@@ -19,16 +19,36 @@ interface DownloadedAreaLocalDataSource {
   fun isAnyAreaDownloaded(ids: List<String>): Flow<ErrorOr<Boolean>>
 
   /**
-   * Saves [downloadedArea], replacing any existing entry for the same area.
+   * Saves a download of an area, replacing any existing entries for the same areas and climbs.
+   *
+   * @param downloadedAreas The downloaded area and its sub-areas.
+   * @param downloadedClimbs The climbs in the downloaded area and its sub-areas.
    *
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
-  suspend fun putDownloadedArea(downloadedArea: DownloadedArea): ErrorOr<Unit>
+  suspend fun putDownload(
+    downloadedAreas: List<DownloadedArea>,
+    downloadedClimbs: List<DownloadedClimb>,
+  ): ErrorOr<Unit>
 
   /**
-   * Deletes the downloaded area with the given [id].
+   * Deletes the downloaded area with the given [id] and the sub-areas and climbs downloaded with it.
    *
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun deleteDownloadedArea(id: String): ErrorOr<Unit>
+
+  /**
+   * Searches the downloaded areas and their sub-areas for areas with names that contain [query].
+   *
+   * @return an [ErrorOr] with the matching areas sorted by name.
+   */
+  suspend fun searchDownloadedAreas(query: String): ErrorOr<List<DownloadedArea>>
+
+  /**
+   * Searches the downloaded climbs for climbs with names that contain [query].
+   *
+   * @return an [ErrorOr] with the matching climbs sorted by name.
+   */
+  suspend fun searchDownloadedClimbs(query: String): ErrorOr<List<DownloadedClimb>>
 }
