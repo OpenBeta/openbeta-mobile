@@ -88,8 +88,12 @@ jobs:
           security import /tmp/cert.p12 -k build.keychain -P "$APP_STORE_CERT_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k temp build.keychain
 
+      # Installs the fastlane version pinned in ios/Gemfile.lock.
       - name: Install Fastlane
-        run: brew install fastlane
+        working-directory: ios
+        run: |
+          bundle config set --local path vendor/bundle
+          bundle install
 
       - name: Build & submit to App Store
         if: ${{ !inputs.dry_run }}
@@ -102,7 +106,7 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
-        run: fastlane release
+        run: bundle exec fastlane release
 
       - name: Build only (dry run)
         if: ${{ inputs.dry_run }}
@@ -115,7 +119,7 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
-        run: fastlane build
+        run: bundle exec fastlane build
 
       - name: Clean up signing assets
         if: always()
