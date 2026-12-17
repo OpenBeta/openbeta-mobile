@@ -4,6 +4,10 @@ plugins {
 
 kotlin {
   sourceSets {
+    androidMain.dependencies {
+      implementation(libs.androidx.work.runtime)
+      implementation(libs.koin.core)
+    }
     commonMain.dependencies {
       api(libs.kotlinx.coroutines.core)
     }
