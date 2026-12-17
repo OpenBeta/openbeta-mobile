@@ -164,6 +164,7 @@
   <string name="search_screen_areas_header">Areas</string>
   <string name="search_screen_area_filter_text">Areas</string>
   <string name="search_screen_no_results_message">No results found</string>
+  <string name="search_screen_offline_message">You're offline. Only downloaded areas and climbs will be shown.</string>
   <string name="search_screen_search_placeholder">Search for areas or climbs</string>
 
   <string name="settings_screen_appearance_header">Appearance</string>

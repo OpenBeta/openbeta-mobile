@@ -23,6 +23,7 @@ kotlin {
       implementation(projects.featureFlags)
       implementation(projects.file)
       implementation(projects.navigation)
+      implementation(projects.network)
       implementation(projects.notification)
       implementation(projects.uiCommon)
       implementation(projects.util.common)

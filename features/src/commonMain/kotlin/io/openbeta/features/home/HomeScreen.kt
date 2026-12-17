@@ -3,6 +3,7 @@ package io.openbeta.features.home
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -82,6 +83,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
+import io.openbeta.featureflags.FeatureFlags
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
@@ -130,6 +132,7 @@ import openbeta.features.generated.resources.search_screen_areas_header
 import openbeta.features.generated.resources.search_screen_climb_filter_text
 import openbeta.features.generated.resources.search_screen_climbs_header
 import openbeta.features.generated.resources.search_screen_no_results_message
+import openbeta.features.generated.resources.search_screen_offline_message
 import openbeta.features.generated.resources.search_screen_search_placeholder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -256,6 +259,9 @@ private fun HomeNavigationDrawer(
         ) {
           AnimatedVisibility(uiState.search.loading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+          }
+          AnimatedVisibility(FeatureFlags.AREA_DOWNLOAD && uiState.search.offline) {
+            OfflineBanner()
           }
           when (val content = uiState.search.content) {
             is SearchContent.ShowingHistory -> SearchHistoryList(
@@ -792,6 +798,30 @@ private fun NoResultsError() = Box(modifier = Modifier.fillMaxSize()) {
 }
 
 @Composable
+private fun OfflineBanner() = Row(
+  modifier = Modifier
+    .fillMaxWidth()
+    .background(MaterialTheme.colorScheme.tertiaryContainer)
+    .padding(
+      horizontal = 16.dp,
+      vertical = 8.dp,
+    ),
+  verticalAlignment = Alignment.CenterVertically,
+) {
+  Icon(
+    imageVector = Icons.Rounded.WifiOff,
+    contentDescription = null,
+    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+  )
+  Text(
+    modifier = Modifier.padding(start = 16.dp),
+    text = stringResource(Res.string.search_screen_offline_message),
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onTertiaryContainer,
+  )
+}
+
+@Composable
 private fun NetworkError(
   loading: Boolean,
   onSearchUiAction: (SearchUiAction) -> Unit,
@@ -833,6 +863,7 @@ private fun InactivePreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(),
         query = TextFieldState(),
         loading = false,
+        offline = false,
         content = SearchContent.ShowingHistory(),
         onAction = {},
       ),
@@ -864,6 +895,7 @@ private fun NoResultsPreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState("Atlantis"),
         loading = false,
+        offline = false,
         content = SearchContent.ShowingResults(),
         onAction = {},
       ),
@@ -895,6 +927,7 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState("Atlantis"),
         loading = false,
+        offline = false,
         content = SearchContent.ShowingResults(
           climbSearchResults = listOf(
             ClimbSearchResult(
@@ -969,6 +1002,7 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState(),
         loading = false,
+        offline = false,
         content = SearchContent.ShowingHistory(
           searchHistory = listOf(
             "Atlantis",
@@ -1006,6 +1040,7 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState(),
         loading = false,
+        offline = false,
         content = SearchContent.NetworkError,
         onAction = {},
       ),
@@ -1037,6 +1072,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
         searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded),
         query = TextFieldState(),
         loading = false,
+        offline = false,
         content = SearchContent.UnknownError,
         onAction = {},
       ),
