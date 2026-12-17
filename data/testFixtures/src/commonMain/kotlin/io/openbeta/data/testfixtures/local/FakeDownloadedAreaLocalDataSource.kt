@@ -63,4 +63,22 @@ class FakeDownloadedAreaLocalDataSource : DownloadedAreaLocalDataSource {
     savedDownloadedClimbs.value = savedDownloadedClimbs.value.filterNot { id in it.ancestorIds }
     return Ok(Unit)
   }
+
+  override suspend fun searchDownloadedAreas(query: String): ErrorOr<List<DownloadedArea>> {
+    readError?.let { return Err(it) }
+    return Ok(
+      savedDownloadedAreas.value
+        .filter { it.name.contains(other = query, ignoreCase = true) }
+        .sortedBy { it.name },
+    )
+  }
+
+  override suspend fun searchDownloadedClimbs(query: String): ErrorOr<List<DownloadedClimb>> {
+    readError?.let { return Err(it) }
+    return Ok(
+      savedDownloadedClimbs.value
+        .filter { it.name.contains(other = query, ignoreCase = true) }
+        .sortedBy { it.name },
+    )
+  }
 }

@@ -72,6 +72,7 @@ val dataModule = module {
   single {
     DefaultSearchService(
       searchDataSource = get<SearchDataSource>(),
+      downloadedAreaLocalDataSource = get<DownloadedAreaLocalDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind SearchService::class

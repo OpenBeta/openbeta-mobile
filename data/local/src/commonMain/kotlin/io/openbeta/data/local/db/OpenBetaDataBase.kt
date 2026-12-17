@@ -11,6 +11,7 @@ import io.openbeta.data.local.bookmark.ClimbBookmark
 import io.openbeta.data.local.bookmark.ClimbBookmarkDao
 import io.openbeta.data.local.climbfilter.ClimbFilter
 import io.openbeta.data.local.climbfilter.ClimbFilterDao
+import io.openbeta.data.local.download.DownloadSearchDao
 import io.openbeta.data.local.download.DownloadedArea
 import io.openbeta.data.local.download.DownloadedAreaDao
 import io.openbeta.data.local.download.DownloadedClimb
@@ -46,6 +47,8 @@ internal abstract class OpenBetaDataBase : RoomDatabase() {
   abstract val climbFilterDao: ClimbFilterDao
 
   abstract val downloadedAreaDao: DownloadedAreaDao
+
+  abstract val downloadSearchDao: DownloadSearchDao
 
   abstract val userDao: UserDao
 }

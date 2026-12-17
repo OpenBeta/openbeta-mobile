@@ -37,4 +37,18 @@ interface DownloadedAreaLocalDataSource {
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun deleteDownloadedArea(id: String): ErrorOr<Unit>
+
+  /**
+   * Searches the downloaded areas and their sub-areas for areas with names that contain [query].
+   *
+   * @return an [ErrorOr] with the matching areas sorted by name.
+   */
+  suspend fun searchDownloadedAreas(query: String): ErrorOr<List<DownloadedArea>>
+
+  /**
+   * Searches the downloaded climbs for climbs with names that contain [query].
+   *
+   * @return an [ErrorOr] with the matching climbs sorted by name.
+   */
+  suspend fun searchDownloadedClimbs(query: String): ErrorOr<List<DownloadedClimb>>
 }

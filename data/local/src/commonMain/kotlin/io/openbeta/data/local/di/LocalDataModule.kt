@@ -16,6 +16,7 @@ import io.openbeta.data.local.climbfilter.ClimbFilterDao
 import io.openbeta.data.local.climbfilter.ClimbFilterLocalDataSource
 import io.openbeta.data.local.climbfilter.ClimbFilterRoomDataSource
 import io.openbeta.data.local.db.OpenBetaDataBase
+import io.openbeta.data.local.download.DownloadSearchDao
 import io.openbeta.data.local.download.DownloadedAreaDao
 import io.openbeta.data.local.download.DownloadedAreaLocalDataSource
 import io.openbeta.data.local.download.DownloadedAreaRoomDataSource
@@ -74,6 +75,8 @@ val localDataModule = module {
   single<ClimbFilterDao> { get<OpenBetaDataBase>().climbFilterDao }
 
   single<DownloadedAreaDao> { get<OpenBetaDataBase>().downloadedAreaDao }
+
+  single<DownloadSearchDao> { get<OpenBetaDataBase>().downloadSearchDao }
 
   single<UserDao> { get<OpenBetaDataBase>().userDao }
 

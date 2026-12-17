@@ -3,6 +3,9 @@ package io.openbeta.data.search
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.get
+import io.openbeta.data.local.download.DownloadedArea
+import io.openbeta.data.local.download.DownloadedClimb
+import io.openbeta.data.testfixtures.local.FakeDownloadedAreaLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeSearchDataSource
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -17,10 +20,12 @@ import io.openbeta.data.remote.search.ClimbSearchResult as RemoteClimbSearchResu
 class DefaultSearchServiceTest {
 
   private val dataSource = FakeSearchDataSource()
+  private val downloadedAreaLocalDataSource = FakeDownloadedAreaLocalDataSource()
   private val testDispatcher = UnconfinedTestDispatcher()
   private val searchService = DefaultSearchService(
     coroutineContext = testDispatcher,
     searchDataSource = dataSource,
+    downloadedAreaLocalDataSource = downloadedAreaLocalDataSource,
   )
 
   @Test
@@ -90,10 +95,61 @@ class DefaultSearchServiceTest {
   }
 
   @Test
-  fun errorFromEitherSearchFailsSearch() = runTest(testDispatcher) {
+  fun networkErrorSearchesDownloads() = runTest(testDispatcher) {
     dataSource.climbResults = Err(Error.Network)
+    downloadedAreaLocalDataSource.putDownload(
+      downloadedAreas = listOf(
+        DownloadedArea(
+          id = "utah",
+          name = "Utah",
+          path = listOf("USA", "Utah"),
+          ancestorIds = listOf("usa", "utah"),
+          totalClimbs = 1,
+        ),
+      ),
+      downloadedClimbs = listOf(
+        DownloadedClimb(
+          id = "climb",
+          name = "Utah Crack",
+          path = listOf("USA", "Utah"),
+          grade = "5.10a",
+          types = listOf("TRAD", "DEEP_WATER_SOLO"),
+          ancestorIds = listOf("usa", "utah"),
+        ),
+      ),
+    )
 
-    assertEquals(Err(Error.Network), searchService.search("utah"))
+    assertEquals(
+      Ok(
+        SearchResults(
+          areaSearchResults = listOf(
+            AreaSearchResult(
+              id = "utah",
+              name = "Utah",
+              pathTokens = listOf("USA", "Utah"),
+              totalClimbs = 1,
+            ),
+          ),
+          climbSearchResults = listOf(
+            ClimbSearchResult(
+              id = "climb",
+              name = "Utah Crack",
+              path = listOf("USA", "Utah"),
+              grade = "5.10a",
+              type = "trad, deepwatersolo",
+            ),
+          ),
+        ),
+      ),
+      searchService.search("utah"),
+    )
+  }
+
+  @Test
+  fun otherErrorsFailSearch() = runTest(testDispatcher) {
+    dataSource.areaResults = Err(Error.HttpError.ForbiddenError)
+
+    assertEquals(Err(Error.HttpError.ForbiddenError), searchService.search("utah"))
   }
 
   @Test

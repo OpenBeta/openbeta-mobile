@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.map
 
 internal class DownloadedAreaRoomDataSource(
   private val downloadedAreaDao: DownloadedAreaDao,
+  private val downloadSearchDao: DownloadSearchDao,
 ) : DownloadedAreaLocalDataSource {
 
   override val downloadedAreas = downloadedAreaDao.getAllDownloadedAreas()
@@ -53,5 +54,21 @@ internal class DownloadedAreaRoomDataSource(
     log.e(e) { "Error deleting downloaded area with id $id from database" }
 
     Err(Error.DbError.WriteError)
+  }
+
+  override suspend fun searchDownloadedAreas(query: String) = try {
+    Ok(downloadSearchDao.searchDownloadedAreas(query))
+  } catch (e: SQLiteException) {
+    log.e(e) { "Error searching database for downloaded areas matching $query" }
+
+    Err(Error.DbError.ReadError)
+  }
+
+  override suspend fun searchDownloadedClimbs(query: String) = try {
+    Ok(downloadSearchDao.searchDownloadedClimbs(query))
+  } catch (e: SQLiteException) {
+    log.e(e) { "Error searching database for downloaded climbs matching $query" }
+
+    Err(Error.DbError.ReadError)
   }
 }

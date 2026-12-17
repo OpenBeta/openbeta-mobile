@@ -40,7 +40,10 @@ private val climb = DownloadedClimb(
 class DownloadedAreaRoomDataSourceTest {
 
   private val dao = FakeDownloadedAreaDao()
-  private val dataSource = DownloadedAreaRoomDataSource(dao)
+  private val dataSource = DownloadedAreaRoomDataSource(
+    downloadedAreaDao = dao,
+    downloadSearchDao = FakeDownloadSearchDao(dao),
+  )
 
   @BeforeTest
   fun setUp() {
@@ -125,6 +128,20 @@ class DownloadedAreaRoomDataSourceTest {
   }
 
   @Test
+  fun searchMatchesSubAreasAndClimbsByName() = runTest {
+    dataSource.putDownload(
+      downloadedAreas = listOf(
+        canyon,
+        wall,
+      ),
+      downloadedClimbs = listOf(climb),
+    )
+
+    assertEquals(Ok(listOf(wall)), dataSource.searchDownloadedAreas("wal"))
+    assertEquals(Ok(listOf(climb)), dataSource.searchDownloadedClimbs("CLIMB"))
+  }
+
+  @Test
   fun readFailuresEmitReadErrorAndComplete() = runTest {
     dao.error = SQLiteException("closed")
 
@@ -136,6 +153,8 @@ class DownloadedAreaRoomDataSourceTest {
       assertEquals(Err(Error.DbError.ReadError), awaitItem())
       awaitComplete()
     }
+    assertEquals(Err(Error.DbError.ReadError), dataSource.searchDownloadedAreas("wall"))
+    assertEquals(Err(Error.DbError.ReadError), dataSource.searchDownloadedClimbs("climb"))
   }
 
   @Test
