@@ -15,6 +15,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -28,9 +29,11 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.openbeta.data.grade.YdsGrade
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.RopedAttemptTypes
 import io.openbeta.data.tick.TickStyle
+import io.openbeta.features.common.ChipGroup
 import io.openbeta.features.common.DatePickerDialog
 import io.openbeta.features.common.MenuTextField
 import io.openbeta.features.common.icons.Icons
@@ -40,6 +43,7 @@ import io.openbeta.features.tick.TickUiAction.CloseClick
 import io.openbeta.features.tick.TickUiAction.DateClick
 import io.openbeta.features.tick.TickUiAction.DatePickerDismiss
 import io.openbeta.features.tick.TickUiAction.DateSelected
+import io.openbeta.features.tick.TickUiAction.GradeChange
 import io.openbeta.features.tick.TickUiAction.NotesChange
 import io.openbeta.features.tick.TickUiAction.SaveClick
 import io.openbeta.features.tick.TickUiAction.StyleChange
@@ -50,6 +54,7 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_save_button_label
 import openbeta.features.generated.resources.tick_dialog_attempt_type_label
 import openbeta.features.generated.resources.tick_dialog_date_label
+import openbeta.features.generated.resources.tick_dialog_grade_label
 import openbeta.features.generated.resources.tick_dialog_notes_label
 import openbeta.features.generated.resources.tick_dialog_style_label
 import openbeta.features.generated.resources.tick_dialog_title
@@ -68,6 +73,11 @@ internal fun TickDialog(uiState: TickUiState) {
         .padding(horizontal = 16.dp),
     ) {
       DateField(uiState = uiState)
+
+      GradeField(
+        modifier = Modifier.padding(top = 16.dp),
+        uiState = uiState,
+      )
 
       AnimatedVisibility(
         visible = uiState.styleVisible,
@@ -173,6 +183,26 @@ private fun DateField(uiState: TickUiState) {
 }
 
 @Composable
+private fun GradeField(
+  uiState: TickUiState,
+  modifier: Modifier = Modifier,
+) {
+  ChipGroup(
+    modifier = modifier.fillMaxWidth(),
+    label = {
+      Text(
+        text = stringResource(Res.string.tick_dialog_grade_label),
+        style = MaterialTheme.typography.labelLarge,
+      )
+    },
+    enabled = !uiState.loading,
+    options = uiState.grades,
+    selectedIndex = uiState.grades.indexOf(uiState.selectedGrade).takeIf { it >= 0 },
+    onSelectedIndexChange = { uiState.onAction(GradeChange(uiState.grades[it])) },
+  )
+}
+
+@Composable
 private fun StyleField(
   uiState: TickUiState,
   modifier: Modifier = Modifier,
@@ -226,6 +256,7 @@ private fun TickDialogEmptyPreview() = OpenBetaTheme {
       uiState = TickUiState(
         editing = false,
         date = 0L,
+        grades = YdsGrade.entries.map { it.displayName },
         attemptTypeVisible = true,
         attemptTypes = RopedAttemptTypes.toList(),
         onAction = {},
@@ -242,6 +273,8 @@ private fun TickDialogPreview() = OpenBetaTheme {
       uiState = TickUiState(
         editing = false,
         date = 0L,
+        grades = YdsGrade.entries.map { it.displayName },
+        selectedGrade = YdsGrade.FIVE_TEN_A.displayName,
         selectedStyle = TickStyle.Lead,
         styleVisible = true,
         attemptTypeVisible = true,
@@ -262,6 +295,7 @@ private fun TickDialogLoadingPreview() = OpenBetaTheme {
       uiState = TickUiState(
         editing = false,
         date = 0L,
+        grades = YdsGrade.entries.map { it.displayName },
         attemptTypes = RopedAttemptTypes.toList(),
         selectedStyle = TickStyle.Lead,
         styleVisible = true,

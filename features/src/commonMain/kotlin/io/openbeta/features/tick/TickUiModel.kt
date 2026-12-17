@@ -8,6 +8,8 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
+import io.openbeta.data.grade.VScaleGrade
+import io.openbeta.data.grade.YdsGrade
 import io.openbeta.data.tick.BoulderingAttemptTypes
 import io.openbeta.data.tick.RopedAttemptTypes
 import io.openbeta.data.tick.TickRepository
@@ -18,6 +20,7 @@ import io.openbeta.features.tick.TickUiAction.CloseClick
 import io.openbeta.features.tick.TickUiAction.DateClick
 import io.openbeta.features.tick.TickUiAction.DatePickerDismiss
 import io.openbeta.features.tick.TickUiAction.DateSelected
+import io.openbeta.features.tick.TickUiAction.GradeChange
 import io.openbeta.features.tick.TickUiAction.NotesChange
 import io.openbeta.features.tick.TickUiAction.SaveClick
 import io.openbeta.features.tick.TickUiAction.StyleChange
@@ -46,6 +49,7 @@ internal class TickUiModel(
   override fun produceState(): TickUiState {
     val scope = retainCoroutineScope()
     var date by retain { mutableLongStateOf(navKey.date) }
+    var grade by retain { mutableStateOf(navKey.climbGrade) }
     var selectedStyle by retain { mutableStateOf(if (navKey.isBoulder) TickStyle.Boulder else navKey.style) }
     var attemptType by retain { mutableStateOf(navKey.attemptType) }
     var notes by retain { mutableStateOf(navKey.notes) }
@@ -55,6 +59,12 @@ internal class TickUiModel(
     return TickUiState(
       editing = navKey.isEditing,
       date = date,
+      grades = if (navKey.isBoulder) {
+        VScaleGrade.entries.map { it.displayName }
+      } else {
+        YdsGrade.entries.map { it.displayName }
+      },
+      selectedGrade = grade,
       styleVisible = !navKey.isBoulder,
       selectedStyle = selectedStyle,
       attemptTypeVisible = navKey.isBoulder || selectedStyle == TickStyle.Lead,
@@ -66,6 +76,7 @@ internal class TickUiModel(
       onAction = { action ->
         log.i { "Ui Action: $action" }
         when (action) {
+          is GradeChange -> grade = action.grade
           is StyleChange -> {
             selectedStyle = action.style
             attemptType = null
@@ -88,7 +99,7 @@ internal class TickUiModel(
               climbId = navKey.climbId,
               climbName = navKey.climbName,
               dateClimbed = date,
-              grade = navKey.climbGrade,
+              grade = grade,
               style = selectedStyle,
               attemptType = attemptType,
               notes = notes,

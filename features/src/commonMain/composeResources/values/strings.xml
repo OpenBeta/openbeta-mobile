@@ -184,6 +184,7 @@
 
   <string name="tick_dialog_attempt_type_label">Attempt Type</string>
   <string name="tick_dialog_date_label">Date</string>
+  <string name="tick_dialog_grade_label">Grade</string>
   <string name="tick_dialog_notes_label">Notes</string>
   <string name="tick_dialog_recorded_success_message">Tick recorded!</string>
   <string name="tick_dialog_style_label">Style</string>
