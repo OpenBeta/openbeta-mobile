@@ -16,16 +16,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberRangeSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -186,31 +183,28 @@ private fun YdsGradeSlider(
   horizontalArrangement = spacedBy(8.dp),
 ) {
   val rangeValues = remember { YdsGrade.entries.filterNot { it.displayName.contains(Regex("[+\\-/]")) } }
-  var sliderPosition by remember(filterId) {
-    mutableStateOf(
-      rangeValues.indexOf(minRopeGrade).toFloat()..rangeValues.indexOf(maxRopeGrade).toFloat(),
+  val rangeSliderState = remember(filterId) {
+    RangeSliderState(
+      startValue = rangeValues.indexOf(minRopeGrade).toFloat(),
+      endValue = rangeValues.indexOf(maxRopeGrade).toFloat(),
+      steps = rangeValues.size - 2,
+      trackRange = 0f..rangeValues.lastIndex.toFloat(),
     )
   }
   Text(
     modifier = Modifier.weight(0.12f),
-    text = rangeValues[sliderPosition.start.toInt()].displayName,
+    text = rangeValues[rangeSliderState.startValue.roundToInt()].displayName,
     style = MaterialTheme.typography.bodyMedium,
     overflow = TextOverflow.Visible,
     maxLines = 1,
-  )
-
-  val rangeSliderState = rememberRangeSliderState(
-    startValue = sliderPosition.start,
-    endValue = sliderPosition.endInclusive,
-    steps = rangeValues.size - 2,
-    trackRange = 0f..rangeValues.lastIndex.toFloat(),
   )
 
   RangeSlider(
     state = rangeSliderState,
     modifier = Modifier.weight(.76f),
     onValueChange = { range ->
-      sliderPosition = range.start..range.endInclusive
+      rangeSliderState.startValue = range.start
+      rangeSliderState.endValue = range.endInclusive
     },
     onValueChangeFinished = {
       onUiAction(
@@ -236,7 +230,7 @@ private fun YdsGradeSlider(
 
   Text(
     modifier = Modifier.weight(0.12f),
-    text = rangeValues[sliderPosition.endInclusive.toInt()].displayName,
+    text = rangeValues[rangeSliderState.endValue.roundToInt()].displayName,
     style = MaterialTheme.typography.bodyMedium,
     overflow = TextOverflow.Visible,
     textAlign = TextAlign.End,
@@ -258,31 +252,28 @@ private fun VScaleGradeSlider(
 ) {
   val rangeValues = remember { VScaleGrade.entries.filterNot { it.displayName.contains(Regex("[+\\-B]")) } }
 
-  var sliderPosition by remember(filterId) {
-    mutableStateOf(
-      rangeValues.indexOf(minBoulderGrade).toFloat()..rangeValues.indexOf(maxBoulderGrade).toFloat(),
+  val rangeSliderState = remember(filterId) {
+    RangeSliderState(
+      startValue = rangeValues.indexOf(minBoulderGrade).toFloat(),
+      endValue = rangeValues.indexOf(maxBoulderGrade).toFloat(),
+      steps = rangeValues.size - 2,
+      trackRange = 0f..rangeValues.lastIndex.toFloat(),
     )
   }
   Text(
     modifier = Modifier.weight(0.1f),
-    text = rangeValues[sliderPosition.start.toInt()].displayName,
+    text = rangeValues[rangeSliderState.startValue.roundToInt()].displayName,
     style = MaterialTheme.typography.bodyMedium,
     overflow = TextOverflow.Visible,
     maxLines = 1,
-  )
-
-  val rangeSliderState = rememberRangeSliderState(
-    startValue = sliderPosition.start,
-    endValue = sliderPosition.endInclusive,
-    steps = rangeValues.size - 2,
-    trackRange = 0f..rangeValues.lastIndex.toFloat(),
   )
 
   RangeSlider(
     state = rangeSliderState,
     modifier = Modifier.weight(.9f),
     onValueChange = { range ->
-      sliderPosition = range.start..range.endInclusive
+      rangeSliderState.startValue = range.start
+      rangeSliderState.endValue = range.endInclusive
     },
     onValueChangeFinished = {
       onUiAction(
@@ -308,7 +299,7 @@ private fun VScaleGradeSlider(
 
   Text(
     modifier = Modifier.weight(0.1f),
-    text = rangeValues[sliderPosition.endInclusive.toInt()].displayName,
+    text = rangeValues[rangeSliderState.endValue.roundToInt()].displayName,
     style = MaterialTheme.typography.bodyMedium,
     overflow = TextOverflow.Visible,
     textAlign = TextAlign.End,
