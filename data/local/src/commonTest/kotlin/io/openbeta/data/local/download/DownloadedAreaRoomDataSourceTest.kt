@@ -42,10 +42,27 @@ class DownloadedAreaRoomDataSourceTest {
   }
 
   @Test
+  fun isAnyAreaDownloadedFollowsPutsAndDeletes() = runTest {
+    dataSource.isAnyAreaDownloaded(listOf("usa", "area")).test {
+      assertEquals(Ok(false), awaitItem())
+
+      dataSource.putDownloadedArea(downloadedArea)
+      assertEquals(Ok(true), awaitItem())
+
+      dataSource.deleteDownloadedArea("area")
+      assertEquals(Ok(false), awaitItem())
+    }
+  }
+
+  @Test
   fun readFailuresEmitReadErrorAndComplete() = runTest {
     dao.error = SQLiteException("closed")
 
     dataSource.downloadedAreas.test {
+      assertEquals(Err(Error.DbError.ReadError), awaitItem())
+      awaitComplete()
+    }
+    dataSource.isAnyAreaDownloaded(listOf("area")).test {
       assertEquals(Err(Error.DbError.ReadError), awaitItem())
       awaitComplete()
     }

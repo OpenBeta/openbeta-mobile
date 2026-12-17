@@ -9,6 +9,7 @@ import io.openbeta.data.testfixtures.remote.FakeAreaRemoteDataSource
 import io.openbeta.data.testfixtures.remote.areaFragment
 import io.openbeta.data.testfixtures.remote.areaQueryArea
 import io.openbeta.util.common.error.Error
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -33,11 +34,12 @@ class DefaultAreaDownloadServiceTest {
 
   private val remoteDataSource = FakeAreaRemoteDataSource()
   private val downloadedAreaLocalDataSource = FakeDownloadedAreaLocalDataSource()
+  private val imageDownloadService = FakeImageDownloadService()
   private val testDispatcher = UnconfinedTestDispatcher()
   private val service = DefaultAreaDownloadService(
     areaRemoteDataSource = remoteDataSource,
     downloadedAreaLocalDataSource = downloadedAreaLocalDataSource,
-    imageDownloadService = FakeImageDownloadService(),
+    imageDownloadService = imageDownloadService,
     coroutineContext = testDispatcher,
   )
 
@@ -89,6 +91,35 @@ class DefaultAreaDownloadServiceTest {
   }
 
   @Test
+  fun isAreaDownloadedIncludesDownloadedAncestors() = runTest(testDispatcher) {
+    service.isAreaDownloaded(listOf("usa", "colorado", "area", "child")).test {
+      assertEquals(Ok(false), awaitItem())
+
+      service.downloadArea(
+        area = area,
+        includeImages = false,
+      )
+      assertEquals(Ok(true), awaitItem())
+    }
+  }
+
+  @Test
+  fun downloadingAreaIdsFollowDownloads() = runTest(testDispatcher) {
+    service.downloadingAreaIds.test {
+      assertEquals(emptySet(), awaitItem())
+
+      service.downloadArea(
+        area = area,
+        includeImages = true,
+      )
+      assertEquals(setOf("area"), awaitItem())
+
+      imageDownloadService.finishDownload()
+      assertEquals(emptySet(), awaitItem())
+    }
+  }
+
+  @Test
   fun downloadedAreasReturnReadError() = runTest(testDispatcher) {
     downloadedAreaLocalDataSource.readError = Error.DbError.ReadError
 
@@ -100,5 +131,11 @@ class DefaultAreaDownloadServiceTest {
 
 private class FakeImageDownloadService : ImageDownloadService {
 
-  override suspend fun download(urls: List<String>) = Unit
+  private val downloadFinished = CompletableDeferred<Unit>()
+
+  fun finishDownload() {
+    downloadFinished.complete(Unit)
+  }
+
+  override suspend fun download(urls: List<String>) = downloadFinished.await()
 }

@@ -29,14 +29,22 @@ internal class DefaultAreaDownloadService(
 ) : AreaDownloadService {
 
   private val coroutineScope = CoroutineScope(SupervisorJob() + coroutineContext)
-  private val downloadCount = MutableStateFlow(0)
+  private val downloadingAreaIdList = MutableStateFlow(emptyList<String>())
 
-  override val downloadInProgress = downloadCount
-    .map { count -> count > 0 }
+  override val downloadInProgress = downloadingAreaIdList
+    .map { ids -> ids.isNotEmpty() }
     .stateIn(
       scope = coroutineScope,
       started = SharingStarted.Eagerly,
       initialValue = false,
+    )
+
+  override val downloadingAreaIds = downloadingAreaIdList
+    .map { ids -> ids.toSet() }
+    .stateIn(
+      scope = coroutineScope,
+      started = SharingStarted.Eagerly,
+      initialValue = emptySet(),
     )
 
   override val downloadResults = MutableSharedFlow<ErrorOr<Unit>>()
@@ -45,11 +53,15 @@ internal class DefaultAreaDownloadService(
     .map { result -> result.map { downloadedAreas -> downloadedAreas.map { it.toDomainModel() } } }
     .flowOn(coroutineContext)
 
+  override fun isAreaDownloaded(ancestorIds: List<String>) = downloadedAreaLocalDataSource
+    .isAnyAreaDownloaded(ancestorIds)
+    .flowOn(coroutineContext)
+
   override fun downloadArea(
     area: Area,
     includeImages: Boolean,
   ) {
-    downloadCount.update { count -> count + 1 }
+    downloadingAreaIdList.update { ids -> ids + area.id }
 
     coroutineScope.launch {
       val result = areaRemoteDataSource.downloadArea(area.ancestorIds)
@@ -64,7 +76,7 @@ internal class DefaultAreaDownloadService(
           }
         }
         .andThen { downloadedAreaLocalDataSource.putDownloadedArea(area.toDownloadedArea()) }
-      downloadCount.update { count -> count - 1 }
+      downloadingAreaIdList.update { ids -> ids - area.id }
       downloadResults.emit(result)
     }
   }

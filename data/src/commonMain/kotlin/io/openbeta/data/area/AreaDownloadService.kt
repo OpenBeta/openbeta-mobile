@@ -15,6 +15,11 @@ interface AreaDownloadService {
   val downloadInProgress: StateFlow<Boolean>
 
   /**
+   * Flow of the ids of the areas being downloaded.
+   */
+  val downloadingAreaIds: StateFlow<Set<String>>
+
+  /**
    * Flow of the results of finished downloads.
    */
   val downloadResults: Flow<ErrorOr<Unit>>
@@ -23,6 +28,14 @@ interface AreaDownloadService {
    * Flow of all downloaded areas.
    */
   val downloadedAreas: Flow<ErrorOr<List<DownloadedArea>>>
+
+  /**
+   * Flow of whether the area at the end of [ancestorIds] is downloaded, either on its own or as part of an
+   * area above it.
+   *
+   * @param ancestorIds Ids of the areas from the root area down to the area.
+   */
+  fun isAreaDownloaded(ancestorIds: List<String>): Flow<ErrorOr<Boolean>>
 
   /**
    * Downloads [area], including its sub-areas and climbs, for offline use.
