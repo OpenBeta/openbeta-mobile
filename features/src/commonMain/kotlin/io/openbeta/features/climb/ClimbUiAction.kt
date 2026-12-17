@@ -15,6 +15,8 @@ internal sealed interface ClimbUiAction : UiAction {
 
   data object EditProtectionClick : ClimbUiAction
 
+  data object EditDetailsClick : ClimbUiAction
+
   data object ShowAllImagesClick : ClimbUiAction
 
   data object TickClick : ClimbUiAction
