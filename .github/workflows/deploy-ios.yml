@@ -93,12 +93,13 @@ jobs:
           security import /tmp/cert.p12 -k build.keychain -P "$APP_STORE_CERT_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k temp build.keychain
 
-      # Installs the fastlane version pinned in ios/Gemfile.lock.
-      - name: Install Fastlane
-        working-directory: ios
-        run: |
-          bundle config set --local path vendor/bundle
-          bundle install
+      # Installs the Ruby pinned in ios/.ruby-version and the fastlane version
+      # pinned in ios/Gemfile.lock (bundler-cache runs `bundle install`).
+      - name: Setup Ruby and install Fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: ios
+          bundler-cache: true
 
       # Runs the `release` lane, or the `build` lane (no upload) on a dry run.
       - name: Build & submit to App Store
