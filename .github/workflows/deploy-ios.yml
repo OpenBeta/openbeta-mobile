@@ -92,12 +92,13 @@ jobs:
           echo "$APP_STORE_CERT" | base64 --decode > /tmp/cert.p12
           echo "$APP_STORE_PROFILE" | base64 --decode > /tmp/profile.mobileprovision
 
-      # Installs the fastlane version pinned in ios/Gemfile.lock.
-      - name: Install Fastlane
-        working-directory: ios
-        run: |
-          bundle config set --local path vendor/bundle
-          bundle install
+      # Installs the Ruby pinned in ios/.ruby-version and the fastlane version
+      # pinned in ios/Gemfile.lock (bundler-cache runs `bundle install`).
+      - name: Setup Ruby and install Fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: ios
+          bundler-cache: true
 
       # Runs the `release` lane, or the `build` lane (no upload) on a dry run.
       - name: Build & submit to App Store

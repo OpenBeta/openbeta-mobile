@@ -38,7 +38,7 @@ The following must be in place before any release can run:
 - A valid App Store Distribution certificate and provisioning profile have been exported and stored as GitHub Secrets (`APP_STORE_CERT`, `APP_STORE_CERT_PASSWORD`, `APP_STORE_PROFILE`)
 - The API key is stored as GitHub Secrets (`APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_CONTENT`)
 - The `io.openbeta` App ID has the **Associated Domains** capability enabled, and the provisioning profile was generated after enabling it (the app's entitlements declare `applinks:openbeta.io`, so signing fails without it)
-- Fastlane is installed locally at the version pinned in `Gemfile.lock` (run `bundle install` in `ios/`)
+- Ruby is installed locally at the version in `ios/.ruby-version` (for example `rbenv install`), and Fastlane at the version pinned in `Gemfile.lock` (run `bundle install` in `ios/`)
 
 See `fastlane/Fastfile` for lane definitions and `.github/workflows/deploy-ios.yml` for the CI workflow.
 
