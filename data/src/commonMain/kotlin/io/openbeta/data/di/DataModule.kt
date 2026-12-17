@@ -32,6 +32,7 @@ import io.openbeta.data.local.settings.SettingsDataSource
 import io.openbeta.data.local.user.UserLocalDataSource
 import io.openbeta.data.map.CragMapAreaParser
 import io.openbeta.data.map.DefaultMapSettingsRepository
+import io.openbeta.data.map.MapDownloader
 import io.openbeta.data.map.MapSettingsRepository
 import io.openbeta.data.media.DefaultImageUploadService
 import io.openbeta.data.media.ImageUploadService
@@ -99,6 +100,7 @@ val dataModule = module {
       areaRemoteDataSource = get<AreaRemoteDataSource>(),
       downloadedAreaLocalDataSource = get<DownloadedAreaLocalDataSource>(),
       imageDownloadService = get<ImageDownloadService>(),
+      mapDownloader = get<MapDownloader>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   }
