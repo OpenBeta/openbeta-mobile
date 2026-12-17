@@ -7,6 +7,7 @@ import com.github.michaelbull.result.onErr
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.navdrawer.NavDrawerUiAction.AboutClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.BookmarksClick
+import io.openbeta.features.navdrawer.NavDrawerUiAction.DownloadsClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.FeedbackClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.ForumsClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.LogBookClick
@@ -54,6 +55,7 @@ internal class NavDrawerUiModel(
         when (action) {
           AboutClick -> navigator.goToAbout()
           BookmarksClick -> navigator.goToBookmarks()
+          DownloadsClick -> navigator.goToDownloads()
           FeedbackClick -> scope.launch { openFeedbackEmail() }
           ForumsClick -> scope.launch { openForums() }
           LogBookClick -> navigator.goToLogbook(checkNotNull(user).id)

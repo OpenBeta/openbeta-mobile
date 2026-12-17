@@ -7,6 +7,8 @@ internal sealed interface NavDrawerUiAction : UiAction {
 
   data object BookmarksClick : NavDrawerUiAction
 
+  data object DownloadsClick : NavDrawerUiAction
+
   data object ForumsClick : NavDrawerUiAction
 
   data object SettingsClick : NavDrawerUiAction
