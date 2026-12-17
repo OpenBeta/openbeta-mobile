@@ -1,0 +1,13 @@
+{
+  "version": 8,
+  "sources": {
+    "crags": {
+      "type": "vector",
+      "tiles": [
+        "https://maptiles.openbeta.io/crags/{z}/{x}/{y}.pbf"
+      ],
+      "maxzoom": 11
+    }
+  },
+  "layers": []
+}

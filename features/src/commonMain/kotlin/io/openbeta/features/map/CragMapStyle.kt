@@ -9,7 +9,7 @@ import io.openbeta.data.settings.Theme.System
 import io.openbeta.features.BuildKonfig
 import io.openbeta.ui.common.theme.LocalTheme
 
-private val STYLE_URL_LIGHT =
+internal val STYLE_URL_LIGHT =
   "https://api.maptiler.com/maps/3997c0df-f765-45fa-ae47-f3988aca8cd0/style.json?key=${BuildKonfig.MAP_TILER_KEY}"
 private val STYLE_URL_DARK =
   "https://api.maptiler.com/maps/c3a43774-ad98-490c-9668-2f93edc39a53/style.json?key=${BuildKonfig.MAP_TILER_KEY}"
