@@ -65,6 +65,27 @@ jobs:
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "### Version: $VERSION_NAME" >> "$GITHUB_STEP_SUMMARY"
 
+      # Fail fast with a clear message when a signing or API secret is missing.
+      # An unset secret is an empty string, which otherwise surfaces much later
+      # as a cryptic OpenSSL or codesign error.
+      - name: Check required secrets
+        env:
+          APP_STORE_CERT: ${{ secrets.APP_STORE_CERT }}
+          APP_STORE_CERT_PASSWORD: ${{ secrets.APP_STORE_CERT_PASSWORD }}
+          APP_STORE_PROFILE: ${{ secrets.APP_STORE_PROFILE }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+        run: |
+          missing=0
+          for name in APP_STORE_CERT APP_STORE_CERT_PASSWORD APP_STORE_PROFILE APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_API_KEY_CONTENT; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name is not set."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - name: Checkout code
         uses: actions/checkout@v7
         with:
