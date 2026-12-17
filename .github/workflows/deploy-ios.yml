@@ -61,6 +61,11 @@ jobs:
         with:
           ref: ${{ steps.version.outputs.tag }}
 
+      # Pin Xcode so a runner image update cannot change the release toolchain.
+      # Bump this when GitHub retires the version from the macos-26 image.
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+
       - name: Setup environment
         uses: ./.github/actions/environment_setup
         with:
