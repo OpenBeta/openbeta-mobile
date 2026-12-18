@@ -5,6 +5,7 @@ import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.data.remote.area.CachedMedia
 import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
@@ -23,6 +24,16 @@ class FakeAreaRemoteDataSource : AreaRemoteDataSource {
    * Ancestor ids of every area download.
    */
   val downloads = mutableListOf<List<String>>()
+
+  /**
+   * Media returned for every cached area.
+   */
+  var cachedMedia = emptyList<CachedMedia>()
+
+  /**
+   * Removals from the cache as pairs of area id and media ids.
+   */
+  val cacheRemovals = mutableListOf<Pair<String, List<String>>>()
 
   /**
    * Description updates as pairs of area id and new description.
@@ -72,6 +83,15 @@ class FakeAreaRemoteDataSource : AreaRemoteDataSource {
     ancestors: List<String>,
     areaId: String,
   ): ErrorOr<List<AreaMediaQuery.Medium>> = media
+
+  override suspend fun getCachedAreaMedia(id: String) = cachedMedia
+
+  override suspend fun removeCachedArea(
+    id: String,
+    mediaIds: List<String>,
+  ) {
+    cacheRemovals += id to mediaIds
+  }
 
   override suspend fun updateAreaDescription(
     id: String,

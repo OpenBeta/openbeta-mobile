@@ -39,6 +39,20 @@ interface AreaRemoteDataSource {
   ): ErrorOr<List<AreaMediaQuery.Medium>>
 
   /**
+   * @return the cached media of the area with the given [id] and its sub-areas and climbs.
+   */
+  suspend fun getCachedAreaMedia(id: String): List<CachedMedia>
+
+  /**
+   * Removes the area with the given [id], its sub-areas and climbs, and the media with the given [mediaIds] from the
+   * cache.
+   */
+  suspend fun removeCachedArea(
+    id: String,
+    mediaIds: List<String>,
+  )
+
+  /**
    * Sets the general description of the area with the given [id] to [description].
    *
    * @return an [ErrorOr] indicating whether the operation was successful.

@@ -6,6 +6,7 @@ import co.touchlab.kermit.Logger
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.testing.enqueueTestNetworkError
 import com.apollographql.apollo.testing.enqueueTestResponse
+import com.apollographql.cache.normalized.apolloStore
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.get
@@ -17,7 +18,13 @@ import io.openbeta.data.remote.UpdateAreaLocationMutation
 import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.data.remote.testApolloClient
 import io.openbeta.data.testfixtures.remote.areaFragment
+import io.openbeta.data.testfixtures.remote.areaFragmentAggregate
+import io.openbeta.data.testfixtures.remote.areaFragmentClimb
+import io.openbeta.data.testfixtures.remote.areaFragmentOrganization
 import io.openbeta.data.testfixtures.remote.areaQueryArea
+import io.openbeta.data.testfixtures.remote.bulkAreaFragment
+import io.openbeta.data.testfixtures.remote.climbFragment
+import io.openbeta.data.testfixtures.remote.mediaEntityTag
 import io.openbeta.data.testfixtures.remote.mediaFragment
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
@@ -81,7 +88,10 @@ private val updatedLocation = UpdateAreaLocationMutation.Data(
 class AreaApolloDataSourceTest {
 
   private val apolloClient = testApolloClient()
-  private val dataSource = AreaApolloDataSource(apolloClient)
+  private val dataSource = AreaApolloDataSource(
+    apolloClient = apolloClient,
+    apolloStore = apolloClient.apolloStore,
+  )
 
   @BeforeTest
   fun setUp() {
@@ -253,6 +263,67 @@ class AreaApolloDataSourceTest {
   }
 
   @Test
+  fun cachedAreaMediaIncludesMediaOfSubAreasAndClimbs() = runTest {
+    cacheDownloads()
+
+    assertEquals(
+      setOf(
+        CachedMedia(
+          id = "area-media",
+          mediaUrl = "/area-media.jpg",
+          targetIds = setOf("area"),
+        ),
+        CachedMedia(
+          id = "sub-area-media",
+          mediaUrl = "/sub-area-media.jpg",
+          targetIds = setOf("sub-area"),
+        ),
+        CachedMedia(
+          id = "climb-media",
+          mediaUrl = "/climb-media.jpg",
+          targetIds = setOf(
+            "climb",
+            "other",
+          ),
+        ),
+      ),
+      dataSource.getCachedAreaMedia("area").toSet(),
+    )
+  }
+
+  @Test
+  fun removingCachedAreaRemovesItsSubAreasClimbsAndGivenMediaOnly() = runTest {
+    cacheDownloads()
+
+    dataSource.removeCachedArea(
+      id = "area",
+      mediaIds = listOf(
+        "area-media",
+        "sub-area-media",
+      ),
+    )
+
+    assertEquals(
+      setOf(
+        "QUERY_ROOT",
+        "Organization:org-id",
+        "Organization:org-id.content",
+        "UserPublicProfile:user-id",
+        "MediaWithTags:climb-media",
+        "EntityTag:climb-media-climb",
+        "EntityTag:climb-media-other",
+        "Area:other",
+        "Area:other.aggregate",
+        "Area:other.aggregate.byDiscipline",
+        "Area:other.authorMetadata",
+        "Area:other.content",
+        "Area:other.metadata",
+      ),
+      apolloClient.apolloStore.dump().values.flatMap { records -> records.keys.map { it.key } }.toSet(),
+    )
+  }
+
+  @Test
   fun updatesSucceedWhenAreaIsReturned() = runTest {
     apolloClient.enqueueTestResponse(updateDescriptionMutation, updatedDescription)
     apolloClient.enqueueTestResponse(updateLocationMutation, updatedLocation)
@@ -313,6 +384,137 @@ class AreaApolloDataSourceTest {
     ),
   )
 
+  private suspend fun cacheDownloads() {
+    apolloClient.enqueueTestResponse(
+      BulkAreaQuery(listOf("other")),
+      BulkAreaQuery.Data(listOf(cachedBulkArea(bulkAreaFragment(subtreeAreaFragment(uuid = "other"))))),
+    )
+    apolloClient.query(BulkAreaQuery(listOf("other"))).execute()
+    apolloClient.enqueueTestResponse(
+      bulkAreaQuery,
+      BulkAreaQuery.Data(
+        listOf(
+          cachedBulkArea(
+            bulkAreaFragment(
+              areaFragment = subtreeAreaFragment(
+                uuid = "area",
+                climbIds = listOf("climb"),
+              ),
+              climbs = listOf(climbFragment(uuid = "climb")),
+            ).copy(
+              children = listOf(
+                BulkAreaFragment.Child(
+                  __typename = "Area",
+                  uuid = "sub-area",
+                  areaName = "Sub-area",
+                  totalClimbs = 0,
+                  children = null,
+                  metadata = BulkAreaFragment.Metadata(
+                    __typename = "AreaMetadata",
+                    leftRightIndex = null,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          cachedBulkArea(bulkAreaFragment(subtreeAreaFragment(uuid = "sub-area"))),
+        ),
+      ),
+    )
+    dataSource.downloadArea(ancestors)
+    apolloClient.enqueueTestResponse(
+      areaMediaQuery,
+      AreaMediaQuery.Data(
+        listOf(
+          mediaArea(
+            uuid = "area",
+            media = listOf(taggedAreaMedium("area-media", "area")),
+            climbs = listOf(
+              AreaMediaQuery.Climb(
+                __typename = "Climb",
+                media = listOf(
+                  taggedClimbMedium(
+                    "climb-media",
+                    "climb",
+                    "other",
+                  ),
+                ),
+                uuid = "climb",
+              ),
+            ),
+          ),
+          mediaArea(
+            uuid = "sub-area",
+            media = listOf(taggedAreaMedium("sub-area-media", "sub-area")),
+          ),
+        ),
+      ),
+    )
+    dataSource.downloadAreaMediaMetadata(
+      ancestors = ancestors,
+      areaId = "area",
+    )
+  }
+
+  private fun taggedAreaMedium(
+    id: String,
+    targetId: String,
+  ) = AreaMediaQuery.Medium(
+    __typename = "MediaWithTags",
+    id = id,
+    mediaFragment = taggedMediaFragment(
+      id = id,
+      targetIds = listOf(targetId),
+    ),
+  )
+
+  private fun taggedClimbMedium(
+    id: String,
+    vararg targetIds: String,
+  ) = AreaMediaQuery.Medium1(
+    __typename = "MediaWithTags",
+    id = id,
+    mediaFragment = taggedMediaFragment(
+      id = id,
+      targetIds = targetIds.toList(),
+    ),
+  )
+
+  private fun taggedMediaFragment(
+    id: String,
+    targetIds: List<String>,
+  ) = mediaFragment(
+    id = id,
+    mediaUrl = "/$id.jpg",
+    entityTags = targetIds.map { targetId ->
+      mediaEntityTag(
+        id = "$id-$targetId",
+        targetId = targetId,
+      )
+    },
+  )
+
+  private fun subtreeAreaFragment(
+    uuid: String,
+    climbIds: List<String> = emptyList(),
+  ) = areaFragment(
+    uuid = uuid,
+    aggregate = areaFragmentAggregate(),
+    climbs = climbIds.map { climbId ->
+      areaFragmentClimb(
+        uuid = climbId,
+        numberOfPitches = 2,
+      )
+    },
+    organizations = listOf(areaFragmentOrganization()),
+  )
+
+  private fun cachedBulkArea(bulkAreaFragment: BulkAreaFragment) = BulkAreaQuery.BulkArea(
+    __typename = "Area",
+    uuid = bulkAreaFragment.uuid,
+    bulkAreaFragment = bulkAreaFragment,
+  )
+
   private fun areaMedium(id: String) = AreaMediaQuery.Medium(
     __typename = "MediaWithTags",
     id = id,
@@ -325,10 +527,11 @@ class AreaApolloDataSourceTest {
   private fun mediaArea(
     uuid: String,
     media: List<AreaMediaQuery.Medium?>?,
+    climbs: List<AreaMediaQuery.Climb?>? = null,
   ) = AreaMediaQuery.BulkArea(
     __typename = "Area",
     uuid = uuid,
     media = media,
-    climbs = null,
+    climbs = climbs,
   )
 }
