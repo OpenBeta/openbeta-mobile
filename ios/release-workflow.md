@@ -37,9 +37,43 @@ The following must be in place before any release can run:
 - An App Store Connect API key exists (Key ID, Issuer ID, `.p8` file)
 - A valid App Store Distribution certificate and provisioning profile have been exported and stored as GitHub Secrets (`APP_STORE_CERT`, `APP_STORE_CERT_PASSWORD`, `APP_STORE_PROFILE`)
 - The API key is stored as GitHub Secrets (`APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_CONTENT`)
+- The `io.openbeta` App ID has the **Associated Domains** capability enabled, and the provisioning profile was generated after enabling it (the app's entitlements declare `applinks:openbeta.io`, so signing fails without it)
 - Ruby is installed locally at the version in `ios/.ruby-version` (for example `rbenv install`), and Fastlane at the version pinned in `Gemfile.lock` (run `bundle install` in `ios/`)
 
 See `fastlane/Fastfile` for lane definitions and `.github/workflows/deploy-ios.yml` for the CI workflow.
+
+---
+
+## First-Time Setup
+
+The release workflow needs six iOS signing and App Store Connect secrets, in addition to the app secrets it shares with CI and the Android workflow (`TYPE_SENSE_API_KEY`, `MAP_TILER_KEY`, `AUTH_PROD_SECRET`). Add them at **Settings → Secrets and variables → Actions → New repository secret**. They must be *repository* secrets: the workflow does not name a GitHub Environment, so environment secrets are not visible to it.
+
+| Secret | Value | Where it comes from |
+|---|---|---|
+| `APP_STORE_CONNECT_KEY_ID` | Key ID, for example `ABC123DEFG` | App Store Connect API key (below) |
+| `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID (a UUID) | App Store Connect API key (below) |
+| `APP_STORE_CONNECT_API_KEY_CONTENT` | Base64-encoded `.p8` file | App Store Connect API key (below) |
+| `APP_STORE_CERT` | Base64-encoded `.p12` file | Signing assets (below) |
+| `APP_STORE_CERT_PASSWORD` | Password chosen when exporting the `.p12` | Signing assets (below) |
+| `APP_STORE_PROFILE` | Base64-encoded `.mobileprovision` file | Signing assets (below) |
+
+### App Store Connect API key
+
+1. Go to [App Store Connect → Users and Access → Integrations → App Store Connect API](https://appstoreconnect.apple.com/access/integrations/api) and open **Team Keys**. On an Individual account the account holder may first have to request access to the API on this page.
+2. Click **+**, name the key (for example `GitHub Actions`), and give it the **App Manager** role, which can upload builds and submit them for review.
+3. Copy the **Issuer ID** shown above the key list. This is `APP_STORE_CONNECT_ISSUER_ID`.
+4. Copy the new key's **Key ID** from the list. This is `APP_STORE_CONNECT_KEY_ID`.
+5. Download the key (`AuthKey_<Key ID>.p8`). Apple only lets you download it once, so keep it somewhere safe.
+6. Base64-encode the file and store the result as `APP_STORE_CONNECT_API_KEY_CONTENT`:
+   ```bash
+   base64 -i AuthKey_ABC123DEFG.p8 | pbcopy
+   ```
+
+The API key does not expire, so it is not part of the annual rotation. Revoke and replace it if it is ever exposed.
+
+### Signing assets
+
+Create the distribution certificate and provisioning profile, and store them as `APP_STORE_CERT`, `APP_STORE_CERT_PASSWORD`, and `APP_STORE_PROFILE`, by following steps 2 to 6 of [Annual Certificate Rotation](#annual-certificate-rotation). The first-time procedure is the same as a rotation, except that there is no old certificate to revoke and no existing profile to delete. Enable the Associated Domains capability on the `io.openbeta` App ID before creating the profile, because the app's entitlements declare `applinks:openbeta.io`.
 
 ---
 
@@ -47,12 +81,11 @@ See `fastlane/Fastfile` for lane definitions and `.github/workflows/deploy-ios.y
 
 iOS releases are tagged independently from Android using the format `ios-vX.Y.Z`.
 
-1. Create and push a release tag:
+1. Publish a GitHub Release with a new `ios-vX.Y.Z` tag, either from **Releases → Draft a new release** or with the CLI:
    ```bash
-   git tag ios-v1.0.0
-   git push origin ios-v1.0.0
+   gh release create ios-v1.0.0 --title "[iOS] v1.0.0" --generate-notes
    ```
-2. The **Deploy iOS** workflow triggers automatically, builds the app, and submits it to App Store review.
+2. Publishing the release triggers the **Deploy iOS** workflow, which builds the app and submits it to App Store review. Pushing a tag on its own does not trigger it.
 
 To trigger manually or do a **dry run** (build only, no upload):
 - Go to **Actions → Deploy iOS → Run workflow**
