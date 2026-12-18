@@ -21,6 +21,7 @@ import kotlin.test.assertEquals
 private val mainWallFragment = areaFragment(
   uuid = "area",
   areaName = "Main Wall",
+  imageByteSum = 2_048,
   pathTokens = listOf("USA", "Colorado", "Main Wall"),
   ancestors = listOf("usa", "colorado", "area"),
   totalClimbs = 1,
@@ -52,6 +53,7 @@ private val downloadedArea = DownloadedArea(
   id = "area",
   name = "Main Wall",
   path = listOf("USA", "Colorado", "Main Wall"),
+  imageByteSum = 2_048,
 )
 
 class DefaultAreaDownloadServiceTest {
