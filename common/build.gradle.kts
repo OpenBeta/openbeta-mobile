@@ -78,5 +78,8 @@ kotlin {
       implementation(libs.kotlinx.coroutines.core)
       implementation(libs.kotlinx.serialization)
     }
+    iosMain.dependencies {
+      implementation(libs.kermit.crashlytics)
+    }
   }
 }
