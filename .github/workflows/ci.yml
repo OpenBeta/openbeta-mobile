@@ -287,12 +287,16 @@ jobs:
       # On cache hit, OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED is set to YES, which
       # causes the KMP-generated Xcode build phase to exit early without invoking
       # Gradle — skipping commonizeNativeDistribution, cinterop, and link (~4 min).
+      # The Xcode version is part of the key because the framework is written to
+      # a folder named after the SDK (for example Debug/iphonesimulator27.1). A
+      # hit from another Xcode restores a folder this build never looks in, and
+      # with Gradle skipped the Common module cannot be found.
       - name: Cache Kotlin/Native framework
         id: kmp-cache
         uses: actions/cache@v6
         with:
           path: common/build/xcode-frameworks
-          key: kmp-framework-${{ runner.os }}-${{ hashFiles('**/src/**', '**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'build-logic/**') }}
+          key: kmp-framework-${{ runner.os }}-xcode${{ steps.xcode.outputs.version }}-${{ hashFiles('**/src/**', '**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'build-logic/**') }}
 
       # Cache the MapLibre XCFramework downloaded by spmForKmp. Invalidated when
       # common/build.gradle.kts changes (contains the MapLibre version). No
