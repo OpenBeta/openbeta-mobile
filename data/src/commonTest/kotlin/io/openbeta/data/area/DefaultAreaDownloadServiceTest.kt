@@ -192,4 +192,6 @@ private class FakeImageDownloadService : ImageDownloadService {
   }
 
   override suspend fun download(urls: List<String>) = downloadFinished.await()
+
+  override suspend fun remove(urls: List<String>) = Unit
 }
