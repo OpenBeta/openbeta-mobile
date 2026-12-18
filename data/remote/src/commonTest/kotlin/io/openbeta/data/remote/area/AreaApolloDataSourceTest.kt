@@ -117,6 +117,7 @@ class AreaApolloDataSourceTest {
       awaitItem()
       cancelAndIgnoreRemainingEvents()
     }
+    apolloClient.enqueueTestNetworkError()
 
     dataSource.getArea("area").test {
       assertEquals("area", awaitItem().get()?.uuid)
