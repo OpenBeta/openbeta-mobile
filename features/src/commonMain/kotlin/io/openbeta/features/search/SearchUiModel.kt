@@ -109,7 +109,7 @@ internal class SearchUiModel(
         networkState == NetworkState.OFFLINE,
       content = content,
       onAction = { action ->
-        log.i { "Ui Action: $action" }
+        log.i { "Ui Action: ${action::class.simpleName.orEmpty()}" }
         when (action) {
           AreaFilterClick -> areaFilterSelected = !areaFilterSelected
           ClimbFilterClick -> climbFilterSelected = !climbFilterSelected

@@ -10,7 +10,7 @@ import io.ktor.client.plugins.logging.Logger as KtorLogger
  * Messages are logged at different severity levels based on content:
  * - ERROR: for status codes 4xx, 5xx, timeouts, and exceptions
  * - WARN: for status codes 3xx (redirects)
- * - INFO: for normal requests and responses
+ * - DEBUG: for normal requests and responses
  */
 class KermitKtorLogger(
   private val logger: Logger = Logger.withTag("HttpClient"),
@@ -32,6 +32,6 @@ class KermitKtorLogger(
         ignoreCase = true,
       )
     } -> logger.w { message }
-    else -> logger.i { message }
+    else -> logger.d { message }
   }
 }

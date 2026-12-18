@@ -74,7 +74,7 @@ internal class TickUiModel(
       showingDatePicker = showingDatePicker,
       loading = loading,
       onAction = { action ->
-        log.i { "Ui Action: $action" }
+        log.i { "Ui Action: ${action::class.simpleName.orEmpty()}" }
         when (action) {
           is GradeChange -> grade = action.grade
           is StyleChange -> {

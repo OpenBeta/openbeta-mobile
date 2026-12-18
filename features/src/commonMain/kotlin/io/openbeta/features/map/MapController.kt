@@ -22,7 +22,7 @@ class MapController {
     location: Location,
     padding: DpPadding = DpPadding.Zero,
   ) {
-    log.i { "Centering on location: $location with padding $padding" }
+    log.i { "Centering on location" }
 
     _mapEvents.send(
       MapEvent.CenterOnLocation(

@@ -30,7 +30,7 @@ internal class SearchHistoryDataStore(
      * Datastore can throw an IOException while editing, but since search history is not all that important, we can
      * catch and log the exception without surfacing to the user.
      */
-    log.e(e) { "error writing search query $query to preferences" }
+    log.e(e) { "error writing search query to preferences" }
   }
 
   private suspend fun writeSearchQueryToPreferences(query: String) {
