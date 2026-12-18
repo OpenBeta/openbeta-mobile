@@ -52,7 +52,7 @@ internal val areaModule = module {
       onGoToHome = dropUnlessResumed {
         val homeIndex = backStack.indexOfLast { it is HomeNavKey }
         if (homeIndex != -1) repeat(backStack.size - homeIndex) { backStack.removeLastOrNull() }
-        backStack.add(HomeNavKey)
+        backStack.add(HomeNavKey())
       },
       onGoToArea = dropUnlessResumed { areaNavKey: AreaNavKey -> backStack.add(areaNavKey) },
       onGoToClimb = dropUnlessResumed { climbScreen: ClimbNavKey -> backStack.add(climbScreen) },
