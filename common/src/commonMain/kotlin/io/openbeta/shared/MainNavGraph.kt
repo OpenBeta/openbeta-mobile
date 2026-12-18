@@ -42,7 +42,7 @@ internal fun MainNavGraph(
   }
   val backStack = rememberNavBackStack(
     savedStateConfiguration,
-    HomeNavKey,
+    HomeNavKey(),
   )
 
   val currentNavKey = backStack.lastOrNull()
