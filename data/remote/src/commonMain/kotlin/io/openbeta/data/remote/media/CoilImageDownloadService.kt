@@ -28,6 +28,10 @@ internal class CoilImageDownloadService(
     }
   }
 
+  override suspend fun remove(urls: List<String>) {
+    urls.forEach { url -> imageLoader.diskCache?.remove(url) }
+  }
+
   private fun isImageCached(url: String) = imageLoader.diskCache
     ?.openSnapshot(url)
     ?.use { true }

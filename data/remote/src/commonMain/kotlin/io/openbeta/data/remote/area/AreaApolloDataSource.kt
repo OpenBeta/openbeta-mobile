@@ -2,6 +2,11 @@ package io.openbeta.data.remote.area
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
+import com.apollographql.cache.normalized.ApolloStore
+import com.apollographql.cache.normalized.api.CacheHeaders
+import com.apollographql.cache.normalized.api.CacheKey
+import com.apollographql.cache.normalized.api.NormalizedCache
+import com.apollographql.cache.normalized.api.Record
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AreaMediaQuery
@@ -19,9 +24,23 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
+private const val AREA_TYPENAME = "Area"
+private const val CLIMB_TYPENAME = "Climb"
+private const val PITCH_TYPENAME = "Pitch"
+private const val MEDIA_TYPENAME = "MediaWithTags"
+private const val ENTITY_TAG_TYPENAME = "EntityTag"
+
+private val subtreeTypenames = listOf(
+  AREA_TYPENAME,
+  CLIMB_TYPENAME,
+  PITCH_TYPENAME,
+  ENTITY_TAG_TYPENAME,
+)
+
 @Suppress("detekt:StringLiteralDuplication")
 internal class AreaApolloDataSource(
   private val apolloClient: ApolloClient,
+  private val apolloStore: ApolloStore,
 ) : AreaRemoteDataSource {
 
   override fun getArea(id: String): Flow<ErrorOr<AreaQuery.Area>> {
@@ -88,6 +107,33 @@ internal class AreaApolloDataSource(
     return Ok(media)
   }
 
+  override suspend fun getCachedAreaMedia(id: String) = apolloStore.accessCache { cache ->
+    val mediaKeys = cache.loadSubtree(listOf(CacheKey(AREA_TYPENAME, id)))
+      .asSequence()
+      .flatMap { record -> record.referencedFields() }
+      .filter { cacheKey -> cacheKey.isOfType(MEDIA_TYPENAME) }
+      .distinct()
+      .toList()
+    cache.loadRecords(
+      keys = mediaKeys,
+      cacheHeaders = CacheHeaders.NONE,
+    ).map { record -> cache.loadMedia(record) }
+  }
+
+  override suspend fun removeCachedArea(
+    id: String,
+    mediaIds: List<String>,
+  ) {
+    log.i { "Removing area $id and ${mediaIds.size} media from cache" }
+
+    val rootKeys = listOf(CacheKey(AREA_TYPENAME, id)) + mediaIds.map { mediaId -> CacheKey(MEDIA_TYPENAME, mediaId) }
+    val cacheKeys = apolloStore.accessCache { cache -> cache.loadSubtree(rootKeys).map { record -> record.key } }
+    apolloStore.remove(
+      cacheKeys = cacheKeys,
+      cascade = false,
+    )
+  }
+
   override suspend fun updateAreaDescription(
     id: String,
     description: String,
@@ -137,4 +183,41 @@ internal class AreaApolloDataSource(
     log.i { "Successfully updated location of area $id" }
     return Ok(Unit)
   }
+}
+
+private suspend fun NormalizedCache.loadSubtree(rootKeys: List<CacheKey>): List<Record> {
+  val records = mutableListOf<Record>()
+  val visitedKeys = rootKeys.toMutableSet()
+  var pendingKeys = rootKeys
+  while (pendingKeys.isNotEmpty()) {
+    val pendingRecords = loadRecords(
+      keys = pendingKeys,
+      cacheHeaders = CacheHeaders.NONE,
+    )
+    records += pendingRecords
+    pendingKeys = pendingRecords
+      .asSequence()
+      .flatMap { record -> record.referencedFields().filter { cacheKey -> cacheKey.isInSubtreeOf(record) } }
+      .filter { cacheKey -> visitedKeys.add(cacheKey) }
+      .toList()
+  }
+  return records
+}
+
+private fun CacheKey.isInSubtreeOf(record: Record) =
+  key.startsWith("${record.key.key}.") || subtreeTypenames.any { typename -> isOfType(typename) }
+
+private fun CacheKey.isOfType(typename: String) = key.startsWith("$typename:")
+
+private suspend fun NormalizedCache.loadMedia(record: Record) = CachedMedia(
+  id = record.stringField("id"),
+  mediaUrl = record.stringField("mediaUrl"),
+  targetIds = loadRecords(
+    keys = record.referencedFields().filter { cacheKey -> cacheKey.isOfType(ENTITY_TAG_TYPENAME) },
+    cacheHeaders = CacheHeaders.NONE,
+  ).map { tagRecord -> tagRecord.stringField("targetId") }.toSet(),
+)
+
+private fun Record.stringField(name: String) = checkNotNull(fields[name] as? String) {
+  "Missing $name in cache record ${key.key}"
 }

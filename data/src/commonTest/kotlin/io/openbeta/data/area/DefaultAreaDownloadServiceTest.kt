@@ -4,6 +4,8 @@ import app.cash.turbine.test
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.local.download.DownloadedClimb
+import io.openbeta.data.media.MEDIA_BASE_URL
+import io.openbeta.data.remote.area.CachedMedia
 import io.openbeta.data.remote.media.ImageDownloadService
 import io.openbeta.data.testfixtures.local.FakeDownloadedAreaLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeAreaRemoteDataSource
@@ -17,6 +19,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import io.openbeta.data.local.download.DownloadedArea as LocalDownloadedArea
 
 private val mainWallFragment = areaFragment(
   uuid = "area",
@@ -47,6 +50,18 @@ private val bulkAreas = listOf(
       ),
     ),
   ),
+)
+
+private val otherDownloadedArea = LocalDownloadedArea(
+  id = "other",
+  name = "Other",
+  path = listOf("USA", "Other"),
+  ancestorIds = listOf(
+    "usa",
+    "other",
+  ),
+  totalClimbs = 0,
+  imageByteSum = 0,
 )
 
 private val downloadedArea = DownloadedArea(
@@ -83,6 +98,45 @@ class DefaultAreaDownloadServiceTest {
       assertEquals(Ok(Unit), service.removeDownloadedArea("area"))
       assertEquals(Ok(emptyList()), awaitItem())
     }
+  }
+
+  @Test
+  fun removingDownloadRemovesAreaAndMediaOnlyTaggedInRemovedAreasFromCache() = runTest(testDispatcher) {
+    downloadedAreaLocalDataSource.putDownload(
+      downloadedAreas = listOf(otherDownloadedArea),
+      downloadedClimbs = emptyList(),
+    )
+    remoteDataSource.cachedMedia = listOf(
+      CachedMedia(
+        id = "orphaned",
+        mediaUrl = "/orphaned.jpg",
+        targetIds = setOf(
+          "climb",
+          "not-downloaded",
+        ),
+      ),
+      CachedMedia(
+        id = "shared",
+        mediaUrl = "/shared.jpg",
+        targetIds = setOf(
+          "climb",
+          "other",
+        ),
+      ),
+    )
+
+    assertEquals(Ok(Unit), service.removeDownloadedArea("area"))
+    assertEquals(listOf("area" to listOf("orphaned")), remoteDataSource.cacheRemovals)
+    assertEquals(listOf("$MEDIA_BASE_URL/orphaned.jpg"), imageDownloadService.removedUrls)
+  }
+
+  @Test
+  fun failedRemovalKeepsAreaInCache() = runTest(testDispatcher) {
+    downloadedAreaLocalDataSource.writeError = Error.DbError.WriteError
+
+    assertEquals(Err(Error.DbError.WriteError), service.removeDownloadedArea("area"))
+    assertEquals(emptyList(), remoteDataSource.cacheRemovals)
+    assertEquals(emptyList(), imageDownloadService.removedUrls)
   }
 
   @Test
@@ -187,9 +241,15 @@ private class FakeImageDownloadService : ImageDownloadService {
 
   private val downloadFinished = CompletableDeferred<Unit>()
 
+  val removedUrls = mutableListOf<String>()
+
   fun finishDownload() {
     downloadFinished.complete(Unit)
   }
 
   override suspend fun download(urls: List<String>) = downloadFinished.await()
+
+  override suspend fun remove(urls: List<String>) {
+    removedUrls += urls
+  }
 }

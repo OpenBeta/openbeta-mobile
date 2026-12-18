@@ -130,6 +130,30 @@ class DownloadedAreaRoomDataSourceTest {
   }
 
   @Test
+  fun downloadedIdsIncludeAreasAndClimbs() = runTest {
+    dataSource.putDownload(
+      downloadedAreas = listOf(wall),
+      downloadedClimbs = listOf(climb),
+    )
+
+    assertEquals(
+      Ok(
+        setOf(
+          "wall",
+          "climb",
+        ),
+      ),
+      dataSource.getDownloadedIds(
+        listOf(
+          "wall",
+          "climb",
+          "canyon",
+        ),
+      ),
+    )
+  }
+
+  @Test
   fun searchMatchesSubAreasAndClimbsByName() = runTest {
     dataSource.putDownload(
       downloadedAreas = listOf(
@@ -155,6 +179,7 @@ class DownloadedAreaRoomDataSourceTest {
       assertEquals(Err(Error.DbError.ReadError), awaitItem())
       awaitComplete()
     }
+    assertEquals(Err(Error.DbError.ReadError), dataSource.getDownloadedIds(listOf("wall")))
     assertEquals(Err(Error.DbError.ReadError), dataSource.searchDownloadedAreas("wall"))
     assertEquals(Err(Error.DbError.ReadError), dataSource.searchDownloadedClimbs("climb"))
   }

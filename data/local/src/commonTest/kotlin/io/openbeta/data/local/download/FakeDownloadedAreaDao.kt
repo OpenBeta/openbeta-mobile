@@ -38,6 +38,11 @@ internal class FakeDownloadedAreaDao : DownloadedAreaDao {
     downloadedClimbs.value = downloadedClimbs.value.filterNot { id in it.ancestorIds }
   }
 
+  override suspend fun getDownloadedIds(ids: List<String>): List<String> {
+    error?.let { throw it }
+    return (downloadedAreas.value.map { it.id } + downloadedClimbs.value.map { it.id }).filter { it in ids }
+  }
+
   override fun getAllDownloadedAreas() = downloadedAreas.map { downloadedAreas ->
     error?.let { throw it }
     downloadedAreas
