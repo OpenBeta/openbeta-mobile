@@ -37,7 +37,7 @@ The following must be in place before any release can run:
 - An App Store Connect API key exists (Key ID, Issuer ID, `.p8` file)
 - A valid App Store Distribution certificate and provisioning profile have been exported and stored as GitHub Secrets (`APP_STORE_CERT`, `APP_STORE_CERT_PASSWORD`, `APP_STORE_PROFILE`)
 - The API key is stored as GitHub Secrets (`APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_CONTENT`)
-- Fastlane is installed locally (`brew install fastlane`)
+- Ruby is installed locally at the version in `ios/.ruby-version` (for example `rbenv install`), and Fastlane at the version pinned in `Gemfile.lock` (run `bundle install` in `ios/`)
 
 See `fastlane/Fastfile` for lane definitions and `.github/workflows/deploy-ios.yml` for the CI workflow.
 
@@ -82,7 +82,7 @@ Decode the signing assets, then run Fastlane:
 ```bash
 echo "$APP_STORE_CERT" | base64 --decode > /tmp/cert.p12
 echo "$APP_STORE_PROFILE" | base64 --decode > /tmp/profile.mobileprovision
-cd ios && fastlane release
+cd ios && bundle exec fastlane release
 ```
 
 ---

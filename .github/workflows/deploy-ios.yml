@@ -25,7 +25,7 @@ permissions:
 jobs:
   deploy:
     name: Build & Deploy
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
 
     steps:
@@ -61,6 +61,11 @@ jobs:
         with:
           ref: ${{ steps.version.outputs.tag }}
 
+      # Pin Xcode so a runner image update cannot change the release toolchain.
+      # Bump this when GitHub retires the version from the xcode-27 image.
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.1.app
+
       - name: Setup environment
         uses: ./.github/actions/environment_setup
         with:
@@ -88,13 +93,19 @@ jobs:
           security import /tmp/cert.p12 -k build.keychain -P "$APP_STORE_CERT_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k temp build.keychain
 
-      - name: Install Fastlane
-        run: brew install fastlane
+      # Installs the Ruby pinned in ios/.ruby-version and the fastlane version
+      # pinned in ios/Gemfile.lock (bundler-cache runs `bundle install`).
+      - name: Setup Ruby and install Fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: ios
+          bundler-cache: true
 
+      # Runs the `release` lane, or the `build` lane (no upload) on a dry run.
       - name: Build & submit to App Store
-        if: ${{ !inputs.dry_run }}
         working-directory: ios
         env:
+          LANE: ${{ inputs.dry_run && 'build' || 'release' }}
           CERT_PATH: /tmp/cert.p12
           PROFILE_PATH: /tmp/profile.mobileprovision
           APP_STORE_CERT_PASSWORD: ${{ secrets.APP_STORE_CERT_PASSWORD }}
@@ -102,20 +113,7 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
-        run: fastlane release
-
-      - name: Build only (dry run)
-        if: ${{ inputs.dry_run }}
-        working-directory: ios
-        env:
-          CERT_PATH: /tmp/cert.p12
-          PROFILE_PATH: /tmp/profile.mobileprovision
-          APP_STORE_CERT_PASSWORD: ${{ secrets.APP_STORE_CERT_PASSWORD }}
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
-          VERSION_NAME: ${{ steps.version.outputs.version_name }}
-        run: fastlane build
+        run: bundle exec fastlane "$LANE"
 
       - name: Clean up signing assets
         if: always()
