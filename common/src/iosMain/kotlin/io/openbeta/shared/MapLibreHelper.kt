@@ -1,15 +1,17 @@
 package io.openbeta.shared
 
-import MapLibre.MLNNetworkConfiguration
-import kotlinx.cinterop.ExperimentalForeignApi
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import org.maplibre.compose.map.DefaultMapRuntime
+import org.maplibre.compose.resource.MapResourceProvider
+
+private object MapLibreHelper : KoinComponent {
+  val mapResourceProvider: MapResourceProvider by inject()
+}
 
 /**
  * Configures MapLibre.
  */
-fun setUpMapLibre() {
-  setUserAgent()
+fun setUpMapLibre() = DefaultMapRuntime.configure {
+  resourceProvider = MapLibreHelper.mapResourceProvider
 }
-
-@OptIn(ExperimentalForeignApi::class)
-private fun setUserAgent() = MLNNetworkConfiguration.sharedManager.sessionConfiguration
-  .setHTTPAdditionalHeaders(mapOf("User-Agent" to "io.openbeta"))
