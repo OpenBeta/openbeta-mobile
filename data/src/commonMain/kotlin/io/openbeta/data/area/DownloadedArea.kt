@@ -6,11 +6,13 @@ package io.openbeta.data.area
  * @property id Id of the downloaded area.
  * @property name Display name of the area.
  * @property path Names of the areas from the root area down to the downloaded area.
+ * @property imageByteSum Total size in bytes of all images in the area and its sub-areas.
  */
 data class DownloadedArea(
   val id: String,
   val name: String,
   val path: List<String>,
+  val imageByteSum: Long,
 ) {
 
   /**

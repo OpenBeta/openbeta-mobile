@@ -18,6 +18,7 @@ private val canyon = DownloadedArea(
   path = listOf("USA", "Canyon"),
   ancestorIds = listOf("usa", "canyon"),
   totalClimbs = 1,
+  imageByteSum = 0,
 )
 
 private val wall = DownloadedArea(
@@ -26,6 +27,7 @@ private val wall = DownloadedArea(
   path = listOf("USA", "Canyon", "Wall"),
   ancestorIds = listOf("usa", "canyon", "wall"),
   totalClimbs = 1,
+  imageByteSum = 0,
 )
 
 private val climb = DownloadedClimb(

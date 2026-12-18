@@ -11,6 +11,7 @@ internal fun BulkAreaFragment.toDownloadedArea() = LocalDownloadedArea(
   path = areaFragment.pathTokens.filterNotNull(),
   ancestorIds = areaFragment.ancestors.filterNotNull(),
   totalClimbs = areaFragment.totalClimbs,
+  imageByteSum = areaFragment.imageByteSum.toLong(),
 )
 
 internal fun BulkAreaFragment.toDownloadedClimbs() = climbs.orEmpty()
@@ -33,4 +34,5 @@ internal fun LocalDownloadedArea.toDomainModel() = DownloadedArea(
   id = id,
   name = name,
   path = path.toList(),
+  imageByteSum = imageByteSum,
 )
