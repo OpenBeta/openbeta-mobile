@@ -98,6 +98,17 @@ internal class DefaultAreaDownloadService(
   }
 
   override suspend fun removeDownloadedArea(id: String) = withContext(coroutineContext) {
+    val media = areaRemoteDataSource.getCachedAreaMedia(id)
+    val targetIds = media.flatMap { medium -> medium.targetIds }.distinct()
     downloadedAreaLocalDataSource.deleteDownloadedArea(id)
+      .andThen { downloadedAreaLocalDataSource.getDownloadedIds(targetIds) }
+      .map { downloadedIds ->
+        val orphanedMedia = media.filter { medium -> medium.targetIds.none { targetId -> targetId in downloadedIds } }
+        areaRemoteDataSource.removeCachedArea(
+          id = id,
+          mediaIds = orphanedMedia.map { it.id },
+        )
+        imageDownloadService.remove(orphanedMedia.map { medium -> "$MEDIA_BASE_URL${medium.mediaUrl}" })
+      }
   }
 }
