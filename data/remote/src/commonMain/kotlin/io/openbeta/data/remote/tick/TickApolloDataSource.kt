@@ -28,7 +28,7 @@ internal class TickApolloDataSource(
     val response = apolloClient.mutation(tick).execute()
 
     response.exception?.let { e ->
-      log.e(e) { "Error ticking climb $tick" }
+      log.e(e) { "Error ticking climb ${tick.climbId}" }
       return Err(e.toApiError())
     }
 
@@ -40,7 +40,7 @@ internal class TickApolloDataSource(
     val response = apolloClient.mutation(tickUpdate).execute()
 
     response.exception?.let { e ->
-      log.e(e) { "Error updating tick $tickUpdate" }
+      log.e(e) { "Error updating tick ${tickUpdate.tickId}" }
       return Err(e.toApiError())
     }
 

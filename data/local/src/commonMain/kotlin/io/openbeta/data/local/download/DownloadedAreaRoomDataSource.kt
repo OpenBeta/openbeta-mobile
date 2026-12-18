@@ -59,7 +59,7 @@ internal class DownloadedAreaRoomDataSource(
   override suspend fun searchDownloadedAreas(query: String) = try {
     Ok(downloadSearchDao.searchDownloadedAreas(query))
   } catch (e: SQLiteException) {
-    log.e(e) { "Error searching database for downloaded areas matching $query" }
+    log.e(e) { "Error searching database for downloaded areas" }
 
     Err(Error.DbError.ReadError)
   }
@@ -67,7 +67,7 @@ internal class DownloadedAreaRoomDataSource(
   override suspend fun searchDownloadedClimbs(query: String) = try {
     Ok(downloadSearchDao.searchDownloadedClimbs(query))
   } catch (e: SQLiteException) {
-    log.e(e) { "Error searching database for downloaded climbs matching $query" }
+    log.e(e) { "Error searching database for downloaded climbs" }
 
     Err(Error.DbError.ReadError)
   }
