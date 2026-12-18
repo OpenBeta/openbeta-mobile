@@ -7,6 +7,7 @@ struct iOSApp: App {
 
     init() {
         FirebaseApp.configure()
+        LoggingHelperKt.setUpLogging()
         KoinHelperKt.setUpKoin()
         MapLibreHelperKt.setUpMapLibre()
     }
