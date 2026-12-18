@@ -3,7 +3,9 @@ package io.openbeta.data.area
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.map
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.local.download.DownloadedAreaLocalDataSource
+import io.openbeta.data.map.MapDownloader
 import io.openbeta.data.media.MEDIA_BASE_URL
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.media.ImageDownloadService
@@ -25,6 +27,7 @@ internal class DefaultAreaDownloadService(
   private val areaRemoteDataSource: AreaRemoteDataSource,
   private val downloadedAreaLocalDataSource: DownloadedAreaLocalDataSource,
   private val imageDownloadService: ImageDownloadService,
+  private val mapDownloader: MapDownloader,
   private val coroutineContext: CoroutineContext,
 ) : AreaDownloadService {
 
@@ -79,7 +82,12 @@ internal class DefaultAreaDownloadService(
           downloadedAreaLocalDataSource.putDownload(
             downloadedAreas = bulkAreas.map { it.toDownloadedArea() },
             downloadedClimbs = bulkAreas.flatMap { it.toDownloadedClimbs() },
-          )
+          ).onOk {
+            mapDownloader.downloadArea(
+              areaId = area.id,
+              leafLocations = bulkAreas.getLeafAreas(),
+            )
+          }
         }
       downloadingAreaIdList.update { ids -> ids - area.id }
       downloadResults.emit(result)
@@ -99,5 +107,6 @@ internal class DefaultAreaDownloadService(
 
   override suspend fun removeDownloadedArea(id: String) = withContext(coroutineContext) {
     downloadedAreaLocalDataSource.deleteDownloadedArea(id)
+      .onOk { mapDownloader.removeArea(id) }
   }
 }

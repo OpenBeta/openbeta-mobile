@@ -4,6 +4,8 @@ import app.cash.turbine.test
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.local.download.DownloadedClimb
+import io.openbeta.data.location.Location
+import io.openbeta.data.map.MapDownloader
 import io.openbeta.data.remote.media.ImageDownloadService
 import io.openbeta.data.testfixtures.local.FakeDownloadedAreaLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeAreaRemoteDataSource
@@ -13,6 +15,8 @@ import io.openbeta.data.testfixtures.remote.bulkAreaFragment
 import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -24,6 +28,7 @@ private val mainWallFragment = areaFragment(
   pathTokens = listOf("USA", "Colorado", "Main Wall"),
   ancestors = listOf("usa", "colorado", "area"),
   totalClimbs = 1,
+  leaf = false,
 )
 
 private val area = areaQueryArea(mainWallFragment).toDomainModel()
@@ -37,6 +42,8 @@ private val bulkAreas = listOf(
       pathTokens = listOf("USA", "Colorado", "Main Wall", "Sector"),
       ancestors = listOf("usa", "colorado", "area", "sector"),
       totalClimbs = 1,
+      lat = 40.5,
+      lng = -105.5,
     ),
     climbs = listOf(
       climbFragment(
@@ -59,11 +66,13 @@ class DefaultAreaDownloadServiceTest {
   private val remoteDataSource = FakeAreaRemoteDataSource().apply { downloadResult = Ok(bulkAreas) }
   private val downloadedAreaLocalDataSource = FakeDownloadedAreaLocalDataSource()
   private val imageDownloadService = FakeImageDownloadService()
+  private val mapDownloader = FakeMapDownloader()
   private val testDispatcher = UnconfinedTestDispatcher()
   private val service = DefaultAreaDownloadService(
     areaRemoteDataSource = remoteDataSource,
     downloadedAreaLocalDataSource = downloadedAreaLocalDataSource,
     imageDownloadService = imageDownloadService,
+    mapDownloader = mapDownloader,
     coroutineContext = testDispatcher,
   )
 
@@ -80,6 +89,32 @@ class DefaultAreaDownloadServiceTest {
 
       assertEquals(Ok(Unit), service.removeDownloadedArea("area"))
       assertEquals(Ok(emptyList()), awaitItem())
+    }
+  }
+
+  @Test
+  fun mapDownloadFollowsLeafAreasOfDownloadsAndRemovals() = runTest(testDispatcher) {
+    mapDownloader.downloadedAreas.test {
+      assertEquals(emptyMap(), awaitItem())
+
+      service.downloadArea(
+        area = area,
+        includeImages = false,
+      )
+      assertEquals(
+        mapOf(
+          "area" to listOf(
+            Location(
+              latitude = 40.5,
+              longitude = -105.5,
+            ),
+          ),
+        ),
+        awaitItem(),
+      )
+
+      service.removeDownloadedArea("area")
+      assertEquals(emptyMap(), awaitItem())
     }
   }
 
@@ -190,4 +225,20 @@ private class FakeImageDownloadService : ImageDownloadService {
   }
 
   override suspend fun download(urls: List<String>) = downloadFinished.await()
+}
+
+private class FakeMapDownloader : MapDownloader {
+
+  val downloadedAreas = MutableStateFlow(emptyMap<String, List<Location>>())
+
+  override suspend fun downloadArea(
+    areaId: String,
+    leafLocations: List<Location>,
+  ) {
+    downloadedAreas.update { areas -> areas + (areaId to leafLocations) }
+  }
+
+  override suspend fun removeArea(areaId: String) {
+    downloadedAreas.update { areas -> areas - areaId }
+  }
 }

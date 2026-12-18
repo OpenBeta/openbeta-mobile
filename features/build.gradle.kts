@@ -27,6 +27,7 @@ kotlin {
       implementation(projects.notification)
       implementation(projects.uiCommon)
       implementation(projects.util.common)
+      implementation(projects.util.coroutines)
 
       api(libs.androidx.compose.runtime.retain)
       api(libs.coil.compose)
