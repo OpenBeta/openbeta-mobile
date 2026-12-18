@@ -46,7 +46,7 @@ See `fastlane/Fastfile` for lane definitions and `.github/workflows/deploy-ios.y
 
 ## First-Time Setup
 
-The release workflow needs six iOS signing and App Store Connect secrets, in addition to the app secrets it shares with CI and the Android workflow (`TYPE_SENSE_API_KEY`, `MAP_TILER_KEY`, `AUTH_PROD_SECRET`). Add them at **Settings → Secrets and variables → Actions → New repository secret**. They must be *repository* secrets: the workflow does not name a GitHub Environment, so environment secrets are not visible to it.
+The release workflow needs six iOS signing and App Store Connect secrets, in addition to the app secrets it shares with CI and the Android workflow (`TYPE_SENSE_API_KEY`, `MAP_TILER_KEY`, `AUTH_PROD_SECRET`). Add them at **Settings → Secrets and variables → Actions → New repository secret**. They must be *repository* secrets: the workflow does not name a GitHub Environment, so environment secrets are not visible to it. The workflow checks for all six at the start and fails with the name of any that is missing.
 
 | Secret | Value | Where it comes from |
 |---|---|---|
