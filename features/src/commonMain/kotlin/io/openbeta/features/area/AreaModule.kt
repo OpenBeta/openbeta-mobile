@@ -16,6 +16,7 @@ import io.openbeta.features.area.edit.EditAreaContentNavigator
 import io.openbeta.features.area.edit.EditAreaContentUiModel
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.climbfilter.ClimbFilterNavKey
+import io.openbeta.features.downloads.DownloadsNavKey
 import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.HomeNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
@@ -76,6 +77,7 @@ internal val areaModule = module {
       onGoToEditAreaContent = dropUnlessResumed { editAreaContentNavKey: EditAreaContentNavKey ->
         backStack.add(editAreaContentNavKey)
       },
+      onGoToDownloads = dropUnlessResumed { backStack.add(DownloadsNavKey) },
     )
     val uiModel = koinInject<AreaUiModel> {
       parametersOf(

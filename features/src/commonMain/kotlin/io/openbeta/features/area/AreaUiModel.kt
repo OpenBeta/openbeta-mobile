@@ -209,9 +209,13 @@ internal class AreaUiModel(
             }
           }
 
-          DownloadClick -> if (!downloadInProgress) {
-            downloadImagesChecked = true
-            showDownloadDialog = true
+          DownloadClick -> when {
+            downloadInProgress -> Unit
+            isDownloaded -> navigator.goToDownloads()
+            else -> {
+              downloadImagesChecked = true
+              showDownloadDialog = true
+            }
           }
 
           DownloadDialogDismissClick -> showDownloadDialog = false

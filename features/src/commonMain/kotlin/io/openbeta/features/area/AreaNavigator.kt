@@ -18,6 +18,7 @@ internal class AreaNavigator(
   private val onGoToGallery: (String) -> Unit,
   private val onGoToImageViewer: (ImageViewerNavKey) -> Unit,
   private val onGoToEditAreaContent: (EditAreaContentNavKey) -> Unit,
+  private val onGoToDownloads: () -> Unit,
 ) {
   fun goBack() = onGoBack()
 
@@ -89,4 +90,6 @@ internal class AreaNavigator(
       type = type,
     ),
   )
+
+  fun goToDownloads() = onGoToDownloads()
 }
