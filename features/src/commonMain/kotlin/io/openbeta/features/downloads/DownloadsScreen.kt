@@ -55,6 +55,7 @@ import io.openbeta.features.downloads.DownloadsUiAction.DeleteDialogConfirmClick
 import io.openbeta.features.downloads.DownloadsUiAction.DeleteDialogDismissClick
 import io.openbeta.features.downloads.DownloadsUiAction.RetryClick
 import io.openbeta.ui.common.theme.OpenBetaTheme
+import io.openbeta.util.common.numbers.toMb
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_cancel_button_label
 import openbeta.features.generated.resources.common_generic_error_message
@@ -64,6 +65,7 @@ import openbeta.features.generated.resources.downloads_screen_delete_dialog_conf
 import openbeta.features.generated.resources.downloads_screen_delete_dialog_title
 import openbeta.features.generated.resources.downloads_screen_empty_downloads_header
 import openbeta.features.generated.resources.downloads_screen_empty_downloads_message
+import openbeta.features.generated.resources.downloads_screen_image_size
 import openbeta.features.generated.resources.downloads_screen_title
 import org.jetbrains.compose.resources.stringResource
 
@@ -202,6 +204,14 @@ private fun DownloadedArea(
   modifier: Modifier = Modifier,
 ) = ListItem(
   modifier = modifier.clickable { uiState.onAction(AreaClick(area)) },
+  supportingContent = {
+    Text(
+      text = stringResource(
+        resource = Res.string.downloads_screen_image_size,
+        formatArgs = arrayOf(area.imageByteSum.toMb()),
+      ),
+    )
+  },
   trailingContent = {
     IconButton(onClick = { uiState.onAction(DeleteClick(area)) }) {
       Icon(
