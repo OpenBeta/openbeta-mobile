@@ -40,6 +40,9 @@ internal interface DownloadedAreaDao {
     deleteDownloadedClimbs(id)
   }
 
+  @Query("SELECT id FROM downloaded_areas WHERE id IN (:ids) UNION SELECT id FROM downloaded_climbs WHERE id IN (:ids)")
+  suspend fun getDownloadedIds(ids: List<String>): List<String>
+
   @Query("SELECT * FROM downloaded_areas")
   fun getAllDownloadedAreas(): Flow<List<DownloadedArea>>
 }

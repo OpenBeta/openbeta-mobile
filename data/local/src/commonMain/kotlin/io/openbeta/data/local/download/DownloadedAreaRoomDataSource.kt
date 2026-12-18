@@ -56,6 +56,14 @@ internal class DownloadedAreaRoomDataSource(
     Err(Error.DbError.WriteError)
   }
 
+  override suspend fun getDownloadedIds(ids: List<String>) = try {
+    Ok(downloadedAreaDao.getDownloadedIds(ids).toSet())
+  } catch (e: SQLiteException) {
+    log.e(e) { "Error reading downloaded areas and climbs with ids $ids from database" }
+
+    Err(Error.DbError.ReadError)
+  }
+
   override suspend fun searchDownloadedAreas(query: String) = try {
     Ok(downloadSearchDao.searchDownloadedAreas(query))
   } catch (e: SQLiteException) {

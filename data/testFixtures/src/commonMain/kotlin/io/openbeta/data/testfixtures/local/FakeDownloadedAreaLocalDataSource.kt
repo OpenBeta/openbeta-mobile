@@ -64,6 +64,12 @@ class FakeDownloadedAreaLocalDataSource : DownloadedAreaLocalDataSource {
     return Ok(Unit)
   }
 
+  override suspend fun getDownloadedIds(ids: List<String>): ErrorOr<Set<String>> {
+    readError?.let { return Err(it) }
+    val downloadedIds = savedDownloadedAreas.value.map { it.id } + savedDownloadedClimbs.value.map { it.id }
+    return Ok(downloadedIds.filter { it in ids }.toSet())
+  }
+
   override suspend fun searchDownloadedAreas(query: String): ErrorOr<List<DownloadedArea>> {
     readError?.let { return Err(it) }
     return Ok(

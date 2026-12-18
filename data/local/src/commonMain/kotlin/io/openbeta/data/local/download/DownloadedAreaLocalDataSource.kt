@@ -39,6 +39,11 @@ interface DownloadedAreaLocalDataSource {
   suspend fun deleteDownloadedArea(id: String): ErrorOr<Unit>
 
   /**
+   * @return an [ErrorOr] with the [ids] of the downloaded areas and climbs.
+   */
+  suspend fun getDownloadedIds(ids: List<String>): ErrorOr<Set<String>>
+
+  /**
    * Searches the downloaded areas and their sub-areas for areas with names that contain [query].
    *
    * @return an [ErrorOr] with the matching areas sorted by name.
