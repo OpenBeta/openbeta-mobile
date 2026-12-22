@@ -81,7 +81,7 @@ val remoteDataModule = module {
 
   single {
     ManagedSqlNormalizedCacheFactory(
-      delegate = SqlNormalizedCacheFactory(),
+      delegate = SqlNormalizedCacheFactory(name = apiCacheName),
     )
   }
 
@@ -94,7 +94,7 @@ val remoteDataModule = module {
 
   single<ApolloClient> {
     ApolloClient.Builder()
-      .serverUrl("https://api.openbeta.io/")
+      .serverUrl(apiServerUrl)
       .ktorClient(get<HttpClient>())
       .normalizedCache(
         normalizedCacheFactory = get<NormalizedCacheFactory>(),
