@@ -15,7 +15,7 @@
   },
   "packageRules": [
     {
-      "allowedVersions": "!/SNAPSHOT/",
+      "allowedVersions": "!/(SNAPSHOT|-compat$)/",
       "matchPackageNames": [
         "*"
       ]
