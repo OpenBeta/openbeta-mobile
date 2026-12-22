@@ -1,6 +1,7 @@
 package io.openbeta.data.area
 
 import io.openbeta.data.climb.Type
+import io.openbeta.data.grade.GradeContext
 import io.openbeta.data.location.Location
 import kotlinx.datetime.LocalDate
 
@@ -21,6 +22,7 @@ import kotlinx.datetime.LocalDate
  * @property climbs Climbs that belong directly to this area.
  * @property organizations Organizations, such as local climbing organizations, associated with this area.
  * @property imageByteSum Total size in bytes of all images in this area and its sub-areas.
+ * @property gradeContext Grading system used in the area, inherited from parent areas.
  */
 data class Area(
   val id: String,
@@ -37,6 +39,7 @@ data class Area(
   val climbs: List<Climb>,
   val organizations: List<Organization>,
   val imageByteSum: Long,
+  val gradeContext: GradeContext,
 ) {
 
   /**
