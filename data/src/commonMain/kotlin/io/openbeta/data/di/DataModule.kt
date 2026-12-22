@@ -106,6 +106,7 @@ val dataModule = module {
   single {
     DefaultClimbRepository(
       remoteDataSource = get<ClimbRemoteDataSource>(),
+      areaRemoteDataSource = get<AreaRemoteDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind ClimbRepository::class

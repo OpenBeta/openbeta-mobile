@@ -42,4 +42,15 @@ interface ClimbRepository {
     id: String,
     protection: String,
   ): ErrorOr<Unit>
+
+  /**
+   * Adds [climb] to the area with the given [areaId] and refreshes the area so that it lists the new climb. The area
+   * must not have any sub-areas.
+   *
+   * @return an [ErrorOr] with the id of the added climb.
+   */
+  suspend fun addClimb(
+    areaId: String,
+    climb: NewClimb,
+  ): ErrorOr<String>
 }
