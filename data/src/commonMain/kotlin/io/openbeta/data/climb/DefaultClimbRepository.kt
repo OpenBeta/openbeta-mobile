@@ -2,15 +2,19 @@ package io.openbeta.data.climb
 
 import com.apollographql.apollo.api.Optional
 import com.github.michaelbull.result.map
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.remote.UpdateClimbDetailsMutation
 import io.openbeta.data.remote.UpdateClimbPitchesMutation
+import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
 internal class DefaultClimbRepository(
   private val remoteDataSource: ClimbRemoteDataSource,
+  private val areaRemoteDataSource: AreaRemoteDataSource,
   private val coroutineContext: CoroutineContext,
 ) : ClimbRepository {
 
@@ -69,4 +73,16 @@ internal class DefaultClimbRepository(
       pitches = pitches.map { it.toPitchInput() },
     ),
   )
+
+  override suspend fun addClimb(
+    areaId: String,
+    climb: NewClimb,
+  ) = withContext(coroutineContext) {
+    remoteDataSource.addClimb(
+      areaId = areaId,
+      climb = climb.toInput(climbId = newId()),
+    ).onOk {
+      areaRemoteDataSource.refreshArea(areaId)
+    }
+  }
 }

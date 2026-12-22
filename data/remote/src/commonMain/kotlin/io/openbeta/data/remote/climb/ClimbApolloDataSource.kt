@@ -10,6 +10,7 @@ import com.github.michaelbull.result.mapError
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import com.github.michaelbull.result.toResultOr
+import io.openbeta.data.remote.AddClimbsMutation
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbDetailsMutation
@@ -19,6 +20,8 @@ import io.openbeta.data.remote.UpdateClimbProtectionMutation
 import io.openbeta.data.remote.cache.doNotWriteToDisk
 import io.openbeta.data.remote.cache.watchCacheAndNetwork
 import io.openbeta.data.remote.toResult
+import io.openbeta.data.remote.type.SingleClimbChangeInput
+import io.openbeta.data.remote.type.UpdateClimbsInput
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
@@ -144,5 +147,32 @@ internal class ClimbApolloDataSource(
       .andThen { data -> data.updateClimb.toResultOr { Error.HttpError.NotFoundError } }
       .onOk { log.i { "Successfully updated pitches of climb $id" } }
       .map { }
+  }
+
+  override suspend fun addClimb(
+    areaId: String,
+    climb: SingleClimbChangeInput,
+  ): ErrorOr<String> {
+    log.i { "Adding climb to area $areaId" }
+
+    val mutation = AddClimbsMutation(
+      UpdateClimbsInput(
+        parentId = areaId,
+        changes = Optional.present(listOf(climb)),
+      ),
+    )
+
+    return apolloClient.mutation(mutation)
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error adding climb to area $areaId" } }
+      .mapError { it.toApiError() }
+      .andThen { data ->
+        data.updateClimbs?.firstOrNull().toResultOr {
+          log.e { "No climb id returned when adding climb to area $areaId" }
+          Error.HttpError.UnknownError
+        }
+      }
+      .onOk { climbId -> log.i { "Successfully added climb $climbId to area $areaId" } }
   }
 }

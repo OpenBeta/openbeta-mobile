@@ -61,6 +61,11 @@ class FakeAreaRemoteDataSource : AreaRemoteDataSource {
   var media: ErrorOr<List<AreaMediaQuery.Medium>> = Ok(emptyList())
 
   /**
+   * Ids of the areas that were refreshed.
+   */
+  val refreshes = mutableListOf<String>()
+
+  /**
    * Sets the [result] returned for the area with the given [id].
    */
   fun setArea(
@@ -72,6 +77,11 @@ class FakeAreaRemoteDataSource : AreaRemoteDataSource {
 
   override fun getArea(id: String): Flow<ErrorOr<AreaQuery.Area>> = areas.map { areas ->
     areas[id] ?: Err(Error.HttpError.NotFoundError)
+  }
+
+  override suspend fun refreshArea(id: String): ErrorOr<Unit> {
+    refreshes += id
+    return Ok(Unit)
   }
 
   override suspend fun downloadArea(ancestors: List<String>): ErrorOr<List<BulkAreaFragment>> {

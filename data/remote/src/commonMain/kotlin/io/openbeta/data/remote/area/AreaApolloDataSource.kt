@@ -80,6 +80,22 @@ internal class AreaApolloDataSource(
       }
   }
 
+  override suspend fun refreshArea(id: String): ErrorOr<Unit> {
+    log.i { "Refreshing area with id $id" }
+
+    val response = apolloClient.query(AreaQuery(Optional.present(id)))
+      .fetchPolicy(NetworkOnly)
+      .doNotWriteToDisk()
+      .execute()
+
+    response.exception?.let { e ->
+      log.e(e) { "Error refreshing area with id $id" }
+      return Err(e.toApiError())
+    }
+
+    return Ok(Unit)
+  }
+
   override suspend fun downloadArea(ancestors: List<String>): ErrorOr<List<BulkAreaFragment>> {
     log.i { "Downloading area with ancestors: $ancestors" }
 

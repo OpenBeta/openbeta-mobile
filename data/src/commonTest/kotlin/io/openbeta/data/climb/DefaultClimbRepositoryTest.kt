@@ -6,6 +6,7 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.type.GradeTypeInput
 import io.openbeta.data.remote.type.PitchInput
+import io.openbeta.data.testfixtures.remote.FakeAreaRemoteDataSource
 import io.openbeta.data.testfixtures.remote.FakeClimbRemoteDataSource
 import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.data.testfixtures.remote.climbQueryClimb
@@ -18,9 +19,11 @@ import kotlin.test.assertEquals
 class DefaultClimbRepositoryTest {
 
   private val remoteDataSource = FakeClimbRemoteDataSource()
+  private val areaRemoteDataSource = FakeAreaRemoteDataSource()
   private val testDispatcher = UnconfinedTestDispatcher()
   private val repository = DefaultClimbRepository(
     remoteDataSource = remoteDataSource,
+    areaRemoteDataSource = areaRemoteDataSource,
     coroutineContext = testDispatcher,
   )
 
@@ -179,5 +182,37 @@ class DefaultClimbRepositoryTest {
         description = "Fun",
       ),
     )
+  }
+
+  @Test
+  fun addClimbRefreshesAreaAndReturnsClimbId() = runTest(testDispatcher) {
+    val result = repository.addClimb(
+      areaId = "area",
+      climb = NewClimb(
+        name = "Bolt Line",
+        types = setOf(Type.SPORT),
+      ),
+    )
+
+    val (areaId, input) = remoteDataSource.addedClimbs.single()
+    assertEquals("area", areaId)
+    assertEquals(Ok(input.id.getOrNull().toString()), result)
+    assertEquals(listOf("area"), areaRemoteDataSource.refreshes)
+  }
+
+  @Test
+  fun failedAddClimbDoesNotRefreshArea() = runTest(testDispatcher) {
+    remoteDataSource.addResult = Err(Error.Network)
+
+    val result = repository.addClimb(
+      areaId = "area",
+      climb = NewClimb(
+        name = "Bolt Line",
+        types = setOf(Type.SPORT),
+      ),
+    )
+
+    assertEquals(Err(Error.Network), result)
+    assertEquals(emptyList<String>(), areaRemoteDataSource.refreshes)
   }
 }
