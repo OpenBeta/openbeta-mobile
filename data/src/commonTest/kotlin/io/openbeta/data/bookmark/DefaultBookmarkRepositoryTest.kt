@@ -8,6 +8,7 @@ import io.openbeta.data.bookmark.Bookmark.AreaBookmark
 import io.openbeta.data.bookmark.Bookmark.ClimbBookmark
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Type
+import io.openbeta.data.grade.GradeContext
 import io.openbeta.data.location.Location
 import io.openbeta.data.testfixtures.local.FakeAreaBookmarkLocalDataSource
 import io.openbeta.data.testfixtures.local.FakeClimbBookmarkLocalDataSource
@@ -149,6 +150,7 @@ class DefaultBookmarkRepositoryTest {
     climbs = emptyList(),
     organizations = emptyList(),
     imageByteSum = 0,
+    gradeContext = GradeContext.US,
   )
 
   private fun climb(

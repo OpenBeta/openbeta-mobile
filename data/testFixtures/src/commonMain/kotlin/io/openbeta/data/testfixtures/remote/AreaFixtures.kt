@@ -15,6 +15,7 @@ import io.openbeta.data.remote.type.SafetyEnum
 fun areaFragment(
   uuid: String = "area-id",
   areaName: String = "Area",
+  gradeContext: String = "US",
   imageByteSum: Int = 0,
   description: String? = "Description",
   areaLocation: String? = "Location",
@@ -33,6 +34,7 @@ fun areaFragment(
   __typename = "Area",
   uuid = uuid,
   areaName = areaName,
+  gradeContext = gradeContext,
   imageByteSum = imageByteSum,
   content = AreaFragment.Content(
     __typename = "AreaContent",
