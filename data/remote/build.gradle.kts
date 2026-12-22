@@ -10,7 +10,11 @@ plugins {
 
 registerBuildKonfig(
   packageName = "io.openbeta.data.remote",
-  fields = mapOf("TYPE_SENSE_API_KEY" to "TYPE_SENSE_API_KEY"),
+  fields = mapOf(
+    "TYPE_SENSE_API_KEY" to "TYPE_SENSE_API_KEY",
+    "OPENBETA_API_URL" to "OPENBETA_API_URL",
+  ),
+  defaults = mapOf("OPENBETA_API_URL" to "https://api.openbeta.io/"),
 )
 
 kotlin {
