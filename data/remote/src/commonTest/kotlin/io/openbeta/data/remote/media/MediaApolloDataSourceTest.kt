@@ -1,7 +1,5 @@
 package io.openbeta.data.remote.media
 
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.testing.MapTestNetworkTransport
 import com.apollographql.apollo.testing.registerTestNetworkError
@@ -15,7 +13,6 @@ import io.openbeta.data.remote.type.NewMediaObjectInput
 import io.openbeta.data.testfixtures.remote.mediaFragment
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -44,11 +41,6 @@ class MediaApolloDataSourceTest {
 
   private val apolloClient = testApolloClient(MapTestNetworkTransport())
   private val dataSource = MediaApolloDataSource(apolloClient)
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun imageIsAddedToTaggedEntity() = runTest {

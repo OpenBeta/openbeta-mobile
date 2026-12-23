@@ -1,7 +1,5 @@
 package io.openbeta.data.remote.tick
 
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.testing.enqueueTestNetworkError
 import com.apollographql.apollo.testing.enqueueTestResponse
@@ -19,7 +17,6 @@ import io.openbeta.data.testfixtures.remote.tickFragment
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -41,11 +38,6 @@ class TickApolloDataSourceTest {
     apolloClient = apolloClient,
     apolloStore = apolloClient.apolloStore,
   )
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun ticksForUserAreReturned() = runTest {

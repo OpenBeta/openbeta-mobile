@@ -1,12 +1,9 @@
 package io.openbeta.network
 
 import app.cash.turbine.test
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import com.apollographql.apollo.network.NetworkMonitor as ApolloNetworkMonitor
@@ -18,11 +15,6 @@ class ApolloBackedNetworkMonitorTest {
     apolloNetworkMonitor = apolloNetworkMonitor,
     coroutineContext = UnconfinedTestDispatcher(),
   )
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun networkStateFollowsApolloOnlineState() = runTest {

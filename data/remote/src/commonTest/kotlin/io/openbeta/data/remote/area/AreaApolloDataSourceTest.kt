@@ -1,8 +1,6 @@
 package io.openbeta.data.remote.area
 
 import app.cash.turbine.test
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.testing.enqueueTestNetworkError
 import com.apollographql.apollo.testing.enqueueTestResponse
@@ -28,7 +26,6 @@ import io.openbeta.data.testfixtures.remote.mediaEntityTag
 import io.openbeta.data.testfixtures.remote.mediaFragment
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -107,11 +104,6 @@ class AreaApolloDataSourceTest {
     apolloClient = apolloClient,
     apolloStore = apolloClient.apolloStore,
   )
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun getAreaEmitsAreaFromNetwork() = runTest {

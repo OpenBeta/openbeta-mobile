@@ -2,11 +2,8 @@ package io.openbeta.data.local.search
 
 import androidx.datastore.core.IOException
 import app.cash.turbine.test
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import io.openbeta.data.testfixtures.FakePreferencesDataStore
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -14,11 +11,6 @@ class SearchHistoryDataStoreTest {
 
   private val dataStore = FakePreferencesDataStore()
   private val searchHistory = SearchHistoryDataStore(dataStore)
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun searchHistoryIsNewestFirstWithoutDuplicates() = runTest {

@@ -1,14 +1,11 @@
 package io.openbeta.data.remote.media
 
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.ktor.utils.io.ByteReadChannel
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -17,11 +14,6 @@ class DefaultSignedUrlServiceTest {
 
   private val signedUrlApi = FakeSignedUrlApi()
   private val service = DefaultSignedUrlService(signedUrlApi)
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun getSignedUrlRequestsRandomJpgFileName() = runTest {

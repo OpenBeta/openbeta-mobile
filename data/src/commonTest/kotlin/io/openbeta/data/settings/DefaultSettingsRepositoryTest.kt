@@ -1,8 +1,6 @@
 package io.openbeta.data.settings
 
 import app.cash.turbine.test
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.testfixtures.local.FakeSettingsDataSource
@@ -10,7 +8,6 @@ import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.IOException
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -29,11 +26,6 @@ class DefaultSettingsRepositoryTest {
     coroutineContext = testDispatcher,
     dynamicColorSchemeSupported = false,
   )
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun themeFollowsSavedTheme() = runTest(testDispatcher) {

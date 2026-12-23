@@ -1,8 +1,6 @@
 package io.openbeta.data.remote.climb
 
 import app.cash.turbine.test
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.testing.enqueueTestNetworkError
 import com.apollographql.apollo.testing.enqueueTestResponse
@@ -18,7 +16,6 @@ import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.data.testfixtures.remote.climbQueryClimb
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -29,11 +26,6 @@ class ClimbApolloDataSourceTest {
 
   private val apolloClient = testApolloClient()
   private val dataSource = ClimbApolloDataSource(apolloClient)
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun getClimbEmitsClimbFromNetwork() = runTest {
