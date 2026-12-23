@@ -315,7 +315,6 @@ private fun Content(
   ButtonRow(
     modifier = Modifier.wrapContentSize(),
     isBookmarked = content.isBookmarked,
-    canDownload = content.canDownload,
     isDownloaded = content.isDownloaded,
     downloadInProgress = content.downloadInProgress,
     uiState = uiState,
@@ -612,7 +611,6 @@ private fun Organizations(
 @Composable
 private fun ButtonRow(
   isBookmarked: Boolean,
-  canDownload: Boolean,
   isDownloaded: Boolean,
   downloadInProgress: Boolean,
   uiState: AreaUiState,
@@ -636,14 +634,12 @@ private fun ButtonRow(
         },
       )
     }
-    if (canDownload) {
-      item {
-        DownloadButton(
-          downloaded = isDownloaded,
-          downloadInProgress = downloadInProgress,
-          onClick = { uiState.onAction(DownloadClick) },
-        )
-      }
+    item {
+      DownloadButton(
+        downloaded = isDownloaded,
+        downloadInProgress = downloadInProgress,
+        onClick = { uiState.onAction(DownloadClick) },
+      )
     }
     item {
       BookmarkButton(

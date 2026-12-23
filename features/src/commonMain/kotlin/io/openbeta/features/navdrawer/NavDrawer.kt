@@ -108,11 +108,9 @@ internal fun NavDrawer(uiState: NavDrawerUiState) = ModalDrawerSheet {
     onClick = { uiState.onAction(BookmarksClick) },
   )
 
-  if (uiState.showDownloads) {
-    DownloadsDrawerItem(
-      onClick = { uiState.onAction(DownloadsClick) },
-    )
-  }
+  DownloadsDrawerItem(
+    onClick = { uiState.onAction(DownloadsClick) },
+  )
 
   ForumsDrawerItem(
     onClick = { uiState.onAction(ForumsClick) },
@@ -442,7 +440,6 @@ private fun SearchScreenNavDrawerPreview() = OpenBetaTheme {
     uiState = NavDrawerUiState(
       user = null,
       version = "1.0.0",
-      showDownloads = false,
       showFeatureFlags = false,
       onAction = {},
     ),
@@ -462,7 +459,6 @@ private fun AuthenticatedNavDrawerPreview() = OpenBetaTheme {
         profileImage = "",
       ),
       version = "1.0.0",
-      showDownloads = false,
       showFeatureFlags = false,
       onAction = {},
     ),

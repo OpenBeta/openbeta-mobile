@@ -23,12 +23,10 @@ import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.climbfilter.filter
-import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.user.UserRepository
-import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.area.AreaUiAction.AddImageClick
 import io.openbeta.features.area.AreaUiAction.AreaClick
 import io.openbeta.features.area.AreaUiAction.BackClick
@@ -90,7 +88,6 @@ internal class AreaUiModel(
   private val imageUploadService: ImageUploadService,
   private val filePickerController: FilePickerController,
   private val imagePagingSourceFactory: AreaImagePagingSourceFactory,
-  private val featureFlagRepository: FeatureFlagRepository,
 ) : UiModel<AreaUiState> {
 
   @Suppress("detekt:CyclomaticComplexMethod")
@@ -129,7 +126,6 @@ internal class AreaUiModel(
           area = area,
           filteredClimbIds = area.climbs.filter(filter).map { climb -> climb.id }.toList(),
           isBookmarked = isBookmarked,
-          canDownload = featureFlagRepository.isFlagEnabled(FeatureFlag.AreaDownload),
           isDownloaded = isDownloaded,
           downloadInProgress = downloadInProgress,
           showDownloadDialog = showDownloadDialog,

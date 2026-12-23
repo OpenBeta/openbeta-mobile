@@ -874,7 +874,6 @@ private fun InactivePreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
-        showDownloads = false,
         showFeatureFlags = false,
         onAction = {},
       ),
@@ -908,7 +907,6 @@ private fun NoResultsPreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
-        showDownloads = false,
         showFeatureFlags = false,
         onAction = {},
       ),
@@ -985,7 +983,6 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
-        showDownloads = false,
         showFeatureFlags = false,
         onAction = {},
       ),
@@ -1025,7 +1022,6 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
-        showDownloads = false,
         showFeatureFlags = false,
         onAction = {},
       ),
@@ -1059,7 +1055,6 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
-        showDownloads = false,
         showFeatureFlags = false,
         onAction = {},
       ),
@@ -1093,7 +1088,6 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
       navDrawer = NavDrawerUiState(
         user = null,
         version = "1.0.0",
-        showDownloads = false,
         showFeatureFlags = false,
         onAction = {},
       ),

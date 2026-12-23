@@ -10,9 +10,4 @@ package io.openbeta.featureflags
 enum class FeatureFlag(
   val displayName: String,
   val defaultValue: Boolean,
-) {
-  AreaDownload(
-    displayName = "Area downloads",
-    defaultValue = false,
-  ),
-}
+)

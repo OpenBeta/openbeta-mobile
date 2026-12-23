@@ -17,14 +17,14 @@ class FeatureFlagDataStoreTest {
 
   @Test
   fun featureFlagsEmitsOnlyRequestedSavedFeatureFlags() = runTest {
-    featureFlags.featureFlags(listOf("AreaDownload")).test {
+    featureFlags.featureFlags(listOf("TestFeature")).test {
       assertEquals(emptyMap(), awaitItem())
 
-      assertEquals(Ok(Unit), featureFlags.enable("AreaDownload"))
-      assertEquals(mapOf("AreaDownload" to true), awaitItem())
+      assertEquals(Ok(Unit), featureFlags.enable("TestFeature"))
+      assertEquals(mapOf("TestFeature" to true), awaitItem())
 
-      assertEquals(Ok(Unit), featureFlags.disable("AreaDownload"))
-      assertEquals(mapOf("AreaDownload" to false), awaitItem())
+      assertEquals(Ok(Unit), featureFlags.disable("TestFeature"))
+      assertEquals(mapOf("TestFeature" to false), awaitItem())
     }
   }
 

@@ -97,7 +97,7 @@ private fun FeatureFlagItem(
 private fun FeatureFlagsScreenPreview() = OpenBetaTheme {
   FeatureFlagsScreen(
     uiState = FeatureFlagsUiState(
-      featureFlags = mapOf(FeatureFlag.AreaDownload to true),
+      featureFlags = emptyMap(),
       onAction = {},
     ),
   )
