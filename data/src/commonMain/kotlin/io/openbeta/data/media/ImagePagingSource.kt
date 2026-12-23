@@ -32,6 +32,9 @@ internal class ImagePagingSource(
   private val getPage: (after: String?, numberPerPage: Int) -> Flow<ErrorOr<ImagePage>>,
 ) : PagingSource<String, Image>() {
 
+  // The cache and the network can order images differently, so pages from both can contain the same image
+  private val loadedImageIds = mutableSetOf<String>()
+
   override fun getRefreshKey(state: PagingState<String, Image>): String? = null
 
   override suspend fun load(params: LoadParams<String>): LoadResult<String, Image> = loadPage(
@@ -40,7 +43,7 @@ internal class ImagePagingSource(
   ).fold(
     success = { page ->
       LoadResult.Page(
-        data = page.images,
+        data = page.images.filter { image -> loadedImageIds.add(image.id) },
         prevKey = null,
         nextKey = page.nextCursor,
       )

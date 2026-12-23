@@ -5,8 +5,8 @@ import com.apollographql.apollo.api.Optional
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AreaImagesQuery
-import io.openbeta.data.remote.cache.cacheAndNetwork
 import io.openbeta.data.remote.cache.doNotWriteToDisk
+import io.openbeta.data.remote.cache.mediaPage
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
@@ -38,7 +38,7 @@ class AreaImageApolloDataSource(
     )
     return apolloClient.query(query)
       .doNotWriteToDisk()
-      .cacheAndNetwork()
+      .mediaPage(after)
       .map { response ->
         response.exception?.let { throw it }
 

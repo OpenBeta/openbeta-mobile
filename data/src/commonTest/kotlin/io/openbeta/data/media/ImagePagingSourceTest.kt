@@ -52,12 +52,29 @@ class ImagePagingSourceTest {
     assertIs<LoadResult.Error<String, Image>>(pagingSource.refresh())
   }
 
+  @Test
+  fun imagesInMultiplePagesAreOnlyLoadedOnce() = runTest(testDispatcher) {
+    pages[null] = listOf(imagePage("1", "2", nextCursor = "2"))
+    pages["2"] = listOf(imagePage("2", "3"))
+
+    assertEquals(listOf("1", "2"), pagingSource.refresh().imageIds())
+    assertEquals(listOf("3"), pagingSource.append("2").imageIds())
+  }
+
   private fun createPagingSource() =
     ImagePagingSource(CoroutineScope(testDispatcher)) { after, _ -> pages.getValue(after).asFlow() }
 
   private suspend fun PagingSource<String, Image>.refresh() = load(
     LoadParams.Refresh(
       key = null,
+      loadSize = 1,
+      placeholdersEnabled = false,
+    ),
+  )
+
+  private suspend fun PagingSource<String, Image>.append(after: String) = load(
+    LoadParams.Append(
+      key = after,
       loadSize = 1,
       placeholdersEnabled = false,
     ),

@@ -55,6 +55,18 @@ class AreaImageApolloDataSourceTest {
     assertEquals(listOf(listOf("1")), loadImageIds())
   }
 
+  @Test
+  fun pageAfterCacheCursorIsNotRequestedFromNetwork() = runTest {
+    assertEquals(
+      listOf(Err(Error.HttpError.UnknownError)),
+      dataSource.getImages(
+        areaId = "area",
+        after = "MediaWithTags:missing",
+        numberPerPage = PAGE_SIZE,
+      ).toList(),
+    )
+  }
+
   private suspend fun loadImageIds() = dataSource.getImages(
     areaId = "area",
     numberPerPage = PAGE_SIZE,
