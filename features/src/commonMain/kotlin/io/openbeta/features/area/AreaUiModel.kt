@@ -20,6 +20,7 @@ import io.openbeta.data.area.Area
 import io.openbeta.data.area.AreaDownloadService
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
+import io.openbeta.data.area.MAX_DOWNLOAD_CLIMB_COUNT
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.climbfilter.filter
@@ -128,6 +129,7 @@ internal class AreaUiModel(
           isBookmarked = isBookmarked,
           isDownloaded = isDownloaded,
           downloadInProgress = downloadInProgress,
+          isTooLargeToDownload = area.climbCount.total > MAX_DOWNLOAD_CLIMB_COUNT,
           showDownloadDialog = showDownloadDialog,
           downloadImagesChecked = downloadImagesChecked,
         )

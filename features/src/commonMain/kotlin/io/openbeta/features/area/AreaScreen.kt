@@ -116,6 +116,8 @@ import openbeta.features.generated.resources.area_screen_description_placeholder
 import openbeta.features.generated.resources.area_screen_download_dialog_body
 import openbeta.features.generated.resources.area_screen_download_dialog_include_images
 import openbeta.features.generated.resources.area_screen_download_dialog_title
+import openbeta.features.generated.resources.area_screen_download_too_large_dialog_body
+import openbeta.features.generated.resources.area_screen_download_too_large_dialog_title
 import openbeta.features.generated.resources.area_screen_empty_area_header
 import openbeta.features.generated.resources.area_screen_empty_area_placeholder
 import openbeta.features.generated.resources.area_screen_images_placeholder_signed_in
@@ -140,6 +142,7 @@ import openbeta.features.generated.resources.common_downloaded_button_label
 import openbeta.features.generated.resources.common_downloading_button_label
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
+import openbeta.features.generated.resources.common_ok_button_label
 import openbeta.features.generated.resources.common_share_button_label
 import openbeta.features.generated.resources.common_urls_open_beta
 import openbeta.features.generated.resources.common_urls_open_beta_no_scheme
@@ -166,11 +169,15 @@ internal fun AreaScreen(uiState: AreaUiState) = AreaScreenScaffold(
       )
 
       if (content.showDownloadDialog) {
-        DownloadConfirmationDialog(
-          includeImages = content.downloadImagesChecked,
-          imageByteEstimate = content.area.imageByteSum,
-          uiState = uiState,
-        )
+        if (content.isTooLargeToDownload) {
+          AreaTooLargeDialog(uiState = uiState)
+        } else {
+          DownloadConfirmationDialog(
+            includeImages = content.downloadImagesChecked,
+            imageByteEstimate = content.area.imageByteSum,
+            uiState = uiState,
+          )
+        }
       }
     }
 
@@ -739,6 +746,18 @@ private fun DownloadConfirmationDialog(
   dismissButton = {
     TextButton(onClick = { uiState.onAction(DownloadDialogDismissClick) }) {
       Text(text = stringResource(Res.string.common_cancel_button_label))
+    }
+  },
+)
+
+@Composable
+private fun AreaTooLargeDialog(uiState: AreaUiState) = AlertDialog(
+  onDismissRequest = { uiState.onAction(DownloadDialogDismissClick) },
+  title = { Text(text = stringResource(Res.string.area_screen_download_too_large_dialog_title)) },
+  text = { Text(text = stringResource(Res.string.area_screen_download_too_large_dialog_body)) },
+  confirmButton = {
+    TextButton(onClick = { uiState.onAction(DownloadDialogDismissClick) }) {
+      Text(text = stringResource(Res.string.common_ok_button_label))
     }
   },
 )
