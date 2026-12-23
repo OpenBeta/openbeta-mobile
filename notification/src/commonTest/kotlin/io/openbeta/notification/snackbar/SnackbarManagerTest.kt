@@ -2,6 +2,8 @@ package io.openbeta.notification.snackbar
 
 import app.cash.turbine.test
 import kotlinx.coroutines.test.runTest
+import org.jetbrains.compose.resources.InternalResourceApi
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -12,25 +14,32 @@ class SnackbarManagerTest {
   @Test
   fun showSnackbarEmitsEvent() = runTest {
     val action = SnackbarAction(
-      label = "Undo",
+      label = stringResource("undo"),
       onActionClick = {},
     )
 
     snackbarManager.snackbarEvents.test {
       snackbarManager.showSnackbar(
-        message = "Tick deleted",
+        message = stringResource("tick_deleted"),
         action = action,
       )
       assertEquals(
         SnackbarEvent(
-          message = "Tick deleted",
+          message = stringResource("tick_deleted"),
           action = action,
         ),
         awaitItem(),
       )
 
-      snackbarManager.showSnackbar(message = "Saved")
-      assertEquals(SnackbarEvent(message = "Saved"), awaitItem())
+      snackbarManager.showSnackbar(message = stringResource("saved"))
+      assertEquals(SnackbarEvent(message = stringResource("saved")), awaitItem())
     }
   }
+
+  @OptIn(InternalResourceApi::class)
+  private fun stringResource(key: String) = StringResource(
+    id = "string:$key",
+    key = key,
+    items = emptySet(),
+  )
 }

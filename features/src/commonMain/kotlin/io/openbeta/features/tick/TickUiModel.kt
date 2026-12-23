@@ -36,7 +36,7 @@ import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.tick_dialog_recorded_success_message
 import openbeta.features.generated.resources.tick_dialog_updated_success_message
-import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.StringResource
 
 internal class TickUiModel(
   private val navKey: TickNavKey,
@@ -113,15 +113,15 @@ internal class TickUiModel(
 
   private suspend fun saveTick(tickUpdate: TickUpdate): ErrorOr<Unit> = if (navKey.isEditing) {
     tickRepository.updateTick(tickUpdate)
-      .onOk { onSaveSuccess(getString(Res.string.tick_dialog_updated_success_message)) }
+      .onOk { onSaveSuccess(Res.string.tick_dialog_updated_success_message) }
       .onErr { error -> showErrorSnackbar(error) }
   } else {
     tickRepository.addTick(tickUpdate)
-      .onOk { onSaveSuccess(getString(Res.string.tick_dialog_recorded_success_message)) }
+      .onOk { onSaveSuccess(Res.string.tick_dialog_recorded_success_message) }
       .onErr { error -> showErrorSnackbar(error) }
   }
 
-  private suspend fun onSaveSuccess(message: String) {
+  private suspend fun onSaveSuccess(message: StringResource) {
     snackbarManager.showSnackbar(message)
     navigator.goBack()
   }
@@ -132,6 +132,6 @@ internal class TickUiModel(
     } else {
       Res.string.common_generic_error_message
     }
-    snackbarManager.showSnackbar(getString(messageRes))
+    snackbarManager.showSnackbar(messageRes)
   }
 }

@@ -196,7 +196,7 @@ internal class ClimbUiModel(
         .onErr { showErrorSnackbar() }
     } else {
       bookmarkRepository.bookmarkClimb(climb)
-        .onErr { snackbarManager.showSnackbar(getString(Res.string.climb_screen_bookmark_error_message)) }
+        .onErr { snackbarManager.showSnackbar(Res.string.climb_screen_bookmark_error_message) }
     }
   }
 
@@ -259,6 +259,6 @@ internal class ClimbUiModel(
   }
 
   private suspend fun showErrorSnackbar() {
-    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
+    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
   }
 }
