@@ -19,6 +19,7 @@ import io.openbeta.data.remote.UpdateAreaLocationMutation
 import io.openbeta.data.remote.cache.doNotWriteToDisk
 import io.openbeta.data.remote.cache.watchCacheAndNetwork
 import io.openbeta.data.remote.fragment.BulkAreaFragment
+import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
@@ -82,10 +83,13 @@ internal class AreaApolloDataSource(
     }
 
     val areas = response.dataAssertNoErrors.bulkAreas?.filterNotNull()
-    require(!areas.isNullOrEmpty()) { "No area found with ancestors $ancestors" }
-
-    log.i { "Successfully downloaded area with ancestors: $ancestors" }
-    return Ok(areas.map { area -> area.bulkAreaFragment })
+    return if (areas.isNullOrEmpty()) {
+      log.e { "No area found with ancestors $ancestors" }
+      Err(Error.HttpError.NotFoundError)
+    } else {
+      log.i { "Successfully downloaded area with ancestors: $ancestors" }
+      Ok(areas.map { area -> area.bulkAreaFragment })
+    }
   }
 
   override suspend fun downloadAreaMediaMetadata(

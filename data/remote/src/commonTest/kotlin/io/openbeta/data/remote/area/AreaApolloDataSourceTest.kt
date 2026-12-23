@@ -202,12 +202,10 @@ class AreaApolloDataSourceTest {
   }
 
   @Test
-  fun downloadWithoutAreasThrows() = runTest {
+  fun downloadWithoutAreasReturnsNotFound() = runTest {
     apolloClient.enqueueTestResponse(bulkAreaQuery, BulkAreaQuery.Data(emptyList()))
 
-    assertFailsWith<IllegalArgumentException> {
-      dataSource.downloadArea(ancestors)
-    }
+    assertEquals(Err(Error.HttpError.NotFoundError), dataSource.downloadArea(ancestors))
   }
 
   @Test
