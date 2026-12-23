@@ -12,6 +12,8 @@ kotlin {
 
       api(libs.kotlin.result)
       api(libs.kotlinx.coroutines.core)
+      api(libs.paging.common)
+      api(libs.turbine)
 
       implementation(libs.compose.runtime)
       implementation(libs.jetbrains.lifecycle.runtime.compose)

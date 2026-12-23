@@ -7,6 +7,7 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.cash.molecule.RecompositionMode
 import app.cash.molecule.moleculeFlow
+import app.cash.turbine.ReceiveTurbine
 import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.UiState
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +24,19 @@ fun <T : UiState> UiModel<T>.uiStates(): Flow<T> {
       produceState()
     }
   }
+}
+
+/**
+ * Skips states until one matches [predicate].
+ *
+ * @return the matching state.
+ */
+suspend fun <T : UiState> ReceiveTurbine<T>.awaitState(predicate: (T) -> Boolean): T {
+  var uiState = awaitItem()
+  while (!predicate(uiState)) {
+    uiState = awaitItem()
+  }
+  return uiState
 }
 
 private class ResumedLifecycleOwner : LifecycleOwner {
