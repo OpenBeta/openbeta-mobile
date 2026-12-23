@@ -127,6 +127,37 @@ class DefaultAreaDownloadServiceTest {
   }
 
   @Test
+  fun downloadingAgainKeepsAlphabeticalOrder() = runTest(testDispatcher) {
+    service.downloadArea(
+      id = area.id,
+      ancestorIds = area.ancestorIds,
+      includeImages = false,
+    )
+    downloadedAreaLocalDataSource.putDownload(
+      downloadedAreas = listOf(otherDownloadedArea),
+      downloadedClimbs = emptyList(),
+    )
+
+    service.downloadArea(
+      id = area.id,
+      ancestorIds = area.ancestorIds,
+      includeImages = false,
+    )
+
+    service.downloadedAreas.test {
+      assertEquals(
+        Ok(
+          listOf(
+            downloadedArea,
+            otherDownloadedArea.toDomainModel(),
+          ),
+        ),
+        awaitItem(),
+      )
+    }
+  }
+
+  @Test
   fun imagesAreOnlyDownloadedWhenIncluded() = runTest(testDispatcher) {
     service.downloadArea(
       id = area.id,

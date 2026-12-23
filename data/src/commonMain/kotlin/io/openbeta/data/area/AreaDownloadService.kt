@@ -30,7 +30,7 @@ interface AreaDownloadService {
   val downloadResults: Flow<ErrorOr<Unit>>
 
   /**
-   * Flow of all downloaded areas.
+   * Flow of all downloaded areas, sorted alphabetically by path.
    */
   val downloadedAreas: Flow<ErrorOr<List<DownloadedArea>>>
 
