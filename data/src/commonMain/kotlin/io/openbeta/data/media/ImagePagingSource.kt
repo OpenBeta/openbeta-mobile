@@ -37,16 +37,20 @@ internal data class ImagePage(
 internal class ImagePagingSource(
   private val coroutineScope: CoroutineScope,
   private val getPage: (after: String?) -> Flow<ErrorOr<ImagePage>>,
-) : PagingSource<String, Image>() {
+) : PagingSource<ImagePageKey, Image>() {
 
   // The cache and the network can order images differently, so pages from both can contain the same image
   private val loadedImageIds = mutableSetOf<String>()
 
-  override fun getRefreshKey(state: PagingState<String, Image>): String? = null
+  override fun getRefreshKey(state: PagingState<ImagePageKey, Image>) = ImagePageKey(
+    imageCount = state.pages.sumOf { page -> page.data.size },
+  )
 
-  override suspend fun load(params: LoadParams<String>): LoadResult<String, Image> {
+  override suspend fun load(params: LoadParams<ImagePageKey>): LoadResult<ImagePageKey, Image> {
+    val key = params.key ?: ImagePageKey()
+    val minImageCount = params.loadSize.coerceAtLeast(key.imageCount)
     val images = mutableListOf<Image>()
-    var cursor = params.key
+    var cursor = key.after
     var error: Error? = null
     do {
       loadPage(cursor)
@@ -55,7 +59,7 @@ internal class ImagePagingSource(
           cursor = page.nextCursor
         }
         .onErr { error = it }
-    } while (error == null && cursor != null && images.size < params.loadSize)
+    } while (error == null && cursor != null && images.size < minImageCount)
 
     return if (error != null && images.isEmpty()) {
       LoadResult.Error(IllegalStateException("Failure fetching images $error"))
@@ -63,7 +67,7 @@ internal class ImagePagingSource(
       LoadResult.Page(
         data = images,
         prevKey = null,
-        nextKey = cursor,
+        nextKey = cursor?.let { ImagePageKey(after = it) },
       )
     }
   }

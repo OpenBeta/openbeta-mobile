@@ -1,8 +1,10 @@
 package io.openbeta.data.media
 
+import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
 import androidx.paging.PagingSource.LoadParams
 import androidx.paging.PagingSource.LoadResult
+import androidx.paging.PagingState
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.util.common.error.Error
@@ -49,7 +51,7 @@ class ImagePagingSourceTest {
   fun failureIsReturnedAsError() = runTest(testDispatcher) {
     pages[null] = listOf(Err(Error.Network))
 
-    assertIs<LoadResult.Error<String, Image>>(pagingSource.refresh())
+    assertIs<LoadResult.Error<ImagePageKey, Image>>(pagingSource.refresh())
   }
 
   @Test
@@ -77,30 +79,53 @@ class ImagePagingSourceTest {
     val result = pagingSource.refresh(loadSize = 3)
 
     assertEquals(listOf("1", "2"), result.imageIds())
-    assertEquals("2", assertIs<LoadResult.Page<String, Image>>(result).nextKey)
+    assertEquals(ImagePageKey(after = "2"), assertIs<LoadResult.Page<ImagePageKey, Image>>(result).nextKey)
+  }
+
+  @Test
+  fun refreshLoadsAllPreviouslyLoadedImages() = runTest(testDispatcher) {
+    pages[null] = listOf(imagePage("1", nextCursor = "1"))
+    pages["1"] = listOf(imagePage("2", nextCursor = "2"))
+    val state = PagingState(
+      pages = listOf(
+        assertIs<LoadResult.Page<ImagePageKey, Image>>(pagingSource.refresh()),
+        assertIs<LoadResult.Page<ImagePageKey, Image>>(pagingSource.append("1")),
+      ),
+      anchorPosition = 1,
+      config = PagingConfig(pageSize = 1),
+      leadingPlaceholderCount = 0,
+    )
+    val newPagingSource = createPagingSource()
+
+    val result = newPagingSource.refresh(key = newPagingSource.getRefreshKey(state))
+
+    assertEquals(listOf("1", "2"), result.imageIds())
   }
 
   private fun createPagingSource() =
     ImagePagingSource(CoroutineScope(testDispatcher)) { after -> pages.getValue(after).asFlow() }
 
-  private suspend fun PagingSource<String, Image>.refresh(loadSize: Int = 1) = load(
+  private suspend fun PagingSource<ImagePageKey, Image>.refresh(
+    key: ImagePageKey? = null,
+    loadSize: Int = 1,
+  ) = load(
     LoadParams.Refresh(
-      key = null,
+      key = key,
       loadSize = loadSize,
       placeholdersEnabled = false,
     ),
   )
 
-  private suspend fun PagingSource<String, Image>.append(after: String) = load(
+  private suspend fun PagingSource<ImagePageKey, Image>.append(after: String) = load(
     LoadParams.Append(
-      key = after,
+      key = ImagePageKey(after = after),
       loadSize = 1,
       placeholdersEnabled = false,
     ),
   )
 
-  private fun LoadResult<String, Image>.imageIds() =
-    assertIs<LoadResult.Page<String, Image>>(this).data.map { image -> image.id }
+  private fun LoadResult<ImagePageKey, Image>.imageIds() =
+    assertIs<LoadResult.Page<ImagePageKey, Image>>(this).data.map { image -> image.id }
 
   private fun imagePage(
     vararg ids: String,
