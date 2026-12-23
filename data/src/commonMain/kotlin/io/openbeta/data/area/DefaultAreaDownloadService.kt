@@ -21,6 +21,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
+// Refreshing a download replaces its database row, so the database order is not stable
+private val downloadOrder = compareBy<DownloadedArea>(
+  { area -> area.pathText.lowercase() },
+  { area -> area.id },
+)
+
 internal class DefaultAreaDownloadService(
   private val areaRemoteDataSource: AreaRemoteDataSource,
   private val downloadedAreaLocalDataSource: DownloadedAreaLocalDataSource,
@@ -50,7 +56,9 @@ internal class DefaultAreaDownloadService(
   override val downloadResults = MutableSharedFlow<ErrorOr<Unit>>()
 
   override val downloadedAreas = downloadedAreaLocalDataSource.downloadedAreas
-    .map { result -> result.map { downloadedAreas -> downloadedAreas.map { it.toDomainModel() } } }
+    .map { result ->
+      result.map { downloadedAreas -> downloadedAreas.map { it.toDomainModel() }.sortedWith(downloadOrder) }
+    }
     .flowOn(coroutineContext)
 
   override fun isAreaDownloaded(ancestorIds: List<String>) = downloadedAreaLocalDataSource
