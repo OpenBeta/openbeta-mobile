@@ -9,7 +9,7 @@ internal sealed interface DownloadsUiAction : UiAction {
 
   data class AreaClick(val area: DownloadedArea) : DownloadsUiAction
 
-  data class DeleteClick(val area: DownloadedArea) : DownloadsUiAction
+  data class DeleteArea(val area: DownloadedArea) : DownloadsUiAction
 
   data object DeleteDialogDismissClick : DownloadsUiAction
 

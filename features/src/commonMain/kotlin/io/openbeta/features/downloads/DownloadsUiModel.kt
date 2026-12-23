@@ -12,7 +12,7 @@ import io.openbeta.data.area.AreaDownloadService
 import io.openbeta.data.area.DownloadedArea
 import io.openbeta.features.downloads.DownloadsUiAction.AreaClick
 import io.openbeta.features.downloads.DownloadsUiAction.BackClick
-import io.openbeta.features.downloads.DownloadsUiAction.DeleteClick
+import io.openbeta.features.downloads.DownloadsUiAction.DeleteArea
 import io.openbeta.features.downloads.DownloadsUiAction.DeleteDialogConfirmClick
 import io.openbeta.features.downloads.DownloadsUiAction.DeleteDialogDismissClick
 import io.openbeta.features.downloads.DownloadsUiAction.RetryClick
@@ -66,7 +66,7 @@ internal class DownloadsUiModel(
             path = action.area.path,
           )
 
-          is DeleteClick -> areaPendingDelete = action.area
+          is DeleteArea -> areaPendingDelete = action.area
           DeleteDialogDismissClick -> areaPendingDelete = null
           DeleteDialogConfirmClick -> {
             val area = areaPendingDelete

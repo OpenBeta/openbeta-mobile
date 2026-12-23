@@ -116,7 +116,7 @@
   <string name="crag_map_view_area_button_label">View area</string>
   <string name="crag_map_more_climbs_available_message">And %1$d more climbs...</string>
 
-  <string name="downloads_screen_delete_button_content_description">Remove download</string>
+  <string name="downloads_screen_delete_action_label">Remove download</string>
   <string name="downloads_screen_delete_dialog_body">Remove %1$s from your downloads?</string>
   <string name="downloads_screen_delete_dialog_confirm_button_label">Remove</string>
   <string name="downloads_screen_delete_dialog_title">Remove download</string>
