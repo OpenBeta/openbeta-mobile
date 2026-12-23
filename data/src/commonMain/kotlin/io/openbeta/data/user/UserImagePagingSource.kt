@@ -4,6 +4,7 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.github.michaelbull.result.fold
 import io.openbeta.data.media.Image
+import io.openbeta.data.media.ImagePageKey
 import io.openbeta.data.media.toDomainModel
 import io.openbeta.data.remote.user.UserImageRemoteDataSource
 import kotlin.takeIf
@@ -11,19 +12,18 @@ import kotlin.takeIf
 internal class UserImagePagingSource(
   private val userId: String,
   private val userImageRemoteDataSource: UserImageRemoteDataSource,
-) : PagingSource<String, Image>() {
+) : PagingSource<ImagePageKey, Image>() {
 
-  override fun getRefreshKey(state: PagingState<String, Image>) = state.anchorPosition?.let { anchorPosition ->
-    state.closestPageToPosition(anchorPosition)?.nextKey
-  }
+  override fun getRefreshKey(state: PagingState<ImagePageKey, Image>) = ImagePageKey(
+    imageCount = state.pages.sumOf { page -> page.data.size },
+  )
 
-  override suspend fun load(params: LoadParams<String>): LoadResult<String, Image> {
-    val currentPage = params.key
-    val numberPerPage = params.loadSize
+  override suspend fun load(params: LoadParams<ImagePageKey>): LoadResult<ImagePageKey, Image> {
+    val key = params.key ?: ImagePageKey()
     val response = userImageRemoteDataSource.getImages(
       userId = userId,
-      after = currentPage,
-      numberPerPage = numberPerPage,
+      after = key.after,
+      numberPerPage = params.loadSize.coerceAtLeast(key.imageCount),
     )
 
     return response.fold(
@@ -37,7 +37,7 @@ internal class UserImagePagingSource(
             it.node?.mediaFragment?.toDomainModel(targetId = userId)
           },
           prevKey = null,
-          nextKey = cursor.takeIf { hasNextPage },
+          nextKey = cursor.takeIf { hasNextPage }?.let { ImagePageKey(after = it) },
         )
       },
       failure = { error ->

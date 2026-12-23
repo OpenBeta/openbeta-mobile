@@ -6,6 +6,7 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.auth.remote.Token
 import io.openbeta.data.media.Image
+import io.openbeta.data.media.ImagePageKey
 import io.openbeta.data.remote.UserQuery
 import io.openbeta.data.remote.user.IdTokenParser
 import io.openbeta.data.testfixtures.auth.FakeTokenService
@@ -148,6 +149,6 @@ class DefaultAuthenticationServiceTest {
   )
 
   private object UnusedUserImagePagingSourceFactory : UserImagePagingSourceFactory {
-    override fun createPagingSource(userId: String): PagingSource<String, Image> = error("Not used")
+    override fun createPagingSource(userId: String): PagingSource<ImagePageKey, Image> = error("Not used")
   }
 }

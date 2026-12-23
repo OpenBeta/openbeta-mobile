@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.media.Image
+import io.openbeta.data.media.ImagePageKey
 import io.openbeta.data.testfixtures.local.FakeUserLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeUserRemoteDataSource
 import io.openbeta.data.testfixtures.remote.userQueryProfile
@@ -101,6 +102,6 @@ class UserUpdaterTest {
   }
 
   private object UnusedUserImagePagingSourceFactory : UserImagePagingSourceFactory {
-    override fun createPagingSource(userId: String): PagingSource<String, Image> = error("Not used")
+    override fun createPagingSource(userId: String): PagingSource<ImagePageKey, Image> = error("Not used")
   }
 }

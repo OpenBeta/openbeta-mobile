@@ -6,9 +6,13 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.ClimbImagesQuery
 import io.openbeta.data.remote.cache.doNotWriteToDisk
+import io.openbeta.data.remote.cache.mediaPage
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 
 /**
  * Implementation of [ClimbImageRemoteDataSource] backed by Apollo.
@@ -18,11 +22,11 @@ class ClimbImageApolloDataSource(
   private val apolloClient: ApolloClient,
 ) : ClimbImageRemoteDataSource {
 
-  override suspend fun getImages(
+  override fun getImages(
     climbId: String,
     after: String?,
     numberPerPage: Int,
-  ): ErrorOr<ClimbImagesQuery.MediaPagination> {
+  ): Flow<ErrorOr<ClimbImagesQuery.MediaPagination>> {
     val afterText = after?.let { "after $it" }.orEmpty()
     log.i {
       "Fetching images $afterText for climb with id: $climbId"
@@ -33,21 +37,20 @@ class ClimbImageApolloDataSource(
       after = Optional.presentIfNotNull(after),
       numberPerPage = Optional.present(numberPerPage),
     )
-    val response = apolloClient.query(query)
+    return apolloClient.query(query)
       .doNotWriteToDisk()
-      .execute()
+      .mediaPage(after)
+      .map { response ->
+        response.exception?.let { throw it }
 
-    response.exception?.let { e ->
-      log.e(e) {
-        "Error fetching images $afterText for climb with id: $climbId"
+        val pagination = requireNotNull(response.data?.climb?.mediaPagination) {
+          "No images found for climb with id $climbId"
+        }
+        Ok(pagination) as ErrorOr<ClimbImagesQuery.MediaPagination>
       }
-      return Err(e.toApiError())
-    }
-
-    val pagination = requireNotNull(response.dataAssertNoErrors.climb?.mediaPagination) {
-      "No images found for climb with id $climbId"
-    }
-
-    return Ok(pagination)
+      .catch { e ->
+        log.e(e) { "Error fetching images $afterText for climb with id: $climbId" }
+        emit(Err(e.toApiError()))
+      }
   }
 }

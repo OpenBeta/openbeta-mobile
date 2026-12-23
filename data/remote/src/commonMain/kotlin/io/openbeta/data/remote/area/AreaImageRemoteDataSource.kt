@@ -2,6 +2,7 @@ package io.openbeta.data.remote.area
 
 import io.openbeta.data.remote.AreaImagesQuery
 import io.openbeta.util.common.result.ErrorOr
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Remote source for the images of an area.
@@ -9,16 +10,16 @@ import io.openbeta.util.common.result.ErrorOr
 interface AreaImageRemoteDataSource {
 
   /**
-   * Fetches a page of the images of the area with the given [areaId].
+   * Gets a page of the images of the area with the given [areaId].
    *
    * @param after Cursor of the last image of the previous page, or null to fetch the first page.
    * @param numberPerPage Maximum number of images to fetch.
    *
-   * @return an [ErrorOr] with the page of images.
+   * @return a flow of the page of images, which emits again if a newer version of the page is loaded.
    */
-  suspend fun getImages(
+  fun getImages(
     areaId: String,
     after: String? = null,
     numberPerPage: Int,
-  ): ErrorOr<AreaImagesQuery.MediaPagination>
+  ): Flow<ErrorOr<AreaImagesQuery.MediaPagination>>
 }

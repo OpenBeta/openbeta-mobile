@@ -13,6 +13,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.media.Image
+import io.openbeta.data.media.ImagePageKey
 import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.features.imageviewer.ImageViewerUiAction.BackClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.ScreenClick
@@ -37,7 +38,7 @@ internal class ImageViewerUiModel(
     // we need to fetch all previous images to allow for swiping backwards.
     initialLoadSize = navKey.index + 1 + IMAGE_PAGE_SIZE,
   )
-  private val pagingSource: PagingSource<String, Image>
+  private val pagingSource: PagingSource<ImagePageKey, Image>
     get() = when (Source.valueOf(navKey.source)) {
       Source.Area -> areaImagePagingSourceFactory.createPagingSource(areaId = navKey.id)
       Source.Climb -> climbImagePagingSourceFactory.createPagingSource(climbId = navKey.id)

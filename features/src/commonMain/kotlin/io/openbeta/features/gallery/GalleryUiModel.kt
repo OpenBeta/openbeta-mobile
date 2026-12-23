@@ -12,6 +12,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.media.Image
+import io.openbeta.data.media.ImagePageKey
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.user.UserImagePagingSourceFactory
@@ -50,7 +51,7 @@ internal class GalleryUiModel(
     pageSize = IMAGE_PAGE_SIZE,
     initialLoadSize = IMAGE_INITIAL_LOAD_SIZE,
   )
-  private val pagingSource: PagingSource<String, Image>
+  private val pagingSource: PagingSource<ImagePageKey, Image>
     get() = when (source) {
       Area -> areaImagePagingSourceFactory.createPagingSource(areaId = navKey.id)
       Climb -> climbImagePagingSourceFactory.createPagingSource(climbId = navKey.id)
