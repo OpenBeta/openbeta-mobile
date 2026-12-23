@@ -3,10 +3,12 @@ package io.openbeta.data.remote.area
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.apollographql.cache.normalized.ApolloStore
+import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.api.CacheHeaders
 import com.apollographql.cache.normalized.api.CacheKey
 import com.apollographql.cache.normalized.api.NormalizedCache
 import com.apollographql.cache.normalized.api.Record
+import com.apollographql.cache.normalized.fetchPolicy
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AreaMediaQuery
@@ -64,6 +66,22 @@ internal class AreaApolloDataSource(
         val error = e.toApiError()
         emit(Err(error))
       }
+  }
+
+  override suspend fun refreshArea(id: String): ErrorOr<Unit> {
+    log.i { "Refreshing area with id $id" }
+
+    val response = apolloClient.query(AreaQuery(Optional.present(id)))
+      .fetchPolicy(FetchPolicy.NetworkOnly)
+      .doNotWriteToDisk()
+      .execute()
+
+    response.exception?.let { e ->
+      log.e(e) { "Error refreshing area with id $id" }
+      return Err(e.toApiError())
+    }
+
+    return Ok(Unit)
   }
 
   override suspend fun downloadArea(ancestors: List<String>): ErrorOr<List<BulkAreaFragment>> {

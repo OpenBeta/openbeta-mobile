@@ -156,6 +156,29 @@ internal val bookmarksModule = module {
 }
 ```
 
+### Local Backend
+The app talks to the production API (`https://api.openbeta.io/`) by default. To test changes that write data, such as adding climbs, point a debug build at a local [openbeta-graphql](https://github.com/OpenBeta/openbeta-graphql) server instead.
+
+1. Start the server with authentication bypassed. Every request then runs as a test user with editor permissions, so you don't need to sign in to the app.
+   ```
+   docker compose up -d
+   yarn seed-db
+   LOCAL_DEV_BYPASS_AUTH=true yarn serve-dev
+   ```
+2. Add the server URL to `local.properties`. Use `http://10.0.2.2:4000/` for the Android emulator or `http://localhost:4000/` for the iOS simulator.
+   ```
+   OPENBETA_API_URL=http://10.0.2.2:4000/
+   ```
+3. Rebuild and run the debug app. Responses from the local server are cached separately from production data.
+
+Notes:
+- Search still uses the production search index, so search results may link to areas or climbs that don't exist in your local database.
+- Remove `OPENBETA_API_URL` from `local.properties` before building a release, or the release will point at your local server.
+- `AddClimbLocalIntegrationTest` adds a climb to the local server when `OPENBETA_LOCAL_API` and `OPENBETA_LOCAL_AREA_ID` (an area with no sub-areas) are set. Without them, the test is skipped.
+  ```
+  OPENBETA_LOCAL_API=http://localhost:4000/ OPENBETA_LOCAL_AREA_ID=<area id> ./gradlew :data:remote:testAndroidHostTest --rerun
+  ```
+
 ### Style Guide
 The code generally follows the [official Kotlin Styleguide](https://kotlinlang.org/docs/coding-conventions.html) with some small exceptions. This is configured with [EditorConfig](https://editorconfig.org/) so be sure to enable this in your IDE. Formatting and style is enforce by [Ktlint](https://github.com/pinterest/ktlint) on every PR via a Github Actions workflow. You can automatically format your code by running `./gradlew ktlintformat`. 
 

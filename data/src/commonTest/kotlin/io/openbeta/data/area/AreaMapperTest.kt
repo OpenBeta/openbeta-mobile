@@ -1,6 +1,7 @@
 package io.openbeta.data.area
 
 import io.openbeta.data.climb.Type
+import io.openbeta.data.grade.GradeContext
 import io.openbeta.data.location.Location
 import io.openbeta.data.testfixtures.remote.areaFragment
 import io.openbeta.data.testfixtures.remote.areaFragmentAggregate
@@ -73,6 +74,7 @@ class AreaMapperTest {
         climbs = emptyList(),
         organizations = emptyList(),
         imageByteSum = 2_048,
+        gradeContext = GradeContext.US,
       ),
       area,
     )

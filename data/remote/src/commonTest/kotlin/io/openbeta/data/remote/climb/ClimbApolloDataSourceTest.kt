@@ -3,17 +3,21 @@ package io.openbeta.data.remote.climb
 import app.cash.turbine.test
 import co.touchlab.kermit.CommonWriter
 import co.touchlab.kermit.Logger
+import com.apollographql.apollo.api.Error.Builder
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.testing.enqueueTestNetworkError
 import com.apollographql.apollo.testing.enqueueTestResponse
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.get
+import io.openbeta.data.remote.AddClimbsMutation
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
 import io.openbeta.data.remote.UpdateClimbProtectionMutation
 import io.openbeta.data.remote.testApolloClient
+import io.openbeta.data.remote.type.SingleClimbChangeInput
+import io.openbeta.data.remote.type.UpdateClimbsInput
 import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.data.testfixtures.remote.climbQueryClimb
 import io.openbeta.util.common.error.Error
@@ -24,6 +28,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 private val climbQuery = ClimbQuery(Optional.present("climb"))
+
+private val newClimb = SingleClimbChangeInput(
+  id = Optional.present("new-climb"),
+  name = Optional.present("Bolt Line"),
+)
+
+private val addClimbsMutation = AddClimbsMutation(
+  UpdateClimbsInput(
+    parentId = "area",
+    changes = Optional.present(listOf(newClimb)),
+  ),
+)
 
 class ClimbApolloDataSourceTest {
 
@@ -201,5 +217,61 @@ class ClimbApolloDataSourceTest {
         description = "Fun",
       )
     }
+  }
+
+  @Test
+  fun addClimbReturnsIdOfAddedClimb() = runTest {
+    apolloClient.enqueueTestResponse(addClimbsMutation, AddClimbsMutation.Data(updateClimbs = listOf("new-climb")))
+
+    assertEquals(
+      Ok("new-climb"),
+      dataSource.addClimb(
+        areaId = "area",
+        climb = newClimb,
+      ),
+    )
+  }
+
+  @Test
+  fun addClimbNetworkFailureReturnsNetworkError() = runTest {
+    apolloClient.enqueueTestNetworkError()
+
+    assertEquals(
+      Err(Error.Network),
+      dataSource.addClimb(
+        areaId = "area",
+        climb = newClimb,
+      ),
+    )
+  }
+
+  @Test
+  fun addClimbGraphQlErrorReturnsUnknownError() = runTest {
+    apolloClient.enqueueTestResponse(
+      operation = addClimbsMutation,
+      data = null,
+      errors = listOf(Builder(message = "Area has children").build()),
+    )
+
+    assertEquals(
+      Err(Error.HttpError.UnknownError),
+      dataSource.addClimb(
+        areaId = "area",
+        climb = newClimb,
+      ),
+    )
+  }
+
+  @Test
+  fun addClimbWithoutReturnedIdReturnsUnknownError() = runTest {
+    apolloClient.enqueueTestResponse(addClimbsMutation, AddClimbsMutation.Data(updateClimbs = emptyList()))
+
+    assertEquals(
+      Err(Error.HttpError.UnknownError),
+      dataSource.addClimb(
+        areaId = "area",
+        climb = newClimb,
+      ),
+    )
   }
 }
