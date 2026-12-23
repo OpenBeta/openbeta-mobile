@@ -26,7 +26,6 @@ import io.openbeta.util.common.log.log
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
-import org.jetbrains.compose.resources.getString
 
 internal class DownloadsUiModel(
   private val navigator: DownloadsNavigator,
@@ -97,6 +96,6 @@ internal class DownloadsUiModel(
 
   private suspend fun removeDownloadedArea(area: DownloadedArea) {
     areaDownloadService.removeDownloadedArea(area.id)
-      .onErr { snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message)) }
+      .onErr { snackbarManager.showSnackbar(Res.string.common_generic_error_message) }
   }
 }

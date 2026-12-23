@@ -24,7 +24,6 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.logbook_screen_no_climb_found_error_message
 import openbeta.features.generated.resources.logbook_screen_tick_deleted_message
 import openbeta.features.generated.resources.logbook_screen_undo_button_label
-import org.jetbrains.compose.resources.getString
 
 internal class LogbookUiModel(
   private val navKey: LogbookNavKey,
@@ -80,16 +79,16 @@ internal class LogbookUiModel(
   }
 
   private suspend fun showNoClimbFoundSnackbar() {
-    snackbarManager.showSnackbar(getString(Res.string.logbook_screen_no_climb_found_error_message))
+    snackbarManager.showSnackbar(Res.string.logbook_screen_no_climb_found_error_message)
   }
 
   private suspend fun deleteTick(tick: Tick) {
     tickRepository.scheduleDeletion(tickId = tick.id)
 
     snackbarManager.showSnackbar(
-      message = getString(Res.string.logbook_screen_tick_deleted_message),
+      message = Res.string.logbook_screen_tick_deleted_message,
       action = SnackbarAction(
-        label = getString(Res.string.logbook_screen_undo_button_label),
+        label = Res.string.logbook_screen_undo_button_label,
         onActionClick = { tickRepository.cancelDeletion(tick.id) },
       ),
     )

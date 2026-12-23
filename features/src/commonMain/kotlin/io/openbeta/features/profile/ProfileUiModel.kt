@@ -144,6 +144,6 @@ internal class ProfileUiModel(
   }
 
   private suspend fun showErrorSnackbar() {
-    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
+    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
   }
 }

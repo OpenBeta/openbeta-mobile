@@ -252,7 +252,7 @@ internal class AreaUiModel(
         .onErr { showErrorSnackbar() }
     } else {
       bookmarkRepository.bookmarkArea(area)
-        .onErr { snackbarManager.showSnackbar(getString(Res.string.area_screen_bookmark_error_message)) }
+        .onErr { snackbarManager.showSnackbar(Res.string.area_screen_bookmark_error_message) }
     }
   }
 
@@ -377,6 +377,6 @@ internal class AreaUiModel(
   }
 
   private suspend fun showErrorSnackbar() {
-    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
+    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
   }
 }

@@ -1,5 +1,7 @@
 package io.openbeta.notification.snackbar
 
+import org.jetbrains.compose.resources.StringResource
+
 /**
  * Represents a snackbar notification event.
  *
@@ -7,7 +9,7 @@ package io.openbeta.notification.snackbar
  * @property action Optional action button configuration for the snackbar.
  */
 data class SnackbarEvent(
-  val message: String,
+  val message: StringResource,
   val action: SnackbarAction? = null,
 )
 
@@ -18,6 +20,6 @@ data class SnackbarEvent(
  * @property onActionClick Callback to invoke when the action button is clicked.
  */
 data class SnackbarAction(
-  val label: String,
+  val label: StringResource,
   val onActionClick: () -> Unit,
 )

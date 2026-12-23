@@ -2,6 +2,7 @@ package io.openbeta.notification.snackbar
 
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * Manages application-wide snackbar messages.
@@ -9,13 +10,13 @@ import kotlinx.coroutines.flow.asSharedFlow
  * Example usage:
  * ```kotlin
  * // Simple message snackbar
- * snackbarManager.showSnackbar("Item saved successfully")
+ * snackbarManager.showSnackbar(Res.string.item_saved)
  *
  * // Snackbar with action button
  * snackbarManager.showSnackbar(
- *   message = getString(Res.string.item_deleted),
+ *   message = Res.string.item_deleted,
  *   action = SnackbarAction(
- *     label = getString(Res.string.undo),
+ *     label = Res.string.undo,
  *     onActionClick = { undoDelete() }
  *   )
  * )
@@ -37,7 +38,7 @@ class SnackbarManager {
    * @param action Optional action button to show in the snackbar (e.g., "Undo").
    */
   suspend fun showSnackbar(
-    message: String,
+    message: StringResource,
     action: SnackbarAction? = null,
   ) {
     _snackbarEvents.emit(

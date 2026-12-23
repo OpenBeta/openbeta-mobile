@@ -20,7 +20,6 @@ import openbeta.common.generated.resources.area_downloading_message
 import openbeta.common.generated.resources.image_upload_failed_message
 import openbeta.common.generated.resources.image_upload_success_message
 import openbeta.common.generated.resources.image_uploading_message
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 internal class AppUiModel(
@@ -48,7 +47,7 @@ internal class AppUiModel(
         } else {
           Res.string.image_upload_failed_message
         }
-        snackbarManager.showSnackbar(getString(message))
+        snackbarManager.showSnackbar(message)
       }
     }
 
@@ -59,7 +58,7 @@ internal class AppUiModel(
         } else {
           Res.string.area_download_failed_message
         }
-        snackbarManager.showSnackbar(getString(message))
+        snackbarManager.showSnackbar(message)
       }
     }
 

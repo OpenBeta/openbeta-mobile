@@ -16,7 +16,6 @@ import io.openbeta.util.common.log.log
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
-import org.jetbrains.compose.resources.getString
 
 internal class SettingsUiModel(
   private val navigator: SettingsNavigator,
@@ -61,6 +60,6 @@ internal class SettingsUiModel(
   }
 
   private suspend fun showErrorSnackbar() {
-    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
+    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
   }
 }

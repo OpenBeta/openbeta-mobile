@@ -113,11 +113,11 @@ internal class SignInUiModel(
   }
 
   private suspend fun showGenericErrorSnackbar() {
-    snackbarManager.showSnackbar(getString(Res.string.common_generic_error_message))
+    snackbarManager.showSnackbar(Res.string.common_generic_error_message)
   }
 
   private suspend fun showNetworkErrorSnackbar() {
-    snackbarManager.showSnackbar(getString(Res.string.common_network_error_message))
+    snackbarManager.showSnackbar(Res.string.common_network_error_message)
   }
 
   // The sign in button should only be enabled for a valid email and a non-empty password
