@@ -101,6 +101,44 @@ class DefaultAreaDownloadServiceTest {
   }
 
   @Test
+  fun downloadingAgainReplacesDownload() = runTest(testDispatcher) {
+    service.downloadArea(
+      area = area,
+      includeImages = false,
+    )
+    remoteDataSource.downloadResult = Ok(listOf(bulkAreaFragment(mainWallFragment.copy(areaName = "Renamed"))))
+
+    service.downloadArea(
+      area = area,
+      includeImages = false,
+    )
+
+    assertEquals(List(2) { listOf("usa", "colorado", "area") }, remoteDataSource.downloads)
+    assertEquals(emptyList(), downloadedAreaLocalDataSource.savedDownloadedClimbs.value)
+    service.downloadedAreas.test {
+      assertEquals(Ok(listOf(downloadedArea.copy(name = "Renamed"))), awaitItem())
+    }
+  }
+
+  @Test
+  fun failedDownloadKeepsExistingDownload() = runTest(testDispatcher) {
+    service.downloadArea(
+      area = area,
+      includeImages = false,
+    )
+    remoteDataSource.downloadResult = Err(Error.Network)
+
+    service.downloadArea(
+      area = area,
+      includeImages = false,
+    )
+
+    service.downloadedAreas.test {
+      assertEquals(Ok(listOf(downloadedArea)), awaitItem())
+    }
+  }
+
+  @Test
   fun removingDownloadRemovesAreaAndMediaOnlyTaggedInRemovedAreasFromCache() = runTest(testDispatcher) {
     downloadedAreaLocalDataSource.putDownload(
       downloadedAreas = listOf(otherDownloadedArea),

@@ -92,6 +92,25 @@ class DownloadedAreaRoomDataSourceTest {
   }
 
   @Test
+  fun puttingDownloadAgainRemovesMissingSubAreasAndClimbs() = runTest {
+    dataSource.putDownload(
+      downloadedAreas = listOf(
+        canyon,
+        wall,
+      ),
+      downloadedClimbs = listOf(climb),
+    )
+
+    dataSource.putDownload(
+      downloadedAreas = listOf(canyon),
+      downloadedClimbs = emptyList(),
+    )
+
+    assertEquals(listOf(canyon), dao.downloadedAreas.value)
+    assertEquals(emptyList(), dao.downloadedClimbs.value)
+  }
+
+  @Test
   fun downloadedAreasExcludeAreasInsideOtherDownloads() = runTest {
     dataSource.downloadedAreas.test {
       assertEquals(Ok(emptyList()), awaitItem())
@@ -109,7 +128,8 @@ class DownloadedAreaRoomDataSourceTest {
         ),
         downloadedClimbs = listOf(climb),
       )
-      assertEquals(Ok(listOf(canyon)), awaitItem())
+      // The fake has no transactions, so it also emits the state between the delete and the insert
+      assertEquals(Ok(listOf(canyon)), expectMostRecentItem())
     }
   }
 
