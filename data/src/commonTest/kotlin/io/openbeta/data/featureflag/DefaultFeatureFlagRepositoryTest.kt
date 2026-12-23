@@ -6,7 +6,6 @@ import co.touchlab.kermit.Logger
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.testfixtures.local.FakeFeatureFlagDataSource
-import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -27,30 +26,6 @@ class DefaultFeatureFlagRepositoryTest {
   @BeforeTest
   fun setUp() {
     Logger.setLogWriters(CommonWriter())
-  }
-
-  @Test
-  fun featureFlagsFollowSavedValues() = runTest(testDispatcher) {
-    repository.featureFlags.test {
-      assertEquals(mapOf(FeatureFlag.AreaDownload to false), awaitItem())
-
-      assertEquals(Ok(Unit), repository.enable(FeatureFlag.AreaDownload))
-      assertEquals(mapOf(FeatureFlag.AreaDownload to true), awaitItem())
-
-      assertEquals(Ok(Unit), repository.disable(FeatureFlag.AreaDownload))
-      assertEquals(mapOf(FeatureFlag.AreaDownload to false), awaitItem())
-    }
-  }
-
-  @Test
-  fun isFlagEnabledFollowsSavedValues() = runTest(testDispatcher) {
-    assertEquals(false, repository.isFlagEnabled(FeatureFlag.AreaDownload))
-
-    repository.enable(FeatureFlag.AreaDownload)
-    assertEquals(true, repository.isFlagEnabled(FeatureFlag.AreaDownload))
-
-    repository.disable(FeatureFlag.AreaDownload)
-    assertEquals(false, repository.isFlagEnabled(FeatureFlag.AreaDownload))
   }
 
   @Test
@@ -77,31 +52,9 @@ class DefaultFeatureFlagRepositoryTest {
   @Test
   fun unknownSavedFeatureFlagsAreIgnored() = runTest(testDispatcher) {
     repository.featureFlags.test {
-      assertEquals(mapOf(FeatureFlag.AreaDownload to false), awaitItem())
+      assertEquals(emptyMap(), awaitItem())
 
       dataSource.enable("RemovedFeature")
-      expectNoEvents()
-    }
-  }
-
-  @Test
-  fun enableWriteErrorReturnsWriteError() = runTest(testDispatcher) {
-    repository.featureFlags.test {
-      assertEquals(mapOf(FeatureFlag.AreaDownload to false), awaitItem())
-
-      dataSource.writeError = IOException("disk full")
-      assertEquals(Err(Error.DbError.WriteError), repository.enable(FeatureFlag.AreaDownload))
-      expectNoEvents()
-    }
-  }
-
-  @Test
-  fun disableWriteErrorReturnsWriteError() = runTest(testDispatcher) {
-    repository.featureFlags.test {
-      assertEquals(mapOf(FeatureFlag.AreaDownload to false), awaitItem())
-
-      dataSource.writeError = IOException("disk full")
-      assertEquals(Err(Error.DbError.WriteError), repository.disable(FeatureFlag.AreaDownload))
       expectNoEvents()
     }
   }

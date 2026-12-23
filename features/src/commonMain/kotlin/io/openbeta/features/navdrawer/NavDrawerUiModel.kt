@@ -9,7 +9,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.michaelbull.result.onErr
 import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.user.UserRepository
-import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.navdrawer.NavDrawerUiAction.AboutClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.BookmarksClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.DownloadsClick
@@ -62,7 +61,6 @@ internal class NavDrawerUiModel(
     return NavDrawerUiState(
       user = user,
       version = versionProvider.version,
-      showDownloads = featureFlagRepository.isFlagEnabled(FeatureFlag.AreaDownload),
       showFeatureFlags = featureFlagsUnlocked,
       onAction = { action ->
         log.i { "Ui Action: $action" }
