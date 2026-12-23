@@ -211,6 +211,22 @@ class AreaApolloDataSourceTest {
   }
 
   @Test
+  fun downloadIsNotServedFromCacheWhenOffline() = runTest {
+    cacheDownloads()
+    apolloClient.enqueueTestNetworkError()
+    apolloClient.enqueueTestNetworkError()
+
+    assertEquals(Err(Error.Network), dataSource.downloadArea(ancestors))
+    assertEquals(
+      Err(Error.Network),
+      dataSource.downloadAreaMediaMetadata(
+        ancestors = ancestors,
+        areaId = "area",
+      ),
+    )
+  }
+
+  @Test
   fun downloadNetworkFailureReturnsNetworkError() = runTest {
     apolloClient.enqueueTestNetworkError()
 

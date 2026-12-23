@@ -3,10 +3,12 @@ package io.openbeta.data.remote.area
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.apollographql.cache.normalized.ApolloStore
+import com.apollographql.cache.normalized.FetchPolicy.NetworkOnly
 import com.apollographql.cache.normalized.api.CacheHeaders
 import com.apollographql.cache.normalized.api.CacheKey
 import com.apollographql.cache.normalized.api.NormalizedCache
 import com.apollographql.cache.normalized.api.Record
+import com.apollographql.cache.normalized.fetchPolicy
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AreaMediaQuery
@@ -70,7 +72,9 @@ internal class AreaApolloDataSource(
     log.i { "Downloading area with ancestors: $ancestors" }
 
     val query = BulkAreaQuery(ancestors)
-    val response = apolloClient.query(query).execute()
+    val response = apolloClient.query(query)
+      .fetchPolicy(NetworkOnly)
+      .execute()
 
     response.exception?.let { e ->
       log.e(e) { "Error downloading area with ancestors $ancestors" }
@@ -91,7 +95,9 @@ internal class AreaApolloDataSource(
     log.i { "Downloading media metadata for area $areaId" }
 
     val query = AreaMediaQuery(ancestors = ancestors)
-    val response = apolloClient.query(query).execute()
+    val response = apolloClient.query(query)
+      .fetchPolicy(NetworkOnly)
+      .execute()
 
     response.exception?.let { e ->
       log.e(e) { "Error downloading media metadata for area $areaId" }
