@@ -122,7 +122,8 @@
   <string name="downloads_screen_delete_dialog_title">Remove download</string>
   <string name="downloads_screen_empty_downloads_header">No downloads found</string>
   <string name="downloads_screen_empty_downloads_message">Areas you download for offline use will show up here.</string>
-  <string name="downloads_screen_image_size">~%1$d MB</string>
+  <string name="downloads_screen_images_included">Images included • ~%1$d MB</string>
+  <string name="downloads_screen_no_images">No images</string>
   <string name="downloads_screen_title">Downloads</string>
 
   <string name="edit_area_description_dialog_title">Edit Description</string>

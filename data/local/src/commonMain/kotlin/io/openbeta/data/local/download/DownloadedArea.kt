@@ -12,6 +12,7 @@ import androidx.room.PrimaryKey
  * @property ancestorIds Ids of the areas from the root area down to the area.
  * @property totalClimbs Number of climbs in the area and its sub-areas.
  * @property imageByteSum Total size in bytes of all images in the area and its sub-areas.
+ * @property includesImages Whether the images of the area were downloaded with it.
  */
 @Entity(tableName = "downloaded_areas")
 data class DownloadedArea(
@@ -22,4 +23,5 @@ data class DownloadedArea(
   val ancestorIds: List<String>,
   val totalClimbs: Int,
   val imageByteSum: Long,
+  val includesImages: Boolean,
 )

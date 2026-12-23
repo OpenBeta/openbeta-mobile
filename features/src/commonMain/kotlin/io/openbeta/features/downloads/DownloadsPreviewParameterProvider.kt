@@ -8,6 +8,7 @@ private val atlantis = DownloadedArea(
   name = "Atlantis",
   path = listOf("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis"),
   imageByteSum = 125_000_000L,
+  includesImages = true,
 )
 
 private val lowerDevilsCanyon = DownloadedArea(
@@ -15,6 +16,7 @@ private val lowerDevilsCanyon = DownloadedArea(
   name = "Lower Devil's Canyon",
   path = listOf("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Lower Devils Canyon"),
   imageByteSum = 0L,
+  includesImages = false,
 )
 
 internal class DownloadsPreviewParameterProvider : PreviewParameterProvider<DownloadsUiState> {

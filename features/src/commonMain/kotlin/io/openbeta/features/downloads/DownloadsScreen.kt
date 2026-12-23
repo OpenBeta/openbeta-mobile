@@ -65,7 +65,8 @@ import openbeta.features.generated.resources.downloads_screen_delete_dialog_conf
 import openbeta.features.generated.resources.downloads_screen_delete_dialog_title
 import openbeta.features.generated.resources.downloads_screen_empty_downloads_header
 import openbeta.features.generated.resources.downloads_screen_empty_downloads_message
-import openbeta.features.generated.resources.downloads_screen_image_size
+import openbeta.features.generated.resources.downloads_screen_images_included
+import openbeta.features.generated.resources.downloads_screen_no_images
 import openbeta.features.generated.resources.downloads_screen_title
 import org.jetbrains.compose.resources.stringResource
 
@@ -204,14 +205,7 @@ private fun DownloadedArea(
   modifier: Modifier = Modifier,
 ) = ListItem(
   modifier = modifier.clickable { uiState.onAction(AreaClick(area)) },
-  supportingContent = {
-    Text(
-      text = stringResource(
-        resource = Res.string.downloads_screen_image_size,
-        formatArgs = arrayOf(area.imageByteSum.toMb()),
-      ),
-    )
-  },
+  supportingContent = { DownloadedAreaSubtitle(area) },
   trailingContent = {
     IconButton(onClick = { uiState.onAction(DeleteClick(area)) }) {
       Icon(
@@ -222,6 +216,19 @@ private fun DownloadedArea(
   },
 ) {
   DownloadedAreaTitle(area)
+}
+
+@Composable
+private fun DownloadedAreaSubtitle(area: DownloadedArea) {
+  val subtitle = if (area.includesImages) {
+    stringResource(
+      resource = Res.string.downloads_screen_images_included,
+      formatArgs = arrayOf(area.imageByteSum.toMb()),
+    )
+  } else {
+    stringResource(Res.string.downloads_screen_no_images)
+  }
+  Text(subtitle)
 }
 
 @Composable

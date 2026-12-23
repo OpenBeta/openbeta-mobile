@@ -77,7 +77,7 @@ internal class DefaultAreaDownloadService(
         }
         .andThen { bulkAreas ->
           downloadedAreaLocalDataSource.putDownload(
-            downloadedAreas = bulkAreas.map { it.toDownloadedArea() },
+            downloadedAreas = bulkAreas.map { it.toDownloadedArea(includesImages = includeImages) },
             downloadedClimbs = bulkAreas.flatMap { it.toDownloadedClimbs() },
           )
         }

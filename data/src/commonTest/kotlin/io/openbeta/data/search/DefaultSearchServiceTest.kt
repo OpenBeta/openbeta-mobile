@@ -106,6 +106,7 @@ class DefaultSearchServiceTest {
           ancestorIds = listOf("usa", "utah"),
           totalClimbs = 1,
           imageByteSum = 0,
+          includesImages = false,
         ),
       ),
       downloadedClimbs = listOf(

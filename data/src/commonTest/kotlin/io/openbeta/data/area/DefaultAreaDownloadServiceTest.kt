@@ -62,6 +62,7 @@ private val otherDownloadedArea = LocalDownloadedArea(
   ),
   totalClimbs = 0,
   imageByteSum = 0,
+  includesImages = false,
 )
 
 private val downloadedArea = DownloadedArea(
@@ -69,6 +70,7 @@ private val downloadedArea = DownloadedArea(
   name = "Main Wall",
   path = listOf("USA", "Colorado", "Main Wall"),
   imageByteSum = 2_048,
+  includesImages = false,
 )
 
 class DefaultAreaDownloadServiceTest {
@@ -117,6 +119,26 @@ class DefaultAreaDownloadServiceTest {
     assertEquals(emptyList(), downloadedAreaLocalDataSource.savedDownloadedClimbs.value)
     service.downloadedAreas.test {
       assertEquals(Ok(listOf(downloadedArea.copy(name = "Renamed"))), awaitItem())
+    }
+  }
+
+  @Test
+  fun imagesAreOnlyDownloadedWhenIncluded() = runTest(testDispatcher) {
+    service.downloadArea(
+      area = area,
+      includeImages = false,
+    )
+    assertEquals(emptySet(), service.downloadingAreaIds.value)
+
+    service.downloadArea(
+      area = area,
+      includeImages = true,
+    )
+    assertEquals(setOf("area"), service.downloadingAreaIds.value)
+
+    imageDownloadService.finishDownload()
+    service.downloadedAreas.test {
+      assertEquals(Ok(listOf(downloadedArea.copy(includesImages = true))), awaitItem())
     }
   }
 
