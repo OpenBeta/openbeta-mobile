@@ -24,6 +24,8 @@ internal interface DownloadedAreaDao {
     downloadedAreas: List<DownloadedArea>,
     downloadedClimbs: List<DownloadedClimb>,
   ) {
+    // Clears sub-areas and climbs that no longer exist in the new download
+    downloadedAreas.withoutSubAreas().forEach { area -> deleteDownload(area.id) }
     putDownloadedAreas(downloadedAreas)
     putDownloadedClimbs(downloadedClimbs)
   }

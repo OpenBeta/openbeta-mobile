@@ -50,10 +50,13 @@ class FakeDownloadedAreaLocalDataSource : DownloadedAreaLocalDataSource {
     writeError?.let { return Err(it) }
     val areaIds = downloadedAreas.map { it.id }
     val climbIds = downloadedClimbs.map { it.id }
-    savedDownloadedAreas.value = savedDownloadedAreas.value.filterNot { it.id in areaIds } +
-      downloadedAreas
-    savedDownloadedClimbs.value = savedDownloadedClimbs.value.filterNot { it.id in climbIds } +
-      downloadedClimbs
+    val replacedIds = downloadedAreas.withoutSubAreas().map { it.id }.toSet()
+    savedDownloadedAreas.value = savedDownloadedAreas.value.filterNot { area ->
+      area.id in areaIds || area.ancestorIds.any { it in replacedIds }
+    } + downloadedAreas
+    savedDownloadedClimbs.value = savedDownloadedClimbs.value.filterNot { climb ->
+      climb.id in climbIds || climb.ancestorIds.any { it in replacedIds }
+    } + downloadedClimbs
     return Ok(Unit)
   }
 

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 7,
-    "identityHash": "cf873f8a430a88fd92e342c054e6895d",
+    "identityHash": "1065f8ebdfc6776985c601fb54ecac94",
     "entities": [
       {
         "tableName": "bookmarked_areas",
@@ -131,7 +131,7 @@
       },
       {
         "tableName": "downloaded_areas",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `path` TEXT NOT NULL, `ancestorIds` TEXT NOT NULL, `totalClimbs` INTEGER NOT NULL, `imageByteSum` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `path` TEXT NOT NULL, `ancestorIds` TEXT NOT NULL, `totalClimbs` INTEGER NOT NULL, `imageByteSum` INTEGER NOT NULL, `includesImages` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -166,6 +166,12 @@
           {
             "fieldPath": "imageByteSum",
             "columnName": "imageByteSum",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "includesImages",
+            "columnName": "includesImages",
             "affinity": "INTEGER",
             "notNull": true
           }
@@ -268,7 +274,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cf873f8a430a88fd92e342c054e6895d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1065f8ebdfc6776985c601fb54ecac94')"
     ]
   }
 }

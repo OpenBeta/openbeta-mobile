@@ -62,13 +62,16 @@ private val otherDownloadedArea = LocalDownloadedArea(
   ),
   totalClimbs = 0,
   imageByteSum = 0,
+  includesImages = false,
 )
 
 private val downloadedArea = DownloadedArea(
   id = "area",
   name = "Main Wall",
   path = listOf("USA", "Colorado", "Main Wall"),
+  ancestorIds = listOf("usa", "colorado", "area"),
   imageByteSum = 2_048,
+  includesImages = false,
 )
 
 class DefaultAreaDownloadServiceTest {
@@ -90,13 +93,78 @@ class DefaultAreaDownloadServiceTest {
       assertEquals(Ok(emptyList()), awaitItem())
 
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = false,
       )
       assertEquals(Ok(listOf(downloadedArea)), awaitItem())
 
       assertEquals(Ok(Unit), service.removeDownloadedArea("area"))
       assertEquals(Ok(emptyList()), awaitItem())
+    }
+  }
+
+  @Test
+  fun downloadingAgainReplacesDownload() = runTest(testDispatcher) {
+    service.downloadArea(
+      id = area.id,
+      ancestorIds = area.ancestorIds,
+      includeImages = false,
+    )
+    remoteDataSource.downloadResult = Ok(listOf(bulkAreaFragment(mainWallFragment.copy(areaName = "Renamed"))))
+
+    service.downloadArea(
+      id = area.id,
+      ancestorIds = area.ancestorIds,
+      includeImages = false,
+    )
+
+    assertEquals(List(2) { listOf("usa", "colorado", "area") }, remoteDataSource.downloads)
+    assertEquals(emptyList(), downloadedAreaLocalDataSource.savedDownloadedClimbs.value)
+    service.downloadedAreas.test {
+      assertEquals(Ok(listOf(downloadedArea.copy(name = "Renamed"))), awaitItem())
+    }
+  }
+
+  @Test
+  fun imagesAreOnlyDownloadedWhenIncluded() = runTest(testDispatcher) {
+    service.downloadArea(
+      id = area.id,
+      ancestorIds = area.ancestorIds,
+      includeImages = false,
+    )
+    assertEquals(emptySet(), service.downloadingAreaIds.value)
+
+    service.downloadArea(
+      id = area.id,
+      ancestorIds = area.ancestorIds,
+      includeImages = true,
+    )
+    assertEquals(setOf("area"), service.downloadingAreaIds.value)
+
+    imageDownloadService.finishDownload()
+    service.downloadedAreas.test {
+      assertEquals(Ok(listOf(downloadedArea.copy(includesImages = true))), awaitItem())
+    }
+  }
+
+  @Test
+  fun failedDownloadKeepsExistingDownload() = runTest(testDispatcher) {
+    service.downloadArea(
+      id = area.id,
+      ancestorIds = area.ancestorIds,
+      includeImages = false,
+    )
+    remoteDataSource.downloadResult = Err(Error.Network)
+
+    service.downloadArea(
+      id = area.id,
+      ancestorIds = area.ancestorIds,
+      includeImages = false,
+    )
+
+    service.downloadedAreas.test {
+      assertEquals(Ok(listOf(downloadedArea)), awaitItem())
     }
   }
 
@@ -145,7 +213,8 @@ class DefaultAreaDownloadServiceTest {
       assertEquals(emptyList(), awaitItem())
 
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = false,
       )
       assertEquals(
@@ -173,7 +242,8 @@ class DefaultAreaDownloadServiceTest {
 
     service.downloadResults.test {
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = false,
       )
 
@@ -190,7 +260,8 @@ class DefaultAreaDownloadServiceTest {
 
     service.downloadResults.test {
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = false,
       )
 
@@ -204,7 +275,8 @@ class DefaultAreaDownloadServiceTest {
       assertEquals(Ok(false), awaitItem())
 
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = false,
       )
       assertEquals(Ok(true), awaitItem())
@@ -217,7 +289,8 @@ class DefaultAreaDownloadServiceTest {
       assertEquals(emptySet(), awaitItem())
 
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = true,
       )
       assertEquals(setOf("area"), awaitItem())

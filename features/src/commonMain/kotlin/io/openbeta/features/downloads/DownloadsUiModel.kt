@@ -6,15 +6,17 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.michaelbull.result.fold
 import com.github.michaelbull.result.onErr
 import io.openbeta.data.area.AreaDownloadService
 import io.openbeta.data.area.DownloadedArea
 import io.openbeta.features.downloads.DownloadsUiAction.AreaClick
 import io.openbeta.features.downloads.DownloadsUiAction.BackClick
-import io.openbeta.features.downloads.DownloadsUiAction.DeleteClick
+import io.openbeta.features.downloads.DownloadsUiAction.DeleteArea
 import io.openbeta.features.downloads.DownloadsUiAction.DeleteDialogConfirmClick
 import io.openbeta.features.downloads.DownloadsUiAction.DeleteDialogDismissClick
+import io.openbeta.features.downloads.DownloadsUiAction.RefreshClick
 import io.openbeta.features.downloads.DownloadsUiAction.RetryClick
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
@@ -43,11 +45,16 @@ internal class DownloadsUiModel(
     ) {
       areaDownloadService.downloadedAreas
     }
+    val downloadingAreaIds by areaDownloadService.downloadingAreaIds.collectAsStateWithLifecycle()
 
     val content = downloadedAreasResult?.fold(
       success = { areas ->
         DownloadsContent.Loaded(
           areas = areas,
+          refreshingAreaIds = areas
+            .filter { area -> area.ancestorIds.any { id -> id in downloadingAreaIds } }
+            .map { area -> area.id }
+            .toSet(),
           areaPendingDelete = areaPendingDelete,
         )
       },
@@ -66,7 +73,13 @@ internal class DownloadsUiModel(
             path = action.area.path,
           )
 
-          is DeleteClick -> areaPendingDelete = action.area
+          is RefreshClick -> areaDownloadService.downloadArea(
+            id = action.area.id,
+            ancestorIds = action.area.ancestorIds,
+            includeImages = action.area.includesImages,
+          )
+
+          is DeleteArea -> areaPendingDelete = action.area
           DeleteDialogDismissClick -> areaPendingDelete = null
           DeleteDialogConfirmClick -> {
             val area = areaPendingDelete

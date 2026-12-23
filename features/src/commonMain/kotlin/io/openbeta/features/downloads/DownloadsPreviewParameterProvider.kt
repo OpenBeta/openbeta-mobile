@@ -7,14 +7,18 @@ private val atlantis = DownloadedArea(
   id = "1",
   name = "Atlantis",
   path = listOf("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Atlantis"),
+  ancestorIds = listOf("usa", "arizona", "central-arizona", "queen-creek-canyon", "1"),
   imageByteSum = 125_000_000L,
+  includesImages = true,
 )
 
 private val lowerDevilsCanyon = DownloadedArea(
   id = "2",
   name = "Lower Devil's Canyon",
   path = listOf("USA", "Arizona", "Central Arizona", "Queen Creek Canyon", "Lower Devils Canyon"),
+  ancestorIds = listOf("usa", "arizona", "central-arizona", "queen-creek-canyon", "2"),
   imageByteSum = 0L,
+  includesImages = false,
 )
 
 internal class DownloadsPreviewParameterProvider : PreviewParameterProvider<DownloadsUiState> {
@@ -34,6 +38,13 @@ internal class DownloadsPreviewParameterProvider : PreviewParameterProvider<Down
         lowerDevilsCanyon,
       ),
       areaPendingDelete = atlantis,
+    ),
+    DownloadsContent.Loaded(
+      areas = listOf(
+        atlantis,
+        lowerDevilsCanyon,
+      ),
+      refreshingAreaIds = setOf(atlantis.id),
     ),
     DownloadsContent.Error,
   ).map { content ->

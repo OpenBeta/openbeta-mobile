@@ -58,18 +58,19 @@ internal class DefaultAreaDownloadService(
     .flowOn(coroutineContext)
 
   override fun downloadArea(
-    area: Area,
+    id: String,
+    ancestorIds: List<String>,
     includeImages: Boolean,
   ) {
-    downloadingAreaIdList.update { ids -> ids + area.id }
+    downloadingAreaIdList.update { ids -> ids + id }
 
     coroutineScope.launch {
-      val result = areaRemoteDataSource.downloadArea(area.ancestorIds)
+      val result = areaRemoteDataSource.downloadArea(ancestorIds)
         .andThen { bulkAreas ->
           if (includeImages) {
             downloadImages(
-              ancestors = area.ancestorIds,
-              areaId = area.id,
+              ancestors = ancestorIds,
+              areaId = id,
             ).map { bulkAreas }
           } else {
             Ok(bulkAreas)
@@ -77,11 +78,11 @@ internal class DefaultAreaDownloadService(
         }
         .andThen { bulkAreas ->
           downloadedAreaLocalDataSource.putDownload(
-            downloadedAreas = bulkAreas.map { it.toDownloadedArea() },
+            downloadedAreas = bulkAreas.map { it.toDownloadedArea(includesImages = includeImages) },
             downloadedClimbs = bulkAreas.flatMap { it.toDownloadedClimbs() },
           )
         }
-      downloadingAreaIdList.update { ids -> ids - area.id }
+      downloadingAreaIdList.update { ids -> ids - id }
       downloadResults.emit(result)
     }
   }

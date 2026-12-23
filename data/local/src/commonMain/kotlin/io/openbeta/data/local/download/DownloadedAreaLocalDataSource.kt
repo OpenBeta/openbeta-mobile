@@ -19,7 +19,8 @@ interface DownloadedAreaLocalDataSource {
   fun isAnyAreaDownloaded(ids: List<String>): Flow<ErrorOr<Boolean>>
 
   /**
-   * Saves a download of an area, replacing any existing entries for the same areas and climbs.
+   * Saves a download of an area, replacing everything previously downloaded for the area, including sub-areas and
+   * climbs that are not in the new download.
    *
    * @param downloadedAreas The downloaded area and its sub-areas.
    * @param downloadedClimbs The climbs in the downloaded area and its sub-areas.

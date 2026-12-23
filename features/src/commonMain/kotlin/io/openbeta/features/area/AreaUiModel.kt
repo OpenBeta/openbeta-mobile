@@ -264,7 +264,8 @@ internal class AreaUiModel(
     includeImages: Boolean,
   ) {
     areaDownloadService.downloadArea(
-      area = area,
+      id = area.id,
+      ancestorIds = area.ancestorIds,
       includeImages = includeImages,
     )
   }

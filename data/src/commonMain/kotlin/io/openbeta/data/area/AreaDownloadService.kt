@@ -38,12 +38,16 @@ interface AreaDownloadService {
   fun isAreaDownloaded(ancestorIds: List<String>): Flow<ErrorOr<Boolean>>
 
   /**
-   * Downloads [area], including its sub-areas and climbs, for offline use.
+   * Downloads the latest version of an area, including its sub-areas and climbs, for offline use. Replaces any existing
+   * download of the area, which is kept if the new download fails.
    *
+   * @param id Id of the area.
+   * @param ancestorIds Ids of the areas from the root area down to the area.
    * @param includeImages True to also download the images of the area and its sub-areas and climbs.
    */
   fun downloadArea(
-    area: Area,
+    id: String,
+    ancestorIds: List<String>,
     includeImages: Boolean,
   )
 
