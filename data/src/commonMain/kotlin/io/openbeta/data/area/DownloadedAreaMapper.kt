@@ -35,6 +35,7 @@ internal fun LocalDownloadedArea.toDomainModel() = DownloadedArea(
   id = id,
   name = name,
   path = path.toList(),
+  ancestorIds = ancestorIds,
   imageByteSum = imageByteSum,
   includesImages = includesImages,
 )

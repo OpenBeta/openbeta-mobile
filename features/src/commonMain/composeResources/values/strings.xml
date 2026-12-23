@@ -124,6 +124,7 @@
   <string name="downloads_screen_empty_downloads_message">Areas you download for offline use will show up here.</string>
   <string name="downloads_screen_images_included">Images included • ~%1$d MB</string>
   <string name="downloads_screen_no_images">No images</string>
+  <string name="downloads_screen_refresh_button_content_description">Refresh download</string>
   <string name="downloads_screen_title">Downloads</string>
 
   <string name="edit_area_description_dialog_title">Edit Description</string>

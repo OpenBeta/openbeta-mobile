@@ -14,6 +14,7 @@ internal sealed interface DownloadsContent {
 
   data class Loaded(
     val areas: List<DownloadedArea> = emptyList(),
+    val refreshingAreaIds: Set<String> = emptySet(),
     val areaPendingDelete: DownloadedArea? = null,
   ) : DownloadsContent
 

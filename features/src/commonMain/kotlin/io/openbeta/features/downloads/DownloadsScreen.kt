@@ -55,12 +55,14 @@ import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.features.common.icons.filled.Delete
 import io.openbeta.features.common.icons.filled.Download
+import io.openbeta.features.common.icons.filled.Sync
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.features.downloads.DownloadsUiAction.AreaClick
 import io.openbeta.features.downloads.DownloadsUiAction.BackClick
 import io.openbeta.features.downloads.DownloadsUiAction.DeleteArea
 import io.openbeta.features.downloads.DownloadsUiAction.DeleteDialogConfirmClick
 import io.openbeta.features.downloads.DownloadsUiAction.DeleteDialogDismissClick
+import io.openbeta.features.downloads.DownloadsUiAction.RefreshClick
 import io.openbeta.features.downloads.DownloadsUiAction.RetryClick
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.numbers.toMb
@@ -75,6 +77,7 @@ import openbeta.features.generated.resources.downloads_screen_empty_downloads_he
 import openbeta.features.generated.resources.downloads_screen_empty_downloads_message
 import openbeta.features.generated.resources.downloads_screen_images_included
 import openbeta.features.generated.resources.downloads_screen_no_images
+import openbeta.features.generated.resources.downloads_screen_refresh_button_content_description
 import openbeta.features.generated.resources.downloads_screen_title
 import org.jetbrains.compose.resources.stringResource
 
@@ -167,6 +170,7 @@ private fun DownloadList(
     DownloadedArea(
       modifier = Modifier.animateItem(),
       area = area,
+      isRefreshing = area.id in content.refreshingAreaIds,
       isPendingDelete = area.id == content.areaPendingDelete?.id,
       uiState = uiState,
     )
@@ -210,6 +214,7 @@ private fun EmptyContent(modifier: Modifier = Modifier) = Column(
 @Composable
 private fun DownloadedArea(
   area: DownloadedArea,
+  isRefreshing: Boolean,
   isPendingDelete: Boolean,
   uiState: DownloadsUiState,
   modifier: Modifier = Modifier,
@@ -224,11 +229,13 @@ private fun DownloadedArea(
     modifier = modifier,
     state = swipeState,
     enableDismissFromStartToEnd = false,
+    gesturesEnabled = !isRefreshing,
     onDismiss = { uiState.onAction(DeleteArea(area)) },
     backgroundContent = { SwipeToDismissBackground() },
   ) {
     DownloadedAreaListItem(
       area = area,
+      isRefreshing = isRefreshing,
       uiState = uiState,
     )
   }
@@ -237,6 +244,7 @@ private fun DownloadedArea(
 @Composable
 private fun DownloadedAreaListItem(
   area: DownloadedArea,
+  isRefreshing: Boolean,
   uiState: DownloadsUiState,
 ) {
   val deleteLabel = stringResource(Res.string.downloads_screen_delete_action_label)
@@ -245,15 +253,23 @@ private fun DownloadedAreaListItem(
     modifier = Modifier
       .semantics {
         // Swiping is not available to screen readers
-        customActions = listOf(
-          CustomAccessibilityAction(deleteLabel) {
-            uiState.onAction(DeleteArea(area))
-            true
-          },
-        )
+        if (!isRefreshing) {
+          customActions = listOf(
+            CustomAccessibilityAction(deleteLabel) {
+              uiState.onAction(DeleteArea(area))
+              true
+            },
+          )
+        }
       }
       .clickable { uiState.onAction(AreaClick(area)) },
     supportingContent = { DownloadedAreaSubtitle(area) },
+    trailingContent = {
+      RefreshButton(
+        isRefreshing = isRefreshing,
+        onClick = { uiState.onAction(RefreshClick(area)) },
+      )
+    },
   ) {
     DownloadedAreaTitle(area)
   }
@@ -270,6 +286,27 @@ private fun DownloadedAreaSubtitle(area: DownloadedArea) {
     stringResource(Res.string.downloads_screen_no_images)
   }
   Text(subtitle)
+}
+
+@Composable
+private fun RefreshButton(
+  isRefreshing: Boolean,
+  onClick: () -> Unit,
+) = IconButton(
+  onClick = onClick,
+  enabled = !isRefreshing,
+) {
+  if (isRefreshing) {
+    CircularProgressIndicator(
+      modifier = Modifier.size(24.dp),
+      strokeWidth = 2.dp,
+    )
+  } else {
+    Icon(
+      imageVector = Icons.Filled.Sync,
+      contentDescription = stringResource(Res.string.downloads_screen_refresh_button_content_description),
+    )
+  }
 }
 
 @Composable

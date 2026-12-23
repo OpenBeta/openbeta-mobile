@@ -69,6 +69,7 @@ private val downloadedArea = DownloadedArea(
   id = "area",
   name = "Main Wall",
   path = listOf("USA", "Colorado", "Main Wall"),
+  ancestorIds = listOf("usa", "colorado", "area"),
   imageByteSum = 2_048,
   includesImages = false,
 )
