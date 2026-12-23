@@ -1,6 +1,5 @@
 package io.openbeta.features.bookmarks
 
-import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.openbeta.data.bookmark.Bookmark.AreaBookmark
 import io.openbeta.data.bookmark.Bookmark.ClimbBookmark
@@ -14,6 +13,7 @@ import io.openbeta.features.bookmarks.BookmarksUiAction.DeleteClimbBookmark
 import io.openbeta.features.bookmarks.BookmarksUiAction.RetryClick
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.testfixtures.FakeBookmarkRepository
+import io.openbeta.features.testfixtures.awaitState
 import io.openbeta.features.testfixtures.uiStates
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.Dispatchers
@@ -94,20 +94,20 @@ class BookmarksUiModelTest {
     bookmarkRepository.readError = Error.DbError.ReadError
 
     uiModel.uiStates().test {
-      val errorState = awaitContent(BookmarksContent.Error)
+      val errorState = awaitState { it.content == BookmarksContent.Error }
 
       bookmarkRepository.readError = null
       expectNoEvents()
 
       errorState.onAction(RetryClick)
-      awaitContent(loaded)
+      awaitState { it.content == loaded }
     }
   }
 
   @Test
   fun backClickGoesBack() = runTest(testDispatcher) {
     uiModel.uiStates().test {
-      awaitContent(loaded).onAction(BackClick)
+      awaitState { it.content == loaded }.onAction(BackClick)
 
       assertEquals(1, goBackCount)
     }
@@ -116,7 +116,7 @@ class BookmarksUiModelTest {
   @Test
   fun areaBookmarkClickGoesToArea() = runTest(testDispatcher) {
     uiModel.uiStates().test {
-      awaitContent(loaded).onAction(AreaBookmarkClick(areaBookmark))
+      awaitState { it.content == loaded }.onAction(AreaBookmarkClick(areaBookmark))
 
       val areaNavKey = AreaNavKey(
         id = "area",
@@ -130,7 +130,7 @@ class BookmarksUiModelTest {
   @Test
   fun climbBookmarkClickGoesToClimb() = runTest(testDispatcher) {
     uiModel.uiStates().test {
-      awaitContent(loaded).onAction(ClimbBookmarkClick(climbBookmark))
+      awaitState { it.content == loaded }.onAction(ClimbBookmarkClick(climbBookmark))
 
       val climbNavKey = ClimbNavKey(
         id = "climb",
@@ -144,7 +144,7 @@ class BookmarksUiModelTest {
   @Test
   fun deleteAreaBookmarkRemovesArea() = runTest(testDispatcher) {
     uiModel.uiStates().test {
-      awaitContent(loaded).onAction(DeleteAreaBookmark("area"))
+      awaitState { it.content == loaded }.onAction(DeleteAreaBookmark("area"))
 
       assertEquals(loaded.copy(areaBookmarks = emptyList()), awaitItem().content)
     }
@@ -153,17 +153,9 @@ class BookmarksUiModelTest {
   @Test
   fun deleteClimbBookmarkRemovesClimb() = runTest(testDispatcher) {
     uiModel.uiStates().test {
-      awaitContent(loaded).onAction(DeleteClimbBookmark("climb"))
+      awaitState { it.content == loaded }.onAction(DeleteClimbBookmark("climb"))
 
       assertEquals(loaded.copy(climbBookmarks = emptyList()), awaitItem().content)
     }
-  }
-
-  private suspend fun ReceiveTurbine<BookmarksUiState>.awaitContent(content: BookmarksContent): BookmarksUiState {
-    var uiState = awaitItem()
-    while (uiState.content != content) {
-      uiState = awaitItem()
-    }
-    return uiState
   }
 }
