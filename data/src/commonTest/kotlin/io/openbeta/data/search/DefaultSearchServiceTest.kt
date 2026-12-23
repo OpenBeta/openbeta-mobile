@@ -7,7 +7,10 @@ import io.openbeta.data.local.download.DownloadedArea
 import io.openbeta.data.local.download.DownloadedClimb
 import io.openbeta.data.testfixtures.local.FakeDownloadedAreaLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeSearchDataSource
+import io.openbeta.network.NetworkMonitor
+import io.openbeta.network.NetworkState
 import io.openbeta.util.common.error.Error
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
@@ -21,11 +24,13 @@ class DefaultSearchServiceTest {
 
   private val dataSource = FakeSearchDataSource()
   private val downloadedAreaLocalDataSource = FakeDownloadedAreaLocalDataSource()
+  private val networkMonitor = FakeNetworkMonitor()
   private val testDispatcher = UnconfinedTestDispatcher()
   private val searchService = DefaultSearchService(
     coroutineContext = testDispatcher,
     searchDataSource = dataSource,
     downloadedAreaLocalDataSource = downloadedAreaLocalDataSource,
+    networkMonitor = networkMonitor,
   )
 
   @Test
@@ -148,6 +153,30 @@ class DefaultSearchServiceTest {
   }
 
   @Test
+  fun offlineSearchOnlySearchesDownloads() = runTest(testDispatcher) {
+    networkMonitor.networkState.value = NetworkState.OFFLINE
+    downloadedAreaLocalDataSource.putDownload(
+      downloadedAreas = listOf(
+        DownloadedArea(
+          id = "utah",
+          name = "Utah",
+          path = listOf("USA", "Utah"),
+          ancestorIds = listOf("usa", "utah"),
+          totalClimbs = 0,
+          imageByteSum = 0,
+          includesImages = false,
+        ),
+      ),
+      downloadedClimbs = emptyList(),
+    )
+
+    val results = searchService.search("utah")
+
+    assertEquals(listOf("utah"), results.get()?.areaSearchResults?.map { it.id })
+    assertEquals(emptyList(), dataSource.queries)
+  }
+
+  @Test
   fun otherErrorsFailSearch() = runTest(testDispatcher) {
     dataSource.areaResults = Err(Error.HttpError.ForbiddenError)
 
@@ -175,5 +204,10 @@ class DefaultSearchServiceTest {
 
     assertEquals("trad", climb.subtitle)
     assertEquals("5.9 • trad", climb.copy(grade = "5.9").subtitle)
+  }
+
+  private class FakeNetworkMonitor : NetworkMonitor {
+
+    override val networkState = MutableStateFlow(NetworkState.CONNECTED)
   }
 }

@@ -5,6 +5,8 @@ import com.github.michaelbull.result.orElse
 import com.github.michaelbull.result.zip
 import io.openbeta.data.local.download.DownloadedAreaLocalDataSource
 import io.openbeta.data.remote.search.SearchDataSource
+import io.openbeta.network.NetworkMonitor
+import io.openbeta.network.NetworkState
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -15,11 +17,16 @@ internal class DefaultSearchService(
   private val coroutineContext: CoroutineContext,
   private val searchDataSource: SearchDataSource,
   private val downloadedAreaLocalDataSource: DownloadedAreaLocalDataSource,
+  private val networkMonitor: NetworkMonitor,
 ) : SearchService {
 
   override suspend fun search(query: String) = withContext(coroutineContext) {
-    searchRemote(query).orElse { error ->
-      if (error is Error.Network) searchDownloads(query) else Err(error)
+    if (networkMonitor.networkState.value == NetworkState.OFFLINE) {
+      searchDownloads(query)
+    } else {
+      searchRemote(query).orElse { error ->
+        if (error is Error.Network) searchDownloads(query) else Err(error)
+      }
     }
   }
 
