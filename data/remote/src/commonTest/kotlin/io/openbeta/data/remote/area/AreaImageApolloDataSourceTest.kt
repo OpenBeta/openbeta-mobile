@@ -1,7 +1,5 @@
 package io.openbeta.data.remote.area
 
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.testing.enqueueTestNetworkError
 import com.apollographql.apollo.testing.enqueueTestResponse
@@ -13,7 +11,6 @@ import io.openbeta.data.testfixtures.remote.mediaFragment
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -23,11 +20,6 @@ class AreaImageApolloDataSourceTest {
 
   private val apolloClient = testApolloClient()
   private val dataSource = AreaImageApolloDataSource(apolloClient)
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun previouslyLoadedImagesAreEmittedBeforeNewImages() = runTest {

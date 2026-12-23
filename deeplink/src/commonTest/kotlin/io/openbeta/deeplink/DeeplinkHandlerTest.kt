@@ -1,13 +1,10 @@
 package io.openbeta.deeplink
 
 import app.cash.turbine.test
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.profile.ProfileNavKey
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -15,11 +12,6 @@ import kotlin.test.assertFailsWith
 class DeeplinkHandlerTest {
 
   private val handler = DeeplinkHandler()
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun deeplinksEmitMatchingNavKeys() = runTest {

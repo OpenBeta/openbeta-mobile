@@ -1,8 +1,6 @@
 package io.openbeta.location
 
 import app.cash.turbine.test
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import dev.jordond.compass.Coordinates
 import dev.jordond.compass.Location
 import dev.jordond.compass.Priority
@@ -12,7 +10,6 @@ import dev.jordond.compass.geolocation.Locator
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -30,11 +27,6 @@ class CompassLocationServiceTest {
     ),
     coroutineContext = testDispatcher,
   )
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun getLastKnownLocationReturnsCurrentLocation() = runTest(testDispatcher) {

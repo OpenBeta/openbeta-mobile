@@ -2,13 +2,10 @@ package io.openbeta.data.local.download
 
 import androidx.sqlite.SQLiteException
 import app.cash.turbine.test
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -48,11 +45,6 @@ class DownloadedAreaRoomDataSourceTest {
     downloadedAreaDao = dao,
     downloadSearchDao = FakeDownloadSearchDao(dao),
   )
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun downloadedAreasFollowPutsAndDeletes() = runTest {

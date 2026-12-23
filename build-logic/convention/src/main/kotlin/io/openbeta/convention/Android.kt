@@ -25,7 +25,10 @@ internal fun Project.configureLibraryAndroid() {
   extensions.configure<KotlinMultiplatformExtension> {
     targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
       namespace = moduleNamespace
-      withHostTest {}
+      withHostTest {
+        // Kermit and the Compose runtime call Android framework methods, which throw in host tests by default.
+        isReturnDefaultValues = true
+      }
     }
   }
 }

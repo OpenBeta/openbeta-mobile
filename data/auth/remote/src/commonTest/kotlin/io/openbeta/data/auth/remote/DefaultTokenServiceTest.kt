@@ -1,7 +1,5 @@
 package io.openbeta.data.auth.remote
 
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.testfixtures.auth.FakeTokensDataSource
@@ -9,7 +7,6 @@ import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -26,11 +23,6 @@ class DefaultTokenServiceTest {
     tokensDataSource = tokensDataSource,
     coroutineContext = testDispatcher,
   )
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun getTokenReturnsAndSavesToken() = runTest(testDispatcher) {

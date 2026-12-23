@@ -1,7 +1,5 @@
 package io.openbeta.data.remote.user
 
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import com.apollographql.apollo.testing.enqueueTestNetworkError
 import com.apollographql.apollo.testing.enqueueTestResponse
 import com.github.michaelbull.result.Err
@@ -13,7 +11,6 @@ import io.openbeta.data.testfixtures.remote.userByUsernameProfile
 import io.openbeta.data.testfixtures.remote.userQueryProfile
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -25,11 +22,6 @@ class UserApolloDataSourceTest {
 
   private val apolloClient = testApolloClient()
   private val dataSource = UserApolloDataSource(apolloClient)
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun userIsFetchedById() = runTest {

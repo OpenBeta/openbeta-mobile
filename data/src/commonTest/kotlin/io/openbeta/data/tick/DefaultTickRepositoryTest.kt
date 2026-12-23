@@ -4,8 +4,6 @@ import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.testing.asSnapshot
 import app.cash.turbine.test
-import co.touchlab.kermit.CommonWriter
-import co.touchlab.kermit.Logger
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.get
@@ -26,7 +24,6 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
@@ -66,11 +63,6 @@ class DefaultTickRepositoryTest {
     remoteDataSource = remoteDataSource,
     coroutineContext = testDispatcher,
   )
-
-  @BeforeTest
-  fun setUp() {
-    Logger.setLogWriters(CommonWriter())
-  }
 
   @Test
   fun addTickSendsMutationForLoggedInUser() = runTest(testDispatcher) {
