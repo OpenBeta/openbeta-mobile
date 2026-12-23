@@ -1,0 +1,21 @@
+plugins {
+  alias(libs.plugins.openbeta.kmpLibrary)
+  alias(libs.plugins.openbeta.compose)
+}
+
+kotlin {
+  sourceSets {
+    commonMain.dependencies {
+      api(projects.data)
+      api(projects.uiCommon)
+      api(projects.util.common)
+
+      api(libs.kotlin.result)
+      api(libs.kotlinx.coroutines.core)
+
+      implementation(libs.compose.runtime)
+      implementation(libs.jetbrains.lifecycle.runtime.compose)
+      implementation(libs.molecule.runtime)
+    }
+  }
+}

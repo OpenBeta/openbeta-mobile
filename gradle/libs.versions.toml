@@ -51,6 +51,7 @@ leakcanary = "2.14"
 maplibre-compose = "0.21.0"
 mikepenz-markdown = "0.46.0"
 moko-permissions = "0.20.1"
+molecule = "2.3.0"
 okio = "3.18.2"
 paging = "3.5.3"
 profileinstaller = "1.4.1"
@@ -149,6 +150,7 @@ maplibre-compose-runtimeVulkanAndroid = { group = "org.maplibre.compose", name =
 mikepenz-markdown-renderer-m3 = { group = "com.mikepenz", name = "multiplatform-markdown-renderer-m3", version.ref = "mikepenz-markdown" }
 moko-permissions = { group = "dev.icerock.moko", name = "permissions", version.ref = "moko-permissions" }
 moko-permissions-location = { group = "dev.icerock.moko", name = "permissions-location", version.ref = "moko-permissions" }
+molecule-runtime = { group = "app.cash.molecule", name = "molecule-runtime", version.ref = "molecule" }
 okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
 paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging" }
 paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
