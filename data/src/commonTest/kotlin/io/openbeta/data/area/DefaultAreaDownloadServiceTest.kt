@@ -92,7 +92,8 @@ class DefaultAreaDownloadServiceTest {
       assertEquals(Ok(emptyList()), awaitItem())
 
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = false,
       )
       assertEquals(Ok(listOf(downloadedArea)), awaitItem())
@@ -105,13 +106,15 @@ class DefaultAreaDownloadServiceTest {
   @Test
   fun downloadingAgainReplacesDownload() = runTest(testDispatcher) {
     service.downloadArea(
-      area = area,
+      id = area.id,
+      ancestorIds = area.ancestorIds,
       includeImages = false,
     )
     remoteDataSource.downloadResult = Ok(listOf(bulkAreaFragment(mainWallFragment.copy(areaName = "Renamed"))))
 
     service.downloadArea(
-      area = area,
+      id = area.id,
+      ancestorIds = area.ancestorIds,
       includeImages = false,
     )
 
@@ -125,13 +128,15 @@ class DefaultAreaDownloadServiceTest {
   @Test
   fun imagesAreOnlyDownloadedWhenIncluded() = runTest(testDispatcher) {
     service.downloadArea(
-      area = area,
+      id = area.id,
+      ancestorIds = area.ancestorIds,
       includeImages = false,
     )
     assertEquals(emptySet(), service.downloadingAreaIds.value)
 
     service.downloadArea(
-      area = area,
+      id = area.id,
+      ancestorIds = area.ancestorIds,
       includeImages = true,
     )
     assertEquals(setOf("area"), service.downloadingAreaIds.value)
@@ -145,13 +150,15 @@ class DefaultAreaDownloadServiceTest {
   @Test
   fun failedDownloadKeepsExistingDownload() = runTest(testDispatcher) {
     service.downloadArea(
-      area = area,
+      id = area.id,
+      ancestorIds = area.ancestorIds,
       includeImages = false,
     )
     remoteDataSource.downloadResult = Err(Error.Network)
 
     service.downloadArea(
-      area = area,
+      id = area.id,
+      ancestorIds = area.ancestorIds,
       includeImages = false,
     )
 
@@ -205,7 +212,8 @@ class DefaultAreaDownloadServiceTest {
       assertEquals(emptyList(), awaitItem())
 
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = false,
       )
       assertEquals(
@@ -233,7 +241,8 @@ class DefaultAreaDownloadServiceTest {
 
     service.downloadResults.test {
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = false,
       )
 
@@ -250,7 +259,8 @@ class DefaultAreaDownloadServiceTest {
 
     service.downloadResults.test {
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = false,
       )
 
@@ -264,7 +274,8 @@ class DefaultAreaDownloadServiceTest {
       assertEquals(Ok(false), awaitItem())
 
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = false,
       )
       assertEquals(Ok(true), awaitItem())
@@ -277,7 +288,8 @@ class DefaultAreaDownloadServiceTest {
       assertEquals(emptySet(), awaitItem())
 
       service.downloadArea(
-        area = area,
+        id = area.id,
+        ancestorIds = area.ancestorIds,
         includeImages = true,
       )
       assertEquals(setOf("area"), awaitItem())
