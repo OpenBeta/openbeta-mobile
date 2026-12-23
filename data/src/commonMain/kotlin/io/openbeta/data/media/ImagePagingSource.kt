@@ -2,14 +2,21 @@ package io.openbeta.data.media
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import com.github.michaelbull.result.fold
 import com.github.michaelbull.result.get
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
+import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.launch
+
+/**
+ * Number of images in every page. Pages are cached by size, so all screens have to use the same one to share them.
+ */
+internal const val IMAGE_PAGE_SIZE = 20
 
 /**
  * A page of images.
@@ -29,7 +36,7 @@ internal data class ImagePage(
  */
 internal class ImagePagingSource(
   private val coroutineScope: CoroutineScope,
-  private val getPage: (after: String?, numberPerPage: Int) -> Flow<ErrorOr<ImagePage>>,
+  private val getPage: (after: String?) -> Flow<ErrorOr<ImagePage>>,
 ) : PagingSource<String, Image>() {
 
   // The cache and the network can order images differently, so pages from both can contain the same image
@@ -37,27 +44,34 @@ internal class ImagePagingSource(
 
   override fun getRefreshKey(state: PagingState<String, Image>): String? = null
 
-  override suspend fun load(params: LoadParams<String>): LoadResult<String, Image> = loadPage(
-    after = params.key,
-    numberPerPage = params.loadSize,
-  ).fold(
-    success = { page ->
+  override suspend fun load(params: LoadParams<String>): LoadResult<String, Image> {
+    val images = mutableListOf<Image>()
+    var cursor = params.key
+    var error: Error? = null
+    do {
+      loadPage(cursor)
+        .onOk { page ->
+          images += page.images.filter { image -> loadedImageIds.add(image.id) }
+          cursor = page.nextCursor
+        }
+        .onErr { error = it }
+    } while (error == null && cursor != null && images.size < params.loadSize)
+
+    return if (error != null && images.isEmpty()) {
+      LoadResult.Error(IllegalStateException("Failure fetching images $error"))
+    } else {
       LoadResult.Page(
-        data = page.images.filter { image -> loadedImageIds.add(image.id) },
+        data = images,
         prevKey = null,
-        nextKey = page.nextCursor,
+        nextKey = cursor,
       )
-    },
-    failure = { error -> LoadResult.Error(IllegalStateException("Failure fetching images $error")) },
-  )
+    }
+  }
 
-  private suspend fun loadPage(
-    after: String?,
-    numberPerPage: Int,
-  ) = if (after == null) loadFirstPage(numberPerPage) else getPage(after, numberPerPage).first()
+  private suspend fun loadPage(after: String?) = if (after == null) loadFirstPage() else getPage(after).first()
 
-  private suspend fun loadFirstPage(numberPerPage: Int): ErrorOr<ImagePage> {
-    val pages = getPage(null, numberPerPage).produceIn(coroutineScope)
+  private suspend fun loadFirstPage(): ErrorOr<ImagePage> {
+    val pages = getPage(null).produceIn(coroutineScope)
     val firstPage = pages.receive()
     coroutineScope.launch {
       for (page in pages) {

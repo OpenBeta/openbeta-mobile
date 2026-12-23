@@ -1,6 +1,7 @@
 package io.openbeta.data.area
 
 import com.github.michaelbull.result.map
+import io.openbeta.data.media.IMAGE_PAGE_SIZE
 import io.openbeta.data.media.ImagePage
 import io.openbeta.data.media.ImagePagingSource
 import io.openbeta.data.media.toDomainModel
@@ -18,11 +19,11 @@ internal class DefaultAreaImagePagingSourceFactory(
 
   private val coroutineScope = CoroutineScope(SupervisorJob() + coroutineContext)
 
-  override fun createPagingSource(areaId: String) = ImagePagingSource(coroutineScope) { after, numberPerPage ->
+  override fun createPagingSource(areaId: String) = ImagePagingSource(coroutineScope) { after ->
     areaImageRemoteDataSource.getImages(
       areaId = areaId,
       after = after,
-      numberPerPage = numberPerPage,
+      numberPerPage = IMAGE_PAGE_SIZE,
     ).map { result -> result.map { images -> images.toImagePage(areaId) } }
   }
 

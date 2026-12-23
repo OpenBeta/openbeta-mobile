@@ -61,13 +61,32 @@ class ImagePagingSourceTest {
     assertEquals(listOf("3"), pagingSource.append("2").imageIds())
   }
 
-  private fun createPagingSource() =
-    ImagePagingSource(CoroutineScope(testDispatcher)) { after, _ -> pages.getValue(after).asFlow() }
+  @Test
+  fun pagesAreLoadedUntilLoadSizeIsReached() = runTest(testDispatcher) {
+    pages[null] = listOf(imagePage("1", "2", nextCursor = "2"))
+    pages["2"] = listOf(imagePage("3", "4", nextCursor = "4"))
 
-  private suspend fun PagingSource<String, Image>.refresh() = load(
+    assertEquals(listOf("1", "2", "3", "4"), pagingSource.refresh(loadSize = 3).imageIds())
+  }
+
+  @Test
+  fun failureAfterFirstPageKeepsLoadedImages() = runTest(testDispatcher) {
+    pages[null] = listOf(imagePage("1", "2", nextCursor = "2"))
+    pages["2"] = listOf(Err(Error.Network))
+
+    val result = pagingSource.refresh(loadSize = 3)
+
+    assertEquals(listOf("1", "2"), result.imageIds())
+    assertEquals("2", assertIs<LoadResult.Page<String, Image>>(result).nextKey)
+  }
+
+  private fun createPagingSource() =
+    ImagePagingSource(CoroutineScope(testDispatcher)) { after -> pages.getValue(after).asFlow() }
+
+  private suspend fun PagingSource<String, Image>.refresh(loadSize: Int = 1) = load(
     LoadParams.Refresh(
       key = null,
-      loadSize = 1,
+      loadSize = loadSize,
       placeholdersEnabled = false,
     ),
   )
