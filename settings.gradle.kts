@@ -51,6 +51,7 @@ include(
   ":deeplink",
   ":feature-flags",
   ":features",
+  ":features:testFixtures",
   ":file",
   ":location",
   ":navigation",

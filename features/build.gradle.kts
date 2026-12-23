@@ -56,5 +56,12 @@ kotlin {
       implementation(libs.kotlinx.datetime)
       implementation(libs.kotlinx.io.core)
     }
+    commonTest.dependencies {
+      implementation(projects.features.testFixtures)
+
+      implementation(libs.kotlin.test)
+      implementation(libs.kotlinx.coroutines.test)
+      implementation(libs.turbine)
+    }
   }
 }
