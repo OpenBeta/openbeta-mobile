@@ -23,6 +23,16 @@ internal fun <D : Query.Data> ApolloCall<D>.watchCacheAndNetwork(): Flow<ApolloR
     .dropErrorsAfterSuccess()
 
 /**
+ * Flow of the response to this query from the cache, followed by the response from the network.
+ *
+ * Cache misses are skipped, and errors after a successful response are skipped so cached data stays available offline.
+ */
+internal fun <D : Query.Data> ApolloCall<D>.cacheAndNetwork(): Flow<ApolloResponse<D>> = fetchPolicy(CacheAndNetwork)
+  .toFlow()
+  .filter { response -> response.exception !is CacheMissException }
+  .dropErrorsAfterSuccess()
+
+/**
  * Flow of these responses without the errors that follow a successful response.
  */
 internal fun <D : Query.Data> Flow<ApolloResponse<D>>.dropErrorsAfterSuccess() = flow {

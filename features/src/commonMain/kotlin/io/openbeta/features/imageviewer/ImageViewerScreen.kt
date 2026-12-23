@@ -112,6 +112,7 @@ private fun ImageViewerContent(uiState: ImageViewerUiState) {
     modifier = Modifier
       .fillMaxSize()
       .background(color = Color.Black),
+    key = { index -> images.peek(index)?.id ?: index },
   ) { page ->
     val image = images[page]
 

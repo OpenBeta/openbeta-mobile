@@ -6,6 +6,7 @@ import com.apollographql.cache.normalized.api.CacheKey
 import com.apollographql.cache.normalized.api.CacheResolver
 import com.apollographql.cache.normalized.api.DefaultCacheResolver
 import com.apollographql.cache.normalized.api.ResolverContext
+import com.apollographql.cache.normalized.api.getFieldKey
 
 private val fieldNameToEntityType = mapOf(
   "area" to "Area",
@@ -37,6 +38,8 @@ internal class EntityRootCacheResolver : CacheResolver {
     }
 
     if (field.name == "mediaPagination") {
+      context.parent[context.getFieldKey()]?.let { return it }
+
       resolveMediaPagination(
         field = field,
         variables = variables,

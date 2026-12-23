@@ -35,7 +35,9 @@ import io.openbeta.data.map.DefaultMapSettingsRepository
 import io.openbeta.data.map.MapSettingsRepository
 import io.openbeta.data.media.DefaultImageUploadService
 import io.openbeta.data.media.ImageUploadService
+import io.openbeta.data.remote.area.AreaImageRemoteDataSource
 import io.openbeta.data.remote.area.AreaRemoteDataSource
+import io.openbeta.data.remote.climb.ClimbImageRemoteDataSource
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.data.remote.di.remoteDataModule
 import io.openbeta.data.remote.media.ImageDownloadService
@@ -199,9 +201,19 @@ val dataModule = module {
     )
   }
 
-  singleOf(::DefaultAreaImagePagingSourceFactory) bind AreaImagePagingSourceFactory::class
+  single<AreaImagePagingSourceFactory> {
+    DefaultAreaImagePagingSourceFactory(
+      areaImageRemoteDataSource = get<AreaImageRemoteDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  }
 
-  singleOf(::DefaultClimbImagePagingSourceFactory) bind ClimbImagePagingSourceFactory::class
+  single<ClimbImagePagingSourceFactory> {
+    DefaultClimbImagePagingSourceFactory(
+      climbImageRemoteDataSource = get<ClimbImageRemoteDataSource>(),
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  }
 
   singleOf(::DefaultUserImagePagingSourceFactory) bind UserImagePagingSourceFactory::class
 
