@@ -2,11 +2,11 @@ package io.openbeta.util.common.date
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
-import kotlinx.datetime.offsetAt
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -19,13 +19,13 @@ fun today() = Clock.System.now().toLocalDateTime(TimeZone.UTC).date
 /**
  * @return the date that the epoch milliseconds fall on in [timeZone].
  */
-fun Long.toLocalDate(timeZone: TimeZone = TimeZone.currentSystemDefault()) =
+fun Long.toLocalDate(timeZone: TimeZone = TimeZoneContext.System.currentTimeZone()) =
   Instant.fromEpochMilliseconds(this).toLocalDateTime(timeZone).date
 
 /**
  * @return the epoch milliseconds at the start of the date in [timeZone].
  */
-fun LocalDate.toLong(timeZone: TimeZone = TimeZone.currentSystemDefault()) =
+fun LocalDate.toLong(timeZone: TimeZone = TimeZoneContext.System.currentTimeZone()) =
   atStartOfDayIn(timeZone).toEpochMilliseconds()
 
 /**
@@ -52,4 +52,5 @@ fun LocalDate.monthDayYearFormat() = LocalDate.Format {
  * @return the current offset of the system time zone from UTC in milliseconds.
  */
 @Suppress("detekt:MagicNumber")
-fun currentZoneOffsetMillis() = TimeZone.currentSystemDefault().offsetAt(Clock.System.now()).totalSeconds * 1000
+fun currentZoneOffsetMillis() =
+  TimeZoneContext.System.currentTimeZone().offsetAt(Clock.System.now()).totalSeconds * 1000
