@@ -1,5 +1,5 @@
-query AreaMediaQuery($ancestors: [String!]!) {
-  bulkAreas(ancestors: $ancestors) {
+query AreaMediaQuery($ancestors: [String!]!, $limit: Int!, $offset: Int!) {
+  bulkAreas(ancestors: $ancestors, limit: $limit, offset: $offset) {
     uuid
     media {
       ...mediaFragment

@@ -2,6 +2,7 @@ package io.openbeta.data.remote.area
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.api.Query
 import com.apollographql.cache.normalized.ApolloStore
 import com.apollographql.cache.normalized.FetchPolicy.NetworkOnly
 import com.apollographql.cache.normalized.api.CacheHeaders
@@ -11,6 +12,8 @@ import com.apollographql.cache.normalized.api.Record
 import com.apollographql.cache.normalized.fetchPolicy
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.andThen
+import com.github.michaelbull.result.map
 import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.BulkAreaQuery
@@ -26,6 +29,9 @@ import io.openbeta.util.network.toApiError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+
+// The API returns at most 500 areas when no limit is given, so larger areas have to be downloaded in pages.
+internal const val DOWNLOAD_PAGE_SIZE = 500
 
 private const val AREA_TYPENAME = "Area"
 private const val CLIMB_TYPENAME = "Climb"
@@ -72,23 +78,23 @@ internal class AreaApolloDataSource(
   override suspend fun downloadArea(ancestors: List<String>): ErrorOr<List<BulkAreaFragment>> {
     log.i { "Downloading area with ancestors: $ancestors" }
 
-    val query = BulkAreaQuery(ancestors)
-    val response = apolloClient.query(query)
-      .fetchPolicy(NetworkOnly)
-      .execute()
-
-    response.exception?.let { e ->
-      log.e(e) { "Error downloading area with ancestors $ancestors" }
-      return Err(e.toApiError())
-    }
-
-    val areas = response.dataAssertNoErrors.bulkAreas?.filterNotNull()
-    return if (areas.isNullOrEmpty()) {
-      log.e { "No area found with ancestors $ancestors" }
-      Err(Error.HttpError.NotFoundError)
-    } else {
-      log.i { "Successfully downloaded area with ancestors: $ancestors" }
-      Ok(areas.map { area -> area.bulkAreaFragment })
+    return downloadAllPages(
+      createQuery = { offset ->
+        BulkAreaQuery(
+          ancestors = ancestors,
+          limit = DOWNLOAD_PAGE_SIZE,
+          offset = offset,
+        )
+      },
+      getAreas = { data -> data.bulkAreas },
+    ).andThen { areas ->
+      if (areas.isEmpty()) {
+        log.e { "No area found with ancestors $ancestors" }
+        Err(Error.HttpError.NotFoundError)
+      } else {
+        log.i { "Successfully downloaded ${areas.size} areas with ancestors: $ancestors" }
+        Ok(areas.map { area -> area.bulkAreaFragment })
+      }
     }
   }
 
@@ -98,23 +104,45 @@ internal class AreaApolloDataSource(
   ): ErrorOr<List<AreaMediaQuery.Medium>> {
     log.i { "Downloading media metadata for area $areaId" }
 
-    val query = AreaMediaQuery(ancestors = ancestors)
-    val response = apolloClient.query(query)
-      .fetchPolicy(NetworkOnly)
-      .execute()
+    return downloadAllPages(
+      createQuery = { offset ->
+        AreaMediaQuery(
+          ancestors = ancestors,
+          limit = DOWNLOAD_PAGE_SIZE,
+          offset = offset,
+        )
+      },
+      getAreas = { data -> data.bulkAreas },
+    ).map { areas ->
+      require(areas.isNotEmpty()) { "No area found with id $areaId" }
 
-    response.exception?.let { e ->
-      log.e(e) { "Error downloading media metadata for area $areaId" }
-      return Err(e.toApiError())
+      log.i { "Successfully downloaded media metadata for area $areaId" }
+      areas.flatMap { area -> area.mediaFilterNotNull().orEmpty() }
     }
+  }
 
-    val areas = response.dataAssertNoErrors.bulkAreas?.filterNotNull()
-    require(!areas.isNullOrEmpty()) { "No area found with id $areaId" }
+  private suspend fun <D : Query.Data, A : Any> downloadAllPages(
+    createQuery: (offset: Int) -> Query<D>,
+    getAreas: (D) -> List<A?>?,
+  ): ErrorOr<List<A>> {
+    val areas = mutableListOf<A>()
+    var offset = 0
+    do {
+      val query = createQuery(offset)
+      val response = apolloClient.query(query)
+        .fetchPolicy(NetworkOnly)
+        .execute()
 
-    log.i { "Successfully downloaded media metadata for area $areaId" }
+      response.exception?.let { e ->
+        log.e(e) { "Error downloading page: $query" }
+        return Err(e.toApiError())
+      }
 
-    val media = areas.flatMap { area -> area.mediaFilterNotNull().orEmpty() }
-    return Ok(media)
+      val page = getAreas(response.dataAssertNoErrors).orEmpty()
+      areas += page.filterNotNull()
+      offset += DOWNLOAD_PAGE_SIZE
+    } while (page.size >= DOWNLOAD_PAGE_SIZE)
+    return Ok(areas)
   }
 
   override suspend fun getCachedAreaMedia(id: String) = apolloStore.accessCache { cache ->

@@ -41,9 +41,9 @@ private val ancestors = listOf(
 
 private val areaQuery = AreaQuery(Optional.present("area"))
 
-private val bulkAreaQuery = BulkAreaQuery(ancestors)
+private val bulkAreaQuery = bulkAreaQuery()
 
-private val areaMediaQuery = AreaMediaQuery(ancestors)
+private val areaMediaQuery = areaMediaQuery()
 
 private val updateDescriptionMutation = UpdateAreaDescriptionMutation(
   uuid = "area",
@@ -83,6 +83,21 @@ private val updatedLocation = UpdateAreaLocationMutation.Data(
       updatedAt = 0L,
     ),
   ),
+)
+
+private fun bulkAreaQuery(
+  ancestorIds: List<String> = ancestors,
+  offset: Int = 0,
+) = BulkAreaQuery(
+  ancestors = ancestorIds,
+  limit = DOWNLOAD_PAGE_SIZE,
+  offset = offset,
+)
+
+private fun areaMediaQuery(offset: Int = 0) = AreaMediaQuery(
+  ancestors = ancestors,
+  limit = DOWNLOAD_PAGE_SIZE,
+  offset = offset,
 )
 
 class AreaApolloDataSourceTest {
@@ -387,24 +402,97 @@ class AreaApolloDataSourceTest {
     }
   }
 
-  private fun bulkArea() = BulkAreaQuery.BulkArea(
+  @Test
+  fun downloadCollectsAreasFromEveryPage() = runTest {
+    val firstPage = List(DOWNLOAD_PAGE_SIZE) { index -> bulkArea("area-$index") }
+    val lastPage = listOf(bulkArea("last-area"))
+    apolloClient.enqueueTestResponse(bulkAreaQuery, BulkAreaQuery.Data(firstPage))
+    apolloClient.enqueueTestResponse(
+      bulkAreaQuery(offset = DOWNLOAD_PAGE_SIZE),
+      BulkAreaQuery.Data(lastPage),
+    )
+
+    assertEquals(
+      Ok((firstPage + lastPage).map { area -> area.bulkAreaFragment }),
+      dataSource.downloadArea(ancestors),
+    )
+  }
+
+  @Test
+  fun downloadEndsWithEmptyPageWhenLastPageIsFull() = runTest {
+    val fullPage = List(DOWNLOAD_PAGE_SIZE) { index -> bulkArea("area-$index") }
+    apolloClient.enqueueTestResponse(bulkAreaQuery, BulkAreaQuery.Data(fullPage))
+    apolloClient.enqueueTestResponse(
+      bulkAreaQuery(offset = DOWNLOAD_PAGE_SIZE),
+      BulkAreaQuery.Data(emptyList()),
+    )
+
+    assertEquals(
+      Ok(fullPage.map { area -> area.bulkAreaFragment }),
+      dataSource.downloadArea(ancestors),
+    )
+  }
+
+  @Test
+  fun downloadFailsWhenLaterPageFails() = runTest {
+    val firstPage = List(DOWNLOAD_PAGE_SIZE) { index -> bulkArea("area-$index") }
+    apolloClient.enqueueTestResponse(bulkAreaQuery, BulkAreaQuery.Data(firstPage))
+    apolloClient.enqueueTestNetworkError()
+
+    assertEquals(Err(Error.Network), dataSource.downloadArea(ancestors))
+  }
+
+  @Test
+  fun mediaMetadataIsCollectedAndCachedFromEveryPage() = runTest {
+    val firstMedia = taggedAreaMedium("first-media", "area")
+    val lastMedia = taggedAreaMedium("last-media", "area")
+    val firstPage = List(DOWNLOAD_PAGE_SIZE) { index ->
+      mediaArea(
+        uuid = "area-$index",
+        media = if (index == 0) listOf(firstMedia) else null,
+      )
+    }
+    val lastPage = listOf(
+      mediaArea(
+        uuid = "last-area",
+        media = listOf(lastMedia),
+      ),
+    )
+    apolloClient.enqueueTestResponse(areaMediaQuery, AreaMediaQuery.Data(firstPage))
+    apolloClient.enqueueTestResponse(
+      areaMediaQuery(offset = DOWNLOAD_PAGE_SIZE),
+      AreaMediaQuery.Data(lastPage),
+    )
+
+    assertEquals(
+      Ok(listOf(firstMedia, lastMedia)),
+      dataSource.downloadAreaMediaMetadata(
+        ancestors = ancestors,
+        areaId = "area",
+      ),
+    )
+    assertEquals(listOf("first-media"), dataSource.getCachedAreaMedia("area-0").map { it.id })
+    assertEquals(listOf("last-media"), dataSource.getCachedAreaMedia("last-area").map { it.id })
+  }
+
+  private fun bulkArea(uuid: String = "area") = BulkAreaQuery.BulkArea(
     __typename = "Area",
-    uuid = "area",
+    uuid = uuid,
     bulkAreaFragment = BulkAreaFragment(
       __typename = "Area",
       children = null,
       climbs = null,
-      uuid = "area",
-      areaFragment = areaFragment(uuid = "area"),
+      uuid = uuid,
+      areaFragment = areaFragment(uuid = uuid),
     ),
   )
 
   private suspend fun cacheDownloads() {
     apolloClient.enqueueTestResponse(
-      BulkAreaQuery(listOf("other")),
+      bulkAreaQuery(listOf("other")),
       BulkAreaQuery.Data(listOf(cachedBulkArea(bulkAreaFragment(subtreeAreaFragment(uuid = "other"))))),
     )
-    apolloClient.query(BulkAreaQuery(listOf("other"))).execute()
+    apolloClient.query(bulkAreaQuery(listOf("other"))).execute()
     apolloClient.enqueueTestResponse(
       bulkAreaQuery,
       BulkAreaQuery.Data(

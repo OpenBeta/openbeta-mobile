@@ -1,5 +1,5 @@
-query BulkAreaQuery($ancestors: [String!]!) {
-  bulkAreas(ancestors: $ancestors) {
+query BulkAreaQuery($ancestors: [String!]!, $limit: Int!, $offset: Int!) {
+  bulkAreas(ancestors: $ancestors, limit: $limit, offset: $offset) {
     ...bulkAreaFragment
   }
 }

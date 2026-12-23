@@ -27,6 +27,18 @@ private val areaMediaIds = listOf(
   "media-3",
 )
 
+private val bulkAreaQuery = BulkAreaQuery(
+  ancestors = ancestors,
+  limit = 500,
+  offset = 0,
+)
+
+private val areaMediaQuery = AreaMediaQuery(
+  ancestors = ancestors,
+  limit = 500,
+  offset = 0,
+)
+
 class EntityRootCacheResolverTest {
 
   private val apolloClient = testApolloClient()
@@ -34,7 +46,7 @@ class EntityRootCacheResolverTest {
   @Test
   fun downloadedAreaIsReadableById() = runTest {
     apolloClient.enqueueTestResponse(
-      BulkAreaQuery(ancestors),
+      bulkAreaQuery,
       BulkAreaQuery.Data(
         listOf(
           BulkAreaQuery.BulkArea(
@@ -51,7 +63,7 @@ class EntityRootCacheResolverTest {
         ),
       ),
     )
-    apolloClient.query(BulkAreaQuery(ancestors)).execute()
+    apolloClient.query(bulkAreaQuery).execute()
 
     val area = apolloClient.query(AreaQuery(Optional.present("area")))
       .fetchPolicy(CacheOnly)
@@ -145,7 +157,7 @@ class EntityRootCacheResolverTest {
 
   private suspend fun downloadMedia() {
     apolloClient.enqueueTestResponse(
-      AreaMediaQuery(ancestors),
+      areaMediaQuery,
       AreaMediaQuery.Data(
         listOf(
           AreaMediaQuery.BulkArea(
@@ -175,7 +187,7 @@ class EntityRootCacheResolverTest {
         ),
       ),
     )
-    apolloClient.query(AreaMediaQuery(ancestors)).execute()
+    apolloClient.query(areaMediaQuery).execute()
   }
 
   private suspend fun areaImages(
