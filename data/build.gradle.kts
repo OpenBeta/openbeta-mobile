@@ -26,6 +26,7 @@ kotlin {
       implementation(projects.data.auth.remote)
       implementation(projects.data.local)
       implementation(projects.data.remote)
+      implementation(projects.network)
       implementation(projects.util.coroutines)
       implementation(libs.apollo.api)
       implementation(libs.kermit)

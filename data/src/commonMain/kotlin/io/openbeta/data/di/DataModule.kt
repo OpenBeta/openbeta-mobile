@@ -58,6 +58,7 @@ import io.openbeta.data.user.DefaultUserRepository
 import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.data.user.UserRepository
 import io.openbeta.data.user.UserUpdater
+import io.openbeta.network.NetworkMonitor
 import io.openbeta.util.common.platform.Platform
 import io.openbeta.util.coroutines.di.IoContext
 import org.koin.core.module.dsl.singleOf
@@ -76,6 +77,7 @@ val dataModule = module {
     DefaultSearchService(
       searchDataSource = get<SearchDataSource>(),
       downloadedAreaLocalDataSource = get<DownloadedAreaLocalDataSource>(),
+      networkMonitor = get<NetworkMonitor>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
   } bind SearchService::class
