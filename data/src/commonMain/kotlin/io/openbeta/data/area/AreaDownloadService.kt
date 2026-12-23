@@ -5,6 +5,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
+ * Maximum number of climbs an area can have, including the climbs in its sub-areas, to be offered for download.
+ */
+const val MAX_DOWNLOAD_CLIMB_COUNT = 7_500
+
+/**
  * Service for downloading areas so that they are available offline.
  */
 interface AreaDownloadService {

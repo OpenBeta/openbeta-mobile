@@ -28,6 +28,7 @@ internal sealed interface AreaContent {
     val isBookmarked: Boolean,
     val isDownloaded: Boolean = false,
     val downloadInProgress: Boolean = false,
+    val isTooLargeToDownload: Boolean = false,
     val showDownloadDialog: Boolean = false,
     val downloadImagesChecked: Boolean = true,
   ) : AreaContent
