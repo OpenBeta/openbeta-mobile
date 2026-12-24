@@ -10,5 +10,9 @@ internal sealed interface ImageViewerUiAction : UiAction {
 
   data class UsernameClick(val userId: String) : ImageViewerUiAction
 
+  data class MoreTagsClick(val tags: List<Image.Tag>) : ImageViewerUiAction
+
+  data object TagsSheetDismiss : ImageViewerUiAction
+
   data object ScreenClick : ImageViewerUiAction
 }

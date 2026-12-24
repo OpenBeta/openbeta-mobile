@@ -15,8 +15,10 @@ import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImagePageKey
 import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.features.imageviewer.ImageViewerUiAction.BackClick
+import io.openbeta.features.imageviewer.ImageViewerUiAction.MoreTagsClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.ScreenClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.TagClick
+import io.openbeta.features.imageviewer.ImageViewerUiAction.TagsSheetDismiss
 import io.openbeta.features.imageviewer.ImageViewerUiAction.UsernameClick
 import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
@@ -55,18 +57,25 @@ internal class ImageViewerUiModel(
         .cachedIn(scope)
     }
     var uiVisible by retain { mutableStateOf(false) }
+    var tagsSheetTags by retain { mutableStateOf<List<Image.Tag>?>(null) }
 
     return ImageViewerUiState(
       index = navKey.index,
       images = images,
       uiVisible = uiVisible,
+      tagsSheetTags = tagsSheetTags,
       onAction = { action ->
         log.i { "Ui Action: $action" }
         when (action) {
           BackClick -> navigator.goBack()
           ScreenClick -> uiVisible = !uiVisible
-          is TagClick -> onTagClick(action.tag)
+          is TagClick -> {
+            tagsSheetTags = null
+            onTagClick(action.tag)
+          }
           is UsernameClick -> navigator.goToProfile(action.userId)
+          is MoreTagsClick -> tagsSheetTags = action.tags
+          TagsSheetDismiss -> tagsSheetTags = null
         }
       },
     )

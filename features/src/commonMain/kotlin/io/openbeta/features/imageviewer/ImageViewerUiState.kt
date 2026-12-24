@@ -9,5 +9,6 @@ internal data class ImageViewerUiState(
   val index: Int,
   val images: Flow<PagingData<Image>>,
   val uiVisible: Boolean,
+  val tagsSheetTags: List<Image.Tag>?,
   val onAction: (ImageViewerUiAction) -> Unit,
 ) : UiState

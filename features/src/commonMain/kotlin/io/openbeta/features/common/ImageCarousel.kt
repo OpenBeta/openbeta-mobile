@@ -1,7 +1,9 @@
 package io.openbeta.features.common
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -141,12 +143,26 @@ fun Image(
   if (!tagVisible) return@Box
 
   getTagToDisplay(image.tags)?.let { tag ->
-    ImageTag(
+    Row(
       modifier = Modifier.align(Alignment.BottomStart)
         .padding(horizontal = 12.dp),
-      name = tag.name,
-      onClick = { onTagClick(tag) },
-    )
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      ImageTag(
+        modifier = Modifier.weight(
+          weight = 1f,
+          fill = false,
+        ),
+        name = tag.name,
+        onClick = { onTagClick(tag) },
+      )
+      if (image.tags.size > 1) {
+        MoreImageTags(
+          count = image.tags.size - 1,
+          onClick = { onClick() },
+        )
+      }
+    }
   }
 }
 
