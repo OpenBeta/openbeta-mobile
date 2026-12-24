@@ -4,15 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.retain.retain
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.LoadState
-import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.logbook.LogbookUiAction.BackClick
 import io.openbeta.features.logbook.LogbookUiAction.DeleteTick
 import io.openbeta.features.logbook.LogbookUiAction.EditTickClick
-import io.openbeta.features.logbook.LogbookUiAction.RetryClick
 import io.openbeta.features.logbook.LogbookUiAction.TickClick
 import io.openbeta.notification.snackbar.SnackbarAction
 import io.openbeta.notification.snackbar.SnackbarManager
@@ -42,21 +39,12 @@ internal class LogbookUiModel(
         userId = navKey.userId,
         scope = scope,
       )
-    }.collectAsLazyPagingItems()
-
-    val content = if (ticks.loadState.refresh is LoadState.Loading && ticks.itemCount == 0) {
-      LogbookContent.Loading
-    } else {
-      LogbookContent.Loaded(
-        isCurrentUser = navKey.userId == user?.id,
-        ticks = ticks,
-        lastTickDate = ticks.itemSnapshotList.items.firstOrNull()?.dateClimbed,
-      )
     }
 
     return LogbookUiState(
       username = navKey.username,
-      content = content,
+      isCurrentUser = navKey.userId == user?.id,
+      ticks = ticks,
       onAction = { action ->
         log.i { "Ui Action: $action" }
         when (action) {
@@ -72,7 +60,6 @@ internal class LogbookUiModel(
 
           is EditTickClick -> navigator.goToTick(tick = action.tick)
           is DeleteTick -> scope.launch { deleteTick(action.tick) }
-          RetryClick -> ticks.retry()
         }
       },
     )
