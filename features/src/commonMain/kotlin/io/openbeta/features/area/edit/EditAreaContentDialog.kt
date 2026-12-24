@@ -1,5 +1,6 @@
 package io.openbeta.features.area.edit
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -77,6 +78,7 @@ private fun Content(uiState: EditAreaContentUiState) = Scaffold(
   ThemedBasicTextField(
     modifier = Modifier.fillMaxSize()
       .padding(padding)
+      .consumeWindowInsets(padding)
       .padding(horizontal = 16.dp)
       .imePadding()
       .verticalScroll(rememberScrollState())
