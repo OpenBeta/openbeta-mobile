@@ -8,7 +8,6 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
 import androidx.paging.cachedIn
-import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.media.Image
@@ -70,7 +69,7 @@ internal class GalleryUiModel(
 
     return GalleryUiState(
       addImageButtonVisible = source != User && currentlyLoggedInUser != null,
-      images = images.collectAsLazyPagingItems(),
+      images = images,
       onAction = { action ->
         log.i { "Ui Action: $action" }
         when (action) {

@@ -8,6 +8,7 @@ kotlin {
     commonMain.dependencies {
       api(projects.data)
       api(projects.featureFlags)
+      api(projects.file)
       api(projects.location)
       api(projects.network)
       api(projects.uiCommon)
@@ -15,6 +16,7 @@ kotlin {
 
       api(libs.kotlin.result)
       api(libs.kotlinx.coroutines.core)
+      api(libs.kotlinx.io.core)
       api(libs.paging.common)
       api(libs.turbine)
 
