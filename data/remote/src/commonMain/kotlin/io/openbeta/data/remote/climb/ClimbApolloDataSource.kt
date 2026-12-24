@@ -126,7 +126,21 @@ internal class ClimbApolloDataSource(
   }
 
   override suspend fun updateClimbPitches(mutation: UpdateClimbPitchesMutation): ErrorOr<Unit> {
-    log.w { "Not updating pitches for climb ${mutation.id} because the API does not support it yet" }
+    val id = mutation.id
+    log.i { "Updating pitches for climb $id" }
+
+    val result = apolloClient.mutation(mutation).execute()
+
+    result.exception?.let { e ->
+      log.e(e) { "Error updating pitches of climb $id" }
+      return Err(e.toApiError())
+    }
+
+    requireNotNull(result.dataAssertNoErrors.updateClimb) {
+      "No climb found with id $id"
+    }
+
+    log.i { "Successfully updated pitches of climb $id" }
     return Ok(Unit)
   }
 }

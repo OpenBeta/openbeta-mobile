@@ -10,6 +10,7 @@ import com.github.michaelbull.result.get
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
+import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.data.remote.UpdateClimbProtectionMutation
 import io.openbeta.data.remote.testApolloClient
 import io.openbeta.data.testfixtures.remote.climbFragment
@@ -162,6 +163,30 @@ class ClimbApolloDataSourceTest {
         protection = "Bolts",
       ),
     )
+  }
+
+  @Test
+  fun pitchUpdateSucceedsWhenClimbIsReturned() = runTest {
+    val mutation = UpdateClimbPitchesMutation(
+      id = "climb",
+      pitches = emptyList(),
+    )
+    apolloClient.enqueueTestResponse(
+      mutation,
+      UpdateClimbPitchesMutation.Data(
+        UpdateClimbPitchesMutation.UpdateClimb(
+          __typename = "Climb",
+          uuid = "climb",
+          pitches = emptyList(),
+          authorMetadata = UpdateClimbPitchesMutation.AuthorMetadata(
+            __typename = "AuthorMetadata",
+            updatedAt = 0L,
+          ),
+        ),
+      ),
+    )
+
+    assertEquals(Ok(Unit), dataSource.updateClimbPitches(mutation))
   }
 
   @Test
