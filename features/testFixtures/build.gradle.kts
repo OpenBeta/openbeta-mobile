@@ -18,6 +18,7 @@ kotlin {
 
       implementation(libs.compose.runtime)
       implementation(libs.jetbrains.lifecycle.runtime.compose)
+      implementation(libs.kotlinx.datetime)
       implementation(libs.molecule.runtime)
     }
   }
