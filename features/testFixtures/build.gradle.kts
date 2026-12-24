@@ -7,6 +7,7 @@ kotlin {
   sourceSets {
     commonMain.dependencies {
       api(projects.data)
+      api(projects.featureFlags)
       api(projects.uiCommon)
       api(projects.util.common)
 
