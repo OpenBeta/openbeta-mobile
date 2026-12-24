@@ -28,6 +28,11 @@ class FakeBookmarkRepository(
    */
   var readError: Error? = null
 
+  /**
+   * Error returned by every write while set.
+   */
+  var writeError: Error? = null
+
   override val bookmarks: Flow<ErrorOr<List<Bookmark>>> = read { it }
 
   override fun isAreaBookmarked(id: String) = read { bookmarks ->
@@ -35,6 +40,7 @@ class FakeBookmarkRepository(
   }
 
   override suspend fun bookmarkArea(area: Area): ErrorOr<Unit> {
+    writeError?.let { return Err(it) }
     savedBookmarks.value += AreaBookmark(
       id = area.id,
       name = area.name,
@@ -44,6 +50,7 @@ class FakeBookmarkRepository(
   }
 
   override suspend fun removeAreaBookmark(id: String): ErrorOr<Unit> {
+    writeError?.let { return Err(it) }
     savedBookmarks.value = savedBookmarks.value.filterNot { it is AreaBookmark && it.id == id }
     return Ok(Unit)
   }
@@ -53,6 +60,7 @@ class FakeBookmarkRepository(
   }
 
   override suspend fun bookmarkClimb(climb: Climb): ErrorOr<Unit> {
+    writeError?.let { return Err(it) }
     savedBookmarks.value += ClimbBookmark(
       id = climb.id,
       name = climb.name,
@@ -64,6 +72,7 @@ class FakeBookmarkRepository(
   }
 
   override suspend fun removeClimbBookmark(id: String): ErrorOr<Unit> {
+    writeError?.let { return Err(it) }
     savedBookmarks.value = savedBookmarks.value.filterNot { it is ClimbBookmark && it.id == id }
     return Ok(Unit)
   }
