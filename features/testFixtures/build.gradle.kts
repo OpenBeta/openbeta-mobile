@@ -8,6 +8,8 @@ kotlin {
     commonMain.dependencies {
       api(projects.data)
       api(projects.featureFlags)
+      api(projects.location)
+      api(projects.network)
       api(projects.uiCommon)
       api(projects.util.common)
 
