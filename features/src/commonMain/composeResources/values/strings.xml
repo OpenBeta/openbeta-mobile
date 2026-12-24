@@ -105,6 +105,7 @@
   <string name="common_share_button_label">Share</string>
   <string name="common_save_button_label">Save</string>
   <string name="common_terms_of_use_label">Terms of Use</string>
+  <string name="common_undo_button_label">Undo</string>
 
   <string name="common_urls_open_beta">https://openbeta.io</string>
   <string name="common_urls_open_beta_get_involved">https://collective.openbeta.io/get-involved</string>
@@ -134,7 +135,18 @@
 
   <string name="edit_area_description_dialog_title">Edit Description</string>
   <string name="edit_area_location_dialog_title">Edit Location</string>
+  <string name="edit_climb_description_add_pitch_button_label">Add pitch</string>
+  <string name="edit_climb_description_collapse_pitch_button_content_description">Collapse pitch</string>
+  <string name="edit_climb_description_delete_pitch_button_content_description">Delete pitch</string>
+  <string name="edit_climb_description_description_label">Description</string>
   <string name="edit_climb_description_dialog_title">Edit Description</string>
+  <string name="edit_climb_description_expand_pitch_button_content_description">Expand pitch</string>
+  <string name="edit_climb_description_pitch_bolts_label">Bolts</string>
+  <string name="edit_climb_description_pitch_deleted_message">Pitch deleted</string>
+  <string name="edit_climb_description_pitch_grade_label">Grade</string>
+  <string name="edit_climb_description_pitch_length_label">Length (m)</string>
+  <string name="edit_climb_description_pitch_types_label">Type</string>
+  <string name="edit_climb_description_pitches_header">Pitches</string>
   <string name="edit_climb_location_dialog_title">Edit Location</string>
   <string name="edit_climb_protection_dialog_title">Edit Protection</string>
   <string name="feature_flags_screen_title">Feature Flags</string>
@@ -146,7 +158,6 @@
   <string name="logbook_screen_empty_ticks_message">It looks like you haven't ticked any climbs yet! Any climbs you tick will show up here. You can import your ticks from Mountain Project at</string>
   <string name="logbook_screen_no_climb_found_error_message">No climb found for this tick!</string>
   <string name="logbook_screen_tick_deleted_message">Tick deleted</string>
-  <string name="logbook_screen_undo_button_label">Undo</string>
 
   <string name="metadata_card_created_title">Created:</string>
   <string name="metadata_card_fa_title">FA:</string>

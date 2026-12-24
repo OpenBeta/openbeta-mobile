@@ -18,6 +18,7 @@ internal class ClimbNavigator(
   private val onGoToGallery: (String) -> Unit,
   private val onGoToImageViewer: (ImageViewerNavKey) -> Unit,
   private val onGoToEditClimbContent: (EditClimbContentNavKey) -> Unit,
+  private val onGoToEditClimbDescription: (String) -> Unit,
 ) {
   fun goBack() = onGoBack()
 
@@ -75,4 +76,6 @@ internal class ClimbNavigator(
       type = type,
     ),
   )
+
+  fun goToEditClimbDescription(climbId: String) = onGoToEditClimbDescription(climbId)
 }

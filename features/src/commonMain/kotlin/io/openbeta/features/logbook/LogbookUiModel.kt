@@ -18,9 +18,9 @@ import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.log.log
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.common_undo_button_label
 import openbeta.features.generated.resources.logbook_screen_no_climb_found_error_message
 import openbeta.features.generated.resources.logbook_screen_tick_deleted_message
-import openbeta.features.generated.resources.logbook_screen_undo_button_label
 
 internal class LogbookUiModel(
   private val navKey: LogbookNavKey,
@@ -75,7 +75,7 @@ internal class LogbookUiModel(
     snackbarManager.showSnackbar(
       message = Res.string.logbook_screen_tick_deleted_message,
       action = SnackbarAction(
-        label = Res.string.logbook_screen_undo_button_label,
+        label = Res.string.common_undo_button_label,
         onActionClick = { tickRepository.cancelDeletion(tick.id) },
       ),
     )

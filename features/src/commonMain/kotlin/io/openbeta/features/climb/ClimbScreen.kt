@@ -90,9 +90,6 @@ import openbeta.features.generated.resources.climb_screen_images_placeholder_sig
 import openbeta.features.generated.resources.climb_screen_location_header
 import openbeta.features.generated.resources.climb_screen_location_placeholder_signed_in
 import openbeta.features.generated.resources.climb_screen_location_placeholder_signed_out
-import openbeta.features.generated.resources.climb_screen_pitch_bolts
-import openbeta.features.generated.resources.climb_screen_pitch_header
-import openbeta.features.generated.resources.climb_screen_pitch_length
 import openbeta.features.generated.resources.climb_screen_protection_header
 import openbeta.features.generated.resources.climb_screen_protection_placeholder_signed_in
 import openbeta.features.generated.resources.climb_screen_protection_placeholder_signed_out
@@ -103,7 +100,6 @@ import openbeta.features.generated.resources.common_bookmarked_button_label
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.common_share_button_label
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -541,31 +537,12 @@ private fun PitchDescription(
   modifier = modifier,
   verticalArrangement = spacedBy(4.dp),
 ) {
-  val title = listOfNotNull(
-    stringResource(Res.string.climb_screen_pitch_header, pitch.pitchNumber),
-    pitch.grade?.takeIf { it.isNotBlank() },
-  ).joinToString(" • ")
-  val subtitle = listOfNotNull(
-    pitch.length?.takeIf { it > 0 }?.let {
-      stringResource(Res.string.climb_screen_pitch_length, it)
-    },
-    pitch.boltCount?.takeIf { it > 0 }?.let {
-      pluralStringResource(Res.plurals.climb_screen_pitch_bolts, it, it)
-    },
-  ).joinToString(" • ")
-
-  Text(
-    text = title,
-    style = MaterialTheme.typography.titleMedium,
+  PitchHeader(
+    pitchNumber = pitch.pitchNumber,
+    grade = pitch.grade,
+    length = pitch.length,
+    boltCount = pitch.boltCount,
   )
-
-  if (subtitle.isNotEmpty()) {
-    Text(
-      text = subtitle,
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-  }
 
   if (pitch.description.isNotBlank()) {
     MarkdownView(pitch.description)

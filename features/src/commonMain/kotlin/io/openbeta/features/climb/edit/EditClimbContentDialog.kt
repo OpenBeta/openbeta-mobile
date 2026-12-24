@@ -112,7 +112,7 @@ private fun TopAppBar(uiState: EditClimbContentUiState) = TopAppBar(
 )
 
 @Composable
-private fun CloseButton(onClick: () -> Unit) {
+internal fun CloseButton(onClick: () -> Unit) {
   val keyboardController = LocalSoftwareKeyboardController.current
   IconButton(
     onClick = {
@@ -128,7 +128,7 @@ private fun CloseButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun SaveButton(
+internal fun SaveButton(
   loading: Boolean,
   onClick: () -> Unit,
 ) {
