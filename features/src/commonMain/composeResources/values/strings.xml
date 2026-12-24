@@ -71,6 +71,12 @@
   <string name="climb_screen_location_placeholder_signed_in">No location information. Be the first to add a location for this climb.</string>
   <string name="climb_screen_location_placeholder_signed_out">No location information. Sign in to edit this climb.</string>
   <string name="climb_screen_location_title">Lat, Lng:</string>
+  <plurals name="climb_screen_pitch_bolts">
+    <item quantity="one">%1$d bolt</item>
+    <item quantity="other">%1$d bolts</item>
+  </plurals>
+  <string name="climb_screen_pitch_header">Pitch %1$d</string>
+  <string name="climb_screen_pitch_length">%1$dm</string>
   <string name="climb_screen_protection_header">Protection</string>
   <string name="climb_screen_protection_placeholder_signed_in">No protection information. Be the first to add protection for this climb.</string>
   <string name="climb_screen_protection_placeholder_signed_out">No protection information. Sign in to edit this climb.</string>

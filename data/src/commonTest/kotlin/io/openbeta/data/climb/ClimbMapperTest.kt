@@ -175,6 +175,19 @@ class ClimbMapperTest {
   }
 
   @Test
+  fun sortsPitchesByPitchNumber() {
+    val climb = climbFragment(
+      pitches = listOf(
+        climbFragmentPitch(pitchNumber = 3),
+        climbFragmentPitch(pitchNumber = 1),
+        climbFragmentPitch(pitchNumber = 2),
+      ),
+    ).toDomainModel()
+
+    assertEquals(listOf(1, 2, 3), climb.pitches.map { it.pitchNumber })
+  }
+
+  @Test
   fun mapsEveryType() {
     val fragment = typeFragment(
       aid = true,
