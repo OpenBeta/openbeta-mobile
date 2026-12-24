@@ -3,14 +3,18 @@ package io.openbeta.features.signin
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode.Companion.RevealLastTyped
 import androidx.compose.foundation.text.input.TextObfuscationMode.Companion.Visible
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -60,9 +64,12 @@ internal fun SignInScreen(uiState: SignInUiState) = Scaffold(
   topBar = { TopAppBar(onBackClick = { uiState.onAction(BackClick) }) },
 ) { paddingValues ->
   Column(
-    modifier = Modifier.padding(paddingValues)
-      .padding(16.dp)
-      .fillMaxSize(),
+    modifier = Modifier.fillMaxSize()
+      .padding(paddingValues)
+      .consumeWindowInsets(paddingValues)
+      .imePadding()
+      .verticalScroll(rememberScrollState())
+      .padding(16.dp),
     horizontalAlignment = CenterHorizontally,
   ) {
     Logo(modifier = Modifier.padding(top = 32.dp))

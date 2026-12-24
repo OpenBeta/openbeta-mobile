@@ -6,11 +6,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -81,7 +85,10 @@ internal fun TickDialog(uiState: TickUiState) {
   ) { padding ->
     Column(
       modifier = Modifier.fillMaxSize()
-        .padding(top = padding.calculateTopPadding())
+        .padding(padding)
+        .consumeWindowInsets(padding)
+        .imePadding()
+        .verticalScroll(rememberScrollState())
         .padding(horizontal = 16.dp),
     ) {
       DateField(uiState = uiState)
