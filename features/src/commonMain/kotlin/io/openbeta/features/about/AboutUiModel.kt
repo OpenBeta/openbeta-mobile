@@ -15,12 +15,11 @@ import io.openbeta.util.common.log.log
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
-import openbeta.features.generated.resources.common_urls_open_beta_discord
-import openbeta.features.generated.resources.common_urls_open_beta_donate
-import openbeta.features.generated.resources.common_urls_open_beta_github
-import openbeta.features.generated.resources.common_urls_open_beta_instagram
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
+
+private const val INSTAGRAM_URL = "https://instagram.com/openbetaproject"
+private const val DISCORD_URL = "https://discord.com/invite/a6vuuTQxS8"
+private const val GITHUB_URL = "https://github.com/OpenBeta"
+private const val DONATE_URL = "https://opencollective.com/openbeta"
 
 internal class AboutUiModel(
   private val navigator: AboutNavigator,
@@ -37,17 +36,17 @@ internal class AboutUiModel(
         log.i { "Ui Action: $action" }
         when (action) {
           BackClick -> navigator.goBack()
-          InstagramClick -> scope.launch { openUrl(Res.string.common_urls_open_beta_instagram) }
-          DiscordClick -> scope.launch { openUrl(Res.string.common_urls_open_beta_discord) }
-          GithubClick -> scope.launch { openUrl(Res.string.common_urls_open_beta_github) }
-          DonateClick -> scope.launch { openUrl(Res.string.common_urls_open_beta_donate) }
+          InstagramClick -> scope.launch { openUrl(INSTAGRAM_URL) }
+          DiscordClick -> scope.launch { openUrl(DISCORD_URL) }
+          GithubClick -> scope.launch { openUrl(GITHUB_URL) }
+          DonateClick -> scope.launch { openUrl(DONATE_URL) }
         }
       },
     )
   }
 
-  private suspend fun openUrl(url: StringResource) {
-    webLauncher.openUrl(getString(url))
+  private suspend fun openUrl(url: String) {
+    webLauncher.openUrl(url)
       .onErr { showErrorSnackbar() }
   }
 
