@@ -9,7 +9,6 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
 import androidx.paging.cachedIn
-import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.media.Image
@@ -59,7 +58,7 @@ internal class ImageViewerUiModel(
 
     return ImageViewerUiState(
       index = navKey.index,
-      images = images.collectAsLazyPagingItems(),
+      images = images,
       uiVisible = uiVisible,
       onAction = { action ->
         log.i { "Ui Action: $action" }

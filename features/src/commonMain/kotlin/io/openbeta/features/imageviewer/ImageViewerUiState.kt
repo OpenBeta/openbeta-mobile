@@ -1,12 +1,13 @@
 package io.openbeta.features.imageviewer
 
-import androidx.paging.compose.LazyPagingItems
+import androidx.paging.PagingData
 import io.openbeta.data.media.Image
 import io.openbeta.ui.common.uimodel.UiState
+import kotlinx.coroutines.flow.Flow
 
 internal data class ImageViewerUiState(
   val index: Int,
-  val images: LazyPagingItems<Image>,
+  val images: Flow<PagingData<Image>>,
   val uiVisible: Boolean,
   val onAction: (ImageViewerUiAction) -> Unit,
 ) : UiState
