@@ -3,6 +3,7 @@ package io.openbeta.data.testfixtures.remote
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.ClimbQuery
+import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
@@ -31,6 +32,11 @@ class FakeClimbRemoteDataSource : ClimbRemoteDataSource {
    * Protection updates as pairs of climb id and new protection.
    */
   val protectionUpdates = mutableListOf<Pair<String, String>>()
+
+  /**
+   * Mutations of every pitch update.
+   */
+  val pitchUpdates = mutableListOf<UpdateClimbPitchesMutation>()
 
   /**
    * Result returned by every update.
@@ -72,6 +78,11 @@ class FakeClimbRemoteDataSource : ClimbRemoteDataSource {
     protection: String,
   ): ErrorOr<Unit> {
     protectionUpdates += id to protection
+    return updateResult
+  }
+
+  override suspend fun updateClimbPitches(mutation: UpdateClimbPitchesMutation): ErrorOr<Unit> {
+    pitchUpdates += mutation
     return updateResult
   }
 }
