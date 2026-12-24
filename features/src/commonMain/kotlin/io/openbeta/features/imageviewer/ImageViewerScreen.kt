@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
@@ -101,7 +102,7 @@ private fun Loading() = Box(
 
 @Composable
 private fun ImageViewerContent(uiState: ImageViewerUiState) {
-  val images = uiState.images
+  val images = uiState.images.collectAsLazyPagingItems()
   val pagerState = rememberPagerState(
     initialPage = uiState.index,
     pageCount = { images.itemCount },
