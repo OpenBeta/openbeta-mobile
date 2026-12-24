@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.climb.Climb
+import io.openbeta.data.climb.Pitch
 import io.openbeta.data.climb.Type
 import io.openbeta.data.media.Image
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
@@ -88,6 +89,9 @@ import openbeta.features.generated.resources.climb_screen_images_placeholder_sig
 import openbeta.features.generated.resources.climb_screen_location_header
 import openbeta.features.generated.resources.climb_screen_location_placeholder_signed_in
 import openbeta.features.generated.resources.climb_screen_location_placeholder_signed_out
+import openbeta.features.generated.resources.climb_screen_pitch_bolts
+import openbeta.features.generated.resources.climb_screen_pitch_header
+import openbeta.features.generated.resources.climb_screen_pitch_length
 import openbeta.features.generated.resources.climb_screen_protection_header
 import openbeta.features.generated.resources.climb_screen_protection_placeholder_signed_in
 import openbeta.features.generated.resources.climb_screen_protection_placeholder_signed_out
@@ -98,6 +102,7 @@ import openbeta.features.generated.resources.common_bookmarked_button_label
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.common_share_button_label
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -280,6 +285,7 @@ private fun Content(
         end = 16.dp,
       ),
     text = climb.description.general,
+    pitches = climb.pitches,
     uiState = uiState,
   )
 
@@ -480,6 +486,7 @@ private fun ShareButton(onClick: () -> Unit) = AssistChip(
 @Composable
 private fun Description(
   text: String,
+  pitches: List<Pitch>,
   uiState: ClimbUiState,
   modifier: Modifier = Modifier,
 ) = Column(
@@ -507,8 +514,56 @@ private fun Description(
 
   if (text.isNotBlank()) {
     MarkdownView(text)
-  } else {
+  } else if (pitches.isEmpty()) {
     DescriptionPlaceholder(canEdit = uiState.canEdit)
+  }
+
+  pitches.forEach { pitch ->
+    PitchDescription(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(top = 16.dp),
+      pitch = pitch,
+    )
+  }
+}
+
+@Composable
+private fun PitchDescription(
+  pitch: Pitch,
+  modifier: Modifier = Modifier,
+) = Column(
+  modifier = modifier,
+  verticalArrangement = spacedBy(4.dp),
+) {
+  val title = listOfNotNull(
+    stringResource(Res.string.climb_screen_pitch_header, pitch.pitchNumber),
+    pitch.grade?.takeIf { it.isNotBlank() },
+  ).joinToString(" • ")
+  val subtitle = listOfNotNull(
+    pitch.length?.takeIf { it > 0 }?.let {
+      stringResource(Res.string.climb_screen_pitch_length, it)
+    },
+    pitch.boltCount?.takeIf { it > 0 }?.let {
+      pluralStringResource(Res.plurals.climb_screen_pitch_bolts, it, it)
+    },
+  ).joinToString(" • ")
+
+  Text(
+    text = title,
+    style = MaterialTheme.typography.titleMedium,
+  )
+
+  if (subtitle.isNotEmpty()) {
+    Text(
+      text = subtitle,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+
+  if (pitch.description.isNotBlank()) {
+    MarkdownView(pitch.description)
   }
 }
 
@@ -679,6 +734,53 @@ private fun LoadingPreview(
         isUserLoggedIn = true,
         canEdit = true,
         canAddImage = true,
+        onAction = {},
+      ),
+    )
+  }
+}
+
+@PreviewLightDark
+@Composable
+private fun MultiPitchDescriptionPreview() = OpenBetaTheme {
+  Surface {
+    Description(
+      modifier = Modifier.padding(16.dp),
+      text = "A classic line up the center of the tower, with a short crux and a spacious belay at each ledge.",
+      pitches = listOf(
+        Pitch(
+          pitchNumber = 1,
+          description = "Climb the left-facing corner to a large ledge.",
+          length = 30,
+          boltCount = 4,
+          grade = "5.9",
+          types = listOf(Type.TRAD),
+        ),
+        Pitch(
+          pitchNumber = 2,
+          description = "Pull the **small roof**, then follow thin face holes up and right.",
+          length = 25,
+          boltCount = 1,
+          grade = "5.10a",
+          types = listOf(Type.SPORT),
+        ),
+        Pitch(
+          pitchNumber = 3,
+          description = "",
+          length = null,
+          boltCount = null,
+          grade = "5.7",
+          types = null,
+        ),
+      ),
+      uiState = ClimbUiState(
+        name = "",
+        path = emptyList(),
+        content = ClimbContent.Loading,
+        images = MutableStateFlow(PagingData.empty<Image>()).collectAsLazyPagingItems(),
+        isUserLoggedIn = true,
+        canEdit = true,
+        canAddImage = false,
         onAction = {},
       ),
     )
