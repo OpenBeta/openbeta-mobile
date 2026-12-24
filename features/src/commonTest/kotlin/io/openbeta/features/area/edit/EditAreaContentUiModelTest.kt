@@ -94,6 +94,7 @@ class EditAreaContentUiModelTest {
       assertEquals(0, goBackCount)
 
       uiState.onAction(DiscardConfirmClick)
+      awaitState { !it.showingDiscardDialog }
       assertEquals(1, goBackCount)
       assertSaved(savedArea)
       cancelAndIgnoreRemainingEvents()

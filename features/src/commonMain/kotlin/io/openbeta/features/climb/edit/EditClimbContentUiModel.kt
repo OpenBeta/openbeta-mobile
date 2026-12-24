@@ -53,7 +53,11 @@ internal class EditClimbContentUiModel(
 
         when (action) {
           CloseClick -> if (hasChanges) showingDiscardDialog = true else navigator.goBack()
-          DiscardConfirmClick -> navigator.goBack()
+          DiscardConfirmClick -> {
+            showingDiscardDialog = false
+            navigator.goBack()
+          }
+
           DiscardDismissClick -> showingDiscardDialog = false
           SaveClick -> if (hasChanges) {
             scope.launch {
