@@ -1,10 +1,10 @@
 package io.openbeta.features.common
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -31,35 +32,56 @@ internal fun ChipGroup(
   onSelectedIndexChange: (Int) -> Unit,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
-) = Column(
-  modifier = modifier,
-  verticalArrangement = Arrangement.spacedBy(4.dp),
 ) {
-  label()
-  LazyRow(
-    state = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex ?: 0),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  val state = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex ?: 0)
+
+  LaunchedEffect(state) {
+    if (selectedIndex != null) state.scrollToCenter(selectedIndex)
+  }
+
+  Column(
+    modifier = modifier,
+    verticalArrangement = Arrangement.spacedBy(4.dp),
   ) {
-    itemsIndexed(options) { index, option ->
-      FilterChip(
-        selected = index == selectedIndex,
-        enabled = enabled,
-        onClick = { onSelectedIndexChange(index) },
-        label = { Text(option) },
-        leadingIcon = {
-          AnimatedVisibility(visible = index == selectedIndex) {
-            Icon(
-              modifier = Modifier.size(FilterChipDefaults.IconSize),
-              imageVector = Icons.Filled.Check,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-          }
-        },
-      )
+    label()
+    LazyRow(
+      state = state,
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      itemsIndexed(options) { index, option ->
+        val selected = index == selectedIndex
+        FilterChip(
+          selected = selected,
+          enabled = enabled,
+          onClick = { onSelectedIndexChange(index) },
+          label = { Text(option) },
+          leadingIcon = if (selected) {
+            { SelectedIcon() }
+          } else {
+            null
+          },
+        )
+      }
     }
   }
 }
+
+private suspend fun LazyListState.scrollToCenter(index: Int) {
+  scrollToItem(index)
+  val item = layoutInfo.visibleItemsInfo.find { it.index == index } ?: return
+  scrollToItem(
+    index = index,
+    scrollOffset = (item.size - layoutInfo.viewportSize.width) / 2,
+  )
+}
+
+@Composable
+private fun SelectedIcon() = Icon(
+  modifier = Modifier.size(FilterChipDefaults.IconSize),
+  imageVector = Icons.Filled.Check,
+  contentDescription = null,
+  tint = MaterialTheme.colorScheme.onSecondaryContainer,
+)
 
 @PreviewLightDark
 @Composable
