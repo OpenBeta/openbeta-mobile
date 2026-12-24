@@ -6,9 +6,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import com.github.michaelbull.result.fold
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
@@ -33,13 +32,14 @@ import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
-import openbeta.features.generated.resources.common_urls_open_beta_user
-import org.jetbrains.compose.resources.getString
 import io.openbeta.features.imageviewer.Source as ImageViewerSource
+
+private const val USER_URL = "https://openbeta.io/u"
 
 internal class ProfileUiModel(
   private val navKey: ProfileNavKey,
@@ -105,17 +105,13 @@ internal class ProfileUiModel(
   }
 
   @Composable
-  private fun images(scope: CoroutineScope): LazyPagingItems<Image> = retain {
+  private fun images(scope: CoroutineScope): Flow<PagingData<Image>> = retain {
     userRepository.getUserImagesPaginated(navKey.userId)
       .cachedIn(scope)
-  }.collectAsLazyPagingItems()
+  }
 
   private suspend fun share(user: User) {
-    val url = getString(
-      resource = Res.string.common_urls_open_beta_user,
-      formatArgs = arrayOf(user.id),
-    )
-    shareLauncher.launchShareMenu(url)
+    shareLauncher.launchShareMenu("$USER_URL/${user.id}")
       .onErr { showErrorSnackbar() }
   }
 

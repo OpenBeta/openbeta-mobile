@@ -34,11 +34,14 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import co.touchlab.kermit.Logger
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import io.openbeta.data.media.Image
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.common.icons.Icons
@@ -72,11 +75,14 @@ internal fun ProfileScreen(uiState: ProfileUiState) = Scaffold(
   topBar = { TopAppBar(uiState = uiState) },
   modifier = Modifier.fillMaxSize(),
 ) { paddingValues ->
+  val images = uiState.images.collectAsLazyPagingItems()
+
   when (val content = uiState.content) {
     is ProfileContent.Loading -> Loading()
     is ProfileContent.Loaded -> ProfileScreenContent(
       modifier = Modifier.padding(paddingValues),
       content = content,
+      images = images,
       uiState = uiState,
     )
 
@@ -125,6 +131,7 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 @Composable
 private fun ProfileScreenContent(
   content: ProfileContent.Loaded,
+  images: LazyPagingItems<Image>,
   uiState: ProfileUiState,
   modifier: Modifier = Modifier,
 ) = Column(
@@ -181,10 +188,11 @@ private fun ProfileScreenContent(
       .padding(top = 16.dp),
     enter = fadeIn(),
     exit = fadeOut(),
-    visible = uiState.images.itemCount > 0,
+    visible = images.itemCount > 0,
   ) {
     UserImages(
       modifier = Modifier.fillMaxWidth(),
+      images = images,
       uiState = uiState,
     )
   }
@@ -232,6 +240,7 @@ private fun ProfileImage(
 
 @Composable
 private fun UserImages(
+  images: LazyPagingItems<Image>,
   uiState: ProfileUiState,
   modifier: Modifier = Modifier,
 ) = Column(modifier = modifier) {
@@ -239,14 +248,14 @@ private fun UserImages(
     modifier = Modifier
       .fillMaxWidth()
       .height(250.dp),
-    images = uiState.images,
+    images = images,
     shouldDisplayTags = true,
     canAddImage = false,
     onImageClick = { index -> uiState.onAction(ImageClick(index)) },
     onTagClick = { tag -> uiState.onAction(ImageTagClick(tag)) },
   )
 
-  if (uiState.images.itemCount < MIN_GALLERY_IMAGE) return@Column
+  if (images.itemCount < MIN_GALLERY_IMAGE) return@Column
 
   Row(
     modifier = Modifier.fillMaxWidth()
