@@ -26,11 +26,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.openbeta.features.climb.edit.EditClimbContentType.Description
 import io.openbeta.features.climb.edit.EditClimbContentType.Location
 import io.openbeta.features.climb.edit.EditClimbContentType.Protection
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.CloseClick
+import io.openbeta.features.climb.edit.EditClimbContentUiAction.DiscardConfirmClick
+import io.openbeta.features.climb.edit.EditClimbContentUiAction.DiscardDismissClick
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.SaveClick
+import io.openbeta.features.common.DiscardChangesDialog
 import io.openbeta.features.common.ThemedBasicTextField
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.outlined.Close
@@ -43,7 +49,25 @@ import openbeta.features.generated.resources.edit_climb_protection_dialog_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun EditClimbContentDialog(uiState: EditClimbContentUiState) = Scaffold(
+internal fun EditClimbContentDialog(uiState: EditClimbContentUiState) {
+  NavigationBackHandler(
+    state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+    isBackEnabled = uiState.hasChanges,
+    onBackCompleted = { uiState.onAction(CloseClick) },
+  )
+
+  Content(uiState = uiState)
+
+  if (uiState.showingDiscardDialog) {
+    DiscardChangesDialog(
+      onConfirm = { uiState.onAction(DiscardConfirmClick) },
+      onDismiss = { uiState.onAction(DiscardDismissClick) },
+    )
+  }
+}
+
+@Composable
+private fun Content(uiState: EditClimbContentUiState) = Scaffold(
   modifier = Modifier
     .fillMaxSize()
     .wrapContentHeight(),

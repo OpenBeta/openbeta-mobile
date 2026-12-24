@@ -7,5 +7,7 @@ internal data class EditAreaContentUiState(
   val contentState: TextFieldState,
   val type: EditAreaContentType,
   val loading: Boolean,
+  val hasChanges: Boolean,
+  val showingDiscardDialog: Boolean,
   val onAction: (EditAreaContentUiAction) -> Unit,
 ) : UiState

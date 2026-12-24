@@ -16,6 +16,8 @@ import io.openbeta.features.tick.TickUiAction.CloseClick
 import io.openbeta.features.tick.TickUiAction.DateClick
 import io.openbeta.features.tick.TickUiAction.DatePickerDismiss
 import io.openbeta.features.tick.TickUiAction.DateSelected
+import io.openbeta.features.tick.TickUiAction.DiscardConfirmClick
+import io.openbeta.features.tick.TickUiAction.DiscardDismissClick
 import io.openbeta.features.tick.TickUiAction.GradeChange
 import io.openbeta.features.tick.TickUiAction.NotesChange
 import io.openbeta.features.tick.TickUiAction.SaveClick
@@ -41,6 +43,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 
 class TickUiModelTest {
@@ -206,12 +209,58 @@ class TickUiModelTest {
   }
 
   @Test
-  fun closeClickGoesBackWithoutSaving() = runTest(testDispatcher) {
-    uiModel(ropedNavKey).uiStates().test {
-      awaitItem().onAction(CloseClick)
+  fun closeClickWithoutChangesGoesBack() = runTest(testDispatcher) {
+    uiModel(boulderNavKey).uiStates().test {
+      val uiState = awaitItem()
+      assertFalse(uiState.hasChanges)
+      uiState.onAction(CloseClick)
 
       assertEquals(1, goBackCount)
+    }
+  }
+
+  @Test
+  fun selectingTheSameDayIsNotAChange() = runTest(testDispatcher) {
+    uiModel(ropedNavKey).uiStates().test {
+      awaitItem().onAction(DateSelected(2))
+
+      assertFalse(awaitState { it.date == 2L }.hasChanges)
+    }
+  }
+
+  @Test
+  fun selectingAnotherDayIsAChange() = runTest(testDispatcher) {
+    uiModel(ropedNavKey).uiStates().test {
+      awaitItem().onAction(DateSelected(2.days.inWholeMilliseconds))
+
+      awaitState { it.hasChanges }
+    }
+  }
+
+  @Test
+  fun discardConfirmClickGoesBackWithoutSaving() = runTest(testDispatcher) {
+    uiModel(ropedNavKey).uiStates().test {
+      awaitItem().onAction(NotesChange("Notes"))
+      awaitState { it.hasChanges }.onAction(CloseClick)
+
+      val uiState = awaitState { it.showingDiscardDialog }
+      assertEquals(0, goBackCount)
+
+      uiState.onAction(DiscardConfirmClick)
+      assertEquals(1, goBackCount)
       assertEquals(emptyList(), tickRepository.addedTicks)
+    }
+  }
+
+  @Test
+  fun discardDismissClickKeepsEditing() = runTest(testDispatcher) {
+    uiModel(ropedNavKey).uiStates().test {
+      awaitItem().onAction(NotesChange("Notes"))
+      awaitState { it.hasChanges }.onAction(CloseClick)
+      awaitState { it.showingDiscardDialog }.onAction(DiscardDismissClick)
+
+      assertEquals("Notes", awaitState { !it.showingDiscardDialog }.notes)
+      assertEquals(0, goBackCount)
     }
   }
 

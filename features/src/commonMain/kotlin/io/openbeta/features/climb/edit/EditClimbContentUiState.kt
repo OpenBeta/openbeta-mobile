@@ -7,5 +7,7 @@ internal data class EditClimbContentUiState(
   val contentState: TextFieldState,
   val type: EditClimbContentType,
   val loading: Boolean,
+  val hasChanges: Boolean,
+  val showingDiscardDialog: Boolean,
   val onAction: (EditClimbContentUiAction) -> Unit,
 ) : UiState
