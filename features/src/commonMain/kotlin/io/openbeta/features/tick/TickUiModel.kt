@@ -110,7 +110,11 @@ internal class TickUiModel(
 
           DatePickerDismiss -> showingDatePicker = false
           CloseClick -> if (hasChanges) showingDiscardDialog = true else navigator.goBack()
-          DiscardConfirmClick -> navigator.goBack()
+          DiscardConfirmClick -> {
+            showingDiscardDialog = false
+            navigator.goBack()
+          }
+
           DiscardDismissClick -> showingDiscardDialog = false
           SaveClick -> scope.launch {
             loading = true
