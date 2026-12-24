@@ -151,7 +151,7 @@ private fun EmailField(
   enabled = !uiState.loading,
   lineLimits = TextFieldLineLimits.SingleLine,
   label = { Text(stringResource(Res.string.sign_in_screen_email_label)) },
-  isError = uiState.error.isNotEmpty(),
+  isError = uiState.error != null,
 )
 
 @Composable
@@ -166,8 +166,8 @@ private fun PasswordField(
   label = { Text(stringResource(Res.string.sign_in_screen_password_label)) },
   trailingIcon = { PasswordVisibilityButton(uiState = uiState) },
   textObfuscationMode = if (uiState.showPassword) Visible else RevealLastTyped,
-  supportingText = { Text(uiState.error) },
-  isError = uiState.error.isNotEmpty(),
+  supportingText = { Text(uiState.error?.let { stringResource(it) }.orEmpty()) },
+  isError = uiState.error != null,
 )
 
 @Composable
@@ -224,7 +224,7 @@ private fun SignInScreenPreview() = OpenBetaTheme {
     uiState = SignInUiState(
       emailState = TextFieldState(),
       passwordState = TextFieldState(),
-      error = "",
+      error = null,
       showPassword = false,
       signInButtonEnabled = false,
       loading = false,
@@ -240,7 +240,7 @@ private fun SignInScreenWithEmailAndPasswordPreview() = OpenBetaTheme {
     uiState = SignInUiState(
       emailState = TextFieldState("123@gmail.com"),
       passwordState = TextFieldState("password"),
-      error = "",
+      error = null,
       showPassword = false,
       signInButtonEnabled = true,
       loading = false,
@@ -256,7 +256,7 @@ private fun SignInScreenWithVisiblePasswordPreview() = OpenBetaTheme {
     uiState = SignInUiState(
       emailState = TextFieldState("123@gmail.com"),
       passwordState = TextFieldState("password"),
-      error = "",
+      error = null,
       showPassword = true,
       signInButtonEnabled = true,
       loading = false,
@@ -272,7 +272,7 @@ private fun SignInScreenSigningInPreview() = OpenBetaTheme {
     uiState = SignInUiState(
       emailState = TextFieldState("123@gmail.com"),
       passwordState = TextFieldState("password"),
-      error = "",
+      error = null,
       showPassword = true,
       signInButtonEnabled = false,
       loading = true,
@@ -288,7 +288,7 @@ private fun SignInScreenErrorPreview() = OpenBetaTheme {
     uiState = SignInUiState(
       emailState = TextFieldState("123@gmail.com"),
       passwordState = TextFieldState("password"),
-      error = stringResource(Res.string.sign_in_screen_forbidden_error_message),
+      error = Res.string.sign_in_screen_forbidden_error_message,
       showPassword = true,
       signInButtonEnabled = true,
       loading = false,

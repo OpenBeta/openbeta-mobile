@@ -24,9 +24,10 @@ import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
-import openbeta.features.generated.resources.common_urls_open_beta
 import openbeta.features.generated.resources.sign_in_screen_forbidden_error_message
-import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.StringResource
+
+private const val OPEN_BETA_URL = "https://openbeta.io"
 
 internal class SignInUiModel(
   private val navigator: SignInNavigator,
@@ -42,14 +43,14 @@ internal class SignInUiModel(
     val scope = retainCoroutineScope()
     val emailState = retain { TextFieldState() }
     val passwordState = retain { TextFieldState() }
-    var error by retain { mutableStateOf("") }
+    var error by retain { mutableStateOf<StringResource?>(null) }
     var showPassword by retain { mutableStateOf(false) }
     var loading by retain { mutableStateOf(false) }
     val email = emailState.text.toString()
     val password = passwordState.text.toString()
 
     LaunchedEffect(email, password) {
-      error = ""
+      error = null
     }
 
     return SignInUiState(
@@ -85,7 +86,7 @@ internal class SignInUiModel(
   private suspend fun signIn(
     email: String,
     password: String,
-  ): String? = authenticationService.signIn(
+  ): StringResource? = authenticationService.signIn(
     email = email,
     password = password,
   ).fold(
@@ -97,9 +98,9 @@ internal class SignInUiModel(
   )
 
   @Suppress("detekt:ElseCaseInsteadOfExhaustiveWhen")
-  private suspend fun onSignInFailure(error: Error): String? {
+  private suspend fun onSignInFailure(error: Error): StringResource? {
     when (error) {
-      is Error.HttpError.ForbiddenError -> return getString(Res.string.sign_in_screen_forbidden_error_message)
+      is Error.HttpError.ForbiddenError -> return Res.string.sign_in_screen_forbidden_error_message
       is Error.Network -> showNetworkErrorSnackbar()
       else -> showGenericErrorSnackbar()
     }
@@ -107,8 +108,7 @@ internal class SignInUiModel(
   }
 
   private suspend fun openCreateAccount() {
-    val url = getString(Res.string.common_urls_open_beta)
-    webLauncher.openUrl(url)
+    webLauncher.openUrl(OPEN_BETA_URL)
       .onErr { showGenericErrorSnackbar() }
   }
 
