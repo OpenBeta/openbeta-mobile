@@ -44,6 +44,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import io.openbeta.data.tick.Tick
@@ -55,7 +56,6 @@ import io.openbeta.features.common.icons.outlined.Book
 import io.openbeta.features.logbook.LogbookUiAction.BackClick
 import io.openbeta.features.logbook.LogbookUiAction.DeleteTick
 import io.openbeta.features.logbook.LogbookUiAction.EditTickClick
-import io.openbeta.features.logbook.LogbookUiAction.RetryClick
 import io.openbeta.features.logbook.LogbookUiAction.TickClick
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.underline
@@ -78,6 +78,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun LogbookScreen(uiState: LogbookUiState) {
+  val ticks = uiState.ticks.collectAsLazyPagingItems()
   val lazyListState = rememberLazyListState()
   val topAppBarState = rememberTopAppBarState()
   val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
@@ -93,17 +94,19 @@ internal fun LogbookScreen(uiState: LogbookUiState) {
     modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       TopAppBar(
+        lastTickDate = ticks.itemSnapshotList.items.firstOrNull()?.dateClimbed,
         scrollBehavior = scrollBehavior,
         uiState = uiState,
       )
     },
   ) { padding ->
-    when (val content = uiState.content) {
-      LogbookContent.Loading -> Loading()
-      is LogbookContent.Loaded -> TickList(
+    if (ticks.loadState.refresh is LoadState.Loading && ticks.itemCount == 0) {
+      Loading()
+    } else {
+      TickList(
         modifier = Modifier.padding(top = padding.calculateTopPadding()),
         lazyListState = lazyListState,
-        content = content,
+        ticks = ticks,
         uiState = uiState,
       )
     }
@@ -112,6 +115,7 @@ internal fun LogbookScreen(uiState: LogbookUiState) {
 
 @Composable
 private fun TopAppBar(
+  lastTickDate: Long?,
   scrollBehavior: TopAppBarScrollBehavior,
   uiState: LogbookUiState,
 ) = TopAppBar(
@@ -123,12 +127,9 @@ private fun TopAppBar(
     ) {
       Title(username = uiState.username)
 
-      val content = uiState.content
-      AnimatedVisibility(
-        visible = content is LogbookContent.Loaded && content.lastTickDate != null,
-      ) {
-        if (content is LogbookContent.Loaded && content.lastTickDate != null) {
-          Subtitle(lastTickDate = content.lastTickDate)
+      AnimatedVisibility(visible = lastTickDate != null) {
+        if (lastTickDate != null) {
+          Subtitle(lastTickDate = lastTickDate)
         }
       }
     }
@@ -186,10 +187,10 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 @Composable
 private fun TickList(
   lazyListState: LazyListState,
-  content: LogbookContent.Loaded,
+  ticks: LazyPagingItems<Tick>,
   uiState: LogbookUiState,
   modifier: Modifier = Modifier,
-) = if (content.ticks.itemCount == 0 && content.ticks.loadState.refresh is LoadState.NotLoading) {
+) = if (ticks.itemCount == 0 && ticks.loadState.refresh is LoadState.NotLoading) {
   EmptyContent(modifier = modifier)
 } else {
   LazyColumn(
@@ -197,21 +198,21 @@ private fun TickList(
     state = lazyListState,
   ) {
     items(
-      count = content.ticks.itemCount,
-      key = content.ticks.itemKey { it.id },
+      count = ticks.itemCount,
+      key = ticks.itemKey { it.id },
     ) { index ->
-      content.ticks[index]?.let { tick ->
+      ticks[index]?.let { tick ->
         TickListItem(
           tick = tick,
-          isCurrentUser = content.isCurrentUser,
+          isCurrentUser = uiState.isCurrentUser,
           uiState = uiState,
           modifier = Modifier.animateItem(),
         )
       }
     }
-    val loadState = content.ticks.loadState
+    val loadState = ticks.loadState
     if (loadState.refresh is LoadState.Error || loadState.append is LoadState.Error) {
-      item("load-error") { LoadError(onRetryClick = { uiState.onAction(RetryClick) }) }
+      item("load-error") { LoadError(onRetryClick = { ticks.retry() }) }
     } else if (loadState.append is LoadState.Loading) {
       item("append-loading") { AppendLoading() }
     }
@@ -401,16 +402,12 @@ private fun LogbookScreenPreview(
 @Composable
 private fun LogbookScreenEmptyPreview() = OpenBetaTheme {
   val ticks = MutableStateFlow(PagingData.empty<Tick>())
-    .collectAsLazyPagingItems()
 
   LogbookScreen(
     uiState = LogbookUiState(
       username = null,
-      content = LogbookContent.Loaded(
-        isCurrentUser = true,
-        ticks = ticks,
-        lastTickDate = null,
-      ),
+      isCurrentUser = true,
+      ticks = ticks,
       onAction = {},
     ),
   )
@@ -420,16 +417,12 @@ private fun LogbookScreenEmptyPreview() = OpenBetaTheme {
 @Composable
 private fun LogbookScreenTicksPreview() = OpenBetaTheme {
   val ticks = MutableStateFlow(PagingData.from(logbookPreviewTicks))
-    .collectAsLazyPagingItems()
 
   LogbookScreen(
     uiState = LogbookUiState(
       username = "madam honda",
-      content = LogbookContent.Loaded(
-        isCurrentUser = true,
-        ticks = ticks,
-        lastTickDate = logbookPreviewTicks.first().dateClimbed,
-      ),
+      isCurrentUser = true,
+      ticks = ticks,
       onAction = {},
     ),
   )

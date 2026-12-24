@@ -11,6 +11,4 @@ internal sealed interface LogbookUiAction : UiAction {
   data class EditTickClick(val tick: Tick) : LogbookUiAction
 
   data class DeleteTick(val tick: Tick) : LogbookUiAction
-
-  data object RetryClick : LogbookUiAction
 }

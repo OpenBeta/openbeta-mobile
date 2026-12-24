@@ -4,6 +4,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickStyle
+import kotlinx.coroutines.flow.emptyFlow
 import kotlin.time.Clock
 
 internal val logbookPreviewTicks = listOf(
@@ -59,12 +60,14 @@ internal class LogbookPreviewParameterProvider : PreviewParameterProvider<Logboo
   override val values: Sequence<LogbookUiState> = sequenceOf(
     LogbookUiState(
       username = null,
-      content = LogbookContent.Loading,
+      isCurrentUser = true,
+      ticks = emptyFlow(),
       onAction = {},
     ),
     LogbookUiState(
       username = "madam honda",
-      content = LogbookContent.Loading,
+      isCurrentUser = true,
+      ticks = emptyFlow(),
       onAction = {},
     ),
   )

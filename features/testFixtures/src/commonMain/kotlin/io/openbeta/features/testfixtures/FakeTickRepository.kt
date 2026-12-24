@@ -11,10 +11,11 @@ import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlin.time.Duration
 
 /**
- * [TickRepository] that returns the [ticks] recorded for a climb and records saved ticks.
+ * [TickRepository] that returns the [ticks] recorded for a climb and records saved ticks and scheduled deletions.
  */
 class FakeTickRepository(
   private val ticks: List<Tick> = emptyList(),
@@ -29,6 +30,16 @@ class FakeTickRepository(
    * Ticks that were updated, oldest first.
    */
   val updatedTicks = mutableListOf<TickUpdate>()
+
+  /**
+   * Ids of users whose ticks were requested, oldest first.
+   */
+  val requestedUserIds = mutableListOf<String>()
+
+  /**
+   * Ids of ticks scheduled for deletion, oldest first.
+   */
+  val scheduledDeletions = mutableListOf<String>()
 
   /**
    * Error returned by every read while set.
@@ -55,14 +66,21 @@ class FakeTickRepository(
   override fun getTicksForUser(
     userId: String,
     scope: CoroutineScope,
-  ): Flow<PagingData<Tick>> = error("Not faked")
+  ): Flow<PagingData<Tick>> {
+    requestedUserIds += userId
+    return flowOf(PagingData.empty())
+  }
 
   override fun scheduleDeletion(
     tickId: String,
     delay: Duration,
-  ): Unit = error("Not faked")
+  ) {
+    scheduledDeletions += tickId
+  }
 
-  override fun cancelDeletion(tickId: String): Unit = error("Not faked")
+  override fun cancelDeletion(tickId: String) {
+    scheduledDeletions -= tickId
+  }
 
   private suspend fun write(block: () -> Unit): ErrorOr<Unit> {
     delay(writeDelay)
