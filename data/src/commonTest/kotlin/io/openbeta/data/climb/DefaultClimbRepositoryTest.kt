@@ -1,8 +1,11 @@
 package io.openbeta.data.climb
 
 import app.cash.turbine.test
+import com.apollographql.apollo.api.Optional
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import io.openbeta.data.remote.type.GradeTypeInput
+import io.openbeta.data.remote.type.PitchInput
 import io.openbeta.data.testfixtures.remote.FakeClimbRemoteDataSource
 import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.data.testfixtures.remote.climbQueryClimb
@@ -73,6 +76,57 @@ class DefaultClimbRepositoryTest {
     assertEquals(listOf("climb" to "Fun"), remoteDataSource.descriptionUpdates)
     assertEquals(listOf("climb" to "Left"), remoteDataSource.locationUpdates)
     assertEquals(listOf("climb" to "Bolts"), remoteDataSource.protectionUpdates)
+  }
+
+  @Test
+  fun pitchUpdatesAreSentToRemote() = runTest(testDispatcher) {
+    val savedPitch = Pitch(
+      id = "pitch",
+      pitchNumber = 1,
+      description = "Slab",
+      length = 20,
+      boltCount = 4,
+      grade = "5.8",
+      types = null,
+    )
+    val newPitch = Pitch(
+      id = null,
+      pitchNumber = 2,
+      description = "",
+      length = null,
+      boltCount = null,
+      grade = null,
+      types = listOf(Type.SPORT),
+    )
+
+    assertEquals(
+      Ok(Unit),
+      repository.updateClimbPitches(
+        climbId = "climb",
+        pitches = listOf(savedPitch, newPitch),
+      ),
+    )
+
+    val mutation = remoteDataSource.pitchUpdates.single()
+    assertEquals("climb", mutation.id)
+
+    val (savedPitchInput, newPitchInput) = mutation.pitches
+    assertEquals(
+      PitchInput(
+        id = Optional.present("pitch"),
+        pitchNumber = 1,
+        description = Optional.present("Slab"),
+        length = Optional.present(20),
+        boltsCount = Optional.present(4),
+        grades = Optional.present(GradeTypeInput(yds = Optional.present("5.8"))),
+      ),
+      savedPitchInput,
+    )
+    assertEquals(Optional.absent(), newPitchInput.id)
+    assertEquals(2, newPitchInput.pitchNumber)
+    assertEquals(Optional.absent(), newPitchInput.grades)
+    assertEquals(Optional.present(true), newPitchInput.disciplines.getOrNull()?.sport)
+    assertEquals(Optional.present(false), newPitchInput.disciplines.getOrNull()?.trad)
   }
 
   @Test

@@ -4,6 +4,7 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.data.climb.Pitch
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.delay
@@ -60,14 +61,29 @@ class FakeClimbRepository(
     protection: String,
   ): ErrorOr<Unit> = updateDescription(id) { it.copy(protection = protection) }
 
+  override suspend fun updateClimbPitches(
+    climbId: String,
+    pitches: List<Pitch>,
+  ): ErrorOr<Unit> = updateClimb(climbId) { savedClimb ->
+    savedClimb.copy(
+      pitches = pitches.mapIndexed { index, pitch ->
+        pitch.copy(id = pitch.id ?: "new-pitch-$index")
+      },
+    )
+  }
+
   private suspend fun updateDescription(
     id: String,
     transform: (Climb.Description) -> Climb.Description,
+  ) = updateClimb(id) { it.copy(description = transform(it.description)) }
+
+  private suspend fun updateClimb(
+    id: String,
+    transform: (Climb) -> Climb,
   ): ErrorOr<Unit> {
     delay(writeDelay)
     writeError?.let { return Err(it) }
-    val climb = climbs.value.getValue(id)
-    climbs.value += id to climb.copy(description = transform(climb.description))
+    climbs.value += id to transform(climbs.value.getValue(id))
     return Ok(Unit)
   }
 }

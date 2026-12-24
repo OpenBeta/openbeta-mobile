@@ -154,6 +154,7 @@ class ClimbMapperTest {
     assertEquals(
       listOf(
         Pitch(
+          id = "pitch-1",
           pitchNumber = 1,
           description = "Slab",
           length = 20,
@@ -162,6 +163,7 @@ class ClimbMapperTest {
           types = listOf(Type.TRAD),
         ),
         Pitch(
+          id = "pitch-2",
           pitchNumber = 2,
           description = "",
           length = null,

@@ -42,4 +42,14 @@ interface ClimbRepository {
     id: String,
     protection: String,
   ): ErrorOr<Unit>
+
+  /**
+   * Replaces the pitches of the climb with the given [climbId] with [pitches]. Pitches without an id are added.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun updateClimbPitches(
+    climbId: String,
+    pitches: List<Pitch>,
+  ): ErrorOr<Unit>
 }

@@ -1,0 +1,20 @@
+mutation UpdateClimbPitches($id: ID!, $pitches: [PitchInput!]!) {
+  updateClimb(input: {id: $id, pitches: $pitches}) {
+    uuid
+    pitches {
+      description
+      boltsCount
+      grades {
+        ...gradesFragment
+      }
+      length
+      pitchNumber
+      type {
+        ...typeFragment
+      }
+    }
+    authorMetadata {
+      updatedAt
+    }
+  }
+}

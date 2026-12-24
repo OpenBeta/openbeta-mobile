@@ -753,6 +753,7 @@ private fun MultiPitchDescriptionPreview() = OpenBetaTheme {
       text = "A classic line up the center of the tower, with a short crux and a spacious belay at each ledge.",
       pitches = listOf(
         Pitch(
+          id = "1",
           pitchNumber = 1,
           description = "Climb the left-facing corner to a large ledge.",
           length = 30,
@@ -761,6 +762,7 @@ private fun MultiPitchDescriptionPreview() = OpenBetaTheme {
           types = listOf(Type.TRAD),
         ),
         Pitch(
+          id = "2",
           pitchNumber = 2,
           description = "Pull the **small roof**, then follow thin face holes up and right.",
           length = 25,
@@ -769,6 +771,7 @@ private fun MultiPitchDescriptionPreview() = OpenBetaTheme {
           types = listOf(Type.SPORT),
         ),
         Pitch(
+          id = "3",
           pitchNumber = 3,
           description = "",
           length = null,

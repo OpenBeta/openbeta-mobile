@@ -1,6 +1,7 @@
 package io.openbeta.data.climb
 
 import com.github.michaelbull.result.map
+import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -37,5 +38,15 @@ internal class DefaultClimbRepository(
   ) = remoteDataSource.updateClimbProtection(
     id = id,
     protection = protection,
+  )
+
+  override suspend fun updateClimbPitches(
+    climbId: String,
+    pitches: List<Pitch>,
+  ) = remoteDataSource.updateClimbPitches(
+    UpdateClimbPitchesMutation(
+      id = climbId,
+      pitches = pitches.map { it.toPitchInput() },
+    ),
   )
 }

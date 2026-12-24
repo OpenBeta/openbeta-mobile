@@ -7,6 +7,7 @@ import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
+import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.data.remote.UpdateClimbProtectionMutation
 import io.openbeta.data.remote.cache.doNotWriteToDisk
 import io.openbeta.data.remote.cache.watchCacheAndNetwork
@@ -121,6 +122,11 @@ internal class ClimbApolloDataSource(
 
     log.i { "Successfully updated protection of climb $id" }
 
+    return Ok(Unit)
+  }
+
+  override suspend fun updateClimbPitches(mutation: UpdateClimbPitchesMutation): ErrorOr<Unit> {
+    log.w { "Not updating pitches for climb ${mutation.id} because the API does not support it yet" }
     return Ok(Unit)
   }
 }
