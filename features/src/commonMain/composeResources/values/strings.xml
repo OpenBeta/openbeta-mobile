@@ -104,7 +104,6 @@
 
   <string name="common_urls_open_beta">https://openbeta.io</string>
   <string name="common_urls_open_beta_get_involved">https://collective.openbeta.io/get-involved</string>
-  <string name="common_urls_open_beta_area">https://openbeta.io/area/%1$s</string>
   <string name="common_urls_open_beta_forums">https://community.openbeta.io</string>
   <string name="common_urls_open_beta_no_scheme">openbeta.io</string>
   <string name="common_urls_privacy_policy">https://openbeta.io/privacy.html</string>

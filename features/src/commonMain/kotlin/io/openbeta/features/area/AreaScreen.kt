@@ -55,6 +55,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Type
@@ -161,10 +162,13 @@ internal fun AreaScreen(uiState: AreaUiState) = AreaScreenScaffold(
   onHomeClick = { uiState.onAction(HomeClick) },
   onPathSectionClick = { uiState.onAction(PathSectionClick(it)) },
 ) {
+  val images = uiState.images.collectAsLazyPagingItems()
+
   when (val content = uiState.content) {
     is AreaContent.Loaded -> {
       Content(
         content = content,
+        images = images,
         uiState = uiState,
       )
 
@@ -257,6 +261,7 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 @Composable
 private fun Content(
   content: AreaContent.Loaded,
+  images: LazyPagingItems<Image>,
   uiState: AreaUiState,
   modifier: Modifier = Modifier,
 ) = Column(
@@ -274,7 +279,7 @@ private fun Content(
       )
       .fillMaxWidth()
       .height(250.dp),
-    images = uiState.images,
+    images = images,
     shouldDisplayTags = true,
     canAddImage = uiState.canAddImage,
     onImageClick = { uiState.onAction(ImageClick(it)) },
@@ -308,7 +313,7 @@ private fun Content(
       firstAscent = null,
     )
 
-    if (uiState.images.itemCount < MIN_GALLERY_IMAGE) return@Row
+    if (images.itemCount < MIN_GALLERY_IMAGE) return@Row
 
     TextButton(
       onClick = { uiState.onAction(ShowAllImagesClick) },
@@ -1149,7 +1154,6 @@ private fun UnknownError(
 @Composable
 private fun LoadingPreview() = OpenBetaTheme {
   val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
 
   Surface {
     AreaScreen(
@@ -1178,7 +1182,6 @@ private fun AreaScreenPreview(
   @PreviewParameter(AreaPreviewParameterProvider::class) area: Area,
 ) = OpenBetaTheme {
   val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
 
   Surface {
     AreaScreen(
@@ -1202,7 +1205,6 @@ private fun AreaScreenPreview(
 @Composable
 private fun NetworkErrorPreview() = OpenBetaTheme {
   val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
 
   Surface {
     AreaScreen(
@@ -1229,7 +1231,6 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
 @Composable
 private fun UnknownErrorPreview() = OpenBetaTheme {
   val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
 
   Surface {
     AreaScreen(
