@@ -5,6 +5,8 @@ import app.cash.turbine.test
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.area.Area
 import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
+import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardConfirmClick
+import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardDismissClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
 import io.openbeta.features.testfixtures.FakeAreaRepository
 import io.openbeta.features.testfixtures.area
@@ -59,14 +61,58 @@ class EditAreaContentUiModelTest {
   }
 
   @Test
-  fun closeClickGoesBackWithoutSaving() = runTest(testDispatcher) {
+  fun closeClickWithUnchangedContentGoesBack() = runTest(testDispatcher) {
+    uiModel().uiStates().test {
+      val uiState = awaitItem()
+      assertFalse(uiState.hasChanges)
+      uiState.onAction(CloseClick)
+
+      assertEquals(1, goBackCount)
+    }
+  }
+
+  @Test
+  fun closeClickWithOnlyWhitespaceAddedGoesBack() = runTest(testDispatcher) {
+    uiModel().uiStates().test {
+      val uiState = awaitItem()
+      uiState.contentState.setTextAndPlaceCursorAtEnd("Content \n")
+      uiState.onAction(CloseClick)
+
+      assertEquals(1, goBackCount)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun discardConfirmClickGoesBackWithoutSaving() = runTest(testDispatcher) {
     uiModel().uiStates().test {
       val uiState = awaitItem()
       uiState.contentState.setTextAndPlaceCursorAtEnd("New content")
       uiState.onAction(CloseClick)
 
+      awaitState { it.hasChanges && it.showingDiscardDialog }
+      assertEquals(0, goBackCount)
+
+      uiState.onAction(DiscardConfirmClick)
       assertEquals(1, goBackCount)
       assertSaved(savedArea)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun discardDismissClickKeepsEditing() = runTest(testDispatcher) {
+    uiModel().uiStates().test {
+      val uiState = awaitItem()
+      uiState.contentState.setTextAndPlaceCursorAtEnd("New content")
+      uiState.onAction(CloseClick)
+      awaitState { it.showingDiscardDialog }
+
+      uiState.onAction(DiscardDismissClick)
+      awaitState { !it.showingDiscardDialog }
+      assertEquals("New content", uiState.contentState.text.toString())
+      assertEquals(0, goBackCount)
+      cancelAndIgnoreRemainingEvents()
     }
   }
 

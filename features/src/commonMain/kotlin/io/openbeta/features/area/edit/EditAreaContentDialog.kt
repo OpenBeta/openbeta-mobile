@@ -26,10 +26,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.openbeta.features.area.edit.EditAreaContentType.Description
 import io.openbeta.features.area.edit.EditAreaContentType.Location
 import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
+import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardConfirmClick
+import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardDismissClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
+import io.openbeta.features.common.DiscardChangesDialog
 import io.openbeta.features.common.ThemedBasicTextField
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.outlined.Close
@@ -41,7 +47,25 @@ import openbeta.features.generated.resources.edit_area_location_dialog_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun EditAreaContentDialog(uiState: EditAreaContentUiState) = Scaffold(
+internal fun EditAreaContentDialog(uiState: EditAreaContentUiState) {
+  NavigationBackHandler(
+    state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+    isBackEnabled = uiState.hasChanges,
+    onBackCompleted = { uiState.onAction(CloseClick) },
+  )
+
+  Content(uiState = uiState)
+
+  if (uiState.showingDiscardDialog) {
+    DiscardChangesDialog(
+      onConfirm = { uiState.onAction(DiscardConfirmClick) },
+      onDismiss = { uiState.onAction(DiscardDismissClick) },
+    )
+  }
+}
+
+@Composable
+private fun Content(uiState: EditAreaContentUiState) = Scaffold(
   modifier = Modifier
     .fillMaxSize()
     .wrapContentHeight(),

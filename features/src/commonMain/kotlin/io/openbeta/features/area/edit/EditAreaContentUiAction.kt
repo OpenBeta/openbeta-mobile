@@ -6,4 +6,8 @@ internal sealed interface EditAreaContentUiAction : UiAction {
   data object CloseClick : EditAreaContentUiAction
 
   data object SaveClick : EditAreaContentUiAction
+
+  data object DiscardConfirmClick : EditAreaContentUiAction
+
+  data object DiscardDismissClick : EditAreaContentUiAction
 }

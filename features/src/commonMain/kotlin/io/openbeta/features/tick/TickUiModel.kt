@@ -1,6 +1,7 @@
 package io.openbeta.features.tick
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,8 @@ import io.openbeta.features.tick.TickUiAction.CloseClick
 import io.openbeta.features.tick.TickUiAction.DateClick
 import io.openbeta.features.tick.TickUiAction.DatePickerDismiss
 import io.openbeta.features.tick.TickUiAction.DateSelected
+import io.openbeta.features.tick.TickUiAction.DiscardConfirmClick
+import io.openbeta.features.tick.TickUiAction.DiscardDismissClick
 import io.openbeta.features.tick.TickUiAction.GradeChange
 import io.openbeta.features.tick.TickUiAction.NotesChange
 import io.openbeta.features.tick.TickUiAction.SaveClick
@@ -27,6 +30,7 @@ import io.openbeta.features.tick.TickUiAction.StyleChange
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
+import io.openbeta.util.common.date.toLocalDate
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
@@ -45,16 +49,28 @@ internal class TickUiModel(
   private val snackbarManager: SnackbarManager,
 ) : UiModel<TickUiState> {
 
+  @Suppress("detekt:CyclomaticComplexMethod")
   @Composable
   override fun produceState(): TickUiState {
     val scope = retainCoroutineScope()
     var date by retain { mutableLongStateOf(navKey.date) }
     var grade by retain { mutableStateOf(navKey.climbGrade) }
-    var selectedStyle by retain { mutableStateOf(if (navKey.isBoulder) TickStyle.Boulder else navKey.style) }
+    val initialStyle = if (navKey.isBoulder) TickStyle.Boulder else navKey.style
+    var selectedStyle by retain { mutableStateOf(initialStyle) }
     var attemptType by retain { mutableStateOf(navKey.attemptType) }
     var notes by retain { mutableStateOf(navKey.notes) }
     var showingDatePicker by retain { mutableStateOf(false) }
     var loading by retain { mutableStateOf(false) }
+    var showingDiscardDialog by retain { mutableStateOf(false) }
+    val hasChanges by retain {
+      derivedStateOf {
+        date.toLocalDate() != navKey.date.toLocalDate() ||
+          grade != navKey.climbGrade ||
+          selectedStyle != initialStyle ||
+          attemptType != navKey.attemptType ||
+          notes.trim() != navKey.notes.trim()
+      }
+    }
 
     return TickUiState(
       editing = navKey.isEditing,
@@ -73,6 +89,8 @@ internal class TickUiModel(
       notes = notes,
       showingDatePicker = showingDatePicker,
       loading = loading,
+      hasChanges = hasChanges,
+      showingDiscardDialog = showingDiscardDialog,
       onAction = { action ->
         log.i { "Ui Action: ${action::class.simpleName.orEmpty()}" }
         when (action) {
@@ -91,7 +109,9 @@ internal class TickUiModel(
           }
 
           DatePickerDismiss -> showingDatePicker = false
-          CloseClick -> navigator.goBack()
+          CloseClick -> if (hasChanges) showingDiscardDialog = true else navigator.goBack()
+          DiscardConfirmClick -> navigator.goBack()
+          DiscardDismissClick -> showingDiscardDialog = false
           SaveClick -> scope.launch {
             loading = true
             val tickUpdate = TickUpdate(

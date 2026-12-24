@@ -22,4 +22,8 @@ internal sealed interface TickUiAction : UiAction {
   data object CloseClick : TickUiAction
 
   data object SaveClick : TickUiAction
+
+  data object DiscardConfirmClick : TickUiAction
+
+  data object DiscardDismissClick : TickUiAction
 }

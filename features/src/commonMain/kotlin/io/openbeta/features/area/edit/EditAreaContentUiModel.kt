@@ -2,6 +2,7 @@ package io.openbeta.features.area.edit
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
@@ -12,6 +13,8 @@ import io.openbeta.data.area.AreaRepository
 import io.openbeta.features.area.edit.EditAreaContentType.Description
 import io.openbeta.features.area.edit.EditAreaContentType.Location
 import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
+import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardConfirmClick
+import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardDismissClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
@@ -33,24 +36,32 @@ internal class EditAreaContentUiModel(
     val scope = retainCoroutineScope()
     val contentState = retain { TextFieldState(navKey.content) }
     var loading by retain { mutableStateOf(false) }
+    var showingDiscardDialog by retain { mutableStateOf(false) }
+    val hasChanges by retain {
+      derivedStateOf { contentState.text.toString().trim() != navKey.content.trim() }
+    }
 
     return EditAreaContentUiState(
       contentState = contentState,
       type = navKey.type,
       loading = loading,
+      hasChanges = hasChanges,
+      showingDiscardDialog = showingDiscardDialog,
       onAction = { action ->
         log.i { "Ui Action: $action" }
 
         when (action) {
-          CloseClick -> navigator.goBack()
-          SaveClick -> if (navKey.content == contentState.text.toString().trim()) {
-            navigator.goBack()
-          } else {
+          CloseClick -> if (hasChanges) showingDiscardDialog = true else navigator.goBack()
+          DiscardConfirmClick -> navigator.goBack()
+          DiscardDismissClick -> showingDiscardDialog = false
+          SaveClick -> if (hasChanges) {
             scope.launch {
               loading = true
               save(contentState.text.toString())
               loading = false
             }
+          } else {
+            navigator.goBack()
           }
         }
       },

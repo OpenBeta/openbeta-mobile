@@ -29,12 +29,16 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.openbeta.data.grade.YdsGrade
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.RopedAttemptTypes
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.features.common.ChipGroup
 import io.openbeta.features.common.DatePickerDialog
+import io.openbeta.features.common.DiscardChangesDialog
 import io.openbeta.features.common.MenuTextField
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.outlined.Close
@@ -43,6 +47,8 @@ import io.openbeta.features.tick.TickUiAction.CloseClick
 import io.openbeta.features.tick.TickUiAction.DateClick
 import io.openbeta.features.tick.TickUiAction.DatePickerDismiss
 import io.openbeta.features.tick.TickUiAction.DateSelected
+import io.openbeta.features.tick.TickUiAction.DiscardConfirmClick
+import io.openbeta.features.tick.TickUiAction.DiscardDismissClick
 import io.openbeta.features.tick.TickUiAction.GradeChange
 import io.openbeta.features.tick.TickUiAction.NotesChange
 import io.openbeta.features.tick.TickUiAction.SaveClick
@@ -63,6 +69,12 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun TickDialog(uiState: TickUiState) {
+  NavigationBackHandler(
+    state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+    isBackEnabled = uiState.hasChanges,
+    onBackCompleted = { uiState.onAction(CloseClick) },
+  )
+
   Scaffold(
     modifier = Modifier.fillMaxSize(),
     topBar = { TopAppBar(uiState = uiState) },
@@ -113,6 +125,13 @@ internal fun TickDialog(uiState: TickUiState) {
       initialSelectedDate = uiState.date,
       onDateSelected = { date -> uiState.onAction(DateSelected(date)) },
       onDismiss = { uiState.onAction(DatePickerDismiss) },
+    )
+  }
+
+  if (uiState.showingDiscardDialog) {
+    DiscardChangesDialog(
+      onConfirm = { uiState.onAction(DiscardConfirmClick) },
+      onDismiss = { uiState.onAction(DiscardDismissClick) },
     )
   }
 }

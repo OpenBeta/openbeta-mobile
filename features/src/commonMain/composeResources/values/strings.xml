@@ -87,6 +87,10 @@
   <string name="common_bookmark_button_label">Bookmark</string>
   <string name="common_bookmarked_button_label">Bookmarked</string>
   <string name="common_cancel_button_label">Cancel</string>
+  <string name="common_discard_dialog_body">Your edits won’t be saved.</string>
+  <string name="common_discard_dialog_confirm_button_label">Discard</string>
+  <string name="common_discard_dialog_dismiss_button_label">Keep editing</string>
+  <string name="common_discard_dialog_title">Discard changes?</string>
   <string name="common_download_button_label">Download</string>
   <string name="common_downloaded_button_label">Downloaded</string>
   <string name="common_downloading_button_label">Downloading</string>

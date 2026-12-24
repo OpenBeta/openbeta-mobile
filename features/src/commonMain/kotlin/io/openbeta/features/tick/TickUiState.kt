@@ -17,5 +17,7 @@ internal data class TickUiState(
   val notes: String = "",
   val showingDatePicker: Boolean = false,
   val loading: Boolean = false,
+  val hasChanges: Boolean = false,
+  val showingDiscardDialog: Boolean = false,
   val onAction: (TickUiAction) -> Unit,
 ) : UiState
