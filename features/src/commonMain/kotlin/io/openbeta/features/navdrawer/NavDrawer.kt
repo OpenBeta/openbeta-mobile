@@ -1,5 +1,6 @@
 package io.openbeta.features.navdrawer
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
@@ -124,7 +125,7 @@ internal fun NavDrawer(uiState: NavDrawerUiState) = ModalDrawerSheet {
     onClick = { uiState.onAction(AboutClick) },
   )
 
-  if (uiState.showFeatureFlags) {
+  AnimatedVisibility(uiState.showFeatureFlags) {
     FeatureFlagsDrawerItem(
       onClick = { uiState.onAction(FeatureFlagsClick) },
     )
@@ -394,11 +395,10 @@ private fun VersionText(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) = Text(
-  modifier = modifier.clickable(
-    interactionSource = null,
-    indication = null,
-    onClick = onClick,
-  ),
+  modifier = modifier
+    .clip(CircleShape)
+    .clickable(onClick = onClick)
+    .padding(horizontal = 12.dp, vertical = 4.dp),
   text = stringResource(
     resource = Res.string.nav_drawer_version_label,
     formatArgs = arrayOf(version),
