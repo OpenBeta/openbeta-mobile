@@ -248,13 +248,12 @@ class ProfileUiModelTest {
     assertEquals(0, goBackCount)
   }
 
-  private fun testLoaded(
-    block: suspend ReceiveTurbine<ProfileUiState>.(ProfileUiState) -> Unit,
-  ) = runTest(testDispatcher) {
-    uiModel.uiStates().test {
-      block(awaitState { it.content is ProfileContent.Loaded })
+  private fun testLoaded(block: suspend ReceiveTurbine<ProfileUiState>.(ProfileUiState) -> Unit) =
+    runTest(testDispatcher) {
+      uiModel.uiStates().test {
+        block(awaitState { it.content is ProfileContent.Loaded })
+      }
     }
-  }
 
   private fun assertSnackbarAfter(
     action: ProfileUiAction,
