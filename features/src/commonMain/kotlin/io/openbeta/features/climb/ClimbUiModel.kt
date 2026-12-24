@@ -8,9 +8,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
 import com.github.michaelbull.result.fold
 import com.github.michaelbull.result.getOr
 import com.github.michaelbull.result.onErr
@@ -47,16 +46,16 @@ import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_bookmark_error_message
 import openbeta.features.generated.resources.common_generic_error_message
-import openbeta.features.generated.resources.common_urls_open_beta_climb
-import org.jetbrains.compose.resources.getString
 
 private const val IMAGE_PAGE_SIZE = 5
 private const val IMAGE_INITIAL_LOAD_SIZE = IMAGE_PAGE_SIZE * 2
+private const val CLIMB_URL = "https://openbeta.io/climbs"
 
 @Suppress("detekt:LongParameterList")
 internal class ClimbUiModel(
@@ -177,7 +176,7 @@ internal class ClimbUiModel(
   }
 
   @Composable
-  private fun images(scope: CoroutineScope): LazyPagingItems<Image> = retain {
+  private fun images(scope: CoroutineScope): Flow<PagingData<Image>> = retain {
     val pagingConfig = PagingConfig(
       pageSize = IMAGE_PAGE_SIZE,
       initialLoadSize = IMAGE_INITIAL_LOAD_SIZE,
@@ -185,7 +184,7 @@ internal class ClimbUiModel(
     Pager(pagingConfig) {
       imagePagingSourceFactory.createPagingSource(climbId = navKey.id)
     }.flow.cachedIn(scope)
-  }.collectAsLazyPagingItems()
+  }
 
   private suspend fun toggleBookmark(
     climb: Climb,
@@ -240,11 +239,7 @@ internal class ClimbUiModel(
   }
 
   private suspend fun share() {
-    val url = getString(
-      resource = Res.string.common_urls_open_beta_climb,
-      formatArgs = arrayOf(navKey.id),
-    )
-    shareLauncher.launchShareMenu(url)
+    shareLauncher.launchShareMenu("$CLIMB_URL/${navKey.id}")
       .onErr { showErrorSnackbar() }
   }
 

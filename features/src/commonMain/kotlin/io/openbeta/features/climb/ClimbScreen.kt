@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Pitch
@@ -116,9 +117,12 @@ internal fun ClimbScreen(uiState: ClimbUiState) = ClimbScreenScaffold(
   onBackClick = { uiState.onAction(BackClick) },
   onPathSectionClick = { uiState.onAction(PathSectionClick(it)) },
 ) {
+  val images = uiState.images.collectAsLazyPagingItems()
+
   when (val content = uiState.content) {
     is ClimbContent.Loaded -> Content(
       content = content,
+      images = images,
       uiState = uiState,
     )
 
@@ -191,6 +195,7 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 @Composable
 private fun Content(
   content: ClimbContent.Loaded,
+  images: LazyPagingItems<Image>,
   uiState: ClimbUiState,
   modifier: Modifier = Modifier,
 ) = Column(
@@ -222,7 +227,7 @@ private fun Content(
         start = 16.dp,
         end = 16.dp,
       ),
-    images = uiState.images,
+    images = images,
     shouldDisplayTags = false,
     canAddImage = uiState.canAddImage,
     onImageClick = { uiState.onAction(ImageClick(it)) },
@@ -258,7 +263,7 @@ private fun Content(
       onLocationClick = { uiState.onAction(LocationClick) },
     )
 
-    if (uiState.images.itemCount < MIN_GALLERY_IMAGE) return@Row
+    if (images.itemCount < MIN_GALLERY_IMAGE) return@Row
 
     TextButton(
       onClick = { uiState.onAction(ShowAllImagesClick) },
@@ -722,7 +727,6 @@ private fun LoadingPreview(
   @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
 ) = OpenBetaTheme {
   val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
 
   Surface {
     ClimbScreen(
@@ -793,7 +797,6 @@ private fun ClimbScreenPreview(
   @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
 ) = OpenBetaTheme {
   val images = MutableStateFlow(PagingData.empty<Image>())
-    .collectAsLazyPagingItems()
 
   Surface {
     ClimbScreen(
