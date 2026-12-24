@@ -372,12 +372,11 @@ class ClimbUiModelTest {
 
   private val ClimbUiState.loadedContent get() = content as ClimbContent.Loaded
 
-  private fun testLoaded(block: suspend ReceiveTurbine<ClimbUiState>.(ClimbUiState) -> Unit) =
-    runTest(testDispatcher) {
-      uiModel.uiStates().test {
-        block(awaitState { it.content is ClimbContent.Loaded })
-      }
+  private fun testLoaded(block: suspend ReceiveTurbine<ClimbUiState>.(ClimbUiState) -> Unit) = runTest(testDispatcher) {
+    uiModel.uiStates().test {
+      block(awaitState { it.content is ClimbContent.Loaded })
     }
+  }
 
   private fun assertSnackbarAfter(
     action: ClimbUiAction,
