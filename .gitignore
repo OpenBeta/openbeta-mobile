@@ -10,7 +10,6 @@ local.properties
 captures
 .externalNativeBuild
 .cxx
-common/exportedSpmOpenBeta
 common/src/swift/
 
 # Xcode local developer config
