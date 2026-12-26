@@ -85,6 +85,7 @@ dependencies {
   implementation(libs.koin.core)
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.maplibre.compose)
+  implementation(libs.maplibre.compose.location)
   implementation(libs.moko.permissions)
 
   runtimeOnly(libs.androidx.profileInstaller)

@@ -11,8 +11,8 @@ import io.ktor.http.HttpStatusCode.Companion.NotFound
 import io.ktor.http.HttpStatusCode.Companion.OK
 import io.ktor.http.HttpStatusCode.Companion.TooManyRequests
 import kotlinx.coroutines.test.runTest
-import org.maplibre.compose.resource.MapResourceError
-import org.maplibre.compose.resource.MapResourceLoad
+import org.maplibre.compose.network.MapResourceError
+import org.maplibre.compose.network.MapResourceLoad
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

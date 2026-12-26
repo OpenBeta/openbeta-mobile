@@ -16,7 +16,6 @@ plugins {
   alias(libs.plugins.ktlint) apply false
   alias(libs.plugins.ktorfit) apply false
   alias(libs.plugins.room) apply false
-  alias(libs.plugins.spm) apply false
 
   alias(libs.plugins.openbeta.root)
 }

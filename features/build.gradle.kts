@@ -13,9 +13,6 @@ registerBuildKonfig(
 
 kotlin {
   sourceSets {
-    androidMain.dependencies {
-      runtimeOnly(libs.maplibre.compose.runtimeVulkanAndroid)
-    }
     commonMain.dependencies {
       api(projects.data)
       api(projects.location)
@@ -47,6 +44,7 @@ kotlin {
       api(libs.kotlinx.coroutines.core)
       api(libs.kotlinx.serialization)
       api(libs.maplibre.compose)
+      api(libs.maplibre.compose.location)
       api(libs.maplibre.compose.material3)
       api(libs.paging.compose)
       api(libs.zoomable)

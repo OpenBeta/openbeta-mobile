@@ -7,8 +7,7 @@ import org.maplibre.compose.camera.CameraAnimation.Ease
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraUpdate
 import org.maplibre.compose.map.MapState
-import org.maplibre.compose.sources.GeoJsonData
-import org.maplibre.compose.util.DpPadding
+import org.maplibre.compose.source.GeoJsonData
 import org.maplibre.spatialk.geojson.Feature
 import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
@@ -45,25 +44,17 @@ internal suspend fun MapState.resetBearing() {
   )
 }
 
-internal suspend fun MapState.moveToLocation(
-  location: Location,
-  padding: DpPadding = DpPadding.Zero,
-) = moveToPosition(
+internal suspend fun MapState.moveToLocation(location: Location) = moveToPosition(
   position = location.toPosition(),
-  padding = padding,
 )
 
-internal suspend fun MapState.moveToPosition(
-  position: Position,
-  padding: DpPadding = DpPadding.Zero,
-) = animateCamera(
+internal suspend fun MapState.moveToPosition(position: Position) = animateCamera(
   update = CameraUpdate(
     center = position,
     zoom = max(
       DEFAULT_ZOOM_AFTER_LOCATION_LOCK,
       cameraPosition.zoom,
     ),
-    padding = padding,
   ),
   animation = Ease {
     duration = MOVE_DURATION

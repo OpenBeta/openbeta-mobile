@@ -5,7 +5,6 @@ import io.openbeta.features.map.MapEvent.ResetBearing
 import io.openbeta.util.common.log.log
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
-import org.maplibre.compose.util.DpPadding
 
 class MapController {
 
@@ -18,17 +17,9 @@ class MapController {
     _mapEvents.send(ResetBearing)
   }
 
-  suspend fun centerOnLocation(
-    location: Location,
-    padding: DpPadding = DpPadding.Zero,
-  ) {
+  suspend fun centerOnLocation(location: Location) {
     log.i { "Centering on location" }
 
-    _mapEvents.send(
-      MapEvent.CenterOnLocation(
-        location = location,
-        padding = padding,
-      ),
-    )
+    _mapEvents.send(MapEvent.CenterOnLocation(location))
   }
 }

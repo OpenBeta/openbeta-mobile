@@ -298,18 +298,6 @@ jobs:
           path: common/build/xcode-frameworks
           key: kmp-framework-${{ runner.os }}-xcode${{ steps.xcode.outputs.version }}-${{ hashFiles('**/src/**', '**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'build-logic/**') }}
 
-      # Cache the MapLibre XCFramework downloaded by spmForKmp. Invalidated when
-      # common/build.gradle.kts changes (contains the MapLibre version). No
-      # restore-keys: this is a binary download where a stale version would cause
-      # link errors. Skipped on KMP framework cache hits because Gradle never runs
-      # in that case and the .build directory will not exist.
-      - name: Cache MapLibre Package
-        if: steps.kmp-cache.outputs.cache-hit != 'true'
-        uses: actions/cache@v6
-        with:
-          path: common/build/spmKmpPlugin
-          key: maplibre-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
-
       # Cache the Kotlin/Native toolchain (LLVM, sysroot, etc.) stored in ~/.konan.
       # Without this, K/N downloads ~200 MB of LLVM tooling on every run.
       # Invalidated when the Kotlin version changes (via libs.versions.toml).
