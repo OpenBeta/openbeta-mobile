@@ -17,7 +17,7 @@ import io.openbeta.features.map.MapEvent.ResetBearing
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import org.koin.compose.koinInject
-import org.maplibre.compose.map.CameraConstraints
+import org.maplibre.compose.camera.CameraConstraints
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.material3.DisappearingScaleBar
 import kotlin.time.Duration.Companion.seconds
@@ -48,10 +48,7 @@ internal fun CragMap(
         launch {
           when (event) {
             ResetBearing -> mapState.resetBearing()
-            is MapEvent.CenterOnLocation -> mapState.moveToLocation(
-              location = event.location,
-              padding = event.padding,
-            )
+            is MapEvent.CenterOnLocation -> mapState.moveToLocation(event.location)
           }
         }
       }
@@ -66,7 +63,7 @@ internal fun CragMap(
   MaplibreMap(
     modifier = Modifier.fillMaxSize(),
     state = mapState,
-    cameraConstraints = CameraConstraints {
+    cameraConstraints = CameraConstraints(CameraConstraints.Fixed) {
       minZoom = 3.0
       maxZoom = 20.0
     },
@@ -82,7 +79,7 @@ internal fun CragMap(
       .padding(16.dp),
     color = textColor,
     haloColor = haloColor,
-    metersPerDp = { mapState.viewport?.metersPerDpAtCenter ?: 0.0 },
+    metersPerDp = { mapState.viewport?.metersPerDpAtCenter() ?: 0.0 },
     zoom = { mapState.cameraPosition.zoom },
     visibilityDuration = 10.seconds,
   )

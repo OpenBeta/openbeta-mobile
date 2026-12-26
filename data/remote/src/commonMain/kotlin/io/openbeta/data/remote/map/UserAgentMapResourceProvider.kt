@@ -9,11 +9,11 @@ import io.ktor.http.HttpStatusCode.Companion.NoContent
 import io.ktor.http.HttpStatusCode.Companion.NotFound
 import io.ktor.http.HttpStatusCode.Companion.OK
 import io.ktor.http.HttpStatusCode.Companion.TooManyRequests
-import org.maplibre.compose.resource.MapResourceError
-import org.maplibre.compose.resource.MapResourceLoad
-import org.maplibre.compose.resource.MapResourceLoadRequest
-import org.maplibre.compose.resource.MapResourceProvider
-import org.maplibre.compose.resource.MapResourceRequest
+import org.maplibre.compose.network.MapResourceError
+import org.maplibre.compose.network.MapResourceLoad
+import org.maplibre.compose.network.MapResourceLoadRequest
+import org.maplibre.compose.network.MapResourceProvider
+import org.maplibre.compose.network.MapResourceRequest
 
 private const val MAP_TILER_BASE_URL = "https://api.maptiler.com/"
 private const val USER_AGENT = "io.openbeta"

@@ -1,37 +1,11 @@
-import io.github.frankois944.spmForKmp.swiftPackageConfig
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
-import java.net.URI
-
-private val spmPackageName = "spmMapLibre"
 
 plugins {
   alias(libs.plugins.openbeta.kmpLibrary)
   alias(libs.plugins.openbeta.compose)
-  alias(libs.plugins.spm)
 }
 
 kotlin {
-  listOf(
-    iosArm64(),
-    iosSimulatorArm64(),
-  ).forEach {
-    it.swiftPackageConfig(cinteropName = spmPackageName) {
-      dependency {
-        remotePackageVersion(
-          url = URI("https://github.com/maplibre/maplibre-gl-native-distribution.git"),
-          products = {
-            add(
-              names = arrayOf("MapLibre"),
-              exportToKotlin = true,
-            )
-          },
-          packageName = "maplibre-gl-native-distribution",
-          version = "6.17.1",
-        )
-      }
-    }
-  }
-
   targets.withType<KotlinNativeTarget>().configureEach {
     binaries.framework {
       baseName = "Common"

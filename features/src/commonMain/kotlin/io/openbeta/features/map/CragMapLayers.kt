@@ -9,20 +9,20 @@ import androidx.compose.ui.unit.em
 import io.openbeta.location.DeviceLocation
 import kotlinx.serialization.json.JsonObject
 import openbeta.features.generated.resources.Res
-import org.maplibre.compose.expressions.dsl.asString
-import org.maplibre.compose.expressions.dsl.const
-import org.maplibre.compose.expressions.dsl.feature
-import org.maplibre.compose.expressions.dsl.image
-import org.maplibre.compose.expressions.dsl.neq
-import org.maplibre.compose.expressions.dsl.textOffset
-import org.maplibre.compose.expressions.value.SymbolAnchor
+import org.maplibre.compose.expression.dsl.asString
+import org.maplibre.compose.expression.dsl.const
+import org.maplibre.compose.expression.dsl.feature
+import org.maplibre.compose.expression.dsl.image
+import org.maplibre.compose.expression.dsl.neq
+import org.maplibre.compose.expression.dsl.textOffset
+import org.maplibre.compose.expression.value.SymbolAnchor
 import org.maplibre.compose.interaction.ClickResult
-import org.maplibre.compose.layers.LocationIndicatorDefaults.topImage
-import org.maplibre.compose.layers.SymbolLayer
-import org.maplibre.compose.material3.LocationIndicatorLayer
-import org.maplibre.compose.sources.GeoJsonData
-import org.maplibre.compose.sources.rememberGeoJsonSource
-import org.maplibre.compose.sources.rememberVectorTileSource
+import org.maplibre.compose.layer.SymbolLayer
+import org.maplibre.compose.location.LocationPuckLayer
+import org.maplibre.compose.location.LocationPuckStyle
+import org.maplibre.compose.source.GeoJsonData
+import org.maplibre.compose.source.rememberGeoJsonSource
+import org.maplibre.compose.source.rememberVectorTileSource
 import org.maplibre.spatialk.geojson.Feature
 import org.maplibre.spatialk.geojson.Geometry
 import org.maplibre.spatialk.units.extensions.meters
@@ -39,40 +39,41 @@ internal fun CragLayer(
 ) {
   val cragVectorSource = rememberVectorTileSource(Res.getUri("files/crag-tileset.json"))
 
+  val textSize = MaterialTheme.typography.bodyMedium.fontSize
+
   SymbolLayer(
     id = "crags",
     source = cragVectorSource,
     sourceLayer = "crags",
-    filter = feature["id"].asString().neq(const(selectedFeature?.id?.toString().orEmpty())),
-    textField = feature["name"].asString(),
-    textAllowOverlap = const(false),
-    textIgnorePlacement = const(false),
-    textAnchor = const(SymbolAnchor.Top),
-    textHaloWidth = const(1.dp),
-    textHaloBlur = const(.25.dp),
-    textColor = const(textColor),
-    textHaloColor = const(haloColor),
-    textOffset = textOffset(x = 0.em, y = .5.em),
-    textSize = const(MaterialTheme.typography.bodyMedium.fontSize),
-    textOptional = const(true),
-    iconImage = image("circle-dot"),
-    iconAllowOverlap = const(false),
-    iconIgnorePlacement = const(false),
-    iconColor = const(textColor),
-    iconHaloColor = const(haloColor),
-    iconHaloBlur = const(.25.dp),
-    iconHaloWidth = const(1.dp),
-    iconOptional = const(false),
-    onClick = { features ->
-      features.firstOrNull()
-        ?.let { feature ->
-          onFeatureClick(feature)
+  ) {
+    filter = feature["id"].asString().neq(const(selectedFeature?.id?.toString().orEmpty()))
+    textField = feature["name"].asString()
+    textAllowOverlap = const(false)
+    textIgnorePlacement = const(false)
+    textAnchor = const(SymbolAnchor.Top)
+    textHaloWidth = const(1.dp)
+    textHaloBlur = const(.25.dp)
+    this.textColor = const(textColor)
+    textHaloColor = const(haloColor)
+    textOffset = textOffset(x = 0.em, y = .5.em)
+    this.textSize = const(textSize)
+    textOptional = const(true)
+    iconImage = image("circle-dot")
+    iconAllowOverlap = const(false)
+    iconIgnorePlacement = const(false)
+    iconColor = const(textColor)
+    iconHaloColor = const(haloColor)
+    iconHaloBlur = const(.25.dp)
+    iconHaloWidth = const(1.dp)
+    iconOptional = const(false)
+    interactions {
+      onClick { event ->
+        onFeatureClick(event.hits.first().feature)
 
-          ClickResult.Consume
-        }
-        ?: ClickResult.Pass
-    },
-  )
+        ClickResult.Consume
+      }
+    }
+  }
 }
 
 @Composable
@@ -88,31 +89,34 @@ internal fun SelectedCragLayer(
     maxZoom = 24
   }
 
+  val textSize = MaterialTheme.typography.bodyMedium.fontSize
+
   SymbolLayer(
     id = "selected-crag",
     source = selectedCragSource,
-    textField = feature["name"].asString(),
-    textAllowOverlap = const(true),
-    textIgnorePlacement = const(false),
-    textAnchor = const(SymbolAnchor.Top),
-    textHaloWidth = const(1.dp),
-    textHaloBlur = const(.25.dp),
-    textFont = const(listOf("Open Sans Bold")),
-    textColor = const(selectedAreaColor),
-    textHaloColor = const(haloColor),
-    textOffset = textOffset(x = 0.em, y = .5.em),
-    textSize = const(MaterialTheme.typography.bodyMedium.fontSize),
-    textOptional = const(false),
-    iconImage = image("circle-dot"),
-    iconSize = const(1.2f),
-    iconAllowOverlap = const(true),
-    iconIgnorePlacement = const(false),
-    iconColor = const(selectedAreaColor),
-    iconHaloColor = const(haloColor),
-    iconHaloBlur = const(.25.dp),
-    iconHaloWidth = const(1.dp),
-    iconOptional = const(false),
-  )
+  ) {
+    textField = feature["name"].asString()
+    textAllowOverlap = const(true)
+    textIgnorePlacement = const(false)
+    textAnchor = const(SymbolAnchor.Top)
+    textHaloWidth = const(1.dp)
+    textHaloBlur = const(.25.dp)
+    textFont = const(listOf("Open Sans Bold"))
+    textColor = const(selectedAreaColor)
+    textHaloColor = const(haloColor)
+    textOffset = textOffset(x = 0.em, y = .5.em)
+    this.textSize = const(textSize)
+    textOptional = const(false)
+    iconImage = image("circle-dot")
+    iconSize = const(1.2f)
+    iconAllowOverlap = const(true)
+    iconIgnorePlacement = const(false)
+    iconColor = const(selectedAreaColor)
+    iconHaloColor = const(haloColor)
+    iconHaloBlur = const(.25.dp)
+    iconHaloWidth = const(1.dp)
+    iconOptional = const(false)
+  }
 }
 
 @Composable
@@ -121,16 +125,18 @@ internal fun LocationLayer(deviceLocation: DeviceLocation?) {
     ?.takeIf { it <= ACCURACY_THRESHOLD_METERS }
     ?.meters
 
-  LocationIndicatorLayer(
+  LocationPuckLayer(
     id = "location-indicator",
     location = deviceLocation?.toPosition(),
-    visible = deviceLocation != null,
     accuracyRadius = accuracyRadius,
-    accuracyRadiusColor = locationPuckColor.copy(alpha = 0.15f),
-    accuracyRadiusBorderColor = locationPuckColor,
-    topImage = topImage(
+  ) {
+    style = LocationPuckStyle(
       color = locationPuckColor,
       borderColor = White,
-    ),
-  )
+      shadowRadius = 13.dp,
+      accuracyColor = locationPuckColor.copy(alpha = 0.15f),
+      accuracyBorderWidth = 1.dp,
+      accuracyBorderColor = locationPuckColor,
+    )
+  }
 }

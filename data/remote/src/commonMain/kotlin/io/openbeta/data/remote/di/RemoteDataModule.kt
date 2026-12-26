@@ -50,7 +50,7 @@ import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import org.maplibre.compose.resource.MapResourceProvider
+import org.maplibre.compose.network.MapResourceProvider
 
 private const val MEMORY_CACHE_SIZE_BYTES = 30 * 1024 * 1024 // 30MB
 private const val MAP_TILER_TIMEOUT_MS = 15_000L // 15 seconds

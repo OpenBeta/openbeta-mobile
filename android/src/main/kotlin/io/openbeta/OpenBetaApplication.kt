@@ -14,8 +14,9 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.context.startKoin
+import org.maplibre.compose.location.LocationPuckPlugin
 import org.maplibre.compose.map.DefaultMapRuntime
-import org.maplibre.compose.resource.MapResourceProvider
+import org.maplibre.compose.network.MapResourceProvider
 
 class OpenBetaApplication : Application(), KoinComponent {
 
@@ -53,5 +54,6 @@ class OpenBetaApplication : Application(), KoinComponent {
 
   private fun configureMapLibre() = DefaultMapRuntime.configure {
     resourceProvider = mapResourceProvider
+    plugins += LocationPuckPlugin
   }
 }
