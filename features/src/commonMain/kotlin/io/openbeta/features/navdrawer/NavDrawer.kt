@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -85,7 +86,13 @@ internal fun NavDrawer(uiState: NavDrawerUiState) = ModalDrawerSheet {
     Header(modifier = Modifier.padding(16.dp))
   } else {
     UserHeader(
-      modifier = Modifier.padding(16.dp),
+      modifier = Modifier
+        .fillMaxWidth()
+        .clickable(
+          role = Role.Button,
+          onClick = { uiState.onAction(ProfileClick) },
+        )
+        .padding(16.dp),
       user = uiState.user,
     )
   }
