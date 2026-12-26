@@ -19,11 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.features.settings.SettingsUiAction.BackClick
 import io.openbeta.features.settings.SettingsUiAction.DynamicColorSchemeCheckChange
+import io.openbeta.features.settings.SettingsUiAction.LengthUnitSelected
 import io.openbeta.features.settings.SettingsUiAction.ThemeSelected
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import io.openbeta.util.common.platform.Platform
@@ -35,6 +37,9 @@ import openbeta.features.generated.resources.settings_screen_theme_dark_label
 import openbeta.features.generated.resources.settings_screen_theme_light_label
 import openbeta.features.generated.resources.settings_screen_theme_system_label
 import openbeta.features.generated.resources.settings_screen_title
+import openbeta.features.generated.resources.settings_screen_units_feet_label
+import openbeta.features.generated.resources.settings_screen_units_header
+import openbeta.features.generated.resources.settings_screen_units_meters_label
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -57,6 +62,10 @@ internal fun SettingsScreen(uiState: SettingsUiState) = Scaffold(
         uiState = uiState,
       )
     }
+
+    UnitsHeader(modifier = Modifier.padding(top = 16.dp))
+
+    LengthUnitOptions(uiState = uiState)
   }
 }
 
@@ -180,6 +189,61 @@ private fun DynamicColorSchemeOption(
   )
 }
 
+@Composable
+private fun UnitsHeader(modifier: Modifier = Modifier) = Text(
+  modifier = modifier,
+  text = stringResource(Res.string.settings_screen_units_header),
+  style = MaterialTheme.typography.titleSmall,
+  color = MaterialTheme.colorScheme.primary,
+)
+
+@Composable
+private fun LengthUnitOptions(
+  uiState: SettingsUiState,
+  modifier: Modifier = Modifier,
+) = Column(modifier = modifier) {
+  MetersRadioButton(uiState = uiState)
+  FeetRadioButton(uiState = uiState)
+}
+
+@Composable
+private fun MetersRadioButton(
+  uiState: SettingsUiState,
+  modifier: Modifier = Modifier,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.CenterVertically,
+  horizontalArrangement = spacedBy(16.dp),
+) {
+  RadioButton(
+    selected = uiState.lengthUnit == LengthUnit.Meters,
+    onClick = { uiState.onAction(LengthUnitSelected(LengthUnit.Meters)) },
+  )
+  Text(
+    text = stringResource(Res.string.settings_screen_units_meters_label),
+    style = MaterialTheme.typography.bodyLarge,
+  )
+}
+
+@Composable
+private fun FeetRadioButton(
+  uiState: SettingsUiState,
+  modifier: Modifier = Modifier,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.CenterVertically,
+  horizontalArrangement = spacedBy(16.dp),
+) {
+  RadioButton(
+    selected = uiState.lengthUnit == LengthUnit.Feet,
+    onClick = { uiState.onAction(LengthUnitSelected(LengthUnit.Feet)) },
+  )
+  Text(
+    text = stringResource(Res.string.settings_screen_units_feet_label),
+    style = MaterialTheme.typography.bodyLarge,
+  )
+}
+
 @PreviewLightDark
 @Composable
 private fun SettingsScreenPreview() = OpenBetaTheme {
@@ -187,6 +251,7 @@ private fun SettingsScreenPreview() = OpenBetaTheme {
     uiState = SettingsUiState(
       theme = Theme.Light,
       dynamicColorSchemeEnabled = false,
+      lengthUnit = LengthUnit.Meters,
       onAction = {},
     ),
   )

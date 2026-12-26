@@ -1,9 +1,11 @@
 package io.openbeta.features.settings
 
 import app.cash.turbine.test
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.settings.SettingsUiAction.BackClick
 import io.openbeta.features.settings.SettingsUiAction.DynamicColorSchemeCheckChange
+import io.openbeta.features.settings.SettingsUiAction.LengthUnitSelected
 import io.openbeta.features.settings.SettingsUiAction.ThemeSelected
 import io.openbeta.features.testfixtures.FakeSettingsRepository
 import io.openbeta.features.testfixtures.uiStates
@@ -49,12 +51,14 @@ class SettingsUiModelTest {
   fun savedSettingsAreShown() = runTest(testDispatcher) {
     settingsRepository.theme.value = Theme.Light
     settingsRepository.dynamicColorSchemeEnabled.value = true
+    settingsRepository.lengthUnit.value = LengthUnit.Feet
 
     uiModel.uiStates().test {
       val uiState = awaitItem()
 
       assertEquals(Theme.Light, uiState.theme)
       assertTrue(uiState.dynamicColorSchemeEnabled)
+      assertEquals(LengthUnit.Feet, uiState.lengthUnit)
     }
   }
 
@@ -84,6 +88,32 @@ class SettingsUiModelTest {
 
       assertTrue(awaitItem().dynamicColorSchemeEnabled)
       assertTrue(settingsRepository.dynamicColorSchemeEnabled.value)
+    }
+  }
+
+  @Test
+  fun lengthUnitSelectedSavesLengthUnit() = runTest(testDispatcher) {
+    uiModel.uiStates().test {
+      awaitItem().onAction(LengthUnitSelected(LengthUnit.Feet))
+
+      assertEquals(LengthUnit.Feet, awaitItem().lengthUnit)
+      assertEquals(LengthUnit.Feet, settingsRepository.lengthUnit.value)
+    }
+  }
+
+  @Test
+  fun lengthUnitSaveErrorShowsSnackbar() = runTest(testDispatcher) {
+    settingsRepository.writeError = Error.DbError.WriteError
+
+    uiModel.uiStates().test {
+      val uiState = awaitItem()
+
+      snackbarManager.snackbarEvents.test {
+        uiState.onAction(LengthUnitSelected(LengthUnit.Feet))
+
+        assertEquals(SnackbarEvent(Res.string.common_generic_error_message), awaitItem())
+      }
+      expectNoEvents()
     }
   }
 
