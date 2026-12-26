@@ -3,6 +3,7 @@ package io.openbeta.features.map
 import app.cash.turbine.test
 import io.openbeta.data.location.Location
 import io.openbeta.data.map.CragMapArea
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.map.CragMapUiAction.BottomSheetAreaClick
 import io.openbeta.features.map.CragMapUiAction.CompassClick
@@ -11,6 +12,7 @@ import io.openbeta.features.map.CragMapUiAction.UserLocationClick
 import io.openbeta.features.testfixtures.FakeLocationService
 import io.openbeta.features.testfixtures.FakeMapSettingsRepository
 import io.openbeta.features.testfixtures.FakePermissionsService
+import io.openbeta.features.testfixtures.FakeSettingsRepository
 import io.openbeta.features.testfixtures.awaitState
 import io.openbeta.features.testfixtures.uiStates
 import io.openbeta.location.DeviceLocation
@@ -37,6 +39,7 @@ class CragMapUiModelTest {
 
   private val testDispatcher = UnconfinedTestDispatcher()
   private val mapSettingsRepository = FakeMapSettingsRepository()
+  private val settingsRepository = FakeSettingsRepository()
   private val snackbarManager = SnackbarManager()
   private val permissionsService = FakePermissionsService()
   private val mapController = MapController()
@@ -51,6 +54,7 @@ class CragMapUiModelTest {
   private val uiModel = CragMapUiModel(
     navigator = CragMapNavigator(onGoToArea = { areaNavKeys += it }),
     mapSettingsRepository = mapSettingsRepository,
+    settingsRepository = settingsRepository,
     snackbarManager = snackbarManager,
     permissionsService = permissionsService,
     mapController = mapController,
@@ -156,6 +160,19 @@ class CragMapUiModelTest {
         assertEquals(SnackbarEvent(Res.string.common_generic_error_message), awaitItem())
       }
       expectNoEvents()
+    }
+  }
+
+  @Test
+  fun lengthUnitFollowsSettings() = runTest(testDispatcher) {
+    permissionsService.locationPermissionDenied = true
+
+    uiModel.uiStates().test {
+      assertEquals(LengthUnit.Meters, awaitItem().lengthUnit)
+
+      settingsRepository.lengthUnit.value = LengthUnit.Feet
+
+      assertEquals(LengthUnit.Feet, awaitItem().lengthUnit)
     }
   }
 

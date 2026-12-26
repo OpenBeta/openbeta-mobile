@@ -83,6 +83,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.openbeta.data.search.AreaSearchResult
 import io.openbeta.data.search.ClimbSearchResult
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
@@ -241,6 +242,7 @@ private fun HomeNavigationDrawer(
       CragMap(
         modifier = Modifier.fillMaxSize(),
         satelliteEnabled = uiState.map.satelliteEnabled,
+        lengthUnit = uiState.map.lengthUnit,
       )
 
       Column(
@@ -868,6 +870,7 @@ private fun InactivePreview() = OpenBetaTheme {
       ),
       map = CragMapUiState(
         satelliteEnabled = false,
+        lengthUnit = LengthUnit.Meters,
         displayCurrentLocation = false,
         onAction = {},
       ),
@@ -901,6 +904,7 @@ private fun NoResultsPreview() = OpenBetaTheme {
       ),
       map = CragMapUiState(
         satelliteEnabled = false,
+        lengthUnit = LengthUnit.Meters,
         displayCurrentLocation = false,
         onAction = {},
       ),
@@ -977,6 +981,7 @@ private fun ShowingSearchResultsPreview() = OpenBetaTheme {
       ),
       map = CragMapUiState(
         satelliteEnabled = false,
+        lengthUnit = LengthUnit.Meters,
         displayCurrentLocation = false,
         onAction = {},
       ),
@@ -1016,6 +1021,7 @@ private fun ShowingHistoryPreview() = OpenBetaTheme {
       ),
       map = CragMapUiState(
         satelliteEnabled = false,
+        lengthUnit = LengthUnit.Meters,
         displayCurrentLocation = false,
         onAction = {},
       ),
@@ -1049,6 +1055,7 @@ private fun NetworkErrorPreview() = OpenBetaTheme {
       ),
       map = CragMapUiState(
         satelliteEnabled = false,
+        lengthUnit = LengthUnit.Meters,
         displayCurrentLocation = false,
         onAction = {},
       ),
@@ -1082,6 +1089,7 @@ private fun UnknownErrorPreview() = OpenBetaTheme {
       ),
       map = CragMapUiState(
         satelliteEnabled = false,
+        lengthUnit = LengthUnit.Meters,
         displayCurrentLocation = false,
         onAction = {},
       ),

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.map.MapEvent.ResetBearing
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
@@ -20,11 +21,14 @@ import org.koin.compose.koinInject
 import org.maplibre.compose.map.CameraConstraints
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.material3.DisappearingScaleBar
+import org.maplibre.compose.overlay.ScaleBarMeasure
+import org.maplibre.compose.overlay.ScaleBarMeasures
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
 internal fun CragMap(
   satelliteEnabled: Boolean,
+  lengthUnit: LengthUnit,
   modifier: Modifier = Modifier,
 ) = BoxWithConstraints(modifier = modifier) {
   // Maps are not supported in previews, so render nothing instead.
@@ -82,8 +86,16 @@ internal fun CragMap(
       .padding(16.dp),
     color = textColor,
     haloColor = haloColor,
+    measures = lengthUnit.toScaleBarMeasures(),
     metersPerDp = { mapState.viewport?.metersPerDpAtCenter ?: 0.0 },
     zoom = { mapState.cameraPosition.zoom },
     visibilityDuration = 10.seconds,
   )
 }
+
+private fun LengthUnit.toScaleBarMeasures() = ScaleBarMeasures(
+  primary = when (this) {
+    LengthUnit.Meters -> ScaleBarMeasure.Metric
+    LengthUnit.Feet -> ScaleBarMeasure.FeetAndMiles
+  },
+)

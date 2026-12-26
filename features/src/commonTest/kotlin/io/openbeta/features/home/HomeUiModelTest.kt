@@ -19,6 +19,7 @@ import io.openbeta.features.testfixtures.FakeNetworkMonitor
 import io.openbeta.features.testfixtures.FakePermissionsService
 import io.openbeta.features.testfixtures.FakeSearchHistoryRepository
 import io.openbeta.features.testfixtures.FakeSearchService
+import io.openbeta.features.testfixtures.FakeSettingsRepository
 import io.openbeta.features.testfixtures.FakeUserRepository
 import io.openbeta.features.testfixtures.FakeVersionProvider
 import io.openbeta.features.testfixtures.FakeWebLauncher
@@ -59,6 +60,7 @@ class HomeUiModelTest {
     cragMapUiModel = CragMapUiModel(
       navigator = CragMapNavigator(onGoToArea = {}),
       mapSettingsRepository = mapSettingsRepository,
+      settingsRepository = FakeSettingsRepository(),
       snackbarManager = SnackbarManager(),
       permissionsService = FakePermissionsService().apply { locationPermissionDenied = true },
       mapController = MapController(),

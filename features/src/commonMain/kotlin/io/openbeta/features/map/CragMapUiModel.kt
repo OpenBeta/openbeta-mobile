@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.openbeta.data.location.Location
 import io.openbeta.data.map.MapSettingsRepository
+import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.features.map.CragMapUiAction.BottomSheetAreaClick
 import io.openbeta.features.map.CragMapUiAction.CompassClick
 import io.openbeta.features.map.CragMapUiAction.SatelliteButtonClick
@@ -27,6 +28,7 @@ import openbeta.features.generated.resources.common_generic_error_message
 internal class CragMapUiModel(
   private val navigator: CragMapNavigator,
   private val mapSettingsRepository: MapSettingsRepository,
+  private val settingsRepository: SettingsRepository,
   private val snackbarManager: SnackbarManager,
   private val permissionsService: PermissionsService,
   private val mapController: MapController,
@@ -37,6 +39,7 @@ internal class CragMapUiModel(
   override fun produceState(): CragMapUiState {
     val scope = retainCoroutineScope()
     val satelliteEnabled by mapSettingsRepository.satelliteEnabled.collectAsStateWithLifecycle()
+    val lengthUnit by settingsRepository.lengthUnit.collectAsStateWithLifecycle()
     var displayCurrentLocation by retain { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -52,6 +55,7 @@ internal class CragMapUiModel(
 
     return CragMapUiState(
       satelliteEnabled = satelliteEnabled,
+      lengthUnit = lengthUnit,
       displayCurrentLocation = displayCurrentLocation,
       onAction = { action ->
         log.i { "Ui Action: $action" }
