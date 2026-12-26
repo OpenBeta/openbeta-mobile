@@ -1,5 +1,3 @@
-import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
-
 plugins {
   alias(libs.plugins.openbeta.androidApplication)
   alias(libs.plugins.baselineprofile)
@@ -41,22 +39,10 @@ android {
       isShrinkResources = true
       isMinifyEnabled = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-
-      ndk {
-        debugSymbolLevel = "FULL"
-      }
-
-      configure<CrashlyticsExtension> {
-        nativeSymbolUploadEnabled = true
-      }
     }
 
     debug {
       applicationIdSuffix = ".debug"
-
-      ndk {
-        debugSymbolLevel = "FULL"
-      }
     }
   }
 }
@@ -93,8 +79,4 @@ dependencies {
   debugRuntimeOnly(libs.leakcanary)
 
   baselineProfile(projects.android.baselineprofile)
-}
-
-tasks.named { it == "assembleRelease" || it == "bundleRelease" }.configureEach {
-  finalizedBy("uploadCrashlyticsSymbolFileRelease")
 }
