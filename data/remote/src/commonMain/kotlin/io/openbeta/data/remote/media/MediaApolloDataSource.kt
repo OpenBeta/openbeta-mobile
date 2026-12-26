@@ -2,9 +2,12 @@ package io.openbeta.data.remote.media
 
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
-import com.github.michaelbull.result.Err
-import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.map
+import com.github.michaelbull.result.mapError
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.remote.AddMediaMutation
+import io.openbeta.data.remote.toResult
 import io.openbeta.data.remote.type.EmbeddedEntityInput
 import io.openbeta.data.remote.type.NewMediaObjectInput
 import io.openbeta.util.common.log.log
@@ -43,17 +46,12 @@ class MediaApolloDataSource(
 
     val mutation = AddMediaMutation(Optional.present(listOf(input)))
 
-    val response = apolloClient.mutation(mutation).execute()
-
-    response.exception?.let { e ->
-      log.e(e) { "Error adding image to entity $entityId with type $entityType" }
-      return Err(e.toApiError())
-    }
-
-    response.dataAssertNoErrors
-
-    log.i { "Adding image to entity $entityId with type $entityType" }
-
-    return Ok(Unit)
+    return apolloClient.mutation(mutation)
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error adding image to entity $entityId with type $entityType" } }
+      .mapError { it.toApiError() }
+      .onOk { log.i { "Successfully added image to entity $entityId with type $entityType" } }
+      .map { }
   }
 }

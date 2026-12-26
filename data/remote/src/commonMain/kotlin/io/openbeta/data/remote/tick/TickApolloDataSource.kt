@@ -9,12 +9,17 @@ import com.apollographql.cache.normalized.fetchPolicy
 import com.apollographql.cache.normalized.memoryCacheOnly
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.map
+import com.github.michaelbull.result.mapError
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.ClimbTicksQuery
 import io.openbeta.data.remote.DeleteTickMutation
 import io.openbeta.data.remote.UpdateTickMutation
 import io.openbeta.data.remote.UserTicksQuery
 import io.openbeta.data.remote.fragment.TickFragment
+import io.openbeta.data.remote.toResult
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
@@ -24,29 +29,19 @@ internal class TickApolloDataSource(
   private val apolloStore: ApolloStore,
 ) : TickRemoteDataSource {
 
-  override suspend fun addTick(tick: AddTickMutation): ErrorOr<Unit> {
-    val response = apolloClient.mutation(tick).execute()
+  override suspend fun addTick(tick: AddTickMutation): ErrorOr<Unit> = apolloClient.mutation(tick)
+    .execute()
+    .toResult()
+    .onErr { e -> log.e(e) { "Error ticking climb ${tick.climbId}" } }
+    .mapError { it.toApiError() }
+    .map { }
 
-    response.exception?.let { e ->
-      log.e(e) { "Error ticking climb ${tick.climbId}" }
-      return Err(e.toApiError())
-    }
-
-    response.dataAssertNoErrors
-    return Ok(Unit)
-  }
-
-  override suspend fun updateTick(tickUpdate: UpdateTickMutation): ErrorOr<Unit> {
-    val response = apolloClient.mutation(tickUpdate).execute()
-
-    response.exception?.let { e ->
-      log.e(e) { "Error updating tick ${tickUpdate.tickId}" }
-      return Err(e.toApiError())
-    }
-
-    response.dataAssertNoErrors
-    return Ok(Unit)
-  }
+  override suspend fun updateTick(tickUpdate: UpdateTickMutation): ErrorOr<Unit> = apolloClient.mutation(tickUpdate)
+    .execute()
+    .toResult()
+    .onErr { e -> log.e(e) { "Error updating tick ${tickUpdate.tickId}" } }
+    .mapError { it.toApiError() }
+    .map { }
 
   override suspend fun getTicksForUser(
     userId: String,
@@ -105,19 +100,17 @@ internal class TickApolloDataSource(
     log.i { "Deleting tick $tickId" }
 
     val mutation = DeleteTickMutation(_id = tickId)
-    val response = apolloClient.mutation(mutation).execute()
+    return apolloClient.mutation(mutation)
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error deleting tick $tickId" } }
+      .mapError { it.toApiError() }
+      .onOk {
+        // Evict the tick from normalized cache. This is not handled automatically by Apollo for deletions.
+        apolloStore.remove(CacheKey("TickType", tickId))
 
-    response.exception?.let { e ->
-      log.e(e) { "Error deleting tick $tickId" }
-      return Err(e.toApiError())
-    }
-
-    response.dataAssertNoErrors
-
-    // Evict the tick from normalized cache. This is not handled automatically by Apollo for deletions.
-    apolloStore.remove(CacheKey("TickType", tickId))
-
-    log.i { "Successfully deleted tick $tickId" }
-    return Ok(Unit)
+        log.i { "Successfully deleted tick $tickId" }
+      }
+      .map { }
   }
 }
