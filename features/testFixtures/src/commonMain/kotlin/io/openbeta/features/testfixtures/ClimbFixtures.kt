@@ -1,6 +1,7 @@
 package io.openbeta.features.testfixtures
 
 import io.openbeta.data.climb.Climb
+import io.openbeta.data.climb.Pitch
 import io.openbeta.data.climb.Type
 import io.openbeta.data.location.Location
 
@@ -23,6 +24,7 @@ fun climb(
   ),
   types: List<Type> = listOf(Type.SPORT),
   grade: String? = "5.9",
+  pitches: List<Pitch> = emptyList(),
 ) = Climb(
   id = id,
   metadata = Climb.Metadata(
@@ -40,5 +42,5 @@ fun climb(
   fa = "",
   types = types,
   grade = grade,
-  pitches = emptyList(),
+  pitches = pitches,
 )

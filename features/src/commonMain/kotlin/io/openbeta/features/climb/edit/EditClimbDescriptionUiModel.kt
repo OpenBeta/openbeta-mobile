@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import io.openbeta.data.climb.Climb
@@ -14,6 +15,7 @@ import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardDismissClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
@@ -73,6 +75,8 @@ internal class EditClimbDescriptionUiModel(
             save(form)
             saving = false
           }
+
+          is ExpandPitchClick -> form.toggleExpanded(action.index)
         }
       },
     )
@@ -80,16 +84,26 @@ internal class EditClimbDescriptionUiModel(
 
   private suspend fun save(form: ClimbDescriptionForm) {
     saveDescription(form)
+      .andThen { savePitches(form) }
       .onOk { navigator.goBack() }
       .onErr { showErrorSnackbar() }
   }
 
   private suspend fun saveDescription(form: ClimbDescriptionForm): ErrorOr<Unit> {
-    if (!form.hasChanges) return Ok(Unit)
+    if (!form.hasDescriptionChanges) return Ok(Unit)
 
     return climbRepository.updateClimbDescription(
       id = navKey.climbId,
       description = form.description,
+    )
+  }
+
+  private suspend fun savePitches(form: ClimbDescriptionForm): ErrorOr<Unit> {
+    if (!form.hasPitchChanges) return Ok(Unit)
+
+    return climbRepository.updateClimbPitches(
+      climbId = navKey.climbId,
+      pitches = form.pitches.map { it.toPitch() },
     )
   }
 

@@ -5,9 +5,12 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.climb.Climb
+import io.openbeta.data.climb.Pitch
+import io.openbeta.data.climb.Type
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardDismissClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loaded
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loading
@@ -32,11 +35,20 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
 
 class EditClimbDescriptionUiModelTest {
 
-  private val savedClimb = climb()
+  private val firstPitch = pitch(
+    id = "first",
+    pitchNumber = 1,
+  )
+  private val secondPitch = pitch(
+    id = "second",
+    pitchNumber = 2,
+  )
+  private val savedClimb = climb(pitches = listOf(firstPitch, secondPitch))
 
   private val testDispatcher = UnconfinedTestDispatcher()
   private val climbRepository = FakeClimbRepository(listOf(savedClimb))
@@ -60,8 +72,10 @@ class EditClimbDescriptionUiModelTest {
   }
 
   @Test
-  fun savedDescriptionIsShown() = testLoaded { uiState ->
+  fun savedDescriptionAndPitchesAreShown() = testLoaded { uiState ->
     assertEquals(savedClimb.description.general, uiState.form.description)
+    assertEquals(savedClimb.pitches, uiState.form.pitches.map { it.toPitch() })
+    assertNull(uiState.form.expandedPitch)
     assertFalse(uiState.saving)
   }
 
@@ -81,7 +95,38 @@ class EditClimbDescriptionUiModelTest {
   }
 
   @Test
-  fun descriptionIsSaved() = testLoaded { uiState ->
+  fun onlyOnePitchIsExpanded() = testLoaded { uiState ->
+    val form = uiState.form
+
+    uiState.onAction(ExpandPitchClick(0))
+    assertEquals(form.pitches[0], form.expandedPitch)
+
+    uiState.onAction(ExpandPitchClick(1))
+    assertEquals(form.pitches[1], form.expandedPitch)
+
+    uiState.onAction(ExpandPitchClick(1))
+    assertNull(form.expandedPitch)
+  }
+
+  @Test
+  fun editedPitchIsSaved() = testLoaded { uiState ->
+    val pitch = uiState.form.pitches.first()
+    pitch.lengthState.setTextAndPlaceCursorAtEnd("25")
+    pitch.boltCountState.setTextAndPlaceCursorAtEnd("3")
+    pitch.descriptionState.setTextAndPlaceCursorAtEnd("Slab")
+    uiState.onAction(SaveClick)
+
+    val expectedPitch = firstPitch.copy(
+      description = "Slab",
+      length = 25,
+      boltCount = 3,
+    )
+    assertSaved(savedClimb.copy(pitches = listOf(expectedPitch, secondPitch)))
+    assertEquals(1, goBackCount)
+  }
+
+  @Test
+  fun descriptionIsSavedWithoutChangingPitches() = testLoaded { uiState ->
     uiState.form.descriptionState.setTextAndPlaceCursorAtEnd("New description")
     uiState.onAction(SaveClick)
 
@@ -174,4 +219,17 @@ class EditClimbDescriptionUiModelTest {
 
   private suspend fun assertSaved(expected: Climb) =
     assertEquals(Ok(expected), climbRepository.getClimb(expected.id).first())
+
+  private fun pitch(
+    id: String,
+    pitchNumber: Int,
+  ) = Pitch(
+    id = id,
+    pitchNumber = pitchNumber,
+    description = "Pitch description",
+    length = 30,
+    boltCount = 4,
+    grade = "5.9",
+    types = listOf(Type.SPORT),
+  )
 }

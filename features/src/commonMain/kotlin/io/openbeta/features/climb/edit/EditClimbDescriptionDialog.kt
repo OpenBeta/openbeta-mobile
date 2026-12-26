@@ -1,45 +1,87 @@
 package io.openbeta.features.climb.edit
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.byValue
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.openbeta.data.climb.Climb
-import io.openbeta.data.climb.Type
+import io.openbeta.data.settings.LengthUnit
+import io.openbeta.features.climb.ClimbPreviewParameterProvider
+import io.openbeta.features.climb.PitchHeader
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardDismissClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loaded
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loading
 import io.openbeta.features.common.DiscardChangesDialog
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.edit_climb_description_collapse_pitch_button_content_description
 import openbeta.features.generated.resources.edit_climb_description_description_label
 import openbeta.features.generated.resources.edit_climb_description_dialog_title
+import openbeta.features.generated.resources.edit_climb_description_expand_pitch_button_content_description
+import openbeta.features.generated.resources.edit_climb_description_pitch_bolts_label
+import openbeta.features.generated.resources.edit_climb_description_pitch_length_label
+import openbeta.features.generated.resources.edit_climb_description_pitches_header
 import org.jetbrains.compose.resources.stringResource
+
+private const val MAX_NUMBER_LENGTH = 3
+
+private val DigitsOnly = InputTransformation.maxLengthReject(MAX_NUMBER_LENGTH).byValue { current, proposed ->
+  if (proposed.all { it in '0'..'9' }) proposed else current
+}
 
 @Composable
 internal fun EditClimbDescriptionDialog(uiState: EditClimbDescriptionUiState) = when (uiState) {
@@ -94,19 +136,16 @@ private fun Content(uiState: Loaded) = Scaffold(
     )
   },
 ) { padding ->
-  Column(
+  Form(
     modifier = Modifier.fillMaxSize()
       .padding(padding)
       .consumeWindowInsets(padding)
       .imePadding()
       .verticalScroll(rememberScrollState())
-      .padding(16.dp),
-  ) {
-    DescriptionField(
-      state = uiState.form.descriptionState,
-      enabled = !uiState.saving,
-    )
-  }
+      .padding(vertical = 16.dp),
+    form = uiState.form,
+    uiState = uiState,
+  )
 }
 
 @Composable
@@ -118,6 +157,172 @@ private fun TopAppBar(
   navigationIcon = { CloseButton(onClick = onCloseClick) },
   actions = actions,
 )
+
+@Composable
+private fun Form(
+  form: ClimbDescriptionForm,
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) = Column(
+  modifier = modifier,
+  verticalArrangement = spacedBy(16.dp),
+) {
+  DescriptionField(
+    modifier = Modifier.padding(horizontal = 16.dp),
+    state = form.descriptionState,
+    enabled = !uiState.saving,
+  )
+
+  if (form.pitches.isNotEmpty()) {
+    Text(
+      modifier = Modifier.padding(horizontal = 16.dp),
+      text = stringResource(Res.string.edit_climb_description_pitches_header),
+      style = MaterialTheme.typography.titleLarge,
+    )
+
+    Pitches(
+      modifier = Modifier.padding(horizontal = 16.dp),
+      form = form,
+      uiState = uiState,
+    )
+  }
+}
+
+@Composable
+private fun Pitches(
+  form: ClimbDescriptionForm,
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) = Column(
+  modifier = modifier,
+  verticalArrangement = spacedBy(8.dp),
+) {
+  form.pitches.forEachIndexed { index, pitch ->
+    PitchCard(
+      index = index,
+      pitch = pitch,
+      expanded = pitch == form.expandedPitch,
+      uiState = uiState,
+    )
+  }
+}
+
+@Composable
+private fun PitchCard(
+  index: Int,
+  pitch: PitchForm,
+  expanded: Boolean,
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) {
+  val bringIntoViewRequester = remember { BringIntoViewRequester() }
+
+  OutlinedCard(
+    modifier = modifier.bringIntoViewRequester(bringIntoViewRequester),
+  ) {
+    Row(
+      modifier = Modifier.padding(4.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      ExpandButton(
+        expanded = expanded,
+        onClick = { uiState.onAction(ExpandPitchClick(index)) },
+      )
+      PitchHeader(
+        modifier = Modifier.weight(1f),
+        pitchNumber = index + 1,
+        grade = pitch.grade,
+        length = pitch.length,
+        lengthUnit = LengthUnit.Meters,
+        boltCount = pitch.boltCount,
+      )
+    }
+
+    AnimatedVisibility(
+      visible = expanded,
+      enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
+      exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
+    ) {
+      BringIntoViewWhenExpanded(requester = bringIntoViewRequester)
+
+      PitchFields(
+        modifier = Modifier.padding(
+          start = 16.dp,
+          end = 16.dp,
+          bottom = 16.dp,
+        ),
+        pitch = pitch,
+        uiState = uiState,
+      )
+    }
+  }
+}
+
+@Composable
+private fun AnimatedVisibilityScope.BringIntoViewWhenExpanded(requester: BringIntoViewRequester) {
+  LaunchedEffect(transition.currentState) {
+    if (transition.currentState == EnterExitState.Visible) {
+      withFrameNanos { }
+      requester.bringIntoView()
+    }
+  }
+}
+
+@Composable
+private fun ExpandButton(
+  expanded: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val rotation by animateFloatAsState(targetValue = if (expanded) 180f else 0f)
+  val label = stringResource(
+    if (expanded) {
+      Res.string.edit_climb_description_collapse_pitch_button_content_description
+    } else {
+      Res.string.edit_climb_description_expand_pitch_button_content_description
+    },
+  )
+
+  IconButton(
+    modifier = modifier.semantics { contentDescription = label },
+    onClick = onClick,
+  ) {
+    ExposedDropdownMenuDefaults.TrailingIcon(
+      expanded = false,
+      modifier = Modifier.rotate(rotation),
+    )
+  }
+}
+
+@Composable
+private fun PitchFields(
+  pitch: PitchForm,
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) = Column(
+  modifier = modifier,
+  verticalArrangement = spacedBy(16.dp),
+) {
+  Row(horizontalArrangement = spacedBy(16.dp)) {
+    NumberField(
+      modifier = Modifier.weight(1f),
+      state = pitch.lengthState,
+      label = stringResource(Res.string.edit_climb_description_pitch_length_label),
+      enabled = !uiState.saving,
+    )
+    NumberField(
+      modifier = Modifier.weight(1f),
+      state = pitch.boltCountState,
+      label = stringResource(Res.string.edit_climb_description_pitch_bolts_label),
+      enabled = !uiState.saving,
+    )
+  }
+
+  DescriptionField(
+    state = pitch.descriptionState,
+    enabled = !uiState.saving,
+  )
+}
 
 @Composable
 private fun DescriptionField(
@@ -132,39 +337,41 @@ private fun DescriptionField(
   lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
 )
 
+@Composable
+private fun NumberField(
+  state: TextFieldState,
+  label: String,
+  enabled: Boolean,
+  modifier: Modifier = Modifier,
+) = OutlinedTextField(
+  modifier = modifier,
+  state = state,
+  enabled = enabled,
+  label = { Text(label) },
+  inputTransformation = DigitsOnly,
+  keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+  lineLimits = TextFieldLineLimits.SingleLine,
+)
+
 @PreviewLightDark
 @Composable
-private fun ContentPreview() = OpenBetaTheme {
-  Content(
-    uiState = Loaded(
-      form = remember { ClimbDescriptionForm(previewClimb()) },
-      saving = false,
-      showingDiscardDialog = false,
-      onAction = {},
-    ),
-  )
+private fun CollapsedPreview(
+  @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
+) = OpenBetaTheme {
+  Content(uiState = previewUiState(remember { ClimbDescriptionForm(climb) }))
 }
 
-private fun previewClimb() = Climb(
-  id = "climb",
-  metadata = Climb.Metadata(
-    leftRightIndex = null,
-    createdAt = null,
-    updatedAt = null,
-  ),
-  name = "Tower Route",
-  pathTokens = emptyList(),
-  location = null,
-  ancestorIds = emptyList(),
-  description = Climb.Description(
-    general = "A classic line up the center of the tower.",
-    location = "",
-    protection = "",
-  ),
-  length = null,
-  boltCount = null,
-  fa = "",
-  types = listOf(Type.TRAD),
-  grade = "5.10a",
-  pitches = emptyList(),
+@PreviewLightDark
+@Composable
+private fun ExpandedPreview(
+  @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
+) = OpenBetaTheme {
+  Content(uiState = previewUiState(remember { ClimbDescriptionForm(climb).apply { toggleExpanded(0) } }))
+}
+
+private fun previewUiState(form: ClimbDescriptionForm) = Loaded(
+  form = form,
+  saving = false,
+  showingDiscardDialog = false,
+  onAction = {},
 )
