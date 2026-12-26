@@ -4,6 +4,12 @@ import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.andThen
+import com.github.michaelbull.result.map
+import com.github.michaelbull.result.mapError
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
+import com.github.michaelbull.result.toResultOr
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
@@ -11,6 +17,8 @@ import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.data.remote.UpdateClimbProtectionMutation
 import io.openbeta.data.remote.cache.doNotWriteToDisk
 import io.openbeta.data.remote.cache.watchCacheAndNetwork
+import io.openbeta.data.remote.toResult
+import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
@@ -57,18 +65,14 @@ internal class ClimbApolloDataSource(
       description = Optional.present(description),
     )
 
-    val result = apolloClient.mutation(mutation).execute()
-
-    result.exception?.let { e ->
-      log.e(e) { "Error updating description of climb $id" }
-      return Err(e.toApiError())
-    }
-
-    val updatedClimb = result.dataAssertNoErrors.updateClimb
-    requireNotNull(updatedClimb) { "No climb found with id $id" }
-
-    log.i { "Successfully updated description of climb $id" }
-    return Ok(Unit)
+    return apolloClient.mutation(mutation)
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error updating description of climb $id" } }
+      .mapError { it.toApiError() }
+      .andThen { data -> data.updateClimb.toResultOr { Error.HttpError.NotFoundError } }
+      .onOk { log.i { "Successfully updated description of climb $id" } }
+      .map { }
   }
 
   override suspend fun updateClimbLocation(
@@ -82,18 +86,14 @@ internal class ClimbApolloDataSource(
       location = Optional.present(location),
     )
 
-    val result = apolloClient.mutation(mutation).execute()
-
-    result.exception?.let { e ->
-      log.e(e) { "Error updating location of climb $id" }
-      return Err(e.toApiError())
-    }
-
-    val updatedClimb = result.dataAssertNoErrors.updateClimb
-    requireNotNull(updatedClimb) { "No climb found with id $id" }
-
-    log.i { "Successfully updated location of climb $id" }
-    return Ok(Unit)
+    return apolloClient.mutation(mutation)
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error updating location of climb $id" } }
+      .mapError { it.toApiError() }
+      .andThen { data -> data.updateClimb.toResultOr { Error.HttpError.NotFoundError } }
+      .onOk { log.i { "Successfully updated location of climb $id" } }
+      .map { }
   }
 
   override suspend fun updateClimbProtection(
@@ -107,40 +107,27 @@ internal class ClimbApolloDataSource(
       protection = Optional.present(protection),
     )
 
-    val result = apolloClient.mutation(mutation)
+    return apolloClient.mutation(mutation)
       .execute()
-
-    result.exception?.let { e ->
-      log.e(e) { "Error updating protection of climb $id" }
-
-      return Err(e.toApiError())
-    }
-
-    requireNotNull(result.dataAssertNoErrors.updateClimb) {
-      "No climb found with id $id"
-    }
-
-    log.i { "Successfully updated protection of climb $id" }
-
-    return Ok(Unit)
+      .toResult()
+      .onErr { e -> log.e(e) { "Error updating protection of climb $id" } }
+      .mapError { it.toApiError() }
+      .andThen { data -> data.updateClimb.toResultOr { Error.HttpError.NotFoundError } }
+      .onOk { log.i { "Successfully updated protection of climb $id" } }
+      .map { }
   }
 
   override suspend fun updateClimbPitches(mutation: UpdateClimbPitchesMutation): ErrorOr<Unit> {
     val id = mutation.id
     log.i { "Updating pitches for climb $id" }
 
-    val result = apolloClient.mutation(mutation).execute()
-
-    result.exception?.let { e ->
-      log.e(e) { "Error updating pitches of climb $id" }
-      return Err(e.toApiError())
-    }
-
-    requireNotNull(result.dataAssertNoErrors.updateClimb) {
-      "No climb found with id $id"
-    }
-
-    log.i { "Successfully updated pitches of climb $id" }
-    return Ok(Unit)
+    return apolloClient.mutation(mutation)
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error updating pitches of climb $id" } }
+      .mapError { it.toApiError() }
+      .andThen { data -> data.updateClimb.toResultOr { Error.HttpError.NotFoundError } }
+      .onOk { log.i { "Successfully updated pitches of climb $id" } }
+      .map { }
   }
 }

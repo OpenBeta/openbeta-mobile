@@ -28,7 +28,6 @@ import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 private val ancestors = listOf(
   "usa-id",
@@ -380,18 +379,19 @@ class AreaApolloDataSourceTest {
   }
 
   @Test
-  fun updateOfMissingAreaThrows() = runTest {
+  fun updateOfMissingAreaReturnsNotFoundError() = runTest {
     apolloClient.enqueueTestResponse(
       updateDescriptionMutation,
       UpdateAreaDescriptionMutation.Data(updateArea = null),
     )
 
-    assertFailsWith<IllegalArgumentException> {
+    assertEquals(
+      Err(Error.HttpError.NotFoundError),
       dataSource.updateAreaDescription(
         id = "area",
         description = "Fun",
-      )
-    }
+      ),
+    )
   }
 
   @Test

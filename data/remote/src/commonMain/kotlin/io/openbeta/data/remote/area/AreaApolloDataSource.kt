@@ -14,6 +14,10 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.map
+import com.github.michaelbull.result.mapError
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
+import com.github.michaelbull.result.toResultOr
 import io.openbeta.data.remote.AreaMediaQuery
 import io.openbeta.data.remote.AreaQuery
 import io.openbeta.data.remote.BulkAreaQuery
@@ -22,6 +26,7 @@ import io.openbeta.data.remote.UpdateAreaLocationMutation
 import io.openbeta.data.remote.cache.doNotWriteToDisk
 import io.openbeta.data.remote.cache.watchCacheAndNetwork
 import io.openbeta.data.remote.fragment.BulkAreaFragment
+import io.openbeta.data.remote.toResult
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
@@ -183,18 +188,14 @@ internal class AreaApolloDataSource(
       description = Optional.present(description),
     )
 
-    val result = apolloClient.mutation(mutation).execute()
-
-    result.exception?.let { e ->
-      log.e(e) { "Error updating description of area $id" }
-      return Err(e.toApiError())
-    }
-
-    val updatedArea = result.dataAssertNoErrors.updateArea
-    requireNotNull(updatedArea) { "No area found with id $id" }
-
-    log.i { "Successfully updated description of area $id" }
-    return Ok(Unit)
+    return apolloClient.mutation(mutation)
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error updating description of area $id" } }
+      .mapError { it.toApiError() }
+      .andThen { data -> data.updateArea.toResultOr { Error.HttpError.NotFoundError } }
+      .onOk { log.i { "Successfully updated description of area $id" } }
+      .map { }
   }
 
   override suspend fun updateAreaLocation(
@@ -208,18 +209,14 @@ internal class AreaApolloDataSource(
       areaLocation = Optional.present(location),
     )
 
-    val result = apolloClient.mutation(mutation).execute()
-
-    result.exception?.let { e ->
-      log.e(e) { "Error updating location of area $id" }
-      return Err(e.toApiError())
-    }
-
-    val updatedArea = result.dataAssertNoErrors.updateArea
-    requireNotNull(updatedArea) { "No area found with id $id" }
-
-    log.i { "Successfully updated location of area $id" }
-    return Ok(Unit)
+    return apolloClient.mutation(mutation)
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error updating location of area $id" } }
+      .mapError { it.toApiError() }
+      .andThen { data -> data.updateArea.toResultOr { Error.HttpError.NotFoundError } }
+      .onOk { log.i { "Successfully updated location of area $id" } }
+      .map { }
   }
 }
 

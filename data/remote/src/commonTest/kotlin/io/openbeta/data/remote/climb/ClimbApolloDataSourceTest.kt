@@ -19,7 +19,6 @@ import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 private val climbQuery = ClimbQuery(Optional.present("climb"))
 
@@ -203,7 +202,7 @@ class ClimbApolloDataSourceTest {
   }
 
   @Test
-  fun updateOfMissingClimbThrows() = runTest {
+  fun updateOfMissingClimbReturnsNotFoundError() = runTest {
     apolloClient.enqueueTestResponse(
       UpdateClimbDescriptionMutation(
         id = "climb",
@@ -212,11 +211,12 @@ class ClimbApolloDataSourceTest {
       UpdateClimbDescriptionMutation.Data(updateClimb = null),
     )
 
-    assertFailsWith<IllegalArgumentException> {
+    assertEquals(
+      Err(Error.HttpError.NotFoundError),
       dataSource.updateClimbDescription(
         id = "climb",
         description = "Fun",
-      )
-    }
+      ),
+    )
   }
 }
