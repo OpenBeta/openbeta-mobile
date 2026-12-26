@@ -17,10 +17,12 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.user.UserRepository
+import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
 import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
@@ -70,6 +72,7 @@ internal class ClimbUiModel(
   private val imageUploadService: ImageUploadService,
   private val filePickerController: FilePickerController,
   private val imagePagingSourceFactory: ClimbImagePagingSourceFactory,
+  private val featureFlagRepository: FeatureFlagRepository,
 ) : UiModel<ClimbUiState> {
 
   @Suppress("detekt:CyclomaticComplexMethod")
@@ -121,12 +124,7 @@ internal class ClimbUiModel(
           }
 
           LocationClick -> climb?.let { scope.launch { openMap(it) } }
-          EditDescriptionClick -> if (climb != null) {
-            goToEditClimbContent(
-              climb = climb,
-              type = EditClimbContentType.Description,
-            )
-          }
+          EditDescriptionClick -> if (climb != null) goToEditDescription(climb)
 
           EditLocationClick -> if (climb != null) {
             goToEditClimbContent(
@@ -212,6 +210,20 @@ internal class ClimbUiModel(
         toIndex = pathIndex + 1,
       ),
     )
+  }
+
+  private fun goToEditDescription(climb: Climb) {
+    if (featureFlagRepository.isFlagEnabled(FeatureFlag.PitchEditing)) {
+      navigator.goToEditClimbDescription(
+        climbId = climb.id,
+        description = climb.description.general,
+      )
+    } else {
+      goToEditClimbContent(
+        climb = climb,
+        type = EditClimbContentType.Description,
+      )
+    }
   }
 
   private fun goToEditClimbContent(
