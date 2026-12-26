@@ -39,31 +39,15 @@ internal fun ChipGroup(
     if (selectedIndex != null) state.scrollToCenter(selectedIndex)
   }
 
-  Column(
+  MultiSelectChipGroup(
     modifier = modifier,
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    label()
-    LazyRow(
-      state = state,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      itemsIndexed(options) { index, option ->
-        val selected = index == selectedIndex
-        FilterChip(
-          selected = selected,
-          enabled = enabled,
-          onClick = { onSelectedIndexChange(index) },
-          label = { Text(option) },
-          leadingIcon = if (selected) {
-            { SelectedIcon() }
-          } else {
-            null
-          },
-        )
-      }
-    }
-  }
+    label = label,
+    options = options,
+    selectedIndices = setOfNotNull(selectedIndex),
+    onOptionClick = onSelectedIndexChange,
+    enabled = enabled,
+    state = state,
+  )
 }
 
 private suspend fun LazyListState.scrollToCenter(index: Int) {
@@ -73,6 +57,41 @@ private suspend fun LazyListState.scrollToCenter(index: Int) {
     index = index,
     scrollOffset = (item.size - layoutInfo.viewportSize.width) / 2,
   )
+}
+
+@Composable
+internal fun MultiSelectChipGroup(
+  label: @Composable (() -> Unit),
+  options: List<String>,
+  selectedIndices: Set<Int>,
+  onOptionClick: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+  enabled: Boolean = true,
+  state: LazyListState = rememberLazyListState(),
+) = Column(
+  modifier = modifier,
+  verticalArrangement = Arrangement.spacedBy(4.dp),
+) {
+  label()
+  LazyRow(
+    state = state,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    itemsIndexed(options) { index, option ->
+      val selected = index in selectedIndices
+      FilterChip(
+        selected = selected,
+        enabled = enabled,
+        onClick = { onOptionClick(index) },
+        label = { Text(option) },
+        leadingIcon = if (selected) {
+          { SelectedIcon() }
+        } else {
+          null
+        },
+      )
+    }
+  }
 }
 
 @Composable
@@ -93,6 +112,20 @@ private fun ChipGroupPreview() = OpenBetaTheme {
       options = YdsGrade.entries.map { it.displayName },
       selectedIndex = 2,
       onSelectedIndexChange = { },
+    )
+  }
+}
+
+@PreviewLightDark
+@Composable
+private fun MultiSelectChipGroupPreview() = OpenBetaTheme {
+  Surface {
+    MultiSelectChipGroup(
+      modifier = Modifier.padding(16.dp),
+      label = { Text("Type") },
+      options = listOf("Sport", "Trad", "Aid", "Alpine", "Ice", "Mixed", "Snow"),
+      selectedIndices = setOf(0, 1),
+      onOptionClick = { },
     )
   }
 }
