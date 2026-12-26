@@ -7,8 +7,8 @@ import coil3.decode.BlackholeDecoder
 import coil3.disk.DiskCache
 import coil3.request.CachePolicy.DISABLED
 import coil3.request.CachePolicy.ENABLED
-import coil3.request.CachePolicy.READ_ONLY
 import coil3.request.CachePolicy.WRITE_ONLY
+import io.openbeta.data.remote.cache.LayeredDiskCache
 import okio.Path
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -17,6 +17,7 @@ import org.koin.dsl.module
 private const val DISK_CACHE_MAX_SIZE_BYTES = 1024L * 1024L * 1024L // 1GB
 
 internal val imageDownloader = named("image-downloader")
+private val browsingDiskCache = named("browsing-disk-cache")
 
 @OptIn(ExperimentalCoilApi::class)
 internal val imageLoaderModule = module {
@@ -28,12 +29,23 @@ internal val imageLoaderModule = module {
       .build()
   }
 
-  // Default app image loader: read downloaded-image cache, never write to it.
+  single<DiskCache>(browsingDiskCache) {
+    DiskCache.Builder()
+      .directory(get<Path>(browsedImagesPath))
+      .build()
+  }
+
+  // Default app image loader: read both caches, but only write to the browsing cache.
   single<ImageLoader> {
     ImageLoader.Builder(get<PlatformContext>())
       .memoryCachePolicy(ENABLED)
-      .diskCachePolicy(READ_ONLY)
-      .diskCache { get<DiskCache>() }
+      .diskCachePolicy(ENABLED)
+      .diskCache {
+        LayeredDiskCache(
+          readOnly = get<DiskCache>(),
+          writable = get<DiskCache>(browsingDiskCache),
+        )
+      }
       .build()
   }
 
