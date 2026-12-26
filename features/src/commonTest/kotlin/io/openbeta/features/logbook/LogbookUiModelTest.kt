@@ -19,9 +19,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.common_undo_button_label
 import openbeta.features.generated.resources.logbook_screen_no_climb_found_error_message
 import openbeta.features.generated.resources.logbook_screen_tick_deleted_message
-import openbeta.features.generated.resources.logbook_screen_undo_button_label
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -153,7 +153,7 @@ class LogbookUiModelTest {
         val snackbarEvent = awaitItem()
         val undoAction = checkNotNull(snackbarEvent.action)
         assertEquals(Res.string.logbook_screen_tick_deleted_message, snackbarEvent.message)
-        assertEquals(Res.string.logbook_screen_undo_button_label, undoAction.label)
+        assertEquals(Res.string.common_undo_button_label, undoAction.label)
         assertEquals(listOf(tick.id), tickRepository.scheduledDeletions)
 
         undoAction.onActionClick()
