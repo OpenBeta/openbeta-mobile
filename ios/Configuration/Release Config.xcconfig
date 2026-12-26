@@ -1,6 +1,6 @@
 // Automatically inherits from Common Config.xcconfig due to project-level configuration set-up
 
-BUNDLE_ID = io.openbeta
+BUNDLE_ID = OpenBeta
 
 // Optimization & debug info
 DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
