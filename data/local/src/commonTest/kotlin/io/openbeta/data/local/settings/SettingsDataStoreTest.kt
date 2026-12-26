@@ -23,4 +23,14 @@ class SettingsDataStoreTest {
       assertEquals("light", awaitItem())
     }
   }
+
+  @Test
+  fun lengthUnitEmitsOnlyOnceSet() = runTest {
+    settings.lengthUnit.test {
+      expectNoEvents()
+
+      assertEquals(Ok(Unit), settings.setLengthUnit("feet"))
+      assertEquals("feet", awaitItem())
+    }
+  }
 }

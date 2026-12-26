@@ -13,6 +13,7 @@ class FakeSettingsDataSource : SettingsDataSource {
 
   private val savedTheme = MutableStateFlow<String?>(null)
   private val savedDynamicColorSchemeEnabled = MutableStateFlow<Boolean?>(null)
+  private val savedLengthUnit = MutableStateFlow<String?>(null)
 
   /**
    * Error thrown by every write while set.
@@ -23,6 +24,8 @@ class FakeSettingsDataSource : SettingsDataSource {
 
   override val dynamicColorSchemeEnabled = savedDynamicColorSchemeEnabled.filterNotNull()
 
+  override val lengthUnit = savedLengthUnit.filterNotNull()
+
   override suspend fun setTheme(theme: String): ErrorOr<Unit> {
     writeError?.let { throw it }
     savedTheme.value = theme
@@ -32,6 +35,12 @@ class FakeSettingsDataSource : SettingsDataSource {
   override suspend fun setDynamicColorSchemeEnabled(enabled: Boolean): ErrorOr<Unit> {
     writeError?.let { throw it }
     savedDynamicColorSchemeEnabled.value = enabled
+    return Ok(Unit)
+  }
+
+  override suspend fun setLengthUnit(lengthUnit: String): ErrorOr<Unit> {
+    writeError?.let { throw it }
+    savedLengthUnit.value = lengthUnit
     return Ok(Unit)
   }
 }

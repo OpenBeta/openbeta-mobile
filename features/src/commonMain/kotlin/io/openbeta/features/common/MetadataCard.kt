@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.openbeta.data.location.Location
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.filled.CalendarMonth
 import io.openbeta.features.common.icons.filled.EditCalendar
@@ -36,7 +37,6 @@ import kotlinx.datetime.Month
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.metadata_card_created_title
 import openbeta.features.generated.resources.metadata_card_fa_title
-import openbeta.features.generated.resources.metadata_card_height_meters_label
 import openbeta.features.generated.resources.metadata_card_height_title
 import openbeta.features.generated.resources.metadata_card_height_unknown
 import openbeta.features.generated.resources.metadata_card_location_title
@@ -50,6 +50,7 @@ internal fun MetadataCard(
   modifier: Modifier = Modifier,
   isBoulder: Boolean = false,
   height: Int? = null,
+  lengthUnit: LengthUnit = LengthUnit.Meters,
   pitches: Int? = null,
   location: Location? = null,
   createdAt: String? = null,
@@ -68,6 +69,7 @@ internal fun MetadataCard(
         modifier = Modifier.fillMaxWidth(),
         isBoulder = isBoulder,
         height = height,
+        lengthUnit = lengthUnit,
         pitches = pitches,
       )
     }
@@ -110,6 +112,7 @@ internal fun MetadataCard(
 private fun Height(
   isBoulder: Boolean,
   height: Int?,
+  lengthUnit: LengthUnit,
   pitches: Int?,
   modifier: Modifier = Modifier,
 ) = Row(
@@ -123,9 +126,9 @@ private fun Height(
 
     height?.let {
       append(
-        stringResource(
-          resource = Res.string.metadata_card_height_meters_label,
-          formatArgs = arrayOf(height),
+        lengthText(
+          meters = height,
+          unit = lengthUnit,
         ),
       )
     } ?: append(stringResource(Res.string.metadata_card_height_unknown))

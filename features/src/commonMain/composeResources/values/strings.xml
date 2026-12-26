@@ -76,7 +76,6 @@
     <item quantity="other">%1$d bolts</item>
   </plurals>
   <string name="climb_screen_pitch_header">Pitch %1$d</string>
-  <string name="climb_screen_pitch_length">%1$dm</string>
   <string name="climb_screen_protection_header">Protection</string>
   <string name="climb_screen_protection_placeholder_signed_in">No protection information. Be the first to add protection for this climb.</string>
   <string name="climb_screen_protection_placeholder_signed_out">No protection information. Sign in to edit this climb.</string>
@@ -98,6 +97,8 @@
   <string name="common_feedback_email_subject">Mobile App Feedback</string>
   <string name="common_generic_error_message">Something went wrong</string>
   <string name="common_learn_more_button_label">Learn more</string>
+  <string name="common_length_feet">%1$dft</string>
+  <string name="common_length_meters">%1$dm</string>
   <string name="common_network_error_message">No internet connection</string>
   <string name="common_ok_button_label">Ok</string>
   <string name="common_privacy_policy_label">Privacy Policy</string>
@@ -151,7 +152,6 @@
 
   <string name="metadata_card_created_title">Created:</string>
   <string name="metadata_card_fa_title">FA:</string>
-  <string name="metadata_card_height_meters_label">%1$dm</string>
   <string name="metadata_card_height_title">Height:</string>
   <string name="metadata_card_height_unknown">unknown</string>
   <string name="metadata_card_location_title">Lat, Lng:</string>

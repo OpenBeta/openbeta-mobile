@@ -21,6 +21,7 @@ import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
+import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
@@ -73,6 +74,7 @@ internal class ClimbUiModel(
   private val filePickerController: FilePickerController,
   private val imagePagingSourceFactory: ClimbImagePagingSourceFactory,
   private val featureFlagRepository: FeatureFlagRepository,
+  private val settingsRepository: SettingsRepository,
 ) : UiModel<ClimbUiState> {
 
   @Suppress("detekt:CyclomaticComplexMethod")
@@ -81,6 +83,7 @@ internal class ClimbUiModel(
     val scope = retainCoroutineScope()
     val user by userRepository.currentlyLoggedInUser.collectAsStateWithLifecycle()
     val isUserLoggedIn = user != null
+    val lengthUnit by settingsRepository.lengthUnit.collectAsStateWithLifecycle()
     val images = images(scope)
     var retryCount by retain { mutableIntStateOf(0) }
     val climbResult by collectAsRetainedStateWithLifecycle(
@@ -109,6 +112,7 @@ internal class ClimbUiModel(
       path = climb?.pathTokens ?: navKey.path,
       content = content,
       images = images,
+      lengthUnit = lengthUnit,
       isUserLoggedIn = isUserLoggedIn,
       canEdit = isUserLoggedIn,
       canAddImage = isUserLoggedIn,

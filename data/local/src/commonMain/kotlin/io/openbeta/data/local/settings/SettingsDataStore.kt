@@ -16,11 +16,14 @@ internal class SettingsDataStore(
 
   private val themeKey = stringPreferencesKey("theme")
   private val dynamicColorSchemeKey = booleanPreferencesKey("dynamic-color-scheme")
+  private val lengthUnitKey = stringPreferencesKey("length-unit")
 
   override val theme = dataStore.data
     .mapNotNull { it[themeKey] }
   override val dynamicColorSchemeEnabled = dataStore.data
     .mapNotNull { it[dynamicColorSchemeKey] }
+  override val lengthUnit = dataStore.data
+    .mapNotNull { it[lengthUnitKey] }
 
   override suspend fun setTheme(theme: String): ErrorOr<Unit> {
     dataStore.edit {
@@ -33,6 +36,13 @@ internal class SettingsDataStore(
     check(Platform.dynamicColorSchemeSupported) { "Dynamic color scheme is not supported!" }
     dataStore.edit {
       it[dynamicColorSchemeKey] = enabled
+    }
+    return Ok(Unit)
+  }
+
+  override suspend fun setLengthUnit(lengthUnit: String): ErrorOr<Unit> {
+    dataStore.edit {
+      it[lengthUnitKey] = lengthUnit
     }
     return Ok(Unit)
   }

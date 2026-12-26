@@ -48,6 +48,7 @@ import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Pitch
 import io.openbeta.data.climb.Type
 import io.openbeta.data.media.Image
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
 import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
@@ -252,6 +253,7 @@ private fun Content(
         .padding(top = 16.dp),
       isBoulder = isBoulder,
       height = climb.length,
+      lengthUnit = uiState.lengthUnit,
       location = climb.location,
       firstAscent = climb.fa,
       createdAt = climb.metadata.createdAt?.monthYearFormat(),
@@ -525,6 +527,7 @@ private fun Description(
         .fillMaxWidth()
         .padding(top = 16.dp),
       pitch = pitch,
+      lengthUnit = uiState.lengthUnit,
     )
   }
 }
@@ -532,6 +535,7 @@ private fun Description(
 @Composable
 private fun PitchDescription(
   pitch: Pitch,
+  lengthUnit: LengthUnit,
   modifier: Modifier = Modifier,
 ) = Column(
   modifier = modifier,
@@ -541,6 +545,7 @@ private fun PitchDescription(
     pitchNumber = pitch.pitchNumber,
     grade = pitch.grade,
     length = pitch.length,
+    lengthUnit = lengthUnit,
     boltCount = pitch.boltCount,
   )
 
@@ -712,6 +717,7 @@ private fun LoadingPreview(
         path = climb.pathTokens,
         content = ClimbContent.Loading,
         images = images,
+        lengthUnit = LengthUnit.Meters,
         isUserLoggedIn = true,
         canEdit = true,
         canAddImage = true,
@@ -762,6 +768,7 @@ private fun MultiPitchDescriptionPreview() = OpenBetaTheme {
         path = emptyList(),
         content = ClimbContent.Loading,
         images = MutableStateFlow(PagingData.empty()),
+        lengthUnit = LengthUnit.Feet,
         isUserLoggedIn = true,
         canEdit = true,
         canAddImage = false,
@@ -788,6 +795,7 @@ private fun ClimbScreenPreview(
           isBookmarked = false,
         ),
         images = images,
+        lengthUnit = LengthUnit.Meters,
         isUserLoggedIn = true,
         canEdit = true,
         canAddImage = false,
