@@ -33,11 +33,11 @@ For most contributors, access to neither portal is needed. They build locally wi
 
 The following must be in place before any release can run:
 
-- The app is registered in App Store Connect with bundle ID `io.openbeta`
+- The app is registered in App Store Connect with bundle ID `OpenBeta`
 - An App Store Connect API key exists (Key ID, Issuer ID, `.p8` file)
 - A valid App Store Distribution certificate and provisioning profile have been exported and stored as GitHub Secrets (`APP_STORE_CERT`, `APP_STORE_CERT_PASSWORD`, `APP_STORE_PROFILE`)
 - The API key is stored as GitHub Secrets (`APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_CONTENT`)
-- The `io.openbeta` App ID has the **Associated Domains** capability enabled, and the provisioning profile was generated after enabling it (the app's entitlements declare `applinks:openbeta.io`, so signing fails without it)
+- The `OpenBeta` App ID has the **Associated Domains** capability enabled, and the provisioning profile was generated after enabling it (the app's entitlements declare `applinks:openbeta.io`, so signing fails without it)
 - Ruby is installed locally at the version in `ios/.ruby-version` (for example `rbenv install`), and Fastlane at the version pinned in `Gemfile.lock` (run `bundle install` in `ios/`)
 
 See `fastlane/Fastfile` for lane definitions and `.github/workflows/deploy-ios.yml` for the CI workflow.
@@ -73,7 +73,7 @@ The API key does not expire, so it is not part of the annual rotation. Revoke an
 
 ### Signing assets
 
-Create the distribution certificate and provisioning profile, and store them as `APP_STORE_CERT`, `APP_STORE_CERT_PASSWORD`, and `APP_STORE_PROFILE`, by following steps 2 to 6 of [Annual Certificate Rotation](#annual-certificate-rotation). The first-time procedure is the same as a rotation, except that there is no old certificate to revoke and no existing profile to delete. Enable the Associated Domains capability on the `io.openbeta` App ID before creating the profile, because the app's entitlements declare `applinks:openbeta.io`.
+Create the distribution certificate and provisioning profile, and store them as `APP_STORE_CERT`, `APP_STORE_CERT_PASSWORD`, and `APP_STORE_PROFILE`, by following steps 2 to 6 of [Annual Certificate Rotation](#annual-certificate-rotation). The first-time procedure is the same as a rotation, except that there is no old certificate to revoke and no existing profile to delete. Enable the Associated Domains capability on the `OpenBeta` App ID before creating the profile, because the app's entitlements declare `applinks:openbeta.io`.
 
 ---
 
