@@ -10,4 +10,6 @@ internal sealed interface EditClimbDescriptionUiAction : UiAction {
   data object DiscardConfirmClick : EditClimbDescriptionUiAction
 
   data object DiscardDismissClick : EditClimbDescriptionUiAction
+
+  data class ExpandPitchClick(val index: Int) : EditClimbDescriptionUiAction
 }
