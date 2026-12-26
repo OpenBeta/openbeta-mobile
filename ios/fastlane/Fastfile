@@ -5,6 +5,14 @@ def distribution_profile
 end
 
 platform :ios do
+  before_all do
+    # On CI, setup_ci creates a temporary unlocked keychain and exports its
+    # name and password as MATCH_KEYCHAIN_NAME / MATCH_KEYCHAIN_PASSWORD.
+    # timeout: 0 disables auto-lock so a long Kotlin/Native build cannot lock
+    # the keychain before codesign runs. Locally setup_ci is a no-op.
+    setup_ci(timeout: 0)
+  end
+
   desc "Build and submit to App Store review"
   lane :release do
     setup_signing
@@ -12,7 +20,10 @@ platform :ios do
     upload_to_app_store(
       submit_for_review: true,
       automatic_release: false,
-      force: true
+      force: true,
+      skip_metadata: true,
+      skip_screenshots: true,
+      precheck_include_in_app_purchases: false
     )
   end
 
@@ -26,13 +37,16 @@ platform :ios do
     app_store_connect_api_key(
       key_id: ENV["APP_STORE_CONNECT_KEY_ID"],
       issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
-      key_content: Base64.decode64(ENV["APP_STORE_CONNECT_API_KEY_CONTENT"])
+      key_content: ENV["APP_STORE_CONNECT_API_KEY_CONTENT"],
+      is_key_content_base64: true
     )
+    # import_certificate uses the temporary keychain that setup_ci creates on
+    # CI (MATCH_KEYCHAIN_NAME) and the login keychain locally.
     import_certificate(
       certificate_path: ENV["CERT_PATH"],
       certificate_password: ENV["APP_STORE_CERT_PASSWORD"],
-      keychain_name: "build.keychain",
-      keychain_password: "temp"
+      keychain_name: ENV["MATCH_KEYCHAIN_NAME"] || "login.keychain",
+      keychain_password: ENV["MATCH_KEYCHAIN_PASSWORD"]
     )
     install_provisioning_profile(path: ENV["PROFILE_PATH"])
     update_code_signing_settings(

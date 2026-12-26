@@ -25,17 +25,26 @@ permissions:
 jobs:
   deploy:
     name: Build & Deploy
+    # Every published release fires this workflow, including Android ones.
+    # Skip (rather than fail) unless the release tag is an iOS tag.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'ios-v')
     runs-on: xcode-27
     timeout-minutes: 60
 
     steps:
       - name: Resolve version from tag
         id: version
+        # Pass event values through env rather than interpolating them into
+        # the script, so a crafted tag cannot inject shell commands.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag }}"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
           else
-            TAG="${{ github.event.release.tag_name }}"
+            TAG="$RELEASE_TAG"
           fi
 
           if [ -z "$TAG" ]; then
@@ -56,6 +65,27 @@ jobs:
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "### Version: $VERSION_NAME" >> "$GITHUB_STEP_SUMMARY"
 
+      # Fail fast with a clear message when a signing or API secret is missing.
+      # An unset secret is an empty string, which otherwise surfaces much later
+      # as a cryptic OpenSSL or codesign error.
+      - name: Check required secrets
+        env:
+          APP_STORE_CERT: ${{ secrets.APP_STORE_CERT }}
+          APP_STORE_CERT_PASSWORD: ${{ secrets.APP_STORE_CERT_PASSWORD }}
+          APP_STORE_PROFILE: ${{ secrets.APP_STORE_PROFILE }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+        run: |
+          missing=0
+          for name in APP_STORE_CERT APP_STORE_CERT_PASSWORD APP_STORE_PROFILE APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_API_KEY_CONTENT; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name is not set."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - name: Checkout code
         uses: actions/checkout@v7
         with:
@@ -73,25 +103,15 @@ jobs:
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
 
-      - name: Cache SPM artifacts
-        uses: actions/cache@v6
-        with:
-          path: common/build/spmKmpPlugin/spmOpenBeta/.build
-          key: spm-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
-
-      - name: Install signing assets
+      # Only decodes the files. The Fastfile's setup_signing lane creates the
+      # temporary keychain (fastlane's setup_ci) and imports the certificate.
+      - name: Decode signing assets
         env:
           APP_STORE_CERT: ${{ secrets.APP_STORE_CERT }}
-          APP_STORE_CERT_PASSWORD: ${{ secrets.APP_STORE_CERT_PASSWORD }}
           APP_STORE_PROFILE: ${{ secrets.APP_STORE_PROFILE }}
         run: |
           echo "$APP_STORE_CERT" | base64 --decode > /tmp/cert.p12
           echo "$APP_STORE_PROFILE" | base64 --decode > /tmp/profile.mobileprovision
-          security create-keychain -p temp build.keychain
-          security default-keychain -s build.keychain
-          security unlock-keychain -p temp build.keychain
-          security import /tmp/cert.p12 -k build.keychain -P "$APP_STORE_CERT_PASSWORD" -T /usr/bin/codesign
-          security set-key-partition-list -S apple-tool:,apple: -s -k temp build.keychain
 
       # Installs the Ruby pinned in ios/.ruby-version and the fastlane version
       # pinned in ios/Gemfile.lock (bundler-cache runs `bundle install`).
@@ -115,8 +135,26 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
         run: bundle exec fastlane "$LANE"
 
+      - name: Upload IPA and dSYMs as artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-ipa
+          path: |
+            ios/*.ipa
+            ios/*.dSYM.zip
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Upload build log as artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log
+          path: ~/Library/Logs/gym/*.log
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Clean up signing assets
         if: always()
-        run: |
-          rm -f /tmp/cert.p12 /tmp/profile.mobileprovision
-          security delete-keychain build.keychain || true
+        run: rm -f /tmp/cert.p12 /tmp/profile.mobileprovision
