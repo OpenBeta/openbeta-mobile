@@ -10,8 +10,7 @@ import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
-import io.openbeta.ui.common.animation.defaultFadeIn
-import io.openbeta.ui.common.animation.defaultFadeOut
+import io.openbeta.ui.common.animation.fadeIn
 import io.openbeta.ui.common.animation.fadeOut
 import io.openbeta.ui.common.animation.scaleAndFadeIn
 import org.koin.compose.koinInject
@@ -20,8 +19,8 @@ import org.koin.dsl.module
 
 internal val imageViewerModule = module {
   navDestination<ImageViewerNavKey>(
-    transition = { scaleAndFadeIn() togetherWith defaultFadeOut() },
-    popTransition = { defaultFadeIn() togetherWith fadeOut() },
+    transition = { scaleAndFadeIn() togetherWith fadeOut() },
+    popTransition = { fadeIn() togetherWith fadeOut() },
   ) { navKey, backStack ->
     val navigator = ImageViewerNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },

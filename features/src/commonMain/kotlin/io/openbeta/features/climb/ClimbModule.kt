@@ -18,17 +18,13 @@ import io.openbeta.features.climb.edit.EditClimbDescriptionNavKey
 import io.openbeta.features.climb.edit.EditClimbDescriptionNavigator
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiModel
 import io.openbeta.features.gallery.GalleryNavKey
-import io.openbeta.features.home.HomeNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.tick.TickNavKey
 import io.openbeta.features.ticklist.TickListNavKey
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
-import io.openbeta.navigation.navKey
 import io.openbeta.notification.snackbar.SnackbarManager
-import io.openbeta.ui.common.animation.defaultFadeIn
-import io.openbeta.ui.common.animation.defaultFadeOut
 import io.openbeta.ui.common.animation.fadeIn
 import io.openbeta.ui.common.animation.fadeOut
 import io.openbeta.ui.common.animation.scaleAndFadeIn
@@ -42,11 +38,8 @@ import io.openbeta.features.gallery.Source as GallerySource
 
 internal val climbModule = module {
   navDestination<ClimbNavKey>(
-    transition = { scaleAndFadeIn() togetherWith defaultFadeOut() },
-    popTransition = {
-      val enter = if (targetState.navKey is HomeNavKey) fadeIn() else defaultFadeIn()
-      enter togetherWith fadeOut()
-    },
+    transition = { scaleAndFadeIn() togetherWith fadeOut() },
+    popTransition = { fadeIn() togetherWith fadeOut() },
   ) { navKey, backStack ->
     val navigator = ClimbNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
@@ -82,8 +75,8 @@ internal val climbModule = module {
   }
 
   navDestination<EditClimbContentNavKey>(
-    transition = { slideInUp() togetherWith defaultFadeOut() },
-    popTransition = { defaultFadeIn() togetherWith fadeOut() },
+    transition = { slideInUp() togetherWith fadeOut() },
+    popTransition = { fadeIn() togetherWith fadeOut() },
   ) { navKey, backStack ->
     val navigator = EditClimbContentNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
@@ -99,8 +92,8 @@ internal val climbModule = module {
   }
 
   navDestination<EditClimbDescriptionNavKey>(
-    transition = { slideInUp() togetherWith defaultFadeOut() },
-    popTransition = { defaultFadeIn() togetherWith fadeOut() },
+    transition = { slideInUp() togetherWith fadeOut() },
+    popTransition = { fadeIn() togetherWith fadeOut() },
   ) { navKey, backStack ->
     val navigator = EditClimbDescriptionNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },

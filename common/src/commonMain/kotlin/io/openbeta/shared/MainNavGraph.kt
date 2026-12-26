@@ -19,8 +19,8 @@ import io.openbeta.navigation.NavDestination
 import io.openbeta.navigation.navKeyMetadata
 import io.openbeta.navigation.navKeySerializersModule
 import io.openbeta.navigation.rememberRetainedNavEntryDecorator
-import io.openbeta.ui.common.animation.defaultFadeIn
-import io.openbeta.ui.common.animation.defaultFadeOut
+import io.openbeta.ui.common.animation.fadeIn
+import io.openbeta.ui.common.animation.fadeOut
 import io.openbeta.ui.common.systembar.SystemBarsController
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
@@ -66,9 +66,9 @@ internal fun MainNavGraph(
       DialogSceneStrategy(),
       BottomSheetSceneStrategy(),
     ),
-    transitionSpec = { defaultFadeIn() togetherWith defaultFadeOut() },
-    popTransitionSpec = { defaultFadeIn() togetherWith defaultFadeOut() },
-    predictivePopTransitionSpec = { defaultFadeIn() togetherWith defaultFadeOut() },
+    transitionSpec = { fadeIn() togetherWith fadeOut() },
+    popTransitionSpec = { fadeIn() togetherWith fadeOut() },
+    predictivePopTransitionSpec = { fadeIn() togetherWith fadeOut() },
     entryProvider = { navKey ->
       val destination = requireNotNull(destinationsByNavKeyClass[navKey::class]) { "No destination for $navKey" }
       NavEntry(key = navKey, metadata = navKeyMetadata(navKey) + destination.metadata) {

@@ -5,8 +5,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.tick.TickRepository
 import io.openbeta.navigation.navDestination
 import io.openbeta.notification.snackbar.SnackbarManager
-import io.openbeta.ui.common.animation.defaultFadeIn
-import io.openbeta.ui.common.animation.defaultFadeOut
+import io.openbeta.ui.common.animation.fadeIn
 import io.openbeta.ui.common.animation.fadeOut
 import io.openbeta.ui.common.animation.slideInUp
 import org.koin.compose.koinInject
@@ -15,8 +14,8 @@ import org.koin.dsl.module
 
 internal val tickModule = module {
   navDestination<TickNavKey>(
-    transition = { slideInUp() togetherWith defaultFadeOut() },
-    popTransition = { defaultFadeIn() togetherWith fadeOut() },
+    transition = { slideInUp() togetherWith fadeOut() },
+    popTransition = { fadeIn() togetherWith fadeOut() },
   ) { navKey, backStack ->
     val navigator = TickNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
