@@ -39,8 +39,8 @@ data class ClimbFilter(
   }
 
   /**
-   * Number of pitches of roped climbs to show. The ordinal of each value is its number of pitches, except
-   * [FIVE] which also matches climbs with more than five pitches.
+   * Number of pitches of roped climbs to show. The ordinal of each value is its minimum number of pitches,
+   * except [ONE] which only matches single pitch climbs.
    */
   @Suppress("UndocumentedPublicProperty")
   enum class Pitch {
@@ -74,11 +74,15 @@ fun List<Area.Climb>.filter(filter: ClimbFilter) = asSequence()
   }
   .filter { climb ->
     climb.isBoulder ||
-      filter.pitches == ClimbFilter.Pitch.ANY ||
-      filter.pitches.ordinal < ClimbFilter.Pitch.FIVE.ordinal &&
-      climb.numberOfPitches == filter.pitches.ordinal ||
-      filter.pitches == ClimbFilter.Pitch.FIVE &&
-      climb.numberOfPitches >= ClimbFilter.Pitch.FIVE.ordinal
+      when (filter.pitches) {
+        ClimbFilter.Pitch.ANY -> true
+        ClimbFilter.Pitch.ONE -> climb.numberOfPitches == 1
+        ClimbFilter.Pitch.TWO,
+        ClimbFilter.Pitch.THREE,
+        ClimbFilter.Pitch.FOUR,
+        ClimbFilter.Pitch.FIVE,
+        -> climb.numberOfPitches >= filter.pitches.ordinal
+      }
   }
   .filter { climb ->
     climb.isBoulder ||

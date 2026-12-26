@@ -107,9 +107,17 @@ class ClimbFilterTest {
   }
 
   @Test
-  fun pitchFilterMatchesExactPitchCount() {
+  fun onePitchFilterMatchesOnlySinglePitchClimbs() {
     assertEquals(
-      listOf("trad-5.10a") + boulders,
+      listOf("sport-5.9") + boulders,
+      climbs.filter(ClimbFilter(pitches = ClimbFilter.Pitch.ONE)).ids(),
+    )
+  }
+
+  @Test
+  fun twoPitchFilterMatchesTwoOrMorePitches() {
+    assertEquals(
+      listOf("trad-5.10a", "sport-trad-5.11d", "tr-5.12a") + boulders,
       climbs.filter(ClimbFilter(pitches = ClimbFilter.Pitch.TWO)).ids(),
     )
   }
