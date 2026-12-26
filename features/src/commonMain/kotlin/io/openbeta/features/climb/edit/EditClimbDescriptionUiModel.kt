@@ -1,6 +1,7 @@
 package io.openbeta.features.climb.edit
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
@@ -8,6 +9,7 @@ import androidx.compose.runtime.setValue
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
+import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardConfirmClick
@@ -18,6 +20,7 @@ import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -32,11 +35,25 @@ internal class EditClimbDescriptionUiModel(
   @Composable
   override fun produceState(): EditClimbDescriptionUiState {
     val scope = retainCoroutineScope()
-    val form = retain { ClimbDescriptionForm(navKey.description) }
+    var climb by retain { mutableStateOf<Climb?>(null) }
+
+    LaunchedEffect(Unit) {
+      if (climb == null) {
+        climbRepository.getClimb(navKey.climbId).first()
+          .onOk { climb = it }
+          .onErr {
+            showErrorSnackbar()
+            navigator.goBack()
+          }
+      }
+    }
+
+    val loadedClimb = climb ?: return EditClimbDescriptionUiState.Loading(onCloseClick = navigator::goBack)
+    val form = retain { ClimbDescriptionForm(loadedClimb) }
     var saving by retain { mutableStateOf(false) }
     var showingDiscardDialog by retain { mutableStateOf(false) }
 
-    return EditClimbDescriptionUiState(
+    return EditClimbDescriptionUiState.Loaded(
       form = form,
       saving = saving,
       showingDiscardDialog = showingDiscardDialog,

@@ -214,10 +214,7 @@ internal class ClimbUiModel(
 
   private fun goToEditDescription(climb: Climb) {
     if (featureFlagRepository.isFlagEnabled(FeatureFlag.PitchEditing)) {
-      navigator.goToEditClimbDescription(
-        climbId = climb.id,
-        description = climb.description.general,
-      )
+      navigator.goToEditClimbDescription(climb.id)
     } else {
       goToEditClimbContent(
         climb = climb,

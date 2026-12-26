@@ -21,7 +21,6 @@ import io.openbeta.features.climb.ClimbUiAction.TickClick
 import io.openbeta.features.climb.ClimbUiAction.ViewTicksClick
 import io.openbeta.features.climb.edit.EditClimbContentNavKey
 import io.openbeta.features.climb.edit.EditClimbContentType
-import io.openbeta.features.climb.edit.EditClimbDescriptionNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.testfixtures.FakeBookmarkRepository
 import io.openbeta.features.testfixtures.FakeClimbImagePagingSourceFactory
@@ -81,7 +80,7 @@ class ClimbUiModelTest {
   private val galleryIds = mutableListOf<String>()
   private val imageViewerNavKeys = mutableListOf<ImageViewerNavKey>()
   private val editNavKeys = mutableListOf<EditClimbContentNavKey>()
-  private val editDescriptionNavKeys = mutableListOf<EditClimbDescriptionNavKey>()
+  private val editDescriptionClimbIds = mutableListOf<String>()
   private val uiModel = ClimbUiModel(
     navKey = ClimbNavKey(
       id = "climb",
@@ -96,7 +95,7 @@ class ClimbUiModelTest {
       onGoToGallery = { galleryIds += it },
       onGoToImageViewer = { imageViewerNavKeys += it },
       onGoToEditClimbContent = { editNavKeys += it },
-      onGoToEditClimbDescription = { editDescriptionNavKeys += it },
+      onGoToEditClimbDescription = { editDescriptionClimbIds += it },
     ),
     climbRepository = climbRepository,
     bookmarkRepository = bookmarkRepository,
@@ -357,15 +356,7 @@ class ClimbUiModelTest {
     featureFlagRepository.enable(FeatureFlag.PitchEditing)
     uiState.onAction(EditDescriptionClick)
 
-    assertEquals(
-      listOf(
-        EditClimbDescriptionNavKey(
-          climbId = "climb",
-          description = climb.description.general,
-        ),
-      ),
-      editDescriptionNavKeys,
-    )
+    assertEquals(listOf("climb"), editDescriptionClimbIds)
     assertEquals(emptyList(), editNavKeys)
   }
 
