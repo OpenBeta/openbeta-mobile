@@ -87,7 +87,7 @@ class DefaultClimbRepositoryTest {
       length = 20,
       boltCount = 4,
       grade = "5.8",
-      types = null,
+      types = emptyList(),
     )
     val newPitch = Pitch(
       id = null,
@@ -119,6 +119,7 @@ class DefaultClimbRepositoryTest {
         length = Optional.present(20),
         boltsCount = Optional.present(4),
         grades = Optional.present(GradeTypeInput(yds = Optional.present("5.8"))),
+        disciplines = Optional.present(null),
       ),
       savedPitchInput,
     )

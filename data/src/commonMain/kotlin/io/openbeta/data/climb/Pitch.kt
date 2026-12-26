@@ -9,7 +9,7 @@ package io.openbeta.data.climb
  * @property length Length of the pitch in meters.
  * @property boltCount Number of bolts on the pitch.
  * @property grade Display grade of the pitch.
- * @property types Disciplines the pitch can be climbed in.
+ * @property types Disciplines the pitch can be climbed in, or empty if none are known.
  */
 data class Pitch(
   val id: String?,
@@ -18,5 +18,5 @@ data class Pitch(
   val length: Int?,
   val boltCount: Int?,
   val grade: String?,
-  val types: List<Type>?,
+  val types: List<Type>,
 )

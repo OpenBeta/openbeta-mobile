@@ -21,14 +21,14 @@ internal fun RemotePitch.toDomainModel() = Pitch(
   length = length,
   boltCount = boltsCount,
   grade = grades?.gradesFragment?.toGradeString(false),
-  types = type?.typeFragment?.toDomainModels(),
+  types = type?.typeFragment?.toDomainModels().orEmpty(),
 )
 
 internal fun Pitch.toPitchInput() = PitchInput(
   id = Optional.presentIfNotNull(id),
   pitchNumber = pitchNumber,
   grades = Optional.presentIfNotNull(grade?.toGradeInput()),
-  disciplines = Optional.presentIfNotNull(types?.toInput()),
+  disciplines = Optional.present(types.takeIf { it.isNotEmpty() }?.toInput()),
   length = Optional.present(length),
   boltsCount = Optional.present(boltCount),
   description = Optional.present(description),
