@@ -51,14 +51,14 @@ class SettingsUiModelTest {
   fun savedSettingsAreShown() = runTest(testDispatcher) {
     settingsRepository.theme.value = Theme.Light
     settingsRepository.dynamicColorSchemeEnabled.value = true
-    settingsRepository.lengthUnit.value = LengthUnit.Feet
+    settingsRepository.lengthUnit.value = LengthUnit.Imperial
 
     uiModel.uiStates().test {
       val uiState = awaitItem()
 
       assertEquals(Theme.Light, uiState.theme)
       assertTrue(uiState.dynamicColorSchemeEnabled)
-      assertEquals(LengthUnit.Feet, uiState.lengthUnit)
+      assertEquals(LengthUnit.Imperial, uiState.lengthUnit)
     }
   }
 
@@ -94,10 +94,10 @@ class SettingsUiModelTest {
   @Test
   fun lengthUnitSelectedSavesLengthUnit() = runTest(testDispatcher) {
     uiModel.uiStates().test {
-      awaitItem().onAction(LengthUnitSelected(LengthUnit.Feet))
+      awaitItem().onAction(LengthUnitSelected(LengthUnit.Imperial))
 
-      assertEquals(LengthUnit.Feet, awaitItem().lengthUnit)
-      assertEquals(LengthUnit.Feet, settingsRepository.lengthUnit.value)
+      assertEquals(LengthUnit.Imperial, awaitItem().lengthUnit)
+      assertEquals(LengthUnit.Imperial, settingsRepository.lengthUnit.value)
     }
   }
 
@@ -109,7 +109,7 @@ class SettingsUiModelTest {
       val uiState = awaitItem()
 
       snackbarManager.snackbarEvents.test {
-        uiState.onAction(LengthUnitSelected(LengthUnit.Feet))
+        uiState.onAction(LengthUnitSelected(LengthUnit.Imperial))
 
         assertEquals(SnackbarEvent(Res.string.common_generic_error_message), awaitItem())
       }

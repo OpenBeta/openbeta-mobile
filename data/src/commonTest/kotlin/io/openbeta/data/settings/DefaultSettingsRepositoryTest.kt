@@ -81,23 +81,23 @@ class DefaultSettingsRepositoryTest {
   @Test
   fun lengthUnitFollowsSavedLengthUnit() = runTest(testDispatcher) {
     repository.lengthUnit.test {
-      assertEquals(LengthUnit.Meters, awaitItem())
+      assertEquals(LengthUnit.Metric, awaitItem())
 
-      assertEquals(Ok(Unit), repository.setLengthUnit(LengthUnit.Feet))
-      assertEquals(LengthUnit.Feet, awaitItem())
+      assertEquals(Ok(Unit), repository.setLengthUnit(LengthUnit.Imperial))
+      assertEquals(LengthUnit.Imperial, awaitItem())
 
-      dataSource.setLengthUnit(LengthUnit.Meters.name)
-      assertEquals(LengthUnit.Meters, awaitItem())
+      dataSource.setLengthUnit(LengthUnit.Metric.name)
+      assertEquals(LengthUnit.Metric, awaitItem())
     }
   }
 
   @Test
   fun setLengthUnitWriteErrorReturnsWriteError() = runTest(testDispatcher) {
     repository.lengthUnit.test {
-      assertEquals(LengthUnit.Meters, awaitItem())
+      assertEquals(LengthUnit.Metric, awaitItem())
 
       dataSource.writeError = IOException("disk full")
-      assertEquals(Err(Error.DbError.WriteError), repository.setLengthUnit(LengthUnit.Feet))
+      assertEquals(Err(Error.DbError.WriteError), repository.setLengthUnit(LengthUnit.Imperial))
       expectNoEvents()
     }
   }

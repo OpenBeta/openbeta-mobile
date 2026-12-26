@@ -23,7 +23,7 @@ class FakeSettingsRepository : SettingsRepository {
 
   override val dynamicColorSchemeEnabled = MutableStateFlow(false)
 
-  override val lengthUnit = MutableStateFlow(LengthUnit.Meters)
+  override val lengthUnit = MutableStateFlow(LengthUnit.Metric)
 
   override suspend fun setTheme(theme: Theme): ErrorOr<Unit> {
     writeError?.let { return Err(it) }

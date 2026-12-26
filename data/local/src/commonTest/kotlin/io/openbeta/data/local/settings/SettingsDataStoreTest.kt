@@ -29,8 +29,8 @@ class SettingsDataStoreTest {
     settings.lengthUnit.test {
       expectNoEvents()
 
-      assertEquals(Ok(Unit), settings.setLengthUnit("feet"))
-      assertEquals("feet", awaitItem())
+      assertEquals(Ok(Unit), settings.setLengthUnit("imperial"))
+      assertEquals("imperial", awaitItem())
     }
   }
 }
