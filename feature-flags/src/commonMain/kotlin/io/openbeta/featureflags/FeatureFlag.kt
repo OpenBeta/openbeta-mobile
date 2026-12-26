@@ -10,13 +10,4 @@ package io.openbeta.featureflags
 enum class FeatureFlag(
   val displayName: String,
   val defaultValue: Boolean,
-) {
-  PitchEditing(
-    displayName = "Pitch editing",
-    defaultValue = false,
-  ),
-  Terrain(
-    displayName = "3D terrain",
-    defaultValue = false,
-  ),
-}
+)

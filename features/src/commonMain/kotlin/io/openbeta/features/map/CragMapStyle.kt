@@ -3,16 +3,11 @@ package io.openbeta.features.map
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.settings.Theme.Dark
 import io.openbeta.data.settings.Theme.Light
 import io.openbeta.data.settings.Theme.System
-import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.BuildKonfig
 import io.openbeta.ui.common.theme.LocalTheme
-import org.koin.compose.koinInject
 import org.maplibre.compose.source.RasterDemTileSource
 import org.maplibre.compose.style.StyleOptions
 import org.maplibre.compose.style.Terrain
@@ -35,15 +30,7 @@ private val terrainStyleOptions = StyleOptions {
   )
 }
 
-@Composable
-internal fun isTerrainEnabled(satelliteEnabled: Boolean): Boolean {
-  val featureFlagRepository = koinInject<FeatureFlagRepository>()
-  val featureFlags by featureFlagRepository.featureFlags.collectAsStateWithLifecycle()
-
-  return satelliteEnabled && featureFlags.getValue(FeatureFlag.Terrain)
-}
-
-internal fun getMapStyleOptions(terrainEnabled: Boolean) = if (terrainEnabled) {
+internal fun getMapStyleOptions(satelliteEnabled: Boolean) = if (satelliteEnabled) {
   terrainStyleOptions
 } else {
   StyleOptions()

@@ -4,7 +4,6 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.settings.LengthUnit
-import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
@@ -26,7 +25,6 @@ import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.testfixtures.FakeBookmarkRepository
 import io.openbeta.features.testfixtures.FakeClimbImagePagingSourceFactory
 import io.openbeta.features.testfixtures.FakeClimbRepository
-import io.openbeta.features.testfixtures.FakeFeatureFlagRepository
 import io.openbeta.features.testfixtures.FakeFilePickerController
 import io.openbeta.features.testfixtures.FakeImageUploadService
 import io.openbeta.features.testfixtures.FakeImageUploadService.Upload
@@ -74,7 +72,6 @@ class ClimbUiModelTest {
   private val imageUploadService = FakeImageUploadService()
   private val filePickerController = FakeFilePickerController()
   private val imagePagingSourceFactory = FakeClimbImagePagingSourceFactory()
-  private val featureFlagRepository = FakeFeatureFlagRepository()
   private val settingsRepository = FakeSettingsRepository()
   private var goBackCount = 0
   private val tickNavKeys = mutableListOf<TickNavKey>()
@@ -109,7 +106,6 @@ class ClimbUiModelTest {
     imageUploadService = imageUploadService,
     filePickerController = filePickerController,
     imagePagingSourceFactory = imagePagingSourceFactory,
-    featureFlagRepository = featureFlagRepository,
     settingsRepository = settingsRepository,
   )
 
@@ -338,17 +334,11 @@ class ClimbUiModelTest {
 
   @Test
   fun editClicksGoToEditClimbContent() = testLoaded { uiState ->
-    uiState.onAction(EditDescriptionClick)
     uiState.onAction(EditLocationClick)
     uiState.onAction(EditProtectionClick)
 
     assertEquals(
       listOf(
-        EditClimbContentNavKey(
-          id = "climb",
-          content = climb.description.general,
-          type = EditClimbContentType.Description,
-        ),
         EditClimbContentNavKey(
           id = "climb",
           content = climb.description.location,
@@ -365,8 +355,7 @@ class ClimbUiModelTest {
   }
 
   @Test
-  fun editDescriptionOpensPitchEditorWithFlag() = testLoaded { uiState ->
-    featureFlagRepository.enable(FeatureFlag.PitchEditing)
+  fun editDescriptionClickGoesToEditClimbDescription() = testLoaded { uiState ->
     uiState.onAction(EditDescriptionClick)
 
     assertEquals(listOf("climb"), editDescriptionClimbIds)

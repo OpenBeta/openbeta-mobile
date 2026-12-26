@@ -17,13 +17,11 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
-import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.user.UserRepository
-import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
 import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
@@ -73,7 +71,6 @@ internal class ClimbUiModel(
   private val imageUploadService: ImageUploadService,
   private val filePickerController: FilePickerController,
   private val imagePagingSourceFactory: ClimbImagePagingSourceFactory,
-  private val featureFlagRepository: FeatureFlagRepository,
   private val settingsRepository: SettingsRepository,
 ) : UiModel<ClimbUiState> {
 
@@ -128,7 +125,7 @@ internal class ClimbUiModel(
           }
 
           LocationClick -> climb?.let { scope.launch { openMap(it) } }
-          EditDescriptionClick -> if (climb != null) goToEditDescription(climb)
+          EditDescriptionClick -> if (climb != null) navigator.goToEditClimbDescription(climb.id)
 
           EditLocationClick -> if (climb != null) {
             goToEditClimbContent(
@@ -216,23 +213,11 @@ internal class ClimbUiModel(
     )
   }
 
-  private fun goToEditDescription(climb: Climb) {
-    if (featureFlagRepository.isFlagEnabled(FeatureFlag.PitchEditing)) {
-      navigator.goToEditClimbDescription(climb.id)
-    } else {
-      goToEditClimbContent(
-        climb = climb,
-        type = EditClimbContentType.Description,
-      )
-    }
-  }
-
   private fun goToEditClimbContent(
     climb: Climb,
     type: EditClimbContentType,
   ) {
     val content = when (type) {
-      EditClimbContentType.Description -> climb.description.general
       EditClimbContentType.Location -> climb.description.location
       EditClimbContentType.Protection -> climb.description.protection
     }

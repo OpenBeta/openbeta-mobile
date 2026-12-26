@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import io.openbeta.data.climb.ClimbRepository
-import io.openbeta.features.climb.edit.EditClimbContentType.Description
 import io.openbeta.features.climb.edit.EditClimbContentType.Location
 import io.openbeta.features.climb.edit.EditClimbContentType.Protection
 import io.openbeta.features.climb.edit.EditClimbContentUiAction.CloseClick
@@ -82,11 +81,6 @@ internal class EditClimbContentUiModel(
   }
 
   private suspend fun saveChanges(content: String) = when (navKey.type) {
-    Description -> climbRepository.updateClimbDescription(
-      id = navKey.id,
-      description = content,
-    )
-
     Location -> climbRepository.updateClimbLocation(
       id = navKey.id,
       location = content,

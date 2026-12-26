@@ -130,12 +130,6 @@ class EditClimbContentUiModelTest {
   }
 
   @Test
-  fun saveClickSavesDescriptionAndGoesBack() = assertSavedAfterEditing(
-    type = EditClimbContentType.Description,
-    expected = savedClimb.copy(description = savedClimb.description.copy(general = "New content")),
-  )
-
-  @Test
   fun saveClickSavesLocationAndGoesBack() = assertSavedAfterEditing(
     type = EditClimbContentType.Location,
     expected = savedClimb.copy(description = savedClimb.description.copy(location = "New content")),
@@ -200,7 +194,7 @@ class EditClimbContentUiModelTest {
   private suspend fun assertSaved(expected: Climb) =
     assertEquals(Ok(expected), climbRepository.getClimb(expected.id).first())
 
-  private fun uiModel(type: EditClimbContentType = EditClimbContentType.Description) = EditClimbContentUiModel(
+  private fun uiModel(type: EditClimbContentType = EditClimbContentType.Location) = EditClimbContentUiModel(
     navKey = EditClimbContentNavKey(
       id = savedClimb.id,
       content = "Content",

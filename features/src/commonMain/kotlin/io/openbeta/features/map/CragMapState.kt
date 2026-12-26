@@ -37,7 +37,7 @@ fun rememberCragMapState(
 
   val mapState = rememberMapState(
     baseStyle = BaseStyle.Uri(styleUrl),
-    styleOptions = getMapStyleOptions(terrainEnabled = isTerrainEnabled(satelliteEnabled)),
+    styleOptions = getMapStyleOptions(satelliteEnabled),
     initialCameraPosition = defaultMapCameraPosition,
   ) {
     CragLayer(

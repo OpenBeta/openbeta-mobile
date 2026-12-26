@@ -4,7 +4,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class EditClimbContentType {
-  Description,
   Location,
   Protection,
 }

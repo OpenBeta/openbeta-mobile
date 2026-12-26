@@ -36,7 +36,6 @@ internal fun CragMap(
   val cragMapState = LocalCragMapState.current
   val mapState = cragMapState.mapState
   val selectedFeature by cragMapState.selectedFeature
-  val terrainEnabled = isTerrainEnabled(satelliteEnabled)
 
   val textColor = getTextColor(satelliteEnabled = satelliteEnabled)
   val haloColor = getTextHaloColor(satelliteEnabled = satelliteEnabled)
@@ -46,8 +45,8 @@ internal fun CragMap(
     selectedFeature?.let { mapState.moveToPosition(it.position) }
   }
 
-  LaunchedEffect(terrainEnabled) {
-    if (!terrainEnabled) mapState.resetPitch()
+  LaunchedEffect(satelliteEnabled) {
+    if (!satelliteEnabled) mapState.resetPitch()
   }
 
   LaunchedEffect(Unit) {
@@ -76,7 +75,7 @@ internal fun CragMap(
       maxZoom = 20.0
     },
     gestureOptions = GestureOptions {
-      pitch { enabled = terrainEnabled }
+      pitch { enabled = satelliteEnabled }
     },
     viewportInsets = PaddingValues(
       bottom = cameraOffset,
