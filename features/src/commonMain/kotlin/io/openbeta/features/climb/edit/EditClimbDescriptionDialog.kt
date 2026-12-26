@@ -62,19 +62,27 @@ import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardDismissClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchGradeChange
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchTypeClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loaded
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loading
+import io.openbeta.features.common.ChipGroup
 import io.openbeta.features.common.DiscardChangesDialog
+import io.openbeta.features.common.MultiSelectChipGroup
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.edit_climb_description_collapse_pitch_button_content_description
 import openbeta.features.generated.resources.edit_climb_description_description_label
 import openbeta.features.generated.resources.edit_climb_description_dialog_title
 import openbeta.features.generated.resources.edit_climb_description_expand_pitch_button_content_description
 import openbeta.features.generated.resources.edit_climb_description_pitch_bolts_label
+import openbeta.features.generated.resources.edit_climb_description_pitch_grade_label
 import openbeta.features.generated.resources.edit_climb_description_pitch_length_label
+import openbeta.features.generated.resources.edit_climb_description_pitch_types_label
 import openbeta.features.generated.resources.edit_climb_description_pitches_header
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val MAX_NUMBER_LENGTH = 3
@@ -251,6 +259,7 @@ private fun PitchCard(
           end = 16.dp,
           bottom = 16.dp,
         ),
+        index = index,
         pitch = pitch,
         uiState = uiState,
       )
@@ -296,6 +305,7 @@ private fun ExpandButton(
 
 @Composable
 private fun PitchFields(
+  index: Int,
   pitch: PitchForm,
   uiState: Loaded,
   modifier: Modifier = Modifier,
@@ -303,6 +313,18 @@ private fun PitchFields(
   modifier = modifier,
   verticalArrangement = spacedBy(16.dp),
 ) {
+  GradeField(
+    index = index,
+    pitch = pitch,
+    uiState = uiState,
+  )
+
+  TypesField(
+    index = index,
+    pitch = pitch,
+    uiState = uiState,
+  )
+
   Row(horizontalArrangement = spacedBy(16.dp)) {
     NumberField(
       modifier = Modifier.weight(1f),
@@ -321,6 +343,64 @@ private fun PitchFields(
   DescriptionField(
     state = pitch.descriptionState,
     enabled = !uiState.saving,
+  )
+}
+
+@Composable
+private fun GradeField(
+  index: Int,
+  pitch: PitchForm,
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) = ChipGroup(
+  modifier = modifier.fillMaxWidth(),
+  label = {
+    Text(
+      text = stringResource(Res.string.edit_climb_description_pitch_grade_label),
+      style = MaterialTheme.typography.labelLarge,
+    )
+  },
+  enabled = !uiState.saving,
+  options = pitch.grades,
+  selectedIndex = pitch.grades.indexOf(pitch.grade).takeIf { it >= 0 },
+  onSelectedIndexChange = { gradeIndex ->
+    uiState.onAction(
+      PitchGradeChange(
+        index = index,
+        grade = pitch.grades[gradeIndex],
+      ),
+    )
+  },
+)
+
+@Composable
+private fun TypesField(
+  index: Int,
+  pitch: PitchForm,
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) {
+  val typeNames = stringArrayResource(Res.array.climb_types)
+
+  MultiSelectChipGroup(
+    modifier = modifier.fillMaxWidth(),
+    label = {
+      Text(
+        text = stringResource(Res.string.edit_climb_description_pitch_types_label),
+        style = MaterialTheme.typography.labelLarge,
+      )
+    },
+    enabled = !uiState.saving,
+    options = pitch.availableTypes.map { typeNames[it.ordinal] },
+    selectedIndices = pitch.types.mapTo(mutableSetOf()) { pitch.availableTypes.indexOf(it) },
+    onOptionClick = { typeIndex ->
+      uiState.onAction(
+        PitchTypeClick(
+          index = index,
+          type = pitch.availableTypes[typeIndex],
+        ),
+      )
+    },
   )
 }
 

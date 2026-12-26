@@ -7,6 +7,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Pitch
+import io.openbeta.data.climb.Type
+import io.openbeta.data.grade.YdsGrade
+
+private val PitchTypes = listOf(
+  Type.SPORT,
+  Type.TRAD,
+  Type.AID,
+  Type.ALPINE,
+  Type.ICE,
+  Type.MIXED,
+  Type.SNOW,
+)
 
 /**
  * Unsaved edits to the description and pitches of [climb].
@@ -40,7 +52,15 @@ internal class PitchForm(private val pitch: Pitch) {
   val lengthState = TextFieldState(pitch.length.toFieldText())
   val boltCountState = TextFieldState(pitch.boltCount.toFieldText())
   val descriptionState = TextFieldState(pitch.description)
-  val grade = pitch.grade
+  var grade by mutableStateOf(pitch.grade)
+  var types by mutableStateOf(pitch.types)
+    private set
+
+  val grades = YdsGrade.entries.map { it.displayName }.let { grades ->
+    listOfNotNull(pitch.grade?.takeIf { it !in grades }) + grades
+  }
+
+  val availableTypes = PitchTypes + pitch.types.filter { it !in PitchTypes }
 
   private val savedPitch = toPitch()
 
@@ -48,10 +68,16 @@ internal class PitchForm(private val pitch: Pitch) {
   val boltCount get() = boltCountState.text.toString().toIntOrNull()
   val hasChanges get() = toPitch() != savedPitch
 
+  fun toggleType(type: Type) {
+    types = if (type in types) types - type else types + type
+  }
+
   fun toPitch() = pitch.copy(
     description = descriptionState.text.toString(),
     length = length,
     boltCount = boltCount,
+    grade = grade,
+    types = types.sorted(),
   )
 
   private fun Int?.toFieldText() = this?.takeIf { it >= 0 }?.toString().orEmpty()

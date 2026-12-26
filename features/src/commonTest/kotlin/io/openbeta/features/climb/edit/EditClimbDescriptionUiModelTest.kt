@@ -11,6 +11,8 @@ import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardDismissClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchGradeChange
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchTypeClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loaded
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loading
@@ -36,6 +38,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class EditClimbDescriptionUiModelTest {
@@ -49,17 +52,15 @@ class EditClimbDescriptionUiModelTest {
     pitchNumber = 2,
   )
   private val savedClimb = climb(pitches = listOf(firstPitch, secondPitch))
+  private val sportAndTradPitchClimb = climb(
+    id = "sport-and-trad-pitch",
+    pitches = listOf(firstPitch.copy(types = listOf(Type.SPORT, Type.TRAD))),
+  )
 
   private val testDispatcher = UnconfinedTestDispatcher()
-  private val climbRepository = FakeClimbRepository(listOf(savedClimb))
+  private val climbRepository = FakeClimbRepository(listOf(savedClimb, sportAndTradPitchClimb))
   private val snackbarManager = SnackbarManager()
   private var goBackCount = 0
-  private val uiModel = EditClimbDescriptionUiModel(
-    navKey = EditClimbDescriptionNavKey(climbId = savedClimb.id),
-    navigator = EditClimbDescriptionNavigator(onGoBack = { goBackCount++ }),
-    climbRepository = climbRepository,
-    snackbarManager = snackbarManager,
-  )
 
   @BeforeTest
   fun setUp() {
@@ -84,7 +85,7 @@ class EditClimbDescriptionUiModelTest {
     climbRepository.readError = Error.Network
 
     snackbarManager.snackbarEvents.test {
-      uiModel.uiStates().test {
+      uiModel(savedClimb).uiStates().test {
         assertIs<Loading>(awaitItem())
         cancelAndIgnoreRemainingEvents()
       }
@@ -114,15 +115,56 @@ class EditClimbDescriptionUiModelTest {
     pitch.lengthState.setTextAndPlaceCursorAtEnd("25")
     pitch.boltCountState.setTextAndPlaceCursorAtEnd("3")
     pitch.descriptionState.setTextAndPlaceCursorAtEnd("Slab")
+    uiState.onAction(
+      PitchGradeChange(
+        index = 0,
+        grade = "5.7",
+      ),
+    )
     uiState.onAction(SaveClick)
 
     val expectedPitch = firstPitch.copy(
       description = "Slab",
       length = 25,
       boltCount = 3,
+      grade = "5.7",
     )
     assertSaved(savedClimb.copy(pitches = listOf(expectedPitch, secondPitch)))
     assertEquals(1, goBackCount)
+  }
+
+  @Test
+  fun multipleTypesCanBeSelected() = testLoaded { uiState ->
+    fun toggle(type: Type) = uiState.onAction(
+      PitchTypeClick(
+        index = 0,
+        type = type,
+      ),
+    )
+
+    toggle(Type.TRAD)
+    toggle(Type.AID)
+    assertEquals(listOf(Type.AID, Type.SPORT, Type.TRAD), uiState.form.pitches.first().toPitch().types)
+
+    toggle(Type.SPORT)
+    toggle(Type.AID)
+    uiState.onAction(SaveClick)
+
+    assertSaved(savedClimb.copy(pitches = listOf(firstPitch.copy(types = listOf(Type.TRAD)), secondPitch)))
+  }
+
+  @Test
+  fun unselectingAndSelectingTypeIsNotAChange() = testLoaded(sportAndTradPitchClimb) { uiState ->
+    val typeClick = PitchTypeClick(
+      index = 0,
+      type = Type.SPORT,
+    )
+
+    uiState.onAction(typeClick)
+    assertTrue(uiState.form.hasChanges)
+
+    uiState.onAction(typeClick)
+    assertFalse(uiState.form.hasChanges)
   }
 
   @Test
@@ -205,13 +247,15 @@ class EditClimbDescriptionUiModelTest {
     assertSaved(savedClimb)
   }
 
-  private fun testLoaded(block: suspend ReceiveTurbine<EditClimbDescriptionUiState>.(Loaded) -> Unit) =
-    runTest(testDispatcher) {
-      uiModel.uiStates().test {
-        block(awaitLoaded())
-        cancelAndIgnoreRemainingEvents()
-      }
+  private fun testLoaded(
+    climb: Climb = savedClimb,
+    block: suspend ReceiveTurbine<EditClimbDescriptionUiState>.(Loaded) -> Unit,
+  ) = runTest(testDispatcher) {
+    uiModel(climb).uiStates().test {
+      block(awaitLoaded())
+      cancelAndIgnoreRemainingEvents()
     }
+  }
 
   private suspend fun ReceiveTurbine<EditClimbDescriptionUiState>.awaitLoaded(
     predicate: (Loaded) -> Boolean = { true },
@@ -219,6 +263,13 @@ class EditClimbDescriptionUiModelTest {
 
   private suspend fun assertSaved(expected: Climb) =
     assertEquals(Ok(expected), climbRepository.getClimb(expected.id).first())
+
+  private fun uiModel(climb: Climb) = EditClimbDescriptionUiModel(
+    navKey = EditClimbDescriptionNavKey(climbId = climb.id),
+    navigator = EditClimbDescriptionNavigator(onGoBack = { goBackCount++ }),
+    climbRepository = climbRepository,
+    snackbarManager = snackbarManager,
+  )
 
   private fun pitch(
     id: String,
