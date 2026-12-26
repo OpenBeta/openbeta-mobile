@@ -21,6 +21,7 @@ private const val DEFAULT_ZOOM_AFTER_LOCATION_LOCK = 10.1
 
 private val MOVE_DURATION = 2.seconds
 private val RESET_BEARING_DURATION = 2.seconds
+private val RESET_PITCH_DURATION = 1.seconds
 
 private const val EMPTY_FEATURE_COLLECTION_JSON =
   """{"type":"FeatureCollection","features":[]}"""
@@ -40,6 +41,18 @@ internal suspend fun MapState.resetBearing() {
     update = CameraUpdate(bearing = 0.0),
     animation = Ease {
       duration = RESET_BEARING_DURATION
+    },
+  )
+}
+
+internal suspend fun MapState.resetPitch() {
+  // Animating the camera cancels any move in progress, so skip it when the map is already flat.
+  if (cameraPosition.pitch == 0.0) return
+
+  animateCamera(
+    update = CameraUpdate(pitch = 0.0),
+    animation = Ease {
+      duration = RESET_PITCH_DURATION
     },
   )
 }

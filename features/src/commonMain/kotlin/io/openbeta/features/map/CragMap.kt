@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import org.koin.compose.koinInject
 import org.maplibre.compose.camera.CameraConstraints
+import org.maplibre.compose.interaction.GestureOptions
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.material3.DisappearingScaleBar
 import kotlin.time.Duration.Companion.seconds
@@ -34,12 +35,17 @@ internal fun CragMap(
   val cragMapState = LocalCragMapState.current
   val mapState = cragMapState.mapState
   val selectedFeature by cragMapState.selectedFeature
+  val terrainEnabled = isTerrainEnabled(satelliteEnabled)
 
   val textColor = getTextColor(satelliteEnabled = satelliteEnabled)
   val haloColor = getTextHaloColor(satelliteEnabled = satelliteEnabled)
 
   LaunchedEffect(selectedFeature) {
     selectedFeature?.let { mapState.moveToPosition(it.position) }
+  }
+
+  LaunchedEffect(terrainEnabled) {
+    if (!terrainEnabled) mapState.resetPitch()
   }
 
   LaunchedEffect(Unit) {
@@ -66,6 +72,9 @@ internal fun CragMap(
     cameraConstraints = CameraConstraints(CameraConstraints.Fixed) {
       minZoom = 3.0
       maxZoom = 20.0
+    },
+    gestureOptions = GestureOptions {
+      pitch { enabled = terrainEnabled }
     },
     viewportInsets = PaddingValues(
       bottom = cameraOffset,
