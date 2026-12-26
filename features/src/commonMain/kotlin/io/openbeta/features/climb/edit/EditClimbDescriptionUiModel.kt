@@ -16,6 +16,8 @@ import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardDismissClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchGradeChange
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchTypeClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
@@ -77,6 +79,8 @@ internal class EditClimbDescriptionUiModel(
           }
 
           is ExpandPitchClick -> form.toggleExpanded(action.index)
+          is PitchGradeChange -> form.pitches[action.index].grade = action.grade
+          is PitchTypeClick -> form.pitches[action.index].toggleType(action.type)
         }
       },
     )

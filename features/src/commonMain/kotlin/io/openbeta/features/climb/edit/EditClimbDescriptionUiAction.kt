@@ -1,5 +1,6 @@
 package io.openbeta.features.climb.edit
 
+import io.openbeta.data.climb.Type
 import io.openbeta.ui.common.uimodel.UiAction
 
 internal sealed interface EditClimbDescriptionUiAction : UiAction {
@@ -12,4 +13,14 @@ internal sealed interface EditClimbDescriptionUiAction : UiAction {
   data object DiscardDismissClick : EditClimbDescriptionUiAction
 
   data class ExpandPitchClick(val index: Int) : EditClimbDescriptionUiAction
+
+  data class PitchGradeChange(
+    val index: Int,
+    val grade: String,
+  ) : EditClimbDescriptionUiAction
+
+  data class PitchTypeClick(
+    val index: Int,
+    val type: Type,
+  ) : EditClimbDescriptionUiAction
 }

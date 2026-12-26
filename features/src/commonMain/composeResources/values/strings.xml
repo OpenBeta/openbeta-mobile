@@ -141,7 +141,9 @@
   <string name="edit_climb_description_dialog_title">Edit Description</string>
   <string name="edit_climb_description_expand_pitch_button_content_description">Expand pitch</string>
   <string name="edit_climb_description_pitch_bolts_label">Bolts</string>
+  <string name="edit_climb_description_pitch_grade_label">Grade</string>
   <string name="edit_climb_description_pitch_length_label">Length (m)</string>
+  <string name="edit_climb_description_pitch_types_label">Type</string>
   <string name="edit_climb_description_pitches_header">Pitches</string>
   <string name="edit_climb_location_dialog_title">Edit Location</string>
   <string name="edit_climb_protection_dialog_title">Edit Protection</string>
