@@ -36,6 +36,14 @@ internal class DefaultSettingsRepository(
       initialValue = false,
     )
 
+  override val lengthUnit = dataSource.lengthUnit
+    .map { LengthUnit.valueOf(it) }
+    .stateIn(
+      scope = coroutineScope,
+      started = Eagerly,
+      initialValue = LengthUnit.Meters,
+    )
+
   override suspend fun setTheme(theme: Theme) = withContext(coroutineContext) {
     try {
       dataSource.setTheme(theme.name)
@@ -53,6 +61,16 @@ internal class DefaultSettingsRepository(
       dataSource.setDynamicColorSchemeEnabled(enabled)
     } catch (e: IOException) {
       log.e(e) { "Error setting dynamic color scheme enabled: $enabled" }
+
+      Err(Error.DbError.WriteError)
+    }
+  }
+
+  override suspend fun setLengthUnit(lengthUnit: LengthUnit) = withContext(coroutineContext) {
+    try {
+      dataSource.setLengthUnit(lengthUnit.name)
+    } catch (e: IOException) {
+      log.e(e) { "Error updating length unit $lengthUnit" }
 
       Err(Error.DbError.WriteError)
     }

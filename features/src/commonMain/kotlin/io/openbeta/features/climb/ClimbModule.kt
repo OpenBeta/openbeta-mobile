@@ -7,6 +7,7 @@ import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.media.ImageUploadService
+import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.edit.EditClimbContentDialog
@@ -122,6 +123,7 @@ internal val climbModule = module {
       filePickerController = get<FilePickerController>(),
       imagePagingSourceFactory = get<ClimbImagePagingSourceFactory>(),
       featureFlagRepository = get<FeatureFlagRepository>(),
+      settingsRepository = get<SettingsRepository>(),
     )
   }
 

@@ -19,6 +19,11 @@ interface SettingsRepository {
   val dynamicColorSchemeEnabled: StateFlow<Boolean>
 
   /**
+   * [StateFlow] of the [LengthUnit] lengths are shown in.
+   */
+  val lengthUnit: StateFlow<LengthUnit>
+
+  /**
    * Updates the current theme with the value of [theme].
    *
    * @return an [ErrorOr] indicating whether the operation was successful.
@@ -31,4 +36,11 @@ interface SettingsRepository {
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun setDynamicColorSchemeEnabled(enabled: Boolean): ErrorOr<Unit>
+
+  /**
+   * Updates the unit lengths are shown in with the value of [lengthUnit].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun setLengthUnit(lengthUnit: LengthUnit): ErrorOr<Unit>
 }

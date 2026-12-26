@@ -19,6 +19,11 @@ interface SettingsDataSource {
   val dynamicColorSchemeEnabled: Flow<Boolean>
 
   /**
+   * Flow of the unit lengths are shown in.
+   */
+  val lengthUnit: Flow<String>
+
+  /**
    * Updates the theme.
    *
    * @return an [ErrorOr] indicating whether the operation was successful.
@@ -31,4 +36,11 @@ interface SettingsDataSource {
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun setDynamicColorSchemeEnabled(enabled: Boolean): ErrorOr<Unit>
+
+  /**
+   * Updates the unit lengths are shown in.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun setLengthUnit(lengthUnit: String): ErrorOr<Unit>
 }

@@ -3,6 +3,7 @@ package io.openbeta.features.climb
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.openbeta.data.media.MediaEntityType
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
@@ -31,6 +32,7 @@ import io.openbeta.features.testfixtures.FakeFilePickerController
 import io.openbeta.features.testfixtures.FakeImageUploadService
 import io.openbeta.features.testfixtures.FakeImageUploadService.Upload
 import io.openbeta.features.testfixtures.FakeMapLauncher
+import io.openbeta.features.testfixtures.FakeSettingsRepository
 import io.openbeta.features.testfixtures.FakeShareLauncher
 import io.openbeta.features.testfixtures.FakeUserRepository
 import io.openbeta.features.testfixtures.awaitState
@@ -74,6 +76,7 @@ class ClimbUiModelTest {
   private val filePickerController = FakeFilePickerController()
   private val imagePagingSourceFactory = FakeClimbImagePagingSourceFactory()
   private val featureFlagRepository = FakeFeatureFlagRepository()
+  private val settingsRepository = FakeSettingsRepository()
   private var goBackCount = 0
   private val tickNavKeys = mutableListOf<TickNavKey>()
   private val tickListClimbIds = mutableListOf<String>()
@@ -108,6 +111,7 @@ class ClimbUiModelTest {
     filePickerController = filePickerController,
     imagePagingSourceFactory = imagePagingSourceFactory,
     featureFlagRepository = featureFlagRepository,
+    settingsRepository = settingsRepository,
   )
 
   @BeforeTest
@@ -177,6 +181,15 @@ class ClimbUiModelTest {
 
     val signedInState = awaitState { it.canEdit }
     assertTrue(signedInState.canAddImage)
+  }
+
+  @Test
+  fun lengthUnitFollowsSettings() = testLoaded { uiState ->
+    assertEquals(LengthUnit.Meters, uiState.lengthUnit)
+
+    settingsRepository.lengthUnit.value = LengthUnit.Feet
+
+    awaitState { it.lengthUnit == LengthUnit.Feet }
   }
 
   @Test

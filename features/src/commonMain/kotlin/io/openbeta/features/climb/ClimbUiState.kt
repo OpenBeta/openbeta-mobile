@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.paging.PagingData
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.media.Image
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.ui.common.uimodel.UiState
 import kotlinx.coroutines.flow.Flow
 
@@ -12,6 +13,7 @@ internal data class ClimbUiState(
   val path: List<String>,
   val content: ClimbContent,
   val images: Flow<PagingData<Image>>,
+  val lengthUnit: LengthUnit,
   val isUserLoggedIn: Boolean,
   val canEdit: Boolean,
   val canAddImage: Boolean,
