@@ -8,6 +8,15 @@ import io.openbeta.ui.common.theme.LocalDarkMode
 
 internal val selectedAreaColor = Color(0xFFB71C1C)
 internal val locationPuckColor = Color(0xFF1E88E5)
+private val satelliteLoadColor = Color(0xFF3A4236)
+
+@Composable
+@ReadOnlyComposable
+internal fun getMapLoadColor(satelliteEnabled: Boolean) = if (satelliteEnabled) {
+  satelliteLoadColor
+} else {
+  MaterialTheme.colorScheme.background
+}
 
 /*
  * We need to force dark theme colors if the map is in satellite mode for better visibility. There's no easy way to grab
