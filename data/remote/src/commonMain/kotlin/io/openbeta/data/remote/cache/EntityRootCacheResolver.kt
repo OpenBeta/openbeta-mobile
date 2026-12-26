@@ -59,9 +59,7 @@ internal class EntityRootCacheResolver : CacheResolver {
     val mediaPaginationTypename = mediaPaginationTypenameByParent[parentTypename] ?: return null
 
     @Suppress("UNCHECKED_CAST")
-    val mediaRefs = (parent["media"] as? List<CacheKey>).orEmpty()
-
-    if (mediaRefs.isEmpty()) return null
+    val mediaRefs = parent["media"] as? List<CacheKey> ?: return null
 
     val input = field.argumentValue(
       name = "input",
