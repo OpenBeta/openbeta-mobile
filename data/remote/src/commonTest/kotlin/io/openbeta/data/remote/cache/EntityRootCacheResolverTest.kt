@@ -134,6 +134,20 @@ class EntityRootCacheResolverTest {
   }
 
   @Test
+  fun downloadedAreaWithoutMediaHasNoImages() = runTest {
+    downloadMedia(mediaIds = emptyList())
+
+    val page = areaImages(
+      after = null,
+      numberPerPage = 2,
+    )
+
+    assertEquals(emptyList(), page?.edges)
+    assertEquals(0, page?.pageInfo?.totalItems)
+    assertEquals(false, page?.pageInfo?.hasNextPage)
+  }
+
+  @Test
   fun climbMediaIsPagedFromCache() = runTest {
     downloadMedia()
 
@@ -155,7 +169,7 @@ class EntityRootCacheResolverTest {
     assertEquals(listOf("climb-media"), page.edges.map { it.node?.id })
   }
 
-  private suspend fun downloadMedia() {
+  private suspend fun downloadMedia(mediaIds: List<String> = areaMediaIds) {
     apolloClient.enqueueTestResponse(
       areaMediaQuery,
       AreaMediaQuery.Data(
@@ -163,7 +177,7 @@ class EntityRootCacheResolverTest {
           AreaMediaQuery.BulkArea(
             __typename = "Area",
             uuid = "area",
-            media = areaMediaIds.map { id ->
+            media = mediaIds.map { id ->
               AreaMediaQuery.Medium(
                 __typename = "MediaWithTags",
                 id = id,
