@@ -201,6 +201,9 @@
   <string name="settings_screen_theme_dark_label">Dark</string>
   <string name="settings_screen_theme_system_label">System</string>
   <string name="settings_screen_title">Settings</string>
+  <string name="settings_screen_units_feet_label">Feet</string>
+  <string name="settings_screen_units_header">Units</string>
+  <string name="settings_screen_units_meters_label">Meters</string>
 
   <string name="sign_in_screen_create_account_button_label">Create account</string>
   <string name="sign_in_screen_email_label">Email</string>

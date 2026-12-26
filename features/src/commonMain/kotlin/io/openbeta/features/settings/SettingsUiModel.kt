@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.michaelbull.result.onErr
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.settings.SettingsUiAction.BackClick
 import io.openbeta.features.settings.SettingsUiAction.DynamicColorSchemeCheckChange
+import io.openbeta.features.settings.SettingsUiAction.LengthUnitSelected
 import io.openbeta.features.settings.SettingsUiAction.ThemeSelected
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
@@ -28,16 +30,19 @@ internal class SettingsUiModel(
     val scope = retainCoroutineScope()
     val theme by settingsRepository.theme.collectAsStateWithLifecycle()
     val dynamicColorSchemeEnabled by settingsRepository.dynamicColorSchemeEnabled.collectAsStateWithLifecycle()
+    val lengthUnit by settingsRepository.lengthUnit.collectAsStateWithLifecycle()
 
     return SettingsUiState(
       theme = theme,
       dynamicColorSchemeEnabled = dynamicColorSchemeEnabled,
+      lengthUnit = lengthUnit,
       onAction = { action ->
         log.i { "Ui Action: $action" }
         when (action) {
           BackClick -> navigator.goBack()
           is ThemeSelected -> scope.launch { setTheme(action.theme) }
           is DynamicColorSchemeCheckChange -> scope.launch { setDynamicColorSchemeEnabled(action.enabled) }
+          is LengthUnitSelected -> scope.launch { setLengthUnit(action.lengthUnit) }
         }
       },
     )
@@ -55,6 +60,14 @@ internal class SettingsUiModel(
     settingsRepository.setDynamicColorSchemeEnabled(enabled)
       .onErr {
         log.e { "Failed to save dynamic color scheme" }
+        showErrorSnackbar()
+      }
+  }
+
+  private suspend fun setLengthUnit(lengthUnit: LengthUnit) {
+    settingsRepository.setLengthUnit(lengthUnit)
+      .onErr {
+        log.e { "Failed to save length unit" }
         showErrorSnackbar()
       }
   }
