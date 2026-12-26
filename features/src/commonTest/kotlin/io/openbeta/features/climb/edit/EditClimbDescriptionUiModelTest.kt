@@ -7,6 +7,7 @@ import com.github.michaelbull.result.Ok
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Pitch
 import io.openbeta.data.climb.Type
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.AddPitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DeletePitchClick
@@ -19,6 +20,7 @@ import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loaded
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loading
 import io.openbeta.features.testfixtures.FakeClimbRepository
+import io.openbeta.features.testfixtures.FakeSettingsRepository
 import io.openbeta.features.testfixtures.awaitState
 import io.openbeta.features.testfixtures.climb
 import io.openbeta.features.testfixtures.uiStates
@@ -60,6 +62,11 @@ class EditClimbDescriptionUiModelTest {
     id = "sport-and-trad-pitch",
     pitches = listOf(firstPitch.copy(types = listOf(Type.SPORT, Type.TRAD))),
   )
+  private val shortPitch = firstPitch.copy(length = 25)
+  private val shortPitchClimb = climb(
+    id = "short-pitch",
+    pitches = listOf(shortPitch),
+  )
   private val boulder = climb(
     id = "boulder",
     types = listOf(Type.BOULDERING),
@@ -71,8 +78,9 @@ class EditClimbDescriptionUiModelTest {
 
   private val testDispatcher = UnconfinedTestDispatcher()
   private val climbRepository = FakeClimbRepository(
-    listOf(savedClimb, sportAndTradPitchClimb, boulder, topRopeClimb),
+    listOf(savedClimb, sportAndTradPitchClimb, shortPitchClimb, boulder, topRopeClimb),
   )
+  private val settingsRepository = FakeSettingsRepository()
   private val snackbarManager = SnackbarManager()
   private var goBackCount = 0
 
@@ -151,6 +159,37 @@ class EditClimbDescriptionUiModelTest {
     )
     assertSaved(savedClimb.copy(pitches = listOf(expectedPitch, secondPitch)))
     assertEquals(1, goBackCount)
+  }
+
+  @Test
+  fun lengthEnteredInFeetIsSavedInMeters() {
+    settingsRepository.lengthUnit.value = LengthUnit.Imperial
+
+    testLoaded { uiState ->
+      val pitch = uiState.form.pitches.first()
+      assertEquals("100", pitch.lengthState.text.toString())
+
+      pitch.lengthState.setTextAndPlaceCursorAtEnd("81")
+      uiState.onAction(SaveClick)
+
+      assertSaved(savedClimb.copy(pitches = listOf(firstPitch.copy(length = 25), secondPitch)))
+    }
+  }
+
+  @Test
+  fun uneditedLengthShownInFeetIsNotChanged() {
+    settingsRepository.lengthUnit.value = LengthUnit.Imperial
+
+    testLoaded(shortPitchClimb) { uiState ->
+      val pitch = uiState.form.pitches.single()
+      assertEquals("80", pitch.lengthState.text.toString())
+      assertFalse(uiState.form.hasChanges)
+
+      pitch.descriptionState.setTextAndPlaceCursorAtEnd("Slab")
+      uiState.onAction(SaveClick)
+
+      assertSaved(shortPitchClimb.copy(pitches = listOf(shortPitch.copy(description = "Slab"))))
+    }
   }
 
   @Test
@@ -366,6 +405,7 @@ class EditClimbDescriptionUiModelTest {
     navKey = EditClimbDescriptionNavKey(climbId = climb.id),
     navigator = EditClimbDescriptionNavigator(onGoBack = { goBackCount++ }),
     climbRepository = climbRepository,
+    settingsRepository = settingsRepository,
     snackbarManager = snackbarManager,
   )
 

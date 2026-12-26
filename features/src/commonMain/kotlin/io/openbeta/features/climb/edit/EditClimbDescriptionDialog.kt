@@ -92,13 +92,14 @@ import openbeta.features.generated.resources.edit_climb_description_dialog_title
 import openbeta.features.generated.resources.edit_climb_description_expand_pitch_button_content_description
 import openbeta.features.generated.resources.edit_climb_description_pitch_bolts_label
 import openbeta.features.generated.resources.edit_climb_description_pitch_grade_label
-import openbeta.features.generated.resources.edit_climb_description_pitch_length_label
+import openbeta.features.generated.resources.edit_climb_description_pitch_length_feet_label
+import openbeta.features.generated.resources.edit_climb_description_pitch_length_meters_label
 import openbeta.features.generated.resources.edit_climb_description_pitch_types_label
 import openbeta.features.generated.resources.edit_climb_description_pitches_header
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val MAX_NUMBER_LENGTH = 3
+private const val MAX_NUMBER_LENGTH = 4
 
 private val DigitsOnly = InputTransformation.maxLengthReject(MAX_NUMBER_LENGTH).byValue { current, proposed ->
   if (proposed.all { it in '0'..'9' }) proposed else current
@@ -289,7 +290,7 @@ private fun PitchCard(
         pitchNumber = index + 1,
         grade = pitch.grade,
         length = pitch.length,
-        lengthUnit = LengthUnit.Metric,
+        lengthUnit = uiState.form.lengthUnit,
         boltCount = pitch.boltCount,
       )
       DeletePitchButton(
@@ -384,11 +385,10 @@ private fun PitchFields(
   )
 
   Row(horizontalArrangement = spacedBy(16.dp)) {
-    NumberField(
+    LengthField(
       modifier = Modifier.weight(1f),
-      state = pitch.lengthState,
-      label = stringResource(Res.string.edit_climb_description_pitch_length_label),
-      enabled = !uiState.saving,
+      pitch = pitch,
+      uiState = uiState,
     )
     NumberField(
       modifier = Modifier.weight(1f),
@@ -400,6 +400,25 @@ private fun PitchFields(
 
   DescriptionField(
     state = pitch.descriptionState,
+    enabled = !uiState.saving,
+  )
+}
+
+@Composable
+private fun LengthField(
+  pitch: PitchForm,
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) {
+  val label = when (uiState.form.lengthUnit) {
+    LengthUnit.Metric -> Res.string.edit_climb_description_pitch_length_meters_label
+    LengthUnit.Imperial -> Res.string.edit_climb_description_pitch_length_feet_label
+  }
+
+  NumberField(
+    modifier = modifier,
+    state = pitch.lengthState,
+    label = stringResource(label),
     enabled = !uiState.saving,
   )
 }
@@ -530,7 +549,14 @@ private fun NumberField(
 private fun CollapsedPreview(
   @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
 ) = OpenBetaTheme {
-  Content(uiState = previewUiState(remember { ClimbDescriptionForm(climb) }))
+  val form = remember {
+    ClimbDescriptionForm(
+      climb = climb,
+      lengthUnit = LengthUnit.Metric,
+    )
+  }
+
+  Content(uiState = previewUiState(form))
 }
 
 @PreviewLightDark
@@ -538,7 +564,14 @@ private fun CollapsedPreview(
 private fun ExpandedPreview(
   @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
 ) = OpenBetaTheme {
-  Content(uiState = previewUiState(remember { ClimbDescriptionForm(climb).apply { toggleExpanded(0) } }))
+  val form = remember {
+    ClimbDescriptionForm(
+      climb = climb,
+      lengthUnit = LengthUnit.Imperial,
+    ).apply { toggleExpanded(0) }
+  }
+
+  Content(uiState = previewUiState(form))
 }
 
 private fun previewUiState(form: ClimbDescriptionForm) = Loaded(

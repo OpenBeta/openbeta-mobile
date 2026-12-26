@@ -25,6 +25,14 @@ enum class LengthUnit {
     Imperial -> roundFeet(meters * FEET_PER_METER)
   }
 
+  /**
+   * Converts [length] in this unit to the nearest meter.
+   */
+  fun toMeters(length: Int): Int = when (this) {
+    Metric -> length
+    Imperial -> (length / FEET_PER_METER).roundToInt()
+  }
+
   private fun roundFeet(feet: Double): Int = if (feet < MIN_FEET_FOR_COARSE_ROUNDING) {
     feet.roundToInt()
   } else {
