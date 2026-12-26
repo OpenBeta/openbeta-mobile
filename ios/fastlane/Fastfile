@@ -51,7 +51,7 @@ platform :ios do
       project: "iosApp.xcodeproj",
       scheme: "iosApp",
       configuration: "Release",
-      export_method: "app-store",
+      export_method: "app-store-connect",
       xcargs: "MARKETING_VERSION=#{ENV["VERSION_NAME"]} CURRENT_PROJECT_VERSION=#{next_build_number}",
       export_options: {
         provisioningProfiles: {
