@@ -14,6 +14,7 @@ kotlin {
       api(projects.uiCommon)
       api(projects.util.common)
 
+      api(libs.compose.components.resources)
       api(libs.kotlin.result)
       api(libs.kotlinx.coroutines.core)
       api(libs.kotlinx.io.core)

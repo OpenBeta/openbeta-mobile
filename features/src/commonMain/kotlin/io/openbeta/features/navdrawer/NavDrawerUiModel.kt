@@ -31,13 +31,12 @@ import io.openbeta.util.common.log.log
 import io.openbeta.util.common.version.VersionProvider
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
-import openbeta.features.generated.resources.common_feedback_email
 import openbeta.features.generated.resources.common_feedback_email_subject
 import openbeta.features.generated.resources.common_generic_error_message
-import openbeta.features.generated.resources.common_urls_open_beta_forums
-import org.jetbrains.compose.resources.getString
 
 private const val FEATURE_FLAGS_VERSION_CLICK_COUNT = 7
+private const val FORUMS_URL = "https://community.openbeta.io"
+private const val FEEDBACK_EMAIL = "mobile@mail.openbeta.io"
 
 @Suppress("detekt:LongParameterList")
 internal class NavDrawerUiModel(
@@ -90,15 +89,14 @@ internal class NavDrawerUiModel(
   }
 
   private suspend fun openForums() {
-    val forumsUrl = getString(Res.string.common_urls_open_beta_forums)
-    webLauncher.openUrl(forumsUrl)
+    webLauncher.openUrl(FORUMS_URL)
       .onErr { showErrorSnackbar() }
   }
 
   private suspend fun openFeedbackEmail() {
     emailLauncher.launchEmailClient(
-      recipient = getString(Res.string.common_feedback_email),
-      subject = getString(Res.string.common_feedback_email_subject),
+      recipient = FEEDBACK_EMAIL,
+      subject = Res.string.common_feedback_email_subject,
     ).onErr { showErrorSnackbar() }
   }
 

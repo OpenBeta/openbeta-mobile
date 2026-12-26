@@ -5,6 +5,8 @@ import com.github.michaelbull.result.Ok
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import platform.Foundation.NSCharacterSet
 import platform.Foundation.NSString
 import platform.Foundation.NSURL
@@ -15,12 +17,13 @@ import platform.UIKit.UIApplication
 class IosEmailLauncher : EmailLauncher {
 
   override suspend fun launchEmailClient(
-    subject: String,
+    subject: StringResource,
     recipient: String,
   ): ErrorOr<Unit> {
-    log.i { "Opening email client for recipient $recipient with subject $subject" }
+    val subjectText = getString(subject)
+    log.i { "Opening email client for recipient $recipient with subject $subjectText" }
 
-    val encodedSubject = (subject as NSString).stringByAddingPercentEncodingWithAllowedCharacters(
+    val encodedSubject = (subjectText as NSString).stringByAddingPercentEncodingWithAllowedCharacters(
       NSCharacterSet.URLQueryAllowedCharacterSet,
     ) ?: run {
       log.e { "Failed to encode email subject" }

@@ -5,16 +5,17 @@ import com.github.michaelbull.result.Ok
 import io.openbeta.ui.common.email.EmailLauncher
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
+import org.jetbrains.compose.resources.StringResource
 
 /**
- * [EmailLauncher] that records the recipients of launched emails.
+ * [EmailLauncher] that records launched emails.
  */
 class FakeEmailLauncher : EmailLauncher {
 
   /**
-   * Recipients of launched emails, oldest first.
+   * Emails that were launched, oldest first.
    */
-  val recipients = mutableListOf<String>()
+  val emails = mutableListOf<Email>()
 
   /**
    * Error returned instead of launching an email while set.
@@ -22,11 +23,25 @@ class FakeEmailLauncher : EmailLauncher {
   var error: Error? = null
 
   override suspend fun launchEmailClient(
-    subject: String,
+    subject: StringResource,
     recipient: String,
   ): ErrorOr<Unit> {
     error?.let { return Err(it) }
-    recipients += recipient
+    emails += Email(
+      subject = subject,
+      recipient = recipient,
+    )
     return Ok(Unit)
   }
+
+  /**
+   * Arguments of a [launchEmailClient] call.
+   *
+   * @property subject Subject line of the email.
+   * @property recipient Address the email is sent to.
+   */
+  data class Email(
+    val subject: StringResource,
+    val recipient: String,
+  )
 }
