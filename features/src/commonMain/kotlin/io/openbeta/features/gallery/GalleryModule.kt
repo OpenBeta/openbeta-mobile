@@ -16,8 +16,8 @@ import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.navigation.navKey
-import io.openbeta.ui.common.animation.defaultFadeIn
-import io.openbeta.ui.common.animation.defaultFadeOut
+import io.openbeta.ui.common.animation.fadeIn
+import io.openbeta.ui.common.animation.fadeOut
 import io.openbeta.ui.common.animation.slideInLeft
 import io.openbeta.ui.common.animation.slideInRight
 import io.openbeta.ui.common.animation.slideOutLeft
@@ -29,11 +29,11 @@ import org.koin.dsl.module
 internal val galleryModule = module {
   navDestination<GalleryNavKey>(
     transition = {
-      val exit = if (initialState.navKey.isGalleryParent()) slideOutLeft() else defaultFadeOut()
+      val exit = if (initialState.navKey.isGalleryParent()) slideOutLeft() else fadeOut()
       slideInLeft() togetherWith exit
     },
     popTransition = {
-      val enter = if (targetState.navKey.isGalleryParent()) slideInRight() else defaultFadeIn()
+      val enter = if (targetState.navKey.isGalleryParent()) slideInRight() else fadeIn()
       enter togetherWith slideOutRight()
     },
   ) { navKey, backStack ->

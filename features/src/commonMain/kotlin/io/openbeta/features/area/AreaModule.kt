@@ -24,10 +24,7 @@ import io.openbeta.features.organization.OrganizationNavKey
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
-import io.openbeta.navigation.navKey
 import io.openbeta.notification.snackbar.SnackbarManager
-import io.openbeta.ui.common.animation.defaultFadeIn
-import io.openbeta.ui.common.animation.defaultFadeOut
 import io.openbeta.ui.common.animation.fadeIn
 import io.openbeta.ui.common.animation.fadeOut
 import io.openbeta.ui.common.animation.scaleAndFadeIn
@@ -41,11 +38,8 @@ import io.openbeta.features.gallery.Source as GallerySource
 
 internal val areaModule = module {
   navDestination<AreaNavKey>(
-    transition = { scaleAndFadeIn() togetherWith defaultFadeOut() },
-    popTransition = {
-      val enter = if (targetState.navKey is HomeNavKey) fadeIn() else defaultFadeIn()
-      enter togetherWith fadeOut()
-    },
+    transition = { scaleAndFadeIn() togetherWith fadeOut() },
+    popTransition = { fadeIn() togetherWith fadeOut() },
   ) { navKey, backStack ->
     val navigator = AreaNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
@@ -89,8 +83,8 @@ internal val areaModule = module {
   }
 
   navDestination<EditAreaContentNavKey>(
-    transition = { slideInUp() togetherWith defaultFadeOut() },
-    popTransition = { defaultFadeIn() togetherWith fadeOut() },
+    transition = { slideInUp() togetherWith fadeOut() },
+    popTransition = { fadeIn() togetherWith fadeOut() },
   ) { navKey, backStack ->
     val navigator = EditAreaContentNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
