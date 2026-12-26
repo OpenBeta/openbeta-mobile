@@ -60,8 +60,8 @@ internal val climbModule = module {
       onGoToEditClimbContent = dropUnlessResumed { editClimbContentNavKey: EditClimbContentNavKey ->
         backStack.add(editClimbContentNavKey)
       },
-      onGoToEditClimbDescription = dropUnlessResumed { editClimbDescriptionNavKey: EditClimbDescriptionNavKey ->
-        backStack.add(editClimbDescriptionNavKey)
+      onGoToEditClimbDescription = dropUnlessResumed { climbId: String ->
+        backStack.add(EditClimbDescriptionNavKey(climbId = climbId))
       },
     )
     val uiModel = koinInject<ClimbUiModel> {

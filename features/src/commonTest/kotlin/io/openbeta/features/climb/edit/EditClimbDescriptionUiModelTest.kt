@@ -9,6 +9,8 @@ import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardDismissClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loaded
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loading
 import io.openbeta.features.testfixtures.FakeClimbRepository
 import io.openbeta.features.testfixtures.awaitState
 import io.openbeta.features.testfixtures.climb
@@ -29,6 +31,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.seconds
 
 class EditClimbDescriptionUiModelTest {
@@ -40,10 +43,7 @@ class EditClimbDescriptionUiModelTest {
   private val snackbarManager = SnackbarManager()
   private var goBackCount = 0
   private val uiModel = EditClimbDescriptionUiModel(
-    navKey = EditClimbDescriptionNavKey(
-      climbId = savedClimb.id,
-      description = savedClimb.description.general,
-    ),
+    navKey = EditClimbDescriptionNavKey(climbId = savedClimb.id),
     navigator = EditClimbDescriptionNavigator(onGoBack = { goBackCount++ }),
     climbRepository = climbRepository,
     snackbarManager = snackbarManager,
@@ -60,13 +60,28 @@ class EditClimbDescriptionUiModelTest {
   }
 
   @Test
-  fun savedDescriptionIsShown() = testUiModel { uiState ->
+  fun savedDescriptionIsShown() = testLoaded { uiState ->
     assertEquals(savedClimb.description.general, uiState.form.description)
     assertFalse(uiState.saving)
   }
 
   @Test
-  fun descriptionIsSaved() = testUiModel { uiState ->
+  fun loadErrorShowsSnackbarAndGoesBack() = runTest(testDispatcher) {
+    climbRepository.readError = Error.Network
+
+    snackbarManager.snackbarEvents.test {
+      uiModel.uiStates().test {
+        assertIs<Loading>(awaitItem())
+        cancelAndIgnoreRemainingEvents()
+      }
+
+      assertEquals(SnackbarEvent(Res.string.common_generic_error_message), awaitItem())
+    }
+    assertEquals(1, goBackCount)
+  }
+
+  @Test
+  fun descriptionIsSaved() = testLoaded { uiState ->
     uiState.form.descriptionState.setTextAndPlaceCursorAtEnd("New description")
     uiState.onAction(SaveClick)
 
@@ -78,7 +93,7 @@ class EditClimbDescriptionUiModelTest {
   fun saveClickWithoutChangesOnlyGoesBack() {
     climbRepository.writeError = Error.Network
 
-    testUiModel { uiState ->
+    testLoaded { uiState ->
       uiState.onAction(SaveClick)
 
       assertEquals(1, goBackCount)
@@ -89,14 +104,14 @@ class EditClimbDescriptionUiModelTest {
   fun savingIsShownUntilSaved() {
     climbRepository.writeDelay = 1.seconds
 
-    testUiModel { uiState ->
+    testLoaded { uiState ->
       uiState.form.descriptionState.setTextAndPlaceCursorAtEnd("New description")
       uiState.onAction(SaveClick)
 
-      awaitState { it.saving }
+      awaitLoaded { it.saving }
       assertEquals(0, goBackCount)
 
-      awaitState { !it.saving }
+      awaitLoaded { !it.saving }
       assertEquals(1, goBackCount)
     }
   }
@@ -105,7 +120,7 @@ class EditClimbDescriptionUiModelTest {
   fun saveErrorShowsSnackbarAndKeepsEdits() {
     climbRepository.writeError = Error.Network
 
-    testUiModel { uiState ->
+    testLoaded { uiState ->
       uiState.form.descriptionState.setTextAndPlaceCursorAtEnd("New description")
 
       snackbarManager.snackbarEvents.test {
@@ -119,40 +134,43 @@ class EditClimbDescriptionUiModelTest {
   }
 
   @Test
-  fun closeClickWithoutChangesGoesBack() = testUiModel { uiState ->
+  fun closeClickWithoutChangesGoesBack() = testLoaded { uiState ->
     uiState.onAction(CloseClick)
 
     assertEquals(1, goBackCount)
   }
 
   @Test
-  fun closeClickWithChangesAsksBeforeDiscarding() = testUiModel { uiState ->
+  fun closeClickWithChangesAsksBeforeDiscarding() = testLoaded { uiState ->
     uiState.form.descriptionState.setTextAndPlaceCursorAtEnd("New description")
 
     uiState.onAction(CloseClick)
-    awaitState { it.showingDiscardDialog }
+    awaitLoaded { it.showingDiscardDialog }
     assertEquals(0, goBackCount)
 
     uiState.onAction(DiscardDismissClick)
-    awaitState { !it.showingDiscardDialog }
+    awaitLoaded { !it.showingDiscardDialog }
     assertEquals(0, goBackCount)
 
     uiState.onAction(CloseClick)
-    awaitState { it.showingDiscardDialog }
+    awaitLoaded { it.showingDiscardDialog }
     uiState.onAction(DiscardConfirmClick)
-    awaitState { !it.showingDiscardDialog }
+    awaitLoaded { !it.showingDiscardDialog }
     assertEquals(1, goBackCount)
     assertSaved(savedClimb)
   }
 
-  private fun testUiModel(
-    block: suspend ReceiveTurbine<EditClimbDescriptionUiState>.(EditClimbDescriptionUiState) -> Unit,
-  ) = runTest(testDispatcher) {
-    uiModel.uiStates().test {
-      block(awaitItem())
-      cancelAndIgnoreRemainingEvents()
+  private fun testLoaded(block: suspend ReceiveTurbine<EditClimbDescriptionUiState>.(Loaded) -> Unit) =
+    runTest(testDispatcher) {
+      uiModel.uiStates().test {
+        block(awaitLoaded())
+        cancelAndIgnoreRemainingEvents()
+      }
     }
-  }
+
+  private suspend fun ReceiveTurbine<EditClimbDescriptionUiState>.awaitLoaded(
+    predicate: (Loaded) -> Boolean = { true },
+  ) = assertIs<Loaded>(awaitState { it is Loaded && predicate(it) })
 
   private suspend fun assertSaved(expected: Climb) =
     assertEquals(Ok(expected), climbRepository.getClimb(expected.id).first())
