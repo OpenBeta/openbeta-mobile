@@ -46,7 +46,7 @@ interface ClimbRemoteDataSource {
   ): ErrorOr<Unit>
 
   /**
-   * Updates the general description and pitches of a climb with the given [mutation].
+   * Updates the pitches of a climb with the given [mutation].
    *
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
