@@ -141,6 +141,7 @@ internal val climbModule = module {
       navKey = parameters.get<EditClimbDescriptionNavKey>(),
       navigator = parameters.get<EditClimbDescriptionNavigator>(),
       climbRepository = get<ClimbRepository>(),
+      settingsRepository = get<SettingsRepository>(),
       snackbarManager = get<SnackbarManager>(),
     )
   }

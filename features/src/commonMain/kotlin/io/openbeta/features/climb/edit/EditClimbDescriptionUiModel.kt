@@ -6,12 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.AddPitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DeletePitchClick
@@ -38,12 +40,14 @@ internal class EditClimbDescriptionUiModel(
   private val navKey: EditClimbDescriptionNavKey,
   private val navigator: EditClimbDescriptionNavigator,
   private val climbRepository: ClimbRepository,
+  private val settingsRepository: SettingsRepository,
   private val snackbarManager: SnackbarManager,
 ) : UiModel<EditClimbDescriptionUiState> {
 
   @Composable
   override fun produceState(): EditClimbDescriptionUiState {
     val scope = retainCoroutineScope()
+    val lengthUnit by settingsRepository.lengthUnit.collectAsStateWithLifecycle()
     var climb by retain { mutableStateOf<Climb?>(null) }
 
     LaunchedEffect(Unit) {
@@ -58,7 +62,12 @@ internal class EditClimbDescriptionUiModel(
     }
 
     val loadedClimb = climb ?: return EditClimbDescriptionUiState.Loading(onCloseClick = navigator::goBack)
-    val form = retain { ClimbDescriptionForm(loadedClimb) }
+    val form = retain {
+      ClimbDescriptionForm(
+        climb = loadedClimb,
+        lengthUnit = lengthUnit,
+      )
+    }
     var saving by retain { mutableStateOf(false) }
     var showingDiscardDialog by retain { mutableStateOf(false) }
 

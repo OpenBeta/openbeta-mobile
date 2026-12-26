@@ -22,4 +22,12 @@ class LengthUnitTest {
     assertEquals(80, LengthUnit.Imperial.fromMeters(24))
     assertEquals(100, LengthUnit.Imperial.fromMeters(30))
   }
+
+  @Test
+  fun lengthsAreConvertedToNearestMeter() {
+    assertEquals(30, LengthUnit.Metric.toMeters(30))
+    assertEquals(24, LengthUnit.Imperial.toMeters(80))
+    assertEquals(25, LengthUnit.Imperial.toMeters(81))
+    assertEquals(30, LengthUnit.Imperial.toMeters(100))
+  }
 }
