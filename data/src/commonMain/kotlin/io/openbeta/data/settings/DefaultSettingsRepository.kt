@@ -41,7 +41,7 @@ internal class DefaultSettingsRepository(
     .stateIn(
       scope = coroutineScope,
       started = Eagerly,
-      initialValue = LengthUnit.Meters,
+      initialValue = LengthUnit.Metric,
     )
 
   override suspend fun setTheme(theme: Theme) = withContext(coroutineContext) {

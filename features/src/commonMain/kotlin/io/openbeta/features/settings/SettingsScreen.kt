@@ -37,9 +37,9 @@ import openbeta.features.generated.resources.settings_screen_theme_dark_label
 import openbeta.features.generated.resources.settings_screen_theme_light_label
 import openbeta.features.generated.resources.settings_screen_theme_system_label
 import openbeta.features.generated.resources.settings_screen_title
-import openbeta.features.generated.resources.settings_screen_units_feet_label
 import openbeta.features.generated.resources.settings_screen_units_header
-import openbeta.features.generated.resources.settings_screen_units_meters_label
+import openbeta.features.generated.resources.settings_screen_units_imperial_label
+import openbeta.features.generated.resources.settings_screen_units_metric_label
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -202,12 +202,12 @@ private fun LengthUnitOptions(
   uiState: SettingsUiState,
   modifier: Modifier = Modifier,
 ) = Column(modifier = modifier) {
-  MetersRadioButton(uiState = uiState)
-  FeetRadioButton(uiState = uiState)
+  MetricRadioButton(uiState = uiState)
+  ImperialRadioButton(uiState = uiState)
 }
 
 @Composable
-private fun MetersRadioButton(
+private fun MetricRadioButton(
   uiState: SettingsUiState,
   modifier: Modifier = Modifier,
 ) = Row(
@@ -216,17 +216,17 @@ private fun MetersRadioButton(
   horizontalArrangement = spacedBy(16.dp),
 ) {
   RadioButton(
-    selected = uiState.lengthUnit == LengthUnit.Meters,
-    onClick = { uiState.onAction(LengthUnitSelected(LengthUnit.Meters)) },
+    selected = uiState.lengthUnit == LengthUnit.Metric,
+    onClick = { uiState.onAction(LengthUnitSelected(LengthUnit.Metric)) },
   )
   Text(
-    text = stringResource(Res.string.settings_screen_units_meters_label),
+    text = stringResource(Res.string.settings_screen_units_metric_label),
     style = MaterialTheme.typography.bodyLarge,
   )
 }
 
 @Composable
-private fun FeetRadioButton(
+private fun ImperialRadioButton(
   uiState: SettingsUiState,
   modifier: Modifier = Modifier,
 ) = Row(
@@ -235,11 +235,11 @@ private fun FeetRadioButton(
   horizontalArrangement = spacedBy(16.dp),
 ) {
   RadioButton(
-    selected = uiState.lengthUnit == LengthUnit.Feet,
-    onClick = { uiState.onAction(LengthUnitSelected(LengthUnit.Feet)) },
+    selected = uiState.lengthUnit == LengthUnit.Imperial,
+    onClick = { uiState.onAction(LengthUnitSelected(LengthUnit.Imperial)) },
   )
   Text(
-    text = stringResource(Res.string.settings_screen_units_feet_label),
+    text = stringResource(Res.string.settings_screen_units_imperial_label),
     style = MaterialTheme.typography.bodyLarge,
   )
 }
@@ -251,7 +251,7 @@ private fun SettingsScreenPreview() = OpenBetaTheme {
     uiState = SettingsUiState(
       theme = Theme.Light,
       dynamicColorSchemeEnabled = false,
-      lengthUnit = LengthUnit.Meters,
+      lengthUnit = LengthUnit.Metric,
       onAction = {},
     ),
   )

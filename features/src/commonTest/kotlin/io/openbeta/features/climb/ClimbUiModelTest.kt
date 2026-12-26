@@ -184,11 +184,11 @@ class ClimbUiModelTest {
 
   @Test
   fun lengthUnitFollowsSettings() = testLoaded { uiState ->
-    assertEquals(LengthUnit.Meters, uiState.lengthUnit)
+    assertEquals(LengthUnit.Metric, uiState.lengthUnit)
 
-    settingsRepository.lengthUnit.value = LengthUnit.Feet
+    settingsRepository.lengthUnit.value = LengthUnit.Imperial
 
-    awaitState { it.lengthUnit == LengthUnit.Feet }
+    awaitState { it.lengthUnit == LengthUnit.Imperial }
   }
 
   @Test

@@ -289,7 +289,7 @@ private fun PitchCard(
         pitchNumber = index + 1,
         grade = pitch.grade,
         length = pitch.length,
-        lengthUnit = LengthUnit.Meters,
+        lengthUnit = LengthUnit.Metric,
         boltCount = pitch.boltCount,
       )
       DeletePitchButton(

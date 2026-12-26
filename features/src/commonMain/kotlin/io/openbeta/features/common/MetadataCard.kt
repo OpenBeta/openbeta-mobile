@@ -50,7 +50,7 @@ internal fun MetadataCard(
   modifier: Modifier = Modifier,
   isBoulder: Boolean = false,
   height: Int? = null,
-  lengthUnit: LengthUnit = LengthUnit.Meters,
+  lengthUnit: LengthUnit = LengthUnit.Metric,
   pitches: Int? = null,
   location: Location? = null,
   createdAt: String? = null,

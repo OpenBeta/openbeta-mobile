@@ -13,8 +13,8 @@ internal fun lengthText(
   unit: LengthUnit,
 ): String {
   val resource = when (unit) {
-    LengthUnit.Meters -> Res.string.common_length_meters
-    LengthUnit.Feet -> Res.string.common_length_feet
+    LengthUnit.Metric -> Res.string.common_length_meters
+    LengthUnit.Imperial -> Res.string.common_length_feet
   }
   return stringResource(resource, unit.fromMeters(meters))
 }
