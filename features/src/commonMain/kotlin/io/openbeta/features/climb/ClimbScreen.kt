@@ -754,7 +754,7 @@ private fun MultiPitchDescriptionPreview() = OpenBetaTheme {
           length = null,
           boltCount = null,
           grade = "5.7",
-          types = null,
+          types = emptyList(),
         ),
       ),
       uiState = ClimbUiState(

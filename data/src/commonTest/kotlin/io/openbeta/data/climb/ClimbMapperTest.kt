@@ -169,7 +169,7 @@ class ClimbMapperTest {
           length = null,
           boltCount = null,
           grade = null,
-          types = null,
+          types = emptyList(),
         ),
       ),
       climb.pitches,
