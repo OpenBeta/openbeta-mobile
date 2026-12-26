@@ -5,6 +5,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaNavKey
@@ -12,6 +13,10 @@ import io.openbeta.features.climb.edit.EditClimbContentDialog
 import io.openbeta.features.climb.edit.EditClimbContentNavKey
 import io.openbeta.features.climb.edit.EditClimbContentNavigator
 import io.openbeta.features.climb.edit.EditClimbContentUiModel
+import io.openbeta.features.climb.edit.EditClimbDescriptionDialog
+import io.openbeta.features.climb.edit.EditClimbDescriptionNavKey
+import io.openbeta.features.climb.edit.EditClimbDescriptionNavigator
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiModel
 import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.home.HomeNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
@@ -62,6 +67,9 @@ internal val climbModule = module {
       onGoToEditClimbContent = dropUnlessResumed { editClimbContentNavKey: EditClimbContentNavKey ->
         backStack.add(editClimbContentNavKey)
       },
+      onGoToEditClimbDescription = dropUnlessResumed { editClimbDescriptionNavKey: EditClimbDescriptionNavKey ->
+        backStack.add(editClimbDescriptionNavKey)
+      },
     )
     val uiModel = koinInject<ClimbUiModel> {
       parametersOf(
@@ -90,6 +98,23 @@ internal val climbModule = module {
     EditClimbContentDialog(uiState = uiModel.produceState())
   }
 
+  navDestination<EditClimbDescriptionNavKey>(
+    transition = { slideInUp() togetherWith defaultFadeOut() },
+    popTransition = { defaultFadeIn() togetherWith fadeOut() },
+  ) { navKey, backStack ->
+    val navigator = EditClimbDescriptionNavigator(
+      onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
+    )
+    val uiModel = koinInject<EditClimbDescriptionUiModel> {
+      parametersOf(
+        navKey,
+        navigator,
+      )
+    }
+
+    EditClimbDescriptionDialog(uiState = uiModel.produceState())
+  }
+
   factory<ClimbUiModel> { parameters ->
     ClimbUiModel(
       navKey = parameters.get<ClimbNavKey>(),
@@ -103,6 +128,7 @@ internal val climbModule = module {
       imageUploadService = get<ImageUploadService>(),
       filePickerController = get<FilePickerController>(),
       imagePagingSourceFactory = get<ClimbImagePagingSourceFactory>(),
+      featureFlagRepository = get<FeatureFlagRepository>(),
     )
   }
 
@@ -110,6 +136,15 @@ internal val climbModule = module {
     EditClimbContentUiModel(
       navKey = parameters.get<EditClimbContentNavKey>(),
       navigator = parameters.get<EditClimbContentNavigator>(),
+      climbRepository = get<ClimbRepository>(),
+      snackbarManager = get<SnackbarManager>(),
+    )
+  }
+
+  factory<EditClimbDescriptionUiModel> { parameters ->
+    EditClimbDescriptionUiModel(
+      navKey = parameters.get<EditClimbDescriptionNavKey>(),
+      navigator = parameters.get<EditClimbDescriptionNavigator>(),
       climbRepository = get<ClimbRepository>(),
       snackbarManager = get<SnackbarManager>(),
     )

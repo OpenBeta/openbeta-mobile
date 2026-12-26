@@ -135,6 +135,7 @@
 
   <string name="edit_area_description_dialog_title">Edit Description</string>
   <string name="edit_area_location_dialog_title">Edit Location</string>
+  <string name="edit_climb_description_description_label">Description</string>
   <string name="edit_climb_description_dialog_title">Edit Description</string>
   <string name="edit_climb_location_dialog_title">Edit Location</string>
   <string name="edit_climb_protection_dialog_title">Edit Protection</string>

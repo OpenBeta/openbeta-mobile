@@ -3,6 +3,7 @@ package io.openbeta.features.climb
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.edit.EditClimbContentNavKey
 import io.openbeta.features.climb.edit.EditClimbContentType
+import io.openbeta.features.climb.edit.EditClimbDescriptionNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.tick.TickNavKey
 import io.openbeta.util.common.date.toLong
@@ -18,6 +19,7 @@ internal class ClimbNavigator(
   private val onGoToGallery: (String) -> Unit,
   private val onGoToImageViewer: (ImageViewerNavKey) -> Unit,
   private val onGoToEditClimbContent: (EditClimbContentNavKey) -> Unit,
+  private val onGoToEditClimbDescription: (EditClimbDescriptionNavKey) -> Unit,
 ) {
   fun goBack() = onGoBack()
 
@@ -73,6 +75,16 @@ internal class ClimbNavigator(
       id = climbId,
       content = content,
       type = type,
+    ),
+  )
+
+  fun goToEditClimbDescription(
+    climbId: String,
+    description: String,
+  ) = onGoToEditClimbDescription(
+    EditClimbDescriptionNavKey(
+      climbId = climbId,
+      description = description,
     ),
   )
 }
