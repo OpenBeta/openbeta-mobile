@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImageContent
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Size.Companion.ORIGINAL
@@ -135,11 +136,12 @@ private fun ImageViewerContent(uiState: ImageViewerUiState) {
               state = zoomableState,
               onClick = { uiState.onAction(ScreenClick) },
             ),
-          loading = { Loading() },
+          loading = { state -> if (state.painter != null) SubcomposeAsyncImageContent() else Loading() },
           error = { ImagePlaceholder(icon = Icons.Filled.BrokenImage) },
           model = ImageRequest.Builder(LocalPlatformContext.current)
             .data(image.url)
             .listener(ImageRequestLogger(image.url))
+            .placeholderMemoryCacheKey(image.url)
             .size(ORIGINAL)
             .crossfade(true)
             .build(),

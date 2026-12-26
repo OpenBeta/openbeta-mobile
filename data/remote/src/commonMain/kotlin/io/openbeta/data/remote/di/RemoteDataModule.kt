@@ -64,6 +64,7 @@ val remoteDataModule = module {
     networkMonitorModule,
     platformContextModule,
     imageDiskCacheDirectoryModule,
+    browsedImagesDirectoryModule,
     imageLoaderModule,
   )
 
