@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Pitch
 import io.openbeta.data.climb.Type
@@ -27,19 +28,50 @@ private val PitchTypes = listOf(
 internal class ClimbDescriptionForm(private val climb: Climb) {
 
   val descriptionState = TextFieldState(climb.description.general)
-  val pitches = climb.pitches.map { PitchForm(it) }
+  val canEditPitches = !climb.isBoulder
+
+  private val savedPitches = climb.pitches.map { PitchForm(it) }
+  private val _allPitches = savedPitches.toMutableStateList()
+
+  /**
+   * Every pitch, including deleted ones so that their removal can be animated and undone.
+   */
+  val allPitches: List<PitchForm> = _allPitches
+  val pitches get() = allPitches.filterNot { it.deleted }
 
   var expandedPitch by mutableStateOf<PitchForm?>(null)
     private set
 
   val description get() = descriptionState.text.toString()
   val hasDescriptionChanges get() = description.trim() != climb.description.general.trim()
-  val hasPitchChanges get() = pitches.any { it.hasChanges }
+  val hasPitchChanges get() = pitches != savedPitches || pitches.any { it.hasChanges }
   val hasChanges get() = hasDescriptionChanges || hasPitchChanges
 
   fun toggleExpanded(index: Int) {
     val pitch = pitches[index]
     expandedPitch = if (pitch == expandedPitch) null else pitch
+  }
+
+  fun addPitch() {
+    val pitch = PitchForm(
+      Pitch(
+        id = null,
+        pitchNumber = pitches.size + 1,
+        description = "",
+        length = null,
+        boltCount = null,
+        grade = climb.grade,
+        types = climb.types.filter { it in PitchTypes },
+      ),
+    )
+    _allPitches += pitch
+    expandedPitch = pitch
+  }
+
+  fun deletePitch(index: Int): PitchForm = pitches[index].also { it.deleted = true }
+
+  fun restorePitch(pitch: PitchForm) {
+    pitch.deleted = false
   }
 }
 
@@ -55,6 +87,7 @@ internal class PitchForm(private val pitch: Pitch) {
   var grade by mutableStateOf(pitch.grade)
   var types by mutableStateOf(pitch.types)
     private set
+  var deleted by mutableStateOf(false)
 
   val grades = YdsGrade.entries.map { it.displayName }.let { grades ->
     listOfNotNull(pitch.grade?.takeIf { it !in grades }) + grades
@@ -72,7 +105,8 @@ internal class PitchForm(private val pitch: Pitch) {
     types = if (type in types) types - type else types + type
   }
 
-  fun toPitch() = pitch.copy(
+  fun toPitch(pitchNumber: Int = pitch.pitchNumber) = pitch.copy(
+    pitchNumber = pitchNumber,
     description = descriptionState.text.toString(),
     length = length,
     boltCount = boltCount,

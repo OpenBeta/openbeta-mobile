@@ -7,7 +7,9 @@ import com.github.michaelbull.result.Ok
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Pitch
 import io.openbeta.data.climb.Type
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.AddPitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DeletePitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardDismissClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchClick
@@ -31,12 +33,14 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
+import openbeta.features.generated.resources.edit_climb_description_pitch_deleted_message
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -56,9 +60,19 @@ class EditClimbDescriptionUiModelTest {
     id = "sport-and-trad-pitch",
     pitches = listOf(firstPitch.copy(types = listOf(Type.SPORT, Type.TRAD))),
   )
+  private val boulder = climb(
+    id = "boulder",
+    types = listOf(Type.BOULDERING),
+  )
+  private val topRopeClimb = climb(
+    id = "top-rope",
+    types = listOf(Type.TR, Type.TRAD),
+  )
 
   private val testDispatcher = UnconfinedTestDispatcher()
-  private val climbRepository = FakeClimbRepository(listOf(savedClimb, sportAndTradPitchClimb))
+  private val climbRepository = FakeClimbRepository(
+    listOf(savedClimb, sportAndTradPitchClimb, boulder, topRopeClimb),
+  )
   private val snackbarManager = SnackbarManager()
   private var goBackCount = 0
 
@@ -76,8 +90,14 @@ class EditClimbDescriptionUiModelTest {
   fun savedDescriptionAndPitchesAreShown() = testLoaded { uiState ->
     assertEquals(savedClimb.description.general, uiState.form.description)
     assertEquals(savedClimb.pitches, uiState.form.pitches.map { it.toPitch() })
+    assertTrue(uiState.form.canEditPitches)
     assertNull(uiState.form.expandedPitch)
     assertFalse(uiState.saving)
+  }
+
+  @Test
+  fun pitchesOfBouldersCannotBeEdited() = testLoaded(boulder) { uiState ->
+    assertFalse(uiState.form.canEditPitches)
   }
 
   @Test
@@ -165,6 +185,84 @@ class EditClimbDescriptionUiModelTest {
 
     uiState.onAction(typeClick)
     assertFalse(uiState.form.hasChanges)
+  }
+
+  @Test
+  fun addedPitchIsExpandedAndSaved() = testLoaded { uiState ->
+    uiState.onAction(AddPitchClick)
+
+    val addedPitch = uiState.form.pitches.last()
+    assertEquals(addedPitch, uiState.form.expandedPitch)
+
+    addedPitch.descriptionState.setTextAndPlaceCursorAtEnd("Slab")
+    uiState.onAction(SaveClick)
+
+    val expectedPitch = Pitch(
+      id = "new-pitch-2",
+      pitchNumber = 3,
+      description = "Slab",
+      length = null,
+      boltCount = null,
+      grade = savedClimb.grade,
+      types = savedClimb.types,
+    )
+    assertSaved(savedClimb.copy(pitches = savedClimb.pitches + expectedPitch))
+    assertEquals(1, goBackCount)
+  }
+
+  @Test
+  fun addedPitchInheritsGradeAndPitchTypes() = testLoaded(topRopeClimb) { uiState ->
+    uiState.onAction(AddPitchClick)
+
+    val addedPitch = uiState.form.pitches.single()
+    assertEquals(topRopeClimb.grade, addedPitch.grade)
+    assertEquals(listOf(Type.TRAD), addedPitch.types)
+    assertFalse(Type.TR in addedPitch.availableTypes)
+  }
+
+  @Test
+  fun addingAndDeletingPitchIsNotAChange() = testLoaded { uiState ->
+    uiState.onAction(AddPitchClick)
+    assertTrue(uiState.form.hasChanges)
+
+    uiState.onAction(DeletePitchClick(2))
+    assertFalse(uiState.form.hasChanges)
+  }
+
+  @Test
+  fun deletedPitchCanBeRestored() = testLoaded { uiState ->
+    val form = uiState.form
+    val (first, second) = form.pitches
+
+    snackbarManager.snackbarEvents.test {
+      uiState.onAction(DeletePitchClick(0))
+      assertEquals(listOf(second), form.pitches)
+      assertTrue(form.hasChanges)
+
+      val snackbar = awaitItem()
+      assertEquals(Res.string.edit_climb_description_pitch_deleted_message, snackbar.message)
+
+      assertNotNull(snackbar.action).onActionClick()
+      assertEquals(listOf(first, second), form.pitches)
+      assertFalse(form.hasChanges)
+    }
+  }
+
+  @Test
+  fun remainingPitchesAreRenumberedWhenSaved() = testLoaded { uiState ->
+    uiState.onAction(DeletePitchClick(0))
+    uiState.onAction(SaveClick)
+
+    assertSaved(savedClimb.copy(pitches = listOf(secondPitch.copy(pitchNumber = 1))))
+  }
+
+  @Test
+  fun deletingEveryPitchIsSaved() = testLoaded { uiState ->
+    uiState.onAction(DeletePitchClick(1))
+    uiState.onAction(DeletePitchClick(0))
+    uiState.onAction(SaveClick)
+
+    assertSaved(savedClimb.copy(pitches = emptyList()))
   }
 
   @Test

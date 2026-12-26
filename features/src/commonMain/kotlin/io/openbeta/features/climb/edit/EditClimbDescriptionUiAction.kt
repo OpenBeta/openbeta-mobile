@@ -12,6 +12,8 @@ internal sealed interface EditClimbDescriptionUiAction : UiAction {
 
   data object DiscardDismissClick : EditClimbDescriptionUiAction
 
+  data object AddPitchClick : EditClimbDescriptionUiAction
+
   data class ExpandPitchClick(val index: Int) : EditClimbDescriptionUiAction
 
   data class PitchGradeChange(
@@ -23,4 +25,6 @@ internal sealed interface EditClimbDescriptionUiAction : UiAction {
     val index: Int,
     val type: Type,
   ) : EditClimbDescriptionUiAction
+
+  data class DeletePitchClick(val index: Int) : EditClimbDescriptionUiAction
 }

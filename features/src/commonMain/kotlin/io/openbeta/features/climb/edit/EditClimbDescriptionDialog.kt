@@ -3,6 +3,7 @@ package io.openbeta.features.climb.edit
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -11,6 +12,8 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -30,16 +33,19 @@ import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -58,7 +64,9 @@ import io.openbeta.data.climb.Climb
 import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.climb.ClimbPreviewParameterProvider
 import io.openbeta.features.climb.PitchHeader
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.AddPitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DeletePitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardDismissClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchClick
@@ -70,10 +78,15 @@ import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loading
 import io.openbeta.features.common.ChipGroup
 import io.openbeta.features.common.DiscardChangesDialog
 import io.openbeta.features.common.MultiSelectChipGroup
+import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.filled.Add
+import io.openbeta.features.common.icons.outlined.Close
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_types
+import openbeta.features.generated.resources.edit_climb_description_add_pitch_button_label
 import openbeta.features.generated.resources.edit_climb_description_collapse_pitch_button_content_description
+import openbeta.features.generated.resources.edit_climb_description_delete_pitch_button_content_description
 import openbeta.features.generated.resources.edit_climb_description_description_label
 import openbeta.features.generated.resources.edit_climb_description_dialog_title
 import openbeta.features.generated.resources.edit_climb_description_expand_pitch_button_content_description
@@ -181,7 +194,7 @@ private fun Form(
     enabled = !uiState.saving,
   )
 
-  if (form.pitches.isNotEmpty()) {
+  if (form.canEditPitches) {
     Text(
       modifier = Modifier.padding(horizontal = 16.dp),
       text = stringResource(Res.string.edit_climb_description_pitches_header),
@@ -201,16 +214,50 @@ private fun Pitches(
   form: ClimbDescriptionForm,
   uiState: Loaded,
   modifier: Modifier = Modifier,
-) = Column(
-  modifier = modifier,
-  verticalArrangement = spacedBy(8.dp),
+) = Column(modifier = modifier) {
+  val initialPitches = remember(form) { form.pitches }
+  var index = 0
+
+  form.allPitches.forEach { pitch ->
+    key(pitch) {
+      AnimatedPitchCard(
+        index = index,
+        pitch = pitch,
+        initiallyVisible = pitch in initialPitches,
+        expanded = pitch == form.expandedPitch,
+        uiState = uiState,
+      )
+    }
+    if (!pitch.deleted) index++
+  }
+
+  AddPitchButton(uiState = uiState)
+}
+
+@Composable
+private fun ColumnScope.AnimatedPitchCard(
+  index: Int,
+  pitch: PitchForm,
+  initiallyVisible: Boolean,
+  expanded: Boolean,
+  uiState: Loaded,
 ) {
-  form.pitches.forEachIndexed { index, pitch ->
+  val visibleState = remember { MutableTransitionState(initiallyVisible) }
+  visibleState.targetState = !pitch.deleted
+
+  AnimatedVisibility(
+    visibleState = visibleState,
+    enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
+    exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
+  ) {
     PitchCard(
+      modifier = Modifier.padding(bottom = 8.dp),
       index = index,
       pitch = pitch,
-      expanded = pitch == form.expandedPitch,
-      uiState = uiState,
+      expanded = expanded,
+      entered = transition.currentState == EnterExitState.Visible,
+      // The index of a deleted pitch now belongs to the next one.
+      uiState = if (pitch.deleted) uiState.copy(onAction = {}) else uiState,
     )
   }
 }
@@ -220,6 +267,7 @@ private fun PitchCard(
   index: Int,
   pitch: PitchForm,
   expanded: Boolean,
+  entered: Boolean,
   uiState: Loaded,
   modifier: Modifier = Modifier,
 ) {
@@ -244,6 +292,10 @@ private fun PitchCard(
         lengthUnit = LengthUnit.Meters,
         boltCount = pitch.boltCount,
       )
+      DeletePitchButton(
+        index = index,
+        uiState = uiState,
+      )
     }
 
     AnimatedVisibility(
@@ -251,7 +303,10 @@ private fun PitchCard(
       enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
       exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
     ) {
-      BringIntoViewWhenExpanded(requester = bringIntoViewRequester)
+      BringIntoViewWhenExpanded(
+        entered = entered,
+        requester = bringIntoViewRequester,
+      )
 
       PitchFields(
         modifier = Modifier.padding(
@@ -268,9 +323,12 @@ private fun PitchCard(
 }
 
 @Composable
-private fun AnimatedVisibilityScope.BringIntoViewWhenExpanded(requester: BringIntoViewRequester) {
-  LaunchedEffect(transition.currentState) {
-    if (transition.currentState == EnterExitState.Visible) {
+private fun AnimatedVisibilityScope.BringIntoViewWhenExpanded(
+  entered: Boolean,
+  requester: BringIntoViewRequester,
+) {
+  LaunchedEffect(entered, transition.currentState) {
+    if (entered && transition.currentState == EnterExitState.Visible) {
       withFrameNanos { }
       requester.bringIntoView()
     }
@@ -402,6 +460,40 @@ private fun TypesField(
       )
     },
   )
+}
+
+@Composable
+private fun DeletePitchButton(
+  index: Int,
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) = IconButton(
+  modifier = modifier,
+  onClick = { uiState.onAction(DeletePitchClick(index)) },
+  enabled = !uiState.saving,
+) {
+  Icon(
+    imageVector = Icons.Outlined.Close,
+    contentDescription = stringResource(Res.string.edit_climb_description_delete_pitch_button_content_description),
+  )
+}
+
+@Composable
+private fun AddPitchButton(
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) = TextButton(
+  modifier = modifier,
+  onClick = { uiState.onAction(AddPitchClick) },
+  enabled = !uiState.saving,
+  contentPadding = PaddingValues(horizontal = 16.dp),
+) {
+  Icon(
+    modifier = Modifier.padding(end = 12.dp),
+    imageVector = Icons.Filled.Add,
+    contentDescription = null,
+  )
+  Text(stringResource(Res.string.edit_climb_description_add_pitch_button_label))
 }
 
 @Composable

@@ -12,13 +12,16 @@ import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.AddPitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DeletePitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.DiscardDismissClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchGradeChange
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchTypeClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
+import io.openbeta.notification.snackbar.SnackbarAction
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
@@ -28,6 +31,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
+import openbeta.features.generated.resources.common_undo_button_label
+import openbeta.features.generated.resources.edit_climb_description_pitch_deleted_message
 
 internal class EditClimbDescriptionUiModel(
   private val navKey: EditClimbDescriptionNavKey,
@@ -78,9 +83,14 @@ internal class EditClimbDescriptionUiModel(
             saving = false
           }
 
+          AddPitchClick -> form.addPitch()
           is ExpandPitchClick -> form.toggleExpanded(action.index)
           is PitchGradeChange -> form.pitches[action.index].grade = action.grade
           is PitchTypeClick -> form.pitches[action.index].toggleType(action.type)
+          is DeletePitchClick -> {
+            val pitch = form.deletePitch(action.index)
+            scope.launch { showPitchDeletedSnackbar(onUndoClick = { form.restorePitch(pitch) }) }
+          }
         }
       },
     )
@@ -107,9 +117,17 @@ internal class EditClimbDescriptionUiModel(
 
     return climbRepository.updateClimbPitches(
       climbId = navKey.climbId,
-      pitches = form.pitches.map { it.toPitch() },
+      pitches = form.pitches.mapIndexed { index, pitch -> pitch.toPitch(pitchNumber = index + 1) },
     )
   }
+
+  private suspend fun showPitchDeletedSnackbar(onUndoClick: () -> Unit) = snackbarManager.showSnackbar(
+    message = Res.string.edit_climb_description_pitch_deleted_message,
+    action = SnackbarAction(
+      label = Res.string.common_undo_button_label,
+      onActionClick = onUndoClick,
+    ),
+  )
 
   private suspend fun showErrorSnackbar() = snackbarManager.showSnackbar(Res.string.common_generic_error_message)
 }
