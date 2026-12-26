@@ -93,7 +93,6 @@
   <string name="common_download_button_label">Download</string>
   <string name="common_downloaded_button_label">Downloaded</string>
   <string name="common_downloading_button_label">Downloading</string>
-  <string name="common_feedback_email">mobile@mail.openbeta.io</string>
   <string name="common_feedback_email_subject">Mobile App Feedback</string>
   <string name="common_generic_error_message">Something went wrong</string>
   <string name="common_learn_more_button_label">Learn more</string>
@@ -110,7 +109,6 @@
 
   <string name="common_urls_open_beta">https://openbeta.io</string>
   <string name="common_urls_open_beta_get_involved">https://collective.openbeta.io/get-involved</string>
-  <string name="common_urls_open_beta_forums">https://community.openbeta.io</string>
   <string name="common_urls_open_beta_no_scheme">openbeta.io</string>
   <string name="common_urls_privacy_policy">https://openbeta.io/privacy.html</string>
   <string name="common_urls_terms_of_use">https://openbeta.io/tos</string>

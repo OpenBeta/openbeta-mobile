@@ -1,6 +1,7 @@
 package io.openbeta.ui.common.email
 
 import io.openbeta.util.common.result.ErrorOr
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * Launches the external email client.
@@ -15,7 +16,7 @@ interface EmailLauncher {
    * @return [ErrorOr] indicating if the email client was launched successfully.
    */
   suspend fun launchEmailClient(
-    subject: String,
+    subject: StringResource,
     recipient: String,
   ): ErrorOr<Unit>
 }
