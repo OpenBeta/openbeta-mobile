@@ -8,7 +8,7 @@ import org.koin.dsl.module
 internal actual val imageDiskCacheDirectoryModule = module {
   single<Path> {
     androidContext()
-      .cacheDir
+      .filesDir
       .resolve("downloaded-images")
       .absolutePath
       .toPath()
