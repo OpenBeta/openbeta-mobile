@@ -1,5 +1,7 @@
 package io.openbeta.notification.banner
 
+import org.jetbrains.compose.resources.StringResource
+
 /**
  * Represents the current state of the app-wide banner.
  */
@@ -18,7 +20,7 @@ sealed interface BannerState {
    * @param showProgress Whether to show a progress indicator (e.g., circular spinner).
    */
   data class Visible(
-    val message: String,
+    val message: StringResource,
     val type: BannerType = BannerType.Info,
     val showProgress: Boolean = false,
   ) : BannerState

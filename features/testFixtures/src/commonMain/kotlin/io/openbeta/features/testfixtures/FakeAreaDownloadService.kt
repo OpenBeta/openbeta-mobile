@@ -7,8 +7,8 @@ import io.openbeta.data.area.DownloadedArea
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 
 /**
@@ -39,7 +39,7 @@ class FakeAreaDownloadService(
 
   override val downloadingAreaIds = MutableStateFlow(emptySet<String>())
 
-  override val downloadResults: Flow<ErrorOr<Unit>> = emptyFlow()
+  override val downloadResults = MutableSharedFlow<ErrorOr<Unit>>()
 
   override val downloadedAreas: Flow<ErrorOr<List<DownloadedArea>>> = read { it }
 

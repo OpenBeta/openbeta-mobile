@@ -2,8 +2,7 @@ package io.openbeta.features.testfixtures
 
 import io.openbeta.location.DeviceLocation
 import io.openbeta.location.LocationService
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
 
 /**
  * [LocationService] that always reports [lastKnownLocation].
@@ -17,7 +16,7 @@ class FakeLocationService(
    */
   var trackingActive = false
 
-  override val deviceLocation: Flow<DeviceLocation> = emptyFlow()
+  override val deviceLocation = MutableSharedFlow<DeviceLocation>()
 
   override suspend fun getLastKnownLocation(): DeviceLocation? = lastKnownLocation
 

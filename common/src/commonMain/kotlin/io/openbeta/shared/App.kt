@@ -47,6 +47,7 @@ import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 /**
@@ -117,7 +118,7 @@ private fun Banner(bannerState: BannerState.Visible) = Row(
       horizontal = 16.dp,
       vertical = 8.dp,
     ),
-    text = bannerState.message,
+    text = stringResource(bannerState.message),
     style = MaterialTheme.typography.bodyLarge,
     color = bannerState.type.contentColor,
   )

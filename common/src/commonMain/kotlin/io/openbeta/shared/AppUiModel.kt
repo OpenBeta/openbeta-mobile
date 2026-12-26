@@ -20,7 +20,6 @@ import openbeta.common.generated.resources.area_downloading_message
 import openbeta.common.generated.resources.image_upload_failed_message
 import openbeta.common.generated.resources.image_upload_success_message
 import openbeta.common.generated.resources.image_uploading_message
-import org.jetbrains.compose.resources.stringResource
 
 internal class AppUiModel(
   private val settingsRepository: SettingsRepository,
@@ -69,12 +68,12 @@ internal class AppUiModel(
       deviceLocation = deviceLocation,
       bannerState = when {
         imageUploadInProgress -> BannerState.Visible(
-          message = stringResource(Res.string.image_uploading_message),
+          message = Res.string.image_uploading_message,
           type = BannerType.Info,
           showProgress = true,
         )
         areaDownloadInProgress -> BannerState.Visible(
-          message = stringResource(Res.string.area_downloading_message),
+          message = Res.string.area_downloading_message,
           type = BannerType.Info,
           showProgress = true,
         )

@@ -78,6 +78,14 @@ kotlin {
       implementation(libs.kotlinx.coroutines.core)
       implementation(libs.kotlinx.serialization)
     }
+    commonTest.dependencies {
+      implementation(projects.features.testFixtures)
+      implementation(projects.util.common)
+
+      implementation(libs.kotlin.test)
+      implementation(libs.kotlinx.coroutines.test)
+      implementation(libs.turbine)
+    }
     iosMain.dependencies {
       implementation(libs.kermit.crashlytics)
     }

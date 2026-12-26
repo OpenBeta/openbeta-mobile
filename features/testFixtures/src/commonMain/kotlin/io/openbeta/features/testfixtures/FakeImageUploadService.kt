@@ -3,9 +3,8 @@ package io.openbeta.features.testfixtures
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.util.common.result.ErrorOr
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.io.RawSource
 
 /**
@@ -20,7 +19,7 @@ class FakeImageUploadService : ImageUploadService {
 
   override val uploadInProgress = MutableStateFlow(false)
 
-  override val uploadResults: Flow<ErrorOr<Unit>> = emptyFlow()
+  override val uploadResults = MutableSharedFlow<ErrorOr<Unit>>()
 
   override fun uploadImage(
     source: RawSource,
