@@ -73,12 +73,6 @@ jobs:
           map_tiler_key: ${{ secrets.MAP_TILER_KEY }}
           auth_prod_secret: ${{ secrets.AUTH_PROD_SECRET }}
 
-      - name: Cache SPM artifacts
-        uses: actions/cache@v6
-        with:
-          path: common/build/spmKmpPlugin/spmOpenBeta/.build
-          key: spm-${{ runner.os }}-${{ hashFiles('common/build.gradle.kts') }}
-
       - name: Install signing assets
         env:
           APP_STORE_CERT: ${{ secrets.APP_STORE_CERT }}
