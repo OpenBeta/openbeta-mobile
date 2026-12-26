@@ -15,4 +15,8 @@ enum class FeatureFlag(
     displayName = "Pitch editing",
     defaultValue = false,
   ),
+  Terrain(
+    displayName = "3D terrain",
+    defaultValue = false,
+  ),
 }
