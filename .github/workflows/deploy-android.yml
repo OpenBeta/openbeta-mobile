@@ -35,6 +35,7 @@ permissions:
 jobs:
   deploy:
     name: Build & Deploy
+    if: ${{ !startsWith(github.event.release.tag_name, 'ios-') }}
     runs-on: ubuntu-26.04
 
     steps:
