@@ -2,6 +2,7 @@ package io.openbeta.features.area
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.area.Area
+import io.openbeta.data.climb.Safety
 import io.openbeta.data.climb.Type
 import io.openbeta.data.location.Location
 import kotlinx.datetime.LocalDate
@@ -161,6 +162,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
           id = "1",
           name = "[Redacted]",
           grade = "5.8",
+          safety = null,
           types = listOf(Type.SPORT),
           numberOfPitches = 1,
           leftRightIndex = null,
@@ -169,6 +171,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
           id = "2",
           name = "Kitties Dihedral",
           grade = "5.7",
+          safety = Safety.PG13,
           types = listOf(Type.SPORT),
           numberOfPitches = 1,
           leftRightIndex = null,

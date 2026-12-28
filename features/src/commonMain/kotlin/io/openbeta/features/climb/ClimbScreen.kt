@@ -203,7 +203,7 @@ private fun Content(
   val climb = content.climb
   val typeNames = stringArrayResource(Res.array.climb_types)
   val types = climb.types.joinToString(", ") { typeNames[it.ordinal] }
-  val subtitle = listOfNotNull(climb.grade, types).joinToString(" • ")
+  val subtitle = listOfNotNull(climb.gradeText, types).joinToString(" • ")
 
   if (subtitle.isNotEmpty()) {
     Text(

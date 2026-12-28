@@ -47,6 +47,9 @@ internal class EntityRootCacheResolver : CacheResolver {
       )?.let { return it }
     }
 
+    // Areas downloaded before safety was queried don't have it, and a cache miss would make them unreadable offline.
+    if (field.name == "safety") return context.parent[context.getFieldKey()]
+
     return DefaultCacheResolver.resolveField(context)
   }
 

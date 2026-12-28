@@ -1,7 +1,9 @@
 package io.openbeta.data.area
 
+import io.openbeta.data.climb.Safety
 import io.openbeta.data.climb.Type
 import io.openbeta.data.location.Location
+import io.openbeta.data.remote.type.SafetyEnum
 import io.openbeta.data.testfixtures.remote.areaFragment
 import io.openbeta.data.testfixtures.remote.areaFragmentAggregate
 import io.openbeta.data.testfixtures.remote.areaFragmentClimb
@@ -149,6 +151,7 @@ class AreaMapperTest {
         yds = "5.12a",
         vscale = "V5",
       ),
+      safety = SafetyEnum.R,
       type = typeFragment(bouldering = true),
       numberOfPitches = 3,
       leftRightIndex = 4,
@@ -158,6 +161,7 @@ class AreaMapperTest {
       Area.Climb(
         id = "id",
         grade = "V5",
+        safety = Safety.R,
         name = "Highball",
         types = listOf(Type.BOULDERING),
         numberOfPitches = 3,
@@ -165,6 +169,7 @@ class AreaMapperTest {
       ),
       climb,
     )
+    assertEquals("V5 R", climb.gradeText)
   }
 
   @Test
