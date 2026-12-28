@@ -11,7 +11,7 @@ internal fun RemoteClimb.toDomainModel() = Climb(
   location = metadata.getLocationDomainModel(),
   ancestorIds = ancestors.orEmpty(),
   description = getDescriptionDomainModel(),
-  length = length.takeIf { it > 0 },
+  length = getLength(),
   boltCount = boltsCount,
   fa = fa.orEmpty(),
   types = type.typeFragment.toDomainModels(),
@@ -19,3 +19,12 @@ internal fun RemoteClimb.toDomainModel() = Climb(
   safety = safety?.toDomainModel(),
   pitches = pitches.toDomainModels(),
 )
+
+private fun RemoteClimb.getLength(): Int? {
+  if (length > 0) return length
+
+  val pitchLengths = pitches.orEmpty().map { it?.length ?: 0 }
+  return pitchLengths
+    .takeIf { lengths -> lengths.isNotEmpty() && lengths.all { it > 0 } }
+    ?.sum()
+}

@@ -204,6 +204,45 @@ class ClimbMapperTest {
   }
 
   @Test
+  fun missingLengthDefaultsToTotalPitchLength() {
+    val climb = climbFragment(
+      length = 0,
+      pitches = listOf(
+        climbFragmentPitch(pitchNumber = 1, length = 20),
+        climbFragmentPitch(pitchNumber = 2, length = 35),
+      ),
+    ).toDomainModel()
+
+    assertEquals(55, climb.length)
+  }
+
+  @Test
+  fun savedLengthIsKeptWhenPitchesHaveLengths() {
+    val climb = climbFragment(
+      length = 50,
+      pitches = listOf(
+        climbFragmentPitch(pitchNumber = 1, length = 20),
+        climbFragmentPitch(pitchNumber = 2, length = 35),
+      ),
+    ).toDomainModel()
+
+    assertEquals(50, climb.length)
+  }
+
+  @Test
+  fun missingLengthStaysMissingWhenAPitchLengthIsUnknown() {
+    val climb = climbFragment(
+      length = 0,
+      pitches = listOf(
+        climbFragmentPitch(pitchNumber = 1, length = 20),
+        climbFragmentPitch(pitchNumber = 2, length = null),
+      ),
+    ).toDomainModel()
+
+    assertNull(climb.length)
+  }
+
+  @Test
   fun sortsPitchesByPitchNumber() {
     val climb = climbFragment(
       pitches = listOf(
