@@ -79,6 +79,40 @@ class DefaultClimbRepositoryTest {
   }
 
   @Test
+  fun detailsUpdatesAreSentToRemote() = runTest(testDispatcher) {
+    assertEquals(
+      Ok(Unit),
+      repository.updateClimbDetails(
+        id = "climb",
+        name = "Bolt Line",
+        types = listOf(Type.SPORT),
+        grade = "5.8",
+        length = 20,
+      ),
+    )
+    assertEquals(
+      Ok(Unit),
+      repository.updateClimbDetails(
+        id = "climb",
+        name = "Bolt Line",
+        types = listOf(Type.SPORT),
+        grade = null,
+        length = null,
+      ),
+    )
+
+    val (mutation, mutationWithoutGradeAndLength) = remoteDataSource.detailsUpdates
+    assertEquals("climb", mutation.id)
+    assertEquals("Bolt Line", mutation.name)
+    assertEquals(Optional.present(true), mutation.disciplines.sport)
+    assertEquals(Optional.present(false), mutation.disciplines.trad)
+    assertEquals(Optional.present("5.8"), mutation.grade)
+    assertEquals(Optional.present(20), mutation.length)
+    assertEquals(Optional.absent(), mutationWithoutGradeAndLength.grade)
+    assertEquals(Optional.absent(), mutationWithoutGradeAndLength.length)
+  }
+
+  @Test
   fun pitchUpdatesAreSentToRemote() = runTest(testDispatcher) {
     val savedPitch = Pitch(
       id = "pitch",

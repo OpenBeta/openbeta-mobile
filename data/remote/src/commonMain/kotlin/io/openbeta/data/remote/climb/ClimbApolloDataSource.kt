@@ -12,6 +12,7 @@ import com.github.michaelbull.result.onOk
 import com.github.michaelbull.result.toResultOr
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
+import io.openbeta.data.remote.UpdateClimbDetailsMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
 import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.data.remote.UpdateClimbProtectionMutation
@@ -52,6 +53,20 @@ internal class ClimbApolloDataSource(
 
         emit(Err(e.toApiError()))
       }
+  }
+
+  override suspend fun updateClimbDetails(mutation: UpdateClimbDetailsMutation): ErrorOr<Unit> {
+    val id = mutation.id
+    log.i { "Updating details for climb $id" }
+
+    return apolloClient.mutation(mutation)
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error updating details of climb $id" } }
+      .mapError { it.toApiError() }
+      .andThen { data -> data.updateClimb.toResultOr { Error.HttpError.NotFoundError } }
+      .onOk { log.i { "Successfully updated details of climb $id" } }
+      .map { }
   }
 
   override suspend fun updateClimbDescription(

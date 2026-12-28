@@ -3,6 +3,7 @@ package io.openbeta.data.testfixtures.remote
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.ClimbQuery
+import io.openbeta.data.remote.UpdateClimbDetailsMutation
 import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import io.openbeta.util.common.error.Error
@@ -17,6 +18,11 @@ import kotlinx.coroutines.flow.map
 class FakeClimbRemoteDataSource : ClimbRemoteDataSource {
 
   private val climbs = MutableStateFlow(emptyMap<String, ErrorOr<ClimbQuery.Climb>>())
+
+  /**
+   * Mutations of every details update.
+   */
+  val detailsUpdates = mutableListOf<UpdateClimbDetailsMutation>()
 
   /**
    * Description updates as pairs of climb id and new description.
@@ -55,6 +61,11 @@ class FakeClimbRemoteDataSource : ClimbRemoteDataSource {
 
   override fun getClimb(id: String): Flow<ErrorOr<ClimbQuery.Climb>> = climbs.map { climbs ->
     climbs[id] ?: Err(Error.HttpError.NotFoundError)
+  }
+
+  override suspend fun updateClimbDetails(mutation: UpdateClimbDetailsMutation): ErrorOr<Unit> {
+    detailsUpdates += mutation
+    return updateResult
   }
 
   override suspend fun updateClimbDescription(

@@ -1,6 +1,8 @@
 package io.openbeta.data.climb
 
+import com.apollographql.apollo.api.Optional
 import com.github.michaelbull.result.map
+import io.openbeta.data.remote.UpdateClimbDetailsMutation
 import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import kotlinx.coroutines.flow.flowOn
@@ -15,6 +17,22 @@ internal class DefaultClimbRepository(
   override fun getClimb(id: String) = remoteDataSource.getClimb(id)
     .map { result -> result.map { it.climbFragment.toDomainModel() } }
     .flowOn(coroutineContext)
+
+  override suspend fun updateClimbDetails(
+    id: String,
+    name: String,
+    types: List<Type>,
+    grade: String?,
+    length: Int?,
+  ) = remoteDataSource.updateClimbDetails(
+    UpdateClimbDetailsMutation(
+      id = id,
+      name = name,
+      disciplines = types.toInput(),
+      grade = Optional.presentIfNotNull(grade),
+      length = Optional.presentIfNotNull(length),
+    ),
+  )
 
   override suspend fun updateClimbDescription(
     id: String,

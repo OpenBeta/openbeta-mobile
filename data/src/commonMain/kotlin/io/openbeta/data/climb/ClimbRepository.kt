@@ -14,6 +14,20 @@ interface ClimbRepository {
   fun getClimb(id: String): Flow<ErrorOr<Climb>>
 
   /**
+   * Sets the [name], [types], [grade] and [length] in meters of the climb with the given [id]. The saved grade or
+   * length is kept if [grade] or [length] is null.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun updateClimbDetails(
+    id: String,
+    name: String,
+    types: List<Type>,
+    grade: String?,
+    length: Int?,
+  ): ErrorOr<Unit>
+
+  /**
    * Sets the general description of the climb with the given [id] to [description].
    *
    * @return an [ErrorOr] indicating whether the operation was successful.

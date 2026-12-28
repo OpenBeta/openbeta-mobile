@@ -1,6 +1,7 @@
 package io.openbeta.data.remote.climb
 
 import io.openbeta.data.remote.ClimbQuery
+import io.openbeta.data.remote.UpdateClimbDetailsMutation
 import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
@@ -14,6 +15,13 @@ interface ClimbRemoteDataSource {
    * @return a [Flow] of the climb with the given [id].
    */
   fun getClimb(id: String): Flow<ErrorOr<ClimbQuery.Climb>>
+
+  /**
+   * Updates the name, types, grade and length of a climb with the given [mutation].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun updateClimbDetails(mutation: UpdateClimbDetailsMutation): ErrorOr<Unit>
 
   /**
    * Sets the general description of the climb with the given [id] to [description].
