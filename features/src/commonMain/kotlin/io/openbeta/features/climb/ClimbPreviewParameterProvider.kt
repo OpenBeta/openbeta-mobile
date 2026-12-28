@@ -56,7 +56,7 @@ internal class ClimbPreviewParameterProvider : PreviewParameterProvider<Climb> {
         """.trimIndent(),
       ),
       length = 700,
-      boltCount = null,
+      boltCount = 4,
       fa = "Joe Williams",
       types = listOf(Type.TRAD),
       grade = "5.9",

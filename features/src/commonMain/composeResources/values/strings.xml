@@ -168,6 +168,7 @@
   <string name="logbook_screen_no_climb_found_error_message">No climb found for this tick!</string>
   <string name="logbook_screen_tick_deleted_message">Tick deleted</string>
 
+  <string name="metadata_card_bolts_title">Bolts:</string>
   <string name="metadata_card_created_title">Created:</string>
   <string name="metadata_card_fa_title">FA:</string>
   <string name="metadata_card_height_title">Height:</string>
