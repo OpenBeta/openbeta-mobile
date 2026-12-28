@@ -16,6 +16,8 @@ import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardConfirmClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardDismissClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
+import io.openbeta.features.area.edit.EditAreaContentUiAction.TabClick
+import io.openbeta.features.common.EditorTab
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
@@ -35,6 +37,7 @@ internal class EditAreaContentUiModel(
   override fun produceState(): EditAreaContentUiState {
     val scope = retainCoroutineScope()
     val contentState = retain { TextFieldState(navKey.content) }
+    var selectedTab by retain { mutableStateOf(EditorTab.Edit) }
     var loading by retain { mutableStateOf(false) }
     var showingDiscardDialog by retain { mutableStateOf(false) }
     val hasChanges by retain {
@@ -44,6 +47,7 @@ internal class EditAreaContentUiModel(
     return EditAreaContentUiState(
       contentState = contentState,
       type = navKey.type,
+      selectedTab = selectedTab,
       loading = loading,
       hasChanges = hasChanges,
       showingDiscardDialog = showingDiscardDialog,
@@ -58,6 +62,7 @@ internal class EditAreaContentUiModel(
           }
 
           DiscardDismissClick -> showingDiscardDialog = false
+          is TabClick -> selectedTab = action.tab
           SaveClick -> if (hasChanges) {
             scope.launch {
               loading = true

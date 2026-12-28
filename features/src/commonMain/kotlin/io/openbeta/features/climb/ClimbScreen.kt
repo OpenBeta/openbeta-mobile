@@ -533,7 +533,7 @@ private fun Description(
 }
 
 @Composable
-private fun PitchDescription(
+internal fun PitchDescription(
   pitch: Pitch,
   lengthUnit: LengthUnit,
   modifier: Modifier = Modifier,

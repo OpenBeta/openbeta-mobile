@@ -8,6 +8,8 @@ import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardConfirmClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardDismissClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
+import io.openbeta.features.area.edit.EditAreaContentUiAction.TabClick
+import io.openbeta.features.common.EditorTab
 import io.openbeta.features.testfixtures.FakeAreaRepository
 import io.openbeta.features.testfixtures.area
 import io.openbeta.features.testfixtures.awaitState
@@ -57,6 +59,23 @@ class EditAreaContentUiModelTest {
       assertEquals("Content", uiState.contentState.text.toString())
       assertEquals(EditAreaContentType.Location, uiState.type)
       assertFalse(uiState.loading)
+    }
+  }
+
+  @Test
+  fun tabClickSwitchesTabAndKeepsEdits() = runTest(testDispatcher) {
+    uiModel().uiStates().test {
+      val uiState = awaitItem()
+      assertEquals(EditorTab.Edit, uiState.selectedTab)
+      uiState.contentState.setTextAndPlaceCursorAtEnd("New content")
+
+      uiState.onAction(TabClick(EditorTab.Preview))
+      awaitState { it.selectedTab == EditorTab.Preview }
+
+      uiState.onAction(TabClick(EditorTab.Edit))
+      val editState = awaitState { it.selectedTab == EditorTab.Edit }
+      assertEquals("New content", editState.contentState.text.toString())
+      cancelAndIgnoreRemainingEvents()
     }
   }
 

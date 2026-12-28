@@ -23,6 +23,8 @@ import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchC
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchGradeChange
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchTypeClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.TabClick
+import io.openbeta.features.common.EditorTab
 import io.openbeta.notification.snackbar.SnackbarAction
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
@@ -68,11 +70,13 @@ internal class EditClimbDescriptionUiModel(
         lengthUnit = lengthUnit,
       )
     }
+    var selectedTab by retain { mutableStateOf(EditorTab.Edit) }
     var saving by retain { mutableStateOf(false) }
     var showingDiscardDialog by retain { mutableStateOf(false) }
 
     return EditClimbDescriptionUiState.Loaded(
       form = form,
+      selectedTab = selectedTab,
       saving = saving,
       showingDiscardDialog = showingDiscardDialog,
       onAction = { action ->
@@ -92,6 +96,7 @@ internal class EditClimbDescriptionUiModel(
             saving = false
           }
 
+          is TabClick -> selectedTab = action.tab
           AddPitchClick -> form.addPitch()
           is ExpandPitchClick -> form.toggleExpanded(action.index)
           is PitchGradeChange -> form.pitches[action.index].grade = action.grade

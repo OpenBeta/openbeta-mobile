@@ -63,6 +63,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.climb.ClimbPreviewParameterProvider
+import io.openbeta.features.climb.PitchDescription
 import io.openbeta.features.climb.PitchHeader
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.AddPitchClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.CloseClick
@@ -73,10 +74,14 @@ import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchC
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchGradeChange
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchTypeClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.TabClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loaded
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loading
 import io.openbeta.features.common.ChipGroup
 import io.openbeta.features.common.DiscardChangesDialog
+import io.openbeta.features.common.EditorTab
+import io.openbeta.features.common.EditorTabRow
+import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MultiSelectChipGroup
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.filled.Add
@@ -147,27 +152,45 @@ private fun LoadedContent(uiState: Loaded) {
 private fun Content(uiState: Loaded) = Scaffold(
   modifier = Modifier.fillMaxSize(),
   topBar = {
-    TopAppBar(
-      onCloseClick = { uiState.onAction(CloseClick) },
-      actions = {
-        SaveButton(
-          loading = uiState.saving,
-          onClick = { uiState.onAction(SaveClick) },
-        )
-      },
-    )
+    Column {
+      TopAppBar(
+        onCloseClick = { uiState.onAction(CloseClick) },
+        actions = {
+          SaveButton(
+            loading = uiState.saving,
+            onClick = { uiState.onAction(SaveClick) },
+          )
+        },
+      )
+      EditorTabRow(
+        selectedTab = uiState.selectedTab,
+        onTabClick = { uiState.onAction(TabClick(it)) },
+      )
+    }
   },
 ) { padding ->
-  Form(
-    modifier = Modifier.fillMaxSize()
-      .padding(padding)
-      .consumeWindowInsets(padding)
-      .imePadding()
-      .verticalScroll(rememberScrollState())
-      .padding(vertical = 16.dp),
-    form = uiState.form,
-    uiState = uiState,
-  )
+  val formScrollState = rememberScrollState()
+  val contentModifier = Modifier.fillMaxSize()
+    .padding(padding)
+    .consumeWindowInsets(padding)
+
+  when (uiState.selectedTab) {
+    EditorTab.Edit -> Form(
+      modifier = contentModifier
+        .imePadding()
+        .verticalScroll(formScrollState)
+        .padding(vertical = 16.dp),
+      form = uiState.form,
+      uiState = uiState,
+    )
+
+    EditorTab.Preview -> FormPreview(
+      modifier = contentModifier
+        .verticalScroll(rememberScrollState())
+        .padding(16.dp),
+      form = uiState.form,
+    )
+  }
 }
 
 @Composable
@@ -206,6 +229,27 @@ private fun Form(
       modifier = Modifier.padding(horizontal = 16.dp),
       form = form,
       uiState = uiState,
+    )
+  }
+}
+
+@Composable
+private fun FormPreview(
+  form: ClimbDescriptionForm,
+  modifier: Modifier = Modifier,
+) = Column(
+  modifier = modifier,
+  verticalArrangement = spacedBy(16.dp),
+) {
+  if (form.description.isNotBlank()) {
+    MarkdownView(form.description)
+  }
+
+  form.pitches.forEachIndexed { index, pitch ->
+    PitchDescription(
+      modifier = Modifier.fillMaxWidth(),
+      pitch = pitch.toPitch(pitchNumber = index + 1),
+      lengthUnit = form.lengthUnit,
     )
   }
 }
@@ -574,8 +618,24 @@ private fun ExpandedPreview(
   Content(uiState = previewUiState(form))
 }
 
+@PreviewLightDark
+@Composable
+private fun PreviewTabPreview(
+  @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
+) = OpenBetaTheme {
+  val form = remember {
+    ClimbDescriptionForm(
+      climb = climb,
+      lengthUnit = LengthUnit.Metric,
+    )
+  }
+
+  Content(uiState = previewUiState(form).copy(selectedTab = EditorTab.Preview))
+}
+
 private fun previewUiState(form: ClimbDescriptionForm) = Loaded(
   form = form,
+  selectedTab = EditorTab.Edit,
   saving = false,
   showingDiscardDialog = false,
   onAction = {},
