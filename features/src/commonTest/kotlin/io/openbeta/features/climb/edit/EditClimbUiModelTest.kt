@@ -5,10 +5,13 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.climb.Climb
+import io.openbeta.data.climb.Type
 import io.openbeta.features.climb.edit.EditClimbUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbUiAction.DiscardDismissClick
+import io.openbeta.features.climb.edit.EditClimbUiAction.GradeChange
 import io.openbeta.features.climb.edit.EditClimbUiAction.SaveClick
+import io.openbeta.features.climb.edit.EditClimbUiAction.TypeClick
 import io.openbeta.features.climb.edit.EditClimbUiState.Loaded
 import io.openbeta.features.testfixtures.FakeClimbRepository
 import io.openbeta.features.testfixtures.awaitState
@@ -31,15 +34,26 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class EditClimbUiModelTest {
 
   private val savedClimb = climb()
+  private val climbWithoutGrade = climb(
+    id = "no-grade",
+    grade = null,
+  )
+  private val climbWithUnknownGrade = climb(
+    id = "unknown-grade",
+    grade = "Easy 5th",
+  )
 
   private val testDispatcher = UnconfinedTestDispatcher()
-  private val climbRepository = FakeClimbRepository(listOf(savedClimb))
+  private val climbRepository = FakeClimbRepository(
+    listOf(savedClimb, climbWithoutGrade, climbWithUnknownGrade),
+  )
   private val snackbarManager = SnackbarManager()
   private var goBackCount = 0
 
@@ -56,6 +70,8 @@ class EditClimbUiModelTest {
   @Test
   fun savedDetailsAreShown() = testLoaded { uiState ->
     assertEquals(savedClimb.name, uiState.form.name)
+    assertEquals(savedClimb.types, uiState.form.types)
+    assertEquals(savedClimb.grade, uiState.form.grade)
     assertFalse(uiState.form.hasChanges)
     assertFalse(uiState.saving)
     assertFalse(uiState.showingErrors)
@@ -78,10 +94,18 @@ class EditClimbUiModelTest {
   @Test
   fun saveClickSavesChangesAndGoesBack() = testLoaded { uiState ->
     uiState.form.nameState.setTextAndPlaceCursorAtEnd(" New name ")
+    uiState.onAction(TypeClick(Type.TRAD))
+    uiState.onAction(GradeChange("5.10a"))
     uiState.onAction(SaveClick)
 
     assertEquals(1, goBackCount)
-    assertSaved(savedClimb.copy(name = "New name"))
+    assertSaved(
+      savedClimb.copy(
+        name = "New name",
+        types = listOf(Type.SPORT, Type.TRAD),
+        grade = "5.10a",
+      ),
+    )
   }
 
   @Test
@@ -108,6 +132,64 @@ class EditClimbUiModelTest {
 
     assertEquals(1, goBackCount)
     assertSaved(savedClimb.copy(name = "New name"))
+  }
+
+  @Test
+  fun saveClickWithoutTypesShowsErrorsWithoutSaving() = testLoaded { uiState ->
+    uiState.onAction(TypeClick(Type.SPORT))
+    assertFalse(uiState.form.areTypesValid)
+    uiState.onAction(SaveClick)
+
+    awaitLoaded { it.showingErrors }
+    assertEquals(0, goBackCount)
+    assertSaved(savedClimb)
+  }
+
+  @Test
+  fun switchingToBoulderRequiresNewGrade() = testLoaded { uiState ->
+    val form = uiState.form
+    uiState.onAction(TypeClick(Type.SPORT))
+    uiState.onAction(TypeClick(Type.BOULDERING))
+
+    assertNull(form.grade)
+    assertTrue("V5" in form.grades)
+    assertFalse("5.9" in form.grades)
+    assertFalse(form.isGradeValid)
+    uiState.onAction(SaveClick)
+    awaitLoaded { it.showingErrors }
+    assertSaved(savedClimb)
+
+    uiState.onAction(GradeChange("V5"))
+    assertTrue(form.isGradeValid)
+    uiState.onAction(SaveClick)
+    assertSaved(
+      savedClimb.copy(
+        types = listOf(Type.BOULDERING),
+        grade = "V5",
+      ),
+    )
+  }
+
+  @Test
+  fun switchingBackFromBoulderRestoresSavedGrade() = testLoaded { uiState ->
+    uiState.onAction(TypeClick(Type.BOULDERING))
+    uiState.onAction(TypeClick(Type.BOULDERING))
+
+    assertEquals(savedClimb.grade, uiState.form.grade)
+    assertFalse(uiState.form.hasChanges)
+  }
+
+  @Test
+  fun savedGradeOutsideOfScaleCanBeSelected() = testLoaded(climbWithUnknownGrade) { uiState ->
+    assertEquals("Easy 5th", uiState.form.grades.first())
+  }
+
+  @Test
+  fun missingGradeIsOptional() = testLoaded(climbWithoutGrade) { uiState ->
+    uiState.form.nameState.setTextAndPlaceCursorAtEnd("New name")
+    uiState.onAction(SaveClick)
+
+    assertSaved(climbWithoutGrade.copy(name = "New name"))
   }
 
   @Test

@@ -13,11 +13,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,15 +34,25 @@ import io.openbeta.features.climb.ClimbPreviewParameterProvider
 import io.openbeta.features.climb.edit.EditClimbUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbUiAction.DiscardDismissClick
+import io.openbeta.features.climb.edit.EditClimbUiAction.GradeChange
 import io.openbeta.features.climb.edit.EditClimbUiAction.SaveClick
+import io.openbeta.features.climb.edit.EditClimbUiAction.TypeClick
 import io.openbeta.features.climb.edit.EditClimbUiState.Loaded
 import io.openbeta.features.climb.edit.EditClimbUiState.Loading
+import io.openbeta.features.common.ChipGroup
 import io.openbeta.features.common.DiscardChangesDialog
+import io.openbeta.features.common.MultiSelectChipGroup
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.climb_types
+import openbeta.features.generated.resources.edit_climb_screen_grade_error
+import openbeta.features.generated.resources.edit_climb_screen_grade_label
 import openbeta.features.generated.resources.edit_climb_screen_name_error
 import openbeta.features.generated.resources.edit_climb_screen_name_label
 import openbeta.features.generated.resources.edit_climb_screen_title
+import openbeta.features.generated.resources.edit_climb_screen_types_error
+import openbeta.features.generated.resources.edit_climb_screen_types_label
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -126,6 +138,11 @@ private fun Form(
   verticalArrangement = spacedBy(16.dp),
 ) {
   NameField(uiState = uiState)
+  TypesField(uiState = uiState)
+  // The grade scales differ, so the scroll position of one is meaningless in the other.
+  key(uiState.form.isBoulder) {
+    GradeField(uiState = uiState)
+  }
 }
 
 @Composable
@@ -150,6 +167,67 @@ private fun NameField(
   )
 }
 
+@Composable
+private fun TypesField(
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) = Column(modifier = modifier) {
+  val form = uiState.form
+  val typeNames = stringArrayResource(Res.array.climb_types)
+
+  MultiSelectChipGroup(
+    modifier = Modifier.fillMaxWidth(),
+    label = {
+      Text(
+        text = stringResource(Res.string.edit_climb_screen_types_label),
+        style = MaterialTheme.typography.labelLarge,
+      )
+    },
+    enabled = !uiState.saving,
+    options = form.availableTypes.map { typeNames[it.ordinal] },
+    selectedIndices = form.types.mapTo(mutableSetOf()) { form.availableTypes.indexOf(it) },
+    onOptionClick = { uiState.onAction(TypeClick(form.availableTypes[it])) },
+  )
+
+  if (uiState.showingErrors && !form.areTypesValid) {
+    ErrorText(stringResource(Res.string.edit_climb_screen_types_error))
+  }
+}
+
+@Composable
+private fun GradeField(
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) = Column(modifier = modifier) {
+  val form = uiState.form
+  val grades = form.grades
+
+  ChipGroup(
+    modifier = Modifier.fillMaxWidth(),
+    label = {
+      Text(
+        text = stringResource(Res.string.edit_climb_screen_grade_label),
+        style = MaterialTheme.typography.labelLarge,
+      )
+    },
+    enabled = !uiState.saving,
+    options = grades,
+    selectedIndex = grades.indexOf(form.grade).takeIf { it >= 0 },
+    onSelectedIndexChange = { uiState.onAction(GradeChange(grades[it])) },
+  )
+
+  if (uiState.showingErrors && !form.isGradeValid) {
+    ErrorText(stringResource(Res.string.edit_climb_screen_grade_error))
+  }
+}
+
+@Composable
+private fun ErrorText(text: String) = Text(
+  text = text,
+  style = MaterialTheme.typography.bodySmall,
+  color = MaterialTheme.colorScheme.error,
+)
+
 @PreviewLightDark
 @Composable
 private fun EditClimbScreenPreview(
@@ -165,7 +243,7 @@ private fun EditClimbScreenPreview(
 private fun ErrorsPreview(
   @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
 ) = OpenBetaTheme {
-  val form = remember { ClimbForm(climb = climb.copy(name = "")) }
+  val form = remember { ClimbForm(climb = climb.copy(name = "", types = emptyList())) }
 
   Content(uiState = previewUiState(form).copy(showingErrors = true))
 }

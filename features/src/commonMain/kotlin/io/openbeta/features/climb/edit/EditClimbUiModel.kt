@@ -13,7 +13,9 @@ import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.features.climb.edit.EditClimbUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbUiAction.DiscardDismissClick
+import io.openbeta.features.climb.edit.EditClimbUiAction.GradeChange
 import io.openbeta.features.climb.edit.EditClimbUiAction.SaveClick
+import io.openbeta.features.climb.edit.EditClimbUiAction.TypeClick
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
@@ -57,16 +59,16 @@ internal class EditClimbUiModel(
           DiscardDismissClick -> showingDiscardDialog = false
           SaveClick -> when {
             !form.hasChanges -> navigator.goBack()
-            !form.isNameValid -> showingErrors = true
+            !form.isValid -> showingErrors = true
             else -> scope.launch {
               saving = true
-              save(
-                climb = climb,
-                form = form,
-              )
+              save(form)
               saving = false
             }
           }
+
+          is TypeClick -> form.toggleType(action.type)
+          is GradeChange -> form.grade = action.grade
         }
       },
     )
@@ -90,15 +92,12 @@ internal class EditClimbUiModel(
     return climb
   }
 
-  private suspend fun save(
-    climb: Climb,
-    form: ClimbForm,
-  ) {
+  private suspend fun save(form: ClimbForm) {
     climbRepository.updateClimbDetails(
-      id = climb.id,
+      id = navKey.climbId,
       name = form.name,
-      types = climb.types,
-      grade = null,
+      types = form.types.sorted(),
+      grade = form.grade,
       length = null,
     )
       .onOk { navigator.goBack() }
