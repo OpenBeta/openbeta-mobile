@@ -13,6 +13,7 @@ import androidx.room.PrimaryKey
  * @property totalClimbs Number of climbs in the area and its sub-areas.
  * @property imageByteSum Total size in bytes of all images in the area and its sub-areas.
  * @property includesImages Whether the images of the area were downloaded with it.
+ * @property lastUpdated Epoch milliseconds of when the area was last downloaded.
  */
 @Entity(tableName = "downloaded_areas")
 data class DownloadedArea(
@@ -24,4 +25,5 @@ data class DownloadedArea(
   val totalClimbs: Int,
   val imageByteSum: Long,
   val includesImages: Boolean,
+  val lastUpdated: Long,
 )

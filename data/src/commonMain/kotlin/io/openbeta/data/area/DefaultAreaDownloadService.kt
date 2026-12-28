@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Clock
 
 // Refreshing a download replaces its database row, so the database order is not stable
 private val downloadOrder = compareBy<DownloadedArea>(
@@ -32,6 +33,7 @@ internal class DefaultAreaDownloadService(
   private val downloadedAreaLocalDataSource: DownloadedAreaLocalDataSource,
   private val imageDownloadService: ImageDownloadService,
   private val coroutineContext: CoroutineContext,
+  private val clock: Clock,
 ) : AreaDownloadService {
 
   private val coroutineScope = CoroutineScope(SupervisorJob() + coroutineContext)
@@ -85,8 +87,14 @@ internal class DefaultAreaDownloadService(
           }
         }
         .andThen { bulkAreas ->
+          val lastUpdated = clock.now().toEpochMilliseconds()
           downloadedAreaLocalDataSource.putDownload(
-            downloadedAreas = bulkAreas.map { it.toDownloadedArea(includesImages = includeImages) },
+            downloadedAreas = bulkAreas.map { bulkArea ->
+              bulkArea.toDownloadedArea(
+                includesImages = includeImages,
+                lastUpdated = lastUpdated,
+              )
+            },
             downloadedClimbs = bulkAreas.flatMap { it.toDownloadedClimbs() },
           )
         }

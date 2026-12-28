@@ -13,13 +13,19 @@ import io.openbeta.data.testfixtures.remote.areaFragment
 import io.openbeta.data.testfixtures.remote.areaQueryArea
 import io.openbeta.data.testfixtures.remote.bulkAreaFragment
 import io.openbeta.data.testfixtures.remote.climbFragment
+import io.openbeta.util.common.date.toLocalDate
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import io.openbeta.data.local.download.DownloadedArea as LocalDownloadedArea
+
+private val downloadTime = Instant.parse("2024-01-31T12:00:00Z")
 
 private val mainWallFragment = areaFragment(
   uuid = "area",
@@ -63,6 +69,7 @@ private val otherDownloadedArea = LocalDownloadedArea(
   totalClimbs = 0,
   imageByteSum = 0,
   includesImages = false,
+  lastUpdated = 0,
 )
 
 private val downloadedArea = DownloadedArea(
@@ -72,6 +79,7 @@ private val downloadedArea = DownloadedArea(
   ancestorIds = listOf("usa", "colorado", "area"),
   imageByteSum = 2_048,
   includesImages = false,
+  lastUpdated = downloadTime.toEpochMilliseconds().toLocalDate(),
 )
 
 class DefaultAreaDownloadServiceTest {
@@ -80,11 +88,15 @@ class DefaultAreaDownloadServiceTest {
   private val downloadedAreaLocalDataSource = FakeDownloadedAreaLocalDataSource()
   private val imageDownloadService = FakeImageDownloadService()
   private val testDispatcher = UnconfinedTestDispatcher()
+  private var now = downloadTime
   private val service = DefaultAreaDownloadService(
     areaRemoteDataSource = remoteDataSource,
     downloadedAreaLocalDataSource = downloadedAreaLocalDataSource,
     imageDownloadService = imageDownloadService,
     coroutineContext = testDispatcher,
+    clock = object : Clock {
+      override fun now() = now
+    },
   )
 
   @Test
@@ -123,6 +135,29 @@ class DefaultAreaDownloadServiceTest {
     assertEquals(emptyList(), downloadedAreaLocalDataSource.savedDownloadedClimbs.value)
     service.downloadedAreas.test {
       assertEquals(Ok(listOf(downloadedArea.copy(name = "Renamed"))), awaitItem())
+    }
+  }
+
+  @Test
+  fun downloadingAgainChangesLastUpdated() = runTest(testDispatcher) {
+    service.downloadArea(
+      id = area.id,
+      ancestorIds = area.ancestorIds,
+      includeImages = false,
+    )
+    now = downloadTime + 2.days
+
+    service.downloadArea(
+      id = area.id,
+      ancestorIds = area.ancestorIds,
+      includeImages = false,
+    )
+
+    service.downloadedAreas.test {
+      assertEquals(
+        Ok(listOf(downloadedArea.copy(lastUpdated = now.toEpochMilliseconds().toLocalDate()))),
+        awaitItem(),
+      )
     }
   }
 

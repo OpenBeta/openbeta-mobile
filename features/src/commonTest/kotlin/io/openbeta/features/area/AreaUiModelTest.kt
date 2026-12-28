@@ -69,6 +69,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import kotlinx.io.Buffer
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_bookmark_error_message
@@ -559,6 +560,11 @@ class AreaUiModelTest {
       ancestorIds = listOf("usa", "colorado"),
       imageByteSum = 0,
       includesImages = true,
+      lastUpdated = LocalDate(
+        year = 2026,
+        month = 12,
+        day = 28,
+      ),
     )
     val uiModel = uiModel(
       areaRepository = areaRepository,

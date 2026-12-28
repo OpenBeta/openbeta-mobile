@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import kotlin.test.AfterTest
@@ -208,5 +209,10 @@ class DownloadsUiModelTest {
     ancestorIds = listOf("usa", id),
     imageByteSum = 0,
     includesImages = true,
+    lastUpdated = LocalDate(
+      year = 2026,
+      month = 12,
+      day = 28,
+    ),
   )
 }

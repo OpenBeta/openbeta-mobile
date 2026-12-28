@@ -65,6 +65,7 @@ import io.openbeta.features.downloads.DownloadsUiAction.DeleteDialogDismissClick
 import io.openbeta.features.downloads.DownloadsUiAction.RefreshClick
 import io.openbeta.features.downloads.DownloadsUiAction.RetryClick
 import io.openbeta.ui.common.theme.OpenBetaTheme
+import io.openbeta.util.common.date.monthDayYearFormat
 import io.openbeta.util.common.numbers.toMb
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_cancel_button_label
@@ -76,6 +77,7 @@ import openbeta.features.generated.resources.downloads_screen_delete_dialog_titl
 import openbeta.features.generated.resources.downloads_screen_empty_downloads_header
 import openbeta.features.generated.resources.downloads_screen_empty_downloads_message
 import openbeta.features.generated.resources.downloads_screen_images_included
+import openbeta.features.generated.resources.downloads_screen_last_updated
 import openbeta.features.generated.resources.downloads_screen_no_images
 import openbeta.features.generated.resources.downloads_screen_refresh_button_content_description
 import openbeta.features.generated.resources.downloads_screen_title
@@ -263,6 +265,7 @@ private fun DownloadedAreaListItem(
         }
       }
       .clickable { uiState.onAction(AreaClick(area)) },
+    overlineContent = { LastUpdated(area) },
     supportingContent = { DownloadedAreaSubtitle(area) },
     trailingContent = {
       RefreshButton(
@@ -274,6 +277,14 @@ private fun DownloadedAreaListItem(
     DownloadedAreaTitle(area)
   }
 }
+
+@Composable
+private fun LastUpdated(area: DownloadedArea) = Text(
+  text = stringResource(
+    resource = Res.string.downloads_screen_last_updated,
+    formatArgs = arrayOf(area.lastUpdated.monthDayYearFormat()),
+  ),
+)
 
 @Composable
 private fun DownloadedAreaSubtitle(area: DownloadedArea) {

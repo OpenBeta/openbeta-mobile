@@ -2,6 +2,7 @@ package io.openbeta.features.downloads
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.area.DownloadedArea
+import kotlinx.datetime.LocalDate
 
 private val atlantis = DownloadedArea(
   id = "1",
@@ -10,6 +11,11 @@ private val atlantis = DownloadedArea(
   ancestorIds = listOf("usa", "arizona", "central-arizona", "queen-creek-canyon", "1"),
   imageByteSum = 125_000_000L,
   includesImages = true,
+  lastUpdated = LocalDate(
+    year = 2026,
+    month = 12,
+    day = 25,
+  ),
 )
 
 private val lowerDevilsCanyon = DownloadedArea(
@@ -19,6 +25,11 @@ private val lowerDevilsCanyon = DownloadedArea(
   ancestorIds = listOf("usa", "arizona", "central-arizona", "queen-creek-canyon", "2"),
   imageByteSum = 0L,
   includesImages = false,
+  lastUpdated = LocalDate(
+    year = 2026,
+    month = 12,
+    day = 28,
+  ),
 )
 
 internal class DownloadsPreviewParameterProvider : PreviewParameterProvider<DownloadsUiState> {
