@@ -91,13 +91,15 @@ internal class ClimbDescriptionForm(
 @Stable
 internal class PitchForm(
   private val pitch: Pitch,
-  private val lengthUnit: LengthUnit,
+  lengthUnit: LengthUnit,
 ) {
 
-  private val savedLength = pitch.length?.takeIf { it >= 0 }
-  private val savedLengthText = savedLength?.let { lengthUnit.fromMeters(it) }.toFieldText()
+  private val lengthForm = LengthForm(
+    savedMeters = pitch.length?.takeIf { it >= 0 },
+    unit = lengthUnit,
+  )
 
-  val lengthState = TextFieldState(savedLengthText)
+  val lengthState get() = lengthForm.state
   val boltCountState = TextFieldState(pitch.boltCount.toFieldText())
   val descriptionState = TextFieldState(pitch.description)
   var grade by mutableStateOf(pitch.grade)
@@ -113,14 +115,7 @@ internal class PitchForm(
 
   private val savedPitch = toPitch()
 
-  /**
-   * Length in meters. Keeps the saved length until it is edited, since converting it to feet and back can change it.
-   */
-  val length: Int?
-    get() {
-      val text = lengthState.text.toString()
-      return if (text == savedLengthText) savedLength else text.toIntOrNull()?.let { lengthUnit.toMeters(it) }
-    }
+  val length get() = lengthForm.meters
   val boltCount get() = boltCountState.text.toString().toIntOrNull()
   val hasChanges get() = toPitch() != savedPitch
 
