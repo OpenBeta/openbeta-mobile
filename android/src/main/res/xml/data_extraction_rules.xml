@@ -6,9 +6,6 @@
         
         <!-- Include openbeta_database (Room database) - shm/wal excluded as they're transactional temp files -->
         <include domain="database" path="openbeta_database" />
-        
-        <!-- Include secure shared preferences (keeps user logged in) -->
-        <include domain="sharedpref" path="secure-shared-preferences.xml" />
     </cloud-backup>
     
     <device-transfer>
@@ -17,8 +14,5 @@
         
         <!-- Include openbeta_database (Room database) - shm/wal excluded as they're transactional temp files -->
         <include domain="database" path="openbeta_database" />
-        
-        <!-- Include secure shared preferences (keeps user logged in) -->
-        <include domain="sharedpref" path="secure-shared-preferences.xml" />
     </device-transfer>
 </data-extraction-rules>
