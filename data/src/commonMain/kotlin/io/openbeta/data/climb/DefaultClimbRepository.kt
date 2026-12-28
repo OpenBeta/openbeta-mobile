@@ -24,6 +24,7 @@ internal class DefaultClimbRepository(
     types: List<Type>,
     grade: String?,
     length: Int?,
+    boltCount: Int?,
   ) = remoteDataSource.updateClimbDetails(
     UpdateClimbDetailsMutation(
       id = id,
@@ -31,6 +32,7 @@ internal class DefaultClimbRepository(
       disciplines = types.toInput(),
       grade = Optional.presentIfNotNull(grade),
       length = Optional.presentIfNotNull(length),
+      boltsCount = Optional.presentIfNotNull(boltCount),
     ),
   )
 

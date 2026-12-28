@@ -88,6 +88,7 @@ class DefaultClimbRepositoryTest {
         types = listOf(Type.SPORT),
         grade = "5.8",
         length = 20,
+        boltCount = 8,
       ),
     )
     assertEquals(
@@ -98,18 +99,21 @@ class DefaultClimbRepositoryTest {
         types = listOf(Type.SPORT),
         grade = null,
         length = null,
+        boltCount = null,
       ),
     )
 
-    val (mutation, mutationWithoutGradeAndLength) = remoteDataSource.detailsUpdates
+    val (mutation, mutationWithoutOptionals) = remoteDataSource.detailsUpdates
     assertEquals("climb", mutation.id)
     assertEquals("Bolt Line", mutation.name)
     assertEquals(Optional.present(true), mutation.disciplines.sport)
     assertEquals(Optional.present(false), mutation.disciplines.trad)
     assertEquals(Optional.present("5.8"), mutation.grade)
     assertEquals(Optional.present(20), mutation.length)
-    assertEquals(Optional.absent(), mutationWithoutGradeAndLength.grade)
-    assertEquals(Optional.absent(), mutationWithoutGradeAndLength.length)
+    assertEquals(Optional.present(8), mutation.boltsCount)
+    assertEquals(Optional.absent(), mutationWithoutOptionals.grade)
+    assertEquals(Optional.absent(), mutationWithoutOptionals.length)
+    assertEquals(Optional.absent(), mutationWithoutOptionals.boltsCount)
   }
 
   @Test

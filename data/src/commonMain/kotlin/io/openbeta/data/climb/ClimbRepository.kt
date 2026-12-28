@@ -14,17 +14,19 @@ interface ClimbRepository {
   fun getClimb(id: String): Flow<ErrorOr<Climb>>
 
   /**
-   * Sets the [name], [types], [grade] and [length] in meters of the climb with the given [id]. The saved grade or
-   * length is kept if [grade] or [length] is null.
+   * Sets the [name], [types], [grade], [length] in meters and [boltCount] of the climb with the given [id]. The saved
+   * grade, length or bolt count is kept if [grade], [length] or [boltCount] is null.
    *
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
+  @Suppress("detekt:LongParameterList")
   suspend fun updateClimbDetails(
     id: String,
     name: String,
     types: List<Type>,
     grade: String?,
     length: Int?,
+    boltCount: Int?,
   ): ErrorOr<Unit>
 
   /**

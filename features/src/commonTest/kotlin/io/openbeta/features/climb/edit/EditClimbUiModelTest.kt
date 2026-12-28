@@ -43,9 +43,12 @@ import kotlin.time.Duration.Companion.seconds
 
 class EditClimbUiModelTest {
 
-  private val savedClimb = climb(length = 25)
-  private val climbWithoutGradeAndHeight = climb(
-    id = "no-grade-and-height",
+  private val savedClimb = climb(
+    length = 25,
+    boltCount = 8,
+  )
+  private val climbWithoutOptionals = climb(
+    id = "no-optionals",
     grade = null,
   )
   private val climbWithUnknownGrade = climb(
@@ -55,7 +58,7 @@ class EditClimbUiModelTest {
 
   private val testDispatcher = UnconfinedTestDispatcher()
   private val climbRepository = FakeClimbRepository(
-    listOf(savedClimb, climbWithoutGradeAndHeight, climbWithUnknownGrade),
+    listOf(savedClimb, climbWithoutOptionals, climbWithUnknownGrade),
   )
   private val settingsRepository = FakeSettingsRepository()
   private val snackbarManager = SnackbarManager()
@@ -77,6 +80,7 @@ class EditClimbUiModelTest {
     assertEquals(savedClimb.types, uiState.form.types)
     assertEquals(savedClimb.grade, uiState.form.grade)
     assertEquals("25", uiState.form.heightState.text.toString())
+    assertEquals("8", uiState.form.boltCountState.text.toString())
     assertFalse(uiState.form.hasChanges)
     assertFalse(uiState.saving)
     assertFalse(uiState.showingErrors)
@@ -100,6 +104,7 @@ class EditClimbUiModelTest {
   fun saveClickSavesChangesAndGoesBack() = testLoaded { uiState ->
     uiState.form.nameState.setTextAndPlaceCursorAtEnd(" New name ")
     uiState.form.heightState.setTextAndPlaceCursorAtEnd("40")
+    uiState.form.boltCountState.setTextAndPlaceCursorAtEnd("0")
     uiState.onAction(TypeClick(Type.TRAD))
     uiState.onAction(GradeChange("5.10a"))
     uiState.onAction(SaveClick)
@@ -111,6 +116,7 @@ class EditClimbUiModelTest {
         types = listOf(Type.SPORT, Type.TRAD),
         grade = "5.10a",
         length = 40,
+        boltCount = 0,
       ),
     )
   }
@@ -159,6 +165,17 @@ class EditClimbUiModelTest {
 
     uiState.form.heightState.clearText()
     assertFalse(uiState.form.isHeightValid)
+    uiState.onAction(SaveClick)
+
+    awaitLoaded { it.showingErrors }
+    assertEquals(0, goBackCount)
+    assertSaved(savedClimb)
+  }
+
+  @Test
+  fun saveClickWithoutSavedBoltCountShowsErrorsWithoutSaving() = testLoaded { uiState ->
+    uiState.form.boltCountState.clearText()
+    assertFalse(uiState.form.isBoltCountValid)
     uiState.onAction(SaveClick)
 
     awaitLoaded { it.showingErrors }
@@ -233,7 +250,7 @@ class EditClimbUiModelTest {
   }
 
   @Test
-  fun missingHeightDefaultsToZero() = testLoaded(climbWithoutGradeAndHeight) { uiState ->
+  fun missingHeightDefaultsToZero() = testLoaded(climbWithoutOptionals) { uiState ->
     val form = uiState.form
     assertEquals("0", form.heightState.text.toString())
     assertFalse(form.hasChanges)
@@ -244,11 +261,11 @@ class EditClimbUiModelTest {
   }
 
   @Test
-  fun missingGradeAndHeightAreOptional() = testLoaded(climbWithoutGradeAndHeight) { uiState ->
+  fun missingDetailsAreOptional() = testLoaded(climbWithoutOptionals) { uiState ->
     uiState.form.nameState.setTextAndPlaceCursorAtEnd("New name")
     uiState.onAction(SaveClick)
 
-    assertSaved(climbWithoutGradeAndHeight.copy(name = "New name"))
+    assertSaved(climbWithoutOptionals.copy(name = "New name"))
   }
 
   @Test

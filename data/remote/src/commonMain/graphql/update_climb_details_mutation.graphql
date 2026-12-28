@@ -1,5 +1,21 @@
-mutation UpdateClimbDetails($id: ID!, $name: String!, $disciplines: DisciplineType!, $grade: String, $length: Int) {
-  updateClimb(input: {id: $id, name: $name, disciplines: $disciplines, grade: $grade, length: $length}) {
+mutation UpdateClimbDetails(
+  $id: ID!
+  $name: String!
+  $disciplines: DisciplineType!
+  $grade: String
+  $length: Int
+  $boltsCount: Int
+) {
+  updateClimb(
+    input: {
+      id: $id
+      name: $name
+      disciplines: $disciplines
+      grade: $grade
+      length: $length
+      boltsCount: $boltsCount
+    }
+  ) {
     uuid
     name
     type {
@@ -9,6 +25,7 @@ mutation UpdateClimbDetails($id: ID!, $name: String!, $disciplines: DisciplineTy
       ...gradesFragment
     }
     length
+    boltsCount
     authorMetadata {
       updatedAt
     }

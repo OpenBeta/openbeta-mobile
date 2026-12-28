@@ -176,6 +176,7 @@ class ClimbApolloDataSourceTest {
       disciplines = DisciplineType(sport = Optional.present(true)),
       grade = Optional.present("5.8"),
       length = Optional.present(20),
+      boltsCount = Optional.present(8),
     )
     apolloClient.enqueueTestResponse(
       mutation,
@@ -193,6 +194,7 @@ class ClimbApolloDataSourceTest {
             gradesFragment = gradesFragment(yds = "5.8"),
           ),
           length = 20,
+          boltsCount = 8,
           authorMetadata = UpdateClimbDetailsMutation.AuthorMetadata(
             __typename = "AuthorMetadata",
             updatedAt = 0L,

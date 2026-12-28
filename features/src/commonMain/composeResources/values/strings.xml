@@ -151,6 +151,8 @@
   <string name="edit_climb_description_pitches_header">Pitches</string>
   <string name="edit_climb_location_dialog_title">Edit Location</string>
   <string name="edit_climb_protection_dialog_title">Edit Protection</string>
+  <string name="edit_climb_screen_bolts_error">Enter a bolt count</string>
+  <string name="edit_climb_screen_bolts_label">Bolts</string>
   <string name="edit_climb_screen_grade_error">Choose a grade</string>
   <string name="edit_climb_screen_grade_label">Grade</string>
   <string name="edit_climb_screen_height_error">Enter a height</string>
