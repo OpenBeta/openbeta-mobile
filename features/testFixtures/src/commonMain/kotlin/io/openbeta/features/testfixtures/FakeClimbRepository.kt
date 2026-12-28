@@ -53,12 +53,14 @@ class FakeClimbRepository(
     types: List<Type>,
     grade: String?,
     length: Int?,
+    boltCount: Int?,
   ): ErrorOr<Unit> = updateClimb(id) { savedClimb ->
     savedClimb.copy(
       name = name,
       types = types,
       grade = grade ?: savedClimb.grade,
       length = length ?: savedClimb.length,
+      boltCount = boltCount ?: savedClimb.boltCount,
     )
   }
 

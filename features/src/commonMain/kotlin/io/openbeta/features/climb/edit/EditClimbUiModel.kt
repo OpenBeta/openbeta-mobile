@@ -108,6 +108,7 @@ internal class EditClimbUiModel(
       types = form.types.sorted(),
       grade = form.grade,
       length = form.newHeight,
+      boltCount = form.boltCount,
     )
       .onOk { navigator.goBack() }
       .onErr { showErrorSnackbar() }

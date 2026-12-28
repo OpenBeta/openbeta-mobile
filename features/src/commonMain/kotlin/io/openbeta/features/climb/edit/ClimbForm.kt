@@ -28,6 +28,8 @@ internal class ClimbForm(
 
   val nameState = TextFieldState(climb.name)
   val heightState get() = heightForm.state
+  private val savedBoltCount = climb.boltCount?.takeIf { it >= 0 }
+  val boltCountState = TextFieldState(savedBoltCount?.toString().orEmpty())
   var types by mutableStateOf(climb.types)
     private set
   var grade by mutableStateOf(climb.grade)
@@ -68,6 +70,8 @@ internal class ClimbForm(
    */
   val newHeight get() = height.takeIf { it != savedHeight }
 
+  val boltCount get() = boltCountState.text.toString().toIntOrNull()
+
   val isNameValid get() = name.isNotEmpty()
   val areTypesValid get() = types.isNotEmpty()
 
@@ -81,13 +85,19 @@ internal class ClimbForm(
    */
   val isHeightValid get() = height?.let { it > 0 || it == savedHeight } == true
 
-  val isValid get() = isNameValid && areTypesValid && isGradeValid && isHeightValid
+  /**
+   * False if a saved bolt count was removed, since bolt counts can only be replaced.
+   */
+  val isBoltCountValid get() = boltCount != null || boltCountState.text.isEmpty() && savedBoltCount == null
+
+  val isValid get() = isNameValid && areTypesValid && isGradeValid && isHeightValid && isBoltCountValid
 
   val hasChanges
     get() = name != climb.name.trim() ||
       types.toSet() != climb.types.toSet() ||
       grade != climb.grade ||
-      height != savedHeight
+      height != savedHeight ||
+      boltCount != savedBoltCount
 
   fun toggleType(type: Type) {
     types = if (type in types) types - type else types + type

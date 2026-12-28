@@ -3,6 +3,7 @@ package io.openbeta.features.climb.edit
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,6 +48,8 @@ import io.openbeta.features.common.MultiSelectChipGroup
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_types
+import openbeta.features.generated.resources.edit_climb_screen_bolts_error
+import openbeta.features.generated.resources.edit_climb_screen_bolts_label
 import openbeta.features.generated.resources.edit_climb_screen_grade_error
 import openbeta.features.generated.resources.edit_climb_screen_grade_label
 import openbeta.features.generated.resources.edit_climb_screen_height_error
@@ -148,10 +151,16 @@ private fun Form(
   key(uiState.form.isBoulder) {
     GradeField(uiState = uiState)
   }
-  HeightField(
-    modifier = Modifier.fillMaxWidth(0.5f),
-    uiState = uiState,
-  )
+  Row(horizontalArrangement = spacedBy(16.dp)) {
+    HeightField(
+      modifier = Modifier.weight(1f),
+      uiState = uiState,
+    )
+    BoltsField(
+      modifier = Modifier.weight(1f),
+      uiState = uiState,
+    )
+  }
 }
 
 @Composable
@@ -251,6 +260,22 @@ private fun HeightField(
 }
 
 @Composable
+private fun BoltsField(
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) {
+  val showError = uiState.showingErrors && !uiState.form.isBoltCountValid
+
+  NumberField(
+    modifier = modifier,
+    state = uiState.form.boltCountState,
+    label = stringResource(Res.string.edit_climb_screen_bolts_label),
+    enabled = !uiState.saving,
+    error = if (showError) stringResource(Res.string.edit_climb_screen_bolts_error) else null,
+  )
+}
+
+@Composable
 private fun ErrorText(text: String) = Text(
   text = text,
   style = MaterialTheme.typography.bodySmall,
@@ -279,9 +304,12 @@ private fun ErrorsPreview(
 ) = OpenBetaTheme {
   val form = remember {
     ClimbForm(
-      climb = climb.copy(name = "", types = emptyList()),
+      climb = climb.copy(name = "", types = emptyList(), boltCount = 8),
       lengthUnit = LengthUnit.Imperial,
-    ).apply { heightState.clearText() }
+    ).apply {
+      heightState.clearText()
+      boltCountState.clearText()
+    }
   }
 
   Content(uiState = previewUiState(form).copy(showingErrors = true))
