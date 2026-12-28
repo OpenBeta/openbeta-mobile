@@ -52,6 +52,7 @@ import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
 import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
+import io.openbeta.features.climb.ClimbUiAction.EditClick
 import io.openbeta.features.climb.ClimbUiAction.EditDescriptionClick
 import io.openbeta.features.climb.ClimbUiAction.EditLocationClick
 import io.openbeta.features.climb.ClimbUiAction.EditProtectionClick
@@ -86,6 +87,7 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_screen_description_header
 import openbeta.features.generated.resources.climb_screen_description_placeholder_signed_in
 import openbeta.features.generated.resources.climb_screen_description_placeholder_signed_out
+import openbeta.features.generated.resources.climb_screen_edit_button_content_description
 import openbeta.features.generated.resources.climb_screen_images_placeholder_signed_in
 import openbeta.features.generated.resources.climb_screen_images_placeholder_signed_out
 import openbeta.features.generated.resources.climb_screen_location_header
@@ -111,7 +113,9 @@ internal fun ClimbScreen(uiState: ClimbUiState) = ClimbScreenScaffold(
   scrollable = uiState.content is ClimbContent.Loaded,
   path = uiState.path,
   name = uiState.name,
+  canEditDetails = uiState.canEditDetails,
   onBackClick = { uiState.onAction(BackClick) },
+  onEditClick = { uiState.onAction(EditClick) },
   onPathSectionClick = { uiState.onAction(PathSectionClick(it)) },
 ) {
   val images = uiState.images.collectAsLazyPagingItems()
@@ -134,7 +138,9 @@ private fun ClimbScreenScaffold(
   scrollable: Boolean,
   path: List<String>,
   name: String,
+  canEditDetails: Boolean,
   onBackClick: () -> Unit,
+  onEditClick: () -> Unit,
   onPathSectionClick: (String) -> Unit,
   content: @Composable () -> Unit,
 ) {
@@ -153,7 +159,14 @@ private fun ClimbScreenScaffold(
     modifier = Modifier
       .fillMaxSize()
       .nestedScroll(scrollBehavior.nestedScrollConnection),
-    topBar = { TopAppBar(scrollBehavior = scrollBehavior, onBackClick = onBackClick) },
+    topBar = {
+      TopAppBar(
+        scrollBehavior = scrollBehavior,
+        canEditDetails = canEditDetails,
+        onBackClick = onBackClick,
+        onEditClick = onEditClick,
+      )
+    },
   ) { padding ->
     Column(modifier = if (scrollable) Modifier.verticalScroll(contentScrollState) else Modifier) {
       Path(
@@ -318,6 +331,16 @@ private fun Content(
 }
 
 @Composable
+private fun EditButton(onClick: () -> Unit) = IconButton(
+  onClick = onClick,
+) {
+  Icon(
+    imageVector = Icons.Default.Edit,
+    contentDescription = stringResource(Res.string.climb_screen_edit_button_content_description),
+  )
+}
+
+@Composable
 private fun NavigationButton(onClick: () -> Unit) = IconButton(
   onClick = onClick,
 ) {
@@ -330,7 +353,9 @@ private fun NavigationButton(onClick: () -> Unit) = IconButton(
 @Composable
 private fun TopAppBar(
   scrollBehavior: TopAppBarScrollBehavior,
+  canEditDetails: Boolean,
   onBackClick: () -> Unit,
+  onEditClick: () -> Unit,
 ) = TopAppBar(
   title = { },
   navigationIcon = {
@@ -338,6 +363,7 @@ private fun TopAppBar(
       onClick = { onBackClick() },
     )
   },
+  actions = { if (canEditDetails) EditButton(onClick = onEditClick) },
   scrollBehavior = scrollBehavior,
 )
 
@@ -720,6 +746,7 @@ private fun LoadingPreview(
         lengthUnit = LengthUnit.Metric,
         isUserLoggedIn = true,
         canEdit = true,
+        canEditDetails = true,
         canAddImage = true,
         onAction = {},
       ),
@@ -771,6 +798,7 @@ private fun MultiPitchDescriptionPreview() = OpenBetaTheme {
         lengthUnit = LengthUnit.Imperial,
         isUserLoggedIn = true,
         canEdit = true,
+        canEditDetails = true,
         canAddImage = false,
         onAction = {},
       ),
@@ -798,6 +826,7 @@ private fun ClimbScreenPreview(
         lengthUnit = LengthUnit.Metric,
         isUserLoggedIn = true,
         canEdit = true,
+        canEditDetails = true,
         canAddImage = false,
         onAction = {},
       ),

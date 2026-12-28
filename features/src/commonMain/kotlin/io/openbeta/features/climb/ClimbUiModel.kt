@@ -17,14 +17,17 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.user.UserRepository
+import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
 import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
+import io.openbeta.features.climb.ClimbUiAction.EditClick
 import io.openbeta.features.climb.ClimbUiAction.EditDescriptionClick
 import io.openbeta.features.climb.ClimbUiAction.EditLocationClick
 import io.openbeta.features.climb.ClimbUiAction.EditProtectionClick
@@ -72,6 +75,7 @@ internal class ClimbUiModel(
   private val filePickerController: FilePickerController,
   private val imagePagingSourceFactory: ClimbImagePagingSourceFactory,
   private val settingsRepository: SettingsRepository,
+  private val featureFlagRepository: FeatureFlagRepository,
 ) : UiModel<ClimbUiState> {
 
   @Suppress("detekt:CyclomaticComplexMethod")
@@ -81,6 +85,7 @@ internal class ClimbUiModel(
     val user by userRepository.currentlyLoggedInUser.collectAsStateWithLifecycle()
     val isUserLoggedIn = user != null
     val lengthUnit by settingsRepository.lengthUnit.collectAsStateWithLifecycle()
+    val featureFlags by featureFlagRepository.featureFlags.collectAsStateWithLifecycle()
     val images = images(scope)
     var retryCount by retain { mutableIntStateOf(0) }
     val climbResult by collectAsRetainedStateWithLifecycle(
@@ -112,6 +117,7 @@ internal class ClimbUiModel(
       lengthUnit = lengthUnit,
       isUserLoggedIn = isUserLoggedIn,
       canEdit = isUserLoggedIn,
+      canEditDetails = isUserLoggedIn && climb != null && featureFlags[FeatureFlag.ClimbEditing] == true,
       canAddImage = isUserLoggedIn,
       onAction = { action ->
         log.i { "Ui Action: $action" }
@@ -125,6 +131,7 @@ internal class ClimbUiModel(
           }
 
           LocationClick -> climb?.let { scope.launch { openMap(it) } }
+          EditClick -> navigator.goToEditClimb(navKey.id)
           EditDescriptionClick -> if (climb != null) navigator.goToEditClimbDescription(climb.id)
 
           EditLocationClick -> if (climb != null) {

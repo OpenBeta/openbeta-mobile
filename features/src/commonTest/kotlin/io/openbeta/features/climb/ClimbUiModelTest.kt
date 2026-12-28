@@ -4,10 +4,12 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.settings.LengthUnit
+import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
 import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
+import io.openbeta.features.climb.ClimbUiAction.EditClick
 import io.openbeta.features.climb.ClimbUiAction.EditDescriptionClick
 import io.openbeta.features.climb.ClimbUiAction.EditLocationClick
 import io.openbeta.features.climb.ClimbUiAction.EditProtectionClick
@@ -25,6 +27,7 @@ import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.testfixtures.FakeBookmarkRepository
 import io.openbeta.features.testfixtures.FakeClimbImagePagingSourceFactory
 import io.openbeta.features.testfixtures.FakeClimbRepository
+import io.openbeta.features.testfixtures.FakeFeatureFlagRepository
 import io.openbeta.features.testfixtures.FakeFilePickerController
 import io.openbeta.features.testfixtures.FakeImageUploadService
 import io.openbeta.features.testfixtures.FakeImageUploadService.Upload
@@ -73,12 +76,14 @@ class ClimbUiModelTest {
   private val filePickerController = FakeFilePickerController()
   private val imagePagingSourceFactory = FakeClimbImagePagingSourceFactory()
   private val settingsRepository = FakeSettingsRepository()
+  private val featureFlagRepository = FakeFeatureFlagRepository()
   private var goBackCount = 0
   private val tickNavKeys = mutableListOf<TickNavKey>()
   private val tickListClimbIds = mutableListOf<String>()
   private val areaNavKeys = mutableListOf<AreaNavKey>()
   private val galleryIds = mutableListOf<String>()
   private val imageViewerNavKeys = mutableListOf<ImageViewerNavKey>()
+  private val editClimbIds = mutableListOf<String>()
   private val editNavKeys = mutableListOf<EditClimbContentNavKey>()
   private val editDescriptionClimbIds = mutableListOf<String>()
   private val uiModel = ClimbUiModel(
@@ -94,6 +99,7 @@ class ClimbUiModelTest {
       onGoToArea = { areaNavKeys += it },
       onGoToGallery = { galleryIds += it },
       onGoToImageViewer = { imageViewerNavKeys += it },
+      onGoToEditClimb = { editClimbIds += it },
       onGoToEditClimbContent = { editNavKeys += it },
       onGoToEditClimbDescription = { editDescriptionClimbIds += it },
     ),
@@ -107,6 +113,7 @@ class ClimbUiModelTest {
     filePickerController = filePickerController,
     imagePagingSourceFactory = imagePagingSourceFactory,
     settingsRepository = settingsRepository,
+    featureFlagRepository = featureFlagRepository,
   )
 
   @BeforeTest
@@ -176,6 +183,20 @@ class ClimbUiModelTest {
 
     val signedInState = awaitState { it.canEdit }
     assertTrue(signedInState.canAddImage)
+  }
+
+  @Test
+  fun editingDetailsRequiresSignInAndFlag() = testLoaded { uiState ->
+    assertFalse(uiState.canEditDetails)
+
+    userRepository.currentlyLoggedInUser.value = user()
+    assertFalse(awaitState { it.canEdit }.canEditDetails)
+
+    featureFlagRepository.enable(FeatureFlag.ClimbEditing)
+    awaitState { it.canEditDetails }
+
+    userRepository.currentlyLoggedInUser.value = null
+    awaitState { !it.canEditDetails }
   }
 
   @Test
@@ -330,6 +351,13 @@ class ClimbUiModelTest {
     uiState.onAction(AddImageClick)
 
     assertEquals(emptyList(), imageUploadService.uploads)
+  }
+
+  @Test
+  fun editClickGoesToEditClimb() = testLoaded { uiState ->
+    uiState.onAction(EditClick)
+
+    assertEquals(listOf("climb"), editClimbIds)
   }
 
   @Test

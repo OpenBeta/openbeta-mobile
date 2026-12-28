@@ -5,6 +5,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.user.UserRepository
@@ -61,6 +62,7 @@ internal val climbModule = module {
       onGoToImageViewer = dropUnlessResumed { imageViewerScreen: ImageViewerNavKey ->
         backStack.add(imageViewerScreen)
       },
+      onGoToEditClimb = dropUnlessResumed { climbId: String -> backStack.add(EditClimbNavKey(climbId = climbId)) },
       onGoToEditClimbContent = dropUnlessResumed { editClimbContentNavKey: EditClimbContentNavKey ->
         backStack.add(editClimbContentNavKey)
       },
@@ -143,6 +145,7 @@ internal val climbModule = module {
       filePickerController = get<FilePickerController>(),
       imagePagingSourceFactory = get<ClimbImagePagingSourceFactory>(),
       settingsRepository = get<SettingsRepository>(),
+      featureFlagRepository = get<FeatureFlagRepository>(),
     )
   }
 

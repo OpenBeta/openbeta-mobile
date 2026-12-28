@@ -65,6 +65,7 @@
   <string name="climb_screen_description_placeholder">No description available. Consider contributing to this climb at</string>
   <string name="climb_screen_description_placeholder_signed_in">Looks like we are missing some beta. Be the first to add a description for this climb.</string>
   <string name="climb_screen_description_placeholder_signed_out">Looks like we are missing some beta. Sign in to edit this climb.</string>
+  <string name="climb_screen_edit_button_content_description">Edit climb</string>
   <string name="climb_screen_images_placeholder_signed_in">No images yet. Be the first to add an image of this climb.</string>
   <string name="climb_screen_images_placeholder_signed_out">No images yet. Sign in to upload your own.</string>
   <string name="climb_screen_location_header">Location</string>
