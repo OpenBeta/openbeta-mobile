@@ -6,10 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
+import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.features.climb.edit.EditClimbUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbUiAction.DiscardConfirmClick
 import io.openbeta.features.climb.edit.EditClimbUiAction.DiscardDismissClick
@@ -29,14 +31,21 @@ internal class EditClimbUiModel(
   private val navKey: EditClimbNavKey,
   private val navigator: EditClimbNavigator,
   private val climbRepository: ClimbRepository,
+  private val settingsRepository: SettingsRepository,
   private val snackbarManager: SnackbarManager,
 ) : UiModel<EditClimbUiState> {
 
   @Composable
   override fun produceState(): EditClimbUiState {
     val scope = retainCoroutineScope()
+    val lengthUnit by settingsRepository.lengthUnit.collectAsStateWithLifecycle()
     val climb = loadClimb() ?: return EditClimbUiState.Loading(onCloseClick = navigator::goBack)
-    val form = retain { ClimbForm(climb = climb) }
+    val form = retain {
+      ClimbForm(
+        climb = climb,
+        lengthUnit = lengthUnit,
+      )
+    }
     var saving by retain { mutableStateOf(false) }
     var showingErrors by retain { mutableStateOf(false) }
     var showingDiscardDialog by retain { mutableStateOf(false) }
@@ -98,7 +107,7 @@ internal class EditClimbUiModel(
       name = form.name,
       types = form.types.sorted(),
       grade = form.grade,
-      length = null,
+      length = form.newHeight,
     )
       .onOk { navigator.goBack() }
       .onErr { showErrorSnackbar() }

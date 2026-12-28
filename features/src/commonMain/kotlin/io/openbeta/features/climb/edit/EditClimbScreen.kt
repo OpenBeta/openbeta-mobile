@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +31,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.openbeta.data.climb.Climb
+import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.climb.ClimbPreviewParameterProvider
 import io.openbeta.features.climb.edit.EditClimbUiAction.CloseClick
 import io.openbeta.features.climb.edit.EditClimbUiAction.DiscardConfirmClick
@@ -47,6 +49,9 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.edit_climb_screen_grade_error
 import openbeta.features.generated.resources.edit_climb_screen_grade_label
+import openbeta.features.generated.resources.edit_climb_screen_height_error
+import openbeta.features.generated.resources.edit_climb_screen_height_feet_label
+import openbeta.features.generated.resources.edit_climb_screen_height_meters_label
 import openbeta.features.generated.resources.edit_climb_screen_name_error
 import openbeta.features.generated.resources.edit_climb_screen_name_label
 import openbeta.features.generated.resources.edit_climb_screen_title
@@ -143,6 +148,10 @@ private fun Form(
   key(uiState.form.isBoulder) {
     GradeField(uiState = uiState)
   }
+  HeightField(
+    modifier = Modifier.fillMaxWidth(0.5f),
+    uiState = uiState,
+  )
 }
 
 @Composable
@@ -222,6 +231,26 @@ private fun GradeField(
 }
 
 @Composable
+private fun HeightField(
+  uiState: Loaded,
+  modifier: Modifier = Modifier,
+) {
+  val showError = uiState.showingErrors && !uiState.form.isHeightValid
+  val label = when (uiState.form.lengthUnit) {
+    LengthUnit.Metric -> Res.string.edit_climb_screen_height_meters_label
+    LengthUnit.Imperial -> Res.string.edit_climb_screen_height_feet_label
+  }
+
+  NumberField(
+    modifier = modifier,
+    state = uiState.form.heightState,
+    label = stringResource(label),
+    enabled = !uiState.saving,
+    error = if (showError) stringResource(Res.string.edit_climb_screen_height_error) else null,
+  )
+}
+
+@Composable
 private fun ErrorText(text: String) = Text(
   text = text,
   style = MaterialTheme.typography.bodySmall,
@@ -233,7 +262,12 @@ private fun ErrorText(text: String) = Text(
 private fun EditClimbScreenPreview(
   @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
 ) = OpenBetaTheme {
-  val form = remember { ClimbForm(climb = climb) }
+  val form = remember {
+    ClimbForm(
+      climb = climb,
+      lengthUnit = LengthUnit.Imperial,
+    )
+  }
 
   Content(uiState = previewUiState(form))
 }
@@ -243,7 +277,12 @@ private fun EditClimbScreenPreview(
 private fun ErrorsPreview(
   @PreviewParameter(ClimbPreviewParameterProvider::class) climb: Climb,
 ) = OpenBetaTheme {
-  val form = remember { ClimbForm(climb = climb.copy(name = "", types = emptyList())) }
+  val form = remember {
+    ClimbForm(
+      climb = climb.copy(name = "", types = emptyList()),
+      lengthUnit = LengthUnit.Imperial,
+    ).apply { heightState.clearText() }
+  }
 
   Content(uiState = previewUiState(form).copy(showingErrors = true))
 }

@@ -9,16 +9,25 @@ import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Type
 import io.openbeta.data.grade.VScaleGrade
 import io.openbeta.data.grade.YdsGrade
+import io.openbeta.data.settings.LengthUnit
 
 /**
- * Unsaved edits to the details of [climb].
+ * Unsaved edits to the details of [climb], with its height entered in [lengthUnit].
  */
 @Stable
 internal class ClimbForm(
   private val climb: Climb,
+  val lengthUnit: LengthUnit,
 ) {
 
+  private val savedHeight = climb.length ?: 0
+  private val heightForm = LengthForm(
+    savedMeters = savedHeight,
+    unit = lengthUnit,
+  )
+
   val nameState = TextFieldState(climb.name)
+  val heightState get() = heightForm.state
   var types by mutableStateOf(climb.types)
     private set
   var grade by mutableStateOf(climb.grade)
@@ -51,6 +60,13 @@ internal class ClimbForm(
     }
 
   val name get() = nameState.text.toString().trim()
+  val height get() = if (heightState.text.isEmpty()) 0 else heightForm.meters
+
+  /**
+   * The edited height, or null if it is unchanged. An unchanged height can be the total height of the pitches, which
+   * would stop following them if it was saved.
+   */
+  val newHeight get() = height.takeIf { it != savedHeight }
 
   val isNameValid get() = name.isNotEmpty()
   val areTypesValid get() = types.isNotEmpty()
@@ -60,12 +76,18 @@ internal class ClimbForm(
    */
   val isGradeValid get() = grade != null || climb.grade == null
 
-  val isValid get() = isNameValid && areTypesValid && isGradeValid
+  /**
+   * False if a saved height was removed, since heights can only be replaced.
+   */
+  val isHeightValid get() = height?.let { it > 0 || it == savedHeight } == true
+
+  val isValid get() = isNameValid && areTypesValid && isGradeValid && isHeightValid
 
   val hasChanges
     get() = name != climb.name.trim() ||
       types.toSet() != climb.types.toSet() ||
-      grade != climb.grade
+      grade != climb.grade ||
+      height != savedHeight
 
   fun toggleType(type: Type) {
     types = if (type in types) types - type else types + type

@@ -153,6 +153,9 @@
   <string name="edit_climb_protection_dialog_title">Edit Protection</string>
   <string name="edit_climb_screen_grade_error">Choose a grade</string>
   <string name="edit_climb_screen_grade_label">Grade</string>
+  <string name="edit_climb_screen_height_error">Enter a height</string>
+  <string name="edit_climb_screen_height_feet_label">Height (ft)</string>
+  <string name="edit_climb_screen_height_meters_label">Height (m)</string>
   <string name="edit_climb_screen_name_error">Enter a name</string>
   <string name="edit_climb_screen_name_label">Name</string>
   <string name="edit_climb_screen_title">Edit Climb</string>
