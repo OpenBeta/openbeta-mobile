@@ -33,12 +33,11 @@ class CragMapAreaParserTest {
         climbs = listOf(
           CragMapArea.Climb(
             name = "Bolt Line",
-            grade = CragMapArea.Climb.Grade(yds = "5.10a"),
+            grade = "5.10a",
           ),
           CragMapArea.Climb(
             name = "Highball",
-            grade = CragMapArea.Climb.Grade(vScale = "V4"),
-            discipline = CragMapArea.Climb.Discipline(bouldering = true),
+            grade = "V4",
           ),
         ),
       ),
@@ -61,25 +60,28 @@ class CragMapAreaParserTest {
   }
 
   @Test
-  fun climbTitleUsesGradeForDiscipline() {
-    val grade = CragMapArea.Climb.Grade(
-      yds = "5.9",
-      vScale = "V2",
+  fun climbGradeMatchesDiscipline() {
+    val area = parser.parseCragMapArea(
+      properties(
+        climbs = """
+          [
+            {"name": "Route", "grade": {"yds": "5.9", "vscale": "V2"}, "discipline": {"trad": true}},
+            {"name": "Boulder", "grade": {"yds": "5.9", "vscale": "V2"}, "discipline": {"bouldering": true}}
+          ]
+        """,
+      ),
     )
 
+    assertEquals(listOf("5.9", "V2"), area.climbs.map { it.grade })
+  }
+
+  @Test
+  fun climbTitleIncludesGrade() {
     assertEquals(
       "Arete • 5.9",
       CragMapArea.Climb(
         name = "Arete",
-        grade = grade,
-      ).title,
-    )
-    assertEquals(
-      "Arete • V2",
-      CragMapArea.Climb(
-        name = "Arete",
-        grade = grade,
-        discipline = CragMapArea.Climb.Discipline(bouldering = true),
+        grade = "5.9",
       ).title,
     )
   }
