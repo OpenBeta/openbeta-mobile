@@ -13,7 +13,7 @@ import kotlinx.datetime.LocalDate
  * @property location Coordinates of the climb.
  * @property ancestorIds Ids of the areas from the root area down to the area the climb is in.
  * @property description Descriptive text about the climb.
- * @property length Length of the climb in meters.
+ * @property length Length of the climb in meters. Defaults to the total length of its pitches.
  * @property boltCount Number of bolts on the climb.
  * @property fa First ascent party.
  * @property types Disciplines the climb can be climbed in.
