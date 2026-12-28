@@ -529,16 +529,19 @@ private fun DescriptionField(
 )
 
 @Composable
-private fun NumberField(
+internal fun NumberField(
   state: TextFieldState,
   label: String,
   enabled: Boolean,
   modifier: Modifier = Modifier,
+  error: String? = null,
 ) = OutlinedTextField(
   modifier = modifier,
   state = state,
   enabled = enabled,
   label = { Text(label) },
+  isError = error != null,
+  supportingText = error?.let { { Text(it) } },
   inputTransformation = DigitsOnly,
   keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
   lineLimits = TextFieldLineLimits.SingleLine,
