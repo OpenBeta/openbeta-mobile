@@ -10,4 +10,9 @@ package io.openbeta.featureflags
 enum class FeatureFlag(
   val displayName: String,
   val defaultValue: Boolean,
-)
+) {
+  ClimbEditing(
+    displayName = "Climb editing",
+    defaultValue = false,
+  ),
+}

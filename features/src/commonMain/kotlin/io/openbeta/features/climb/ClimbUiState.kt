@@ -16,6 +16,7 @@ internal data class ClimbUiState(
   val lengthUnit: LengthUnit,
   val isUserLoggedIn: Boolean,
   val canEdit: Boolean,
+  val canEditDetails: Boolean,
   val canAddImage: Boolean,
   val onAction: (ClimbUiAction) -> Unit,
 ) : UiState
