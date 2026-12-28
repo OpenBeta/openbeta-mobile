@@ -17,6 +17,10 @@ import io.openbeta.features.climb.edit.EditClimbDescriptionDialog
 import io.openbeta.features.climb.edit.EditClimbDescriptionNavKey
 import io.openbeta.features.climb.edit.EditClimbDescriptionNavigator
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiModel
+import io.openbeta.features.climb.edit.EditClimbNavKey
+import io.openbeta.features.climb.edit.EditClimbNavigator
+import io.openbeta.features.climb.edit.EditClimbScreen
+import io.openbeta.features.climb.edit.EditClimbUiModel
 import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.tick.TickNavKey
@@ -74,6 +78,23 @@ internal val climbModule = module {
     ClimbScreen(uiState = uiModel.produceState())
   }
 
+  navDestination<EditClimbNavKey>(
+    transition = { slideInUp() togetherWith fadeOut() },
+    popTransition = { fadeIn() togetherWith fadeOut() },
+  ) { navKey, backStack ->
+    val navigator = EditClimbNavigator(
+      onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
+    )
+    val uiModel = koinInject<EditClimbUiModel> {
+      parametersOf(
+        navKey,
+        navigator,
+      )
+    }
+
+    EditClimbScreen(uiState = uiModel.produceState())
+  }
+
   navDestination<EditClimbContentNavKey>(
     transition = { slideInUp() togetherWith fadeOut() },
     popTransition = { fadeIn() togetherWith fadeOut() },
@@ -122,6 +143,15 @@ internal val climbModule = module {
       filePickerController = get<FilePickerController>(),
       imagePagingSourceFactory = get<ClimbImagePagingSourceFactory>(),
       settingsRepository = get<SettingsRepository>(),
+    )
+  }
+
+  factory<EditClimbUiModel> { parameters ->
+    EditClimbUiModel(
+      navKey = parameters.get<EditClimbNavKey>(),
+      navigator = parameters.get<EditClimbNavigator>(),
+      climbRepository = get<ClimbRepository>(),
+      snackbarManager = get<SnackbarManager>(),
     )
   }
 

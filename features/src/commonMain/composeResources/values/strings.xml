@@ -150,6 +150,9 @@
   <string name="edit_climb_description_pitches_header">Pitches</string>
   <string name="edit_climb_location_dialog_title">Edit Location</string>
   <string name="edit_climb_protection_dialog_title">Edit Protection</string>
+  <string name="edit_climb_screen_name_error">Enter a name</string>
+  <string name="edit_climb_screen_name_label">Name</string>
+  <string name="edit_climb_screen_title">Edit Climb</string>
   <string name="feature_flags_screen_title">Feature Flags</string>
 
   <string name="logbook_screen_title">Log book</string>
