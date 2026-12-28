@@ -17,6 +17,7 @@ private val canyon = DownloadedArea(
   totalClimbs = 1,
   imageByteSum = 0,
   includesImages = false,
+  lastUpdated = 0,
 )
 
 private val wall = DownloadedArea(
@@ -27,6 +28,7 @@ private val wall = DownloadedArea(
   totalClimbs = 1,
   imageByteSum = 0,
   includesImages = false,
+  lastUpdated = 0,
 )
 
 private val climb = DownloadedClimb(

@@ -27,7 +27,7 @@ import io.openbeta.data.local.user.UserDao
     DownloadedClimb::class,
     User::class,
   ],
-  version = 7,
+  version = 8,
   exportSchema = true,
   autoMigrations = [
     AutoMigration(

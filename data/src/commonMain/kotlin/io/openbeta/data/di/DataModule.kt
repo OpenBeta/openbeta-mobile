@@ -67,6 +67,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Clock
 
 val dataModule = module {
 
@@ -104,6 +105,7 @@ val dataModule = module {
       downloadedAreaLocalDataSource = get<DownloadedAreaLocalDataSource>(),
       imageDownloadService = get<ImageDownloadService>(),
       coroutineContext = get<CoroutineContext>(IoContext),
+      clock = Clock.System,
     )
   }
 

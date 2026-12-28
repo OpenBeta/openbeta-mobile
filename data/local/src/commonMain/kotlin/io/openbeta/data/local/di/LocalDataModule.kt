@@ -15,6 +15,7 @@ import io.openbeta.data.local.bookmark.ClimbBookmarkRoomDataSource
 import io.openbeta.data.local.climbfilter.ClimbFilterDao
 import io.openbeta.data.local.climbfilter.ClimbFilterLocalDataSource
 import io.openbeta.data.local.climbfilter.ClimbFilterRoomDataSource
+import io.openbeta.data.local.db.Migration7To8
 import io.openbeta.data.local.db.OpenBetaDataBase
 import io.openbeta.data.local.download.DownloadSearchDao
 import io.openbeta.data.local.download.DownloadedAreaDao
@@ -70,6 +71,7 @@ val localDataModule = module {
   single<OpenBetaDataBase> {
     get<RoomDatabase.Builder<OpenBetaDataBase>>()
       .addCallback(get<DatabaseLogger>())
+      .addMigrations(Migration7To8)
       .fallbackToDestructiveMigration(true)
       .setDriver(get<SQLiteDriver>())
       .setQueryCoroutineContext(get<CoroutineContext>(IoContext))

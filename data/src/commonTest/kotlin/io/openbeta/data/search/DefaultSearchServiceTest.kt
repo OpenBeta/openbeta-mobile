@@ -112,6 +112,7 @@ class DefaultSearchServiceTest {
           totalClimbs = 1,
           imageByteSum = 0,
           includesImages = false,
+          lastUpdated = 0,
         ),
       ),
       downloadedClimbs = listOf(
@@ -165,6 +166,7 @@ class DefaultSearchServiceTest {
           totalClimbs = 0,
           imageByteSum = 0,
           includesImages = false,
+          lastUpdated = 0,
         ),
       ),
       downloadedClimbs = emptyList(),

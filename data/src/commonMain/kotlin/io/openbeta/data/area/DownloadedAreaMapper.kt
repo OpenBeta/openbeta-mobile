@@ -2,10 +2,14 @@ package io.openbeta.data.area
 
 import io.openbeta.data.climb.toDomainModel
 import io.openbeta.data.remote.fragment.BulkAreaFragment
+import io.openbeta.util.common.date.toLocalDate
 import io.openbeta.data.local.download.DownloadedArea as LocalDownloadedArea
 import io.openbeta.data.local.download.DownloadedClimb as LocalDownloadedClimb
 
-internal fun BulkAreaFragment.toDownloadedArea(includesImages: Boolean) = LocalDownloadedArea(
+internal fun BulkAreaFragment.toDownloadedArea(
+  includesImages: Boolean,
+  lastUpdated: Long,
+) = LocalDownloadedArea(
   id = areaFragment.uuid,
   name = areaFragment.areaName,
   path = areaFragment.pathTokens.filterNotNull(),
@@ -13,6 +17,7 @@ internal fun BulkAreaFragment.toDownloadedArea(includesImages: Boolean) = LocalD
   totalClimbs = areaFragment.totalClimbs,
   imageByteSum = areaFragment.imageByteSum.toLong(),
   includesImages = includesImages,
+  lastUpdated = lastUpdated,
 )
 
 internal fun BulkAreaFragment.toDownloadedClimbs() = climbs.orEmpty()
@@ -38,4 +43,5 @@ internal fun LocalDownloadedArea.toDomainModel() = DownloadedArea(
   ancestorIds = ancestorIds,
   imageByteSum = imageByteSum,
   includesImages = includesImages,
+  lastUpdated = lastUpdated.toLocalDate(),
 )
