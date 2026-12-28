@@ -267,6 +267,7 @@ private fun Content(
       isBoulder = isBoulder,
       height = climb.length,
       lengthUnit = uiState.lengthUnit,
+      boltCount = climb.boltCount?.takeIf { it >= 0 },
       location = climb.location,
       firstAscent = climb.fa,
       createdAt = climb.metadata.createdAt?.monthYearFormat(),

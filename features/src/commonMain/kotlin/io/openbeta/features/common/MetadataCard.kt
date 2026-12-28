@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import io.openbeta.data.location.Location
 import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.common.icons.Icons
+import io.openbeta.features.common.icons.filled.BoltHanger
 import io.openbeta.features.common.icons.filled.CalendarMonth
 import io.openbeta.features.common.icons.filled.EditCalendar
 import io.openbeta.features.common.icons.filled.Height
@@ -35,6 +36,7 @@ import io.openbeta.util.common.date.monthYearFormat
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.metadata_card_bolts_title
 import openbeta.features.generated.resources.metadata_card_created_title
 import openbeta.features.generated.resources.metadata_card_fa_title
 import openbeta.features.generated.resources.metadata_card_height_title
@@ -52,6 +54,7 @@ internal fun MetadataCard(
   height: Int? = null,
   lengthUnit: LengthUnit = LengthUnit.Metric,
   pitches: Int? = null,
+  boltCount: Int? = null,
   location: Location? = null,
   createdAt: String? = null,
   updatedAt: String? = null,
@@ -71,6 +74,13 @@ internal fun MetadataCard(
         height = height,
         lengthUnit = lengthUnit,
         pitches = pitches,
+      )
+    }
+
+    boltCount?.let {
+      Bolts(
+        modifier = Modifier.fillMaxWidth(),
+        boltCount = boltCount,
       )
     }
 
@@ -158,6 +168,35 @@ private fun Height(
     style = MaterialTheme.typography.titleSmall,
     maxLines = 1,
     textAlign = TextAlign.Start,
+    overflow = TextOverflow.Ellipsis,
+  )
+}
+
+@Composable
+private fun Bolts(
+  boltCount: Int,
+  modifier: Modifier = Modifier,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.Top,
+) {
+  val boltsText = buildAnnotatedString {
+    bold { append(stringResource(Res.string.metadata_card_bolts_title)) }
+    append(" ")
+    append(boltCount.toString())
+  }
+
+  Icon(
+    modifier = Modifier.size(20.dp),
+    imageVector = Icons.Default.BoltHanger,
+    contentDescription = null,
+  )
+
+  Text(
+    modifier = Modifier.padding(start = 4.dp),
+    text = boltsText,
+    style = MaterialTheme.typography.titleSmall,
+    maxLines = 1,
     overflow = TextOverflow.Ellipsis,
   )
 }
