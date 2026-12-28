@@ -92,6 +92,7 @@ class AreaUiModelTest {
   private val areaClimb = Area.Climb(
     id = "climb",
     grade = "5.9",
+    safety = null,
     name = "Climb",
     types = listOf(Type.SPORT),
     numberOfPitches = 1,

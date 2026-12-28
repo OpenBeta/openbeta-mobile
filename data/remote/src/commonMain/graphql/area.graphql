@@ -42,6 +42,7 @@ fragment areaFragment on Area {
   climbs {
     uuid
     name
+    safety
     grades {
       ...gradesFragment
     }

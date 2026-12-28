@@ -1,6 +1,7 @@
 package io.openbeta.data.climb
 
 import io.openbeta.data.location.Location
+import io.openbeta.data.remote.type.SafetyEnum
 import io.openbeta.data.testfixtures.remote.authorMetadataFragment
 import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.data.testfixtures.remote.climbFragmentPitch
@@ -38,6 +39,7 @@ class ClimbMapperTest {
         yds = "5.10a",
         vscale = "V0",
       ),
+      safety = SafetyEnum.PG13,
     )
 
     assertEquals(
@@ -65,6 +67,7 @@ class ClimbMapperTest {
         fa = "Someone",
         types = listOf(Type.SPORT),
         grade = "5.10a",
+        safety = Safety.PG13,
         pitches = emptyList(),
       ),
       fragment.toDomainModel(),
@@ -129,6 +132,30 @@ class ClimbMapperTest {
   @Test
   fun boulderGradeFallsBackToYds() {
     assertEquals("5.10a", gradesFragment(yds = "5.10a").toGradeString(isBoulder = true))
+  }
+
+  @Test
+  fun mapsSafety() {
+    assertEquals(
+      listOf(null, "PG", "PG13", "Runout", "Terrain", "R", "X"),
+      listOf("UNSPECIFIED", "PG", "PG13", "runout", "terrain", "R", "X").map { rawValue ->
+        SafetyEnum.safeValueOf(rawValue).toDomainModel()?.displayName
+      },
+    )
+    assertNull(SafetyEnum.UNKNOWN__.toDomainModel())
+  }
+
+  @Test
+  fun gradeTextIncludesSafety() {
+    assertEquals("5.10a R", climbFragment(safety = SafetyEnum.R).toDomainModel().gradeText)
+    assertEquals("5.10a", climbFragment(safety = SafetyEnum.UNSPECIFIED).toDomainModel().gradeText)
+    assertEquals("5.10a", climbFragment(safety = null).toDomainModel().gradeText)
+    assertNull(
+      climbFragment(
+        grades = null,
+        safety = SafetyEnum.R,
+      ).toDomainModel().gradeText,
+    )
   }
 
   @Test

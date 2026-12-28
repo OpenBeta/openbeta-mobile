@@ -176,6 +176,7 @@ class DefaultBookmarkRepositoryTest {
     fa = "",
     types = types,
     grade = grade,
+    safety = null,
     pitches = emptyList(),
   )
 }

@@ -1,6 +1,8 @@
 package io.openbeta.data.area
 
+import io.openbeta.data.climb.Safety
 import io.openbeta.data.climb.Type
+import io.openbeta.data.climb.withSafety
 import io.openbeta.data.location.Location
 import kotlinx.datetime.LocalDate
 
@@ -103,6 +105,7 @@ data class Area(
    *
    * @property id Unique id of the climb.
    * @property grade Display grade of the climb.
+   * @property safety Safety rating of the climb, or null if it has none.
    * @property name Display name of the climb.
    * @property types Disciplines the climb can be climbed in.
    * @property numberOfPitches Number of pitches the climb has.
@@ -111,11 +114,17 @@ data class Area(
   data class Climb(
     val id: String,
     val grade: String?,
+    val safety: Safety?,
     val name: String,
     val types: List<Type>,
     val numberOfPitches: Int,
     val leftRightIndex: Int?,
   ) {
+    /**
+     * Display grade of the climb followed by its safety rating.
+     */
+    val gradeText = grade?.withSafety(safety)
+
     /**
      * True if the climb is a boulder problem.
      */

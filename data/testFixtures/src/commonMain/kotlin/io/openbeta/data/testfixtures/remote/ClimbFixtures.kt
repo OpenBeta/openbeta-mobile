@@ -5,6 +5,7 @@ import io.openbeta.data.remote.fragment.AuthorMetadataFragment
 import io.openbeta.data.remote.fragment.ClimbFragment
 import io.openbeta.data.remote.fragment.GradesFragment
 import io.openbeta.data.remote.fragment.TypeFragment
+import io.openbeta.data.remote.type.SafetyEnum
 
 /**
  * @return a [TypeFragment] where every discipline not passed in is unset.
@@ -82,6 +83,7 @@ fun climbFragment(
   fa: String? = "FA",
   type: TypeFragment = typeFragment(sport = true),
   grades: GradesFragment? = gradesFragment(yds = "5.10a"),
+  safety: SafetyEnum? = null,
   pitches: List<ClimbFragment.Pitch?>? = null,
 ) = ClimbFragment(
   __typename = "Climb",
@@ -108,6 +110,7 @@ fun climbFragment(
   length = length,
   boltsCount = boltsCount,
   fa = fa,
+  safety = safety,
   type = ClimbFragment.Type(
     __typename = "ClimbType",
     typeFragment = type,

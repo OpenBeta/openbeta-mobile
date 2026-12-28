@@ -16,5 +16,6 @@ internal fun RemoteClimb.toDomainModel() = Climb(
   fa = fa.orEmpty(),
   types = type.typeFragment.toDomainModels(),
   grade = grades?.gradesFragment?.toGradeString(type.typeFragment.bouldering == true),
+  safety = safety?.toDomainModel(),
   pitches = pitches.toDomainModels(),
 )

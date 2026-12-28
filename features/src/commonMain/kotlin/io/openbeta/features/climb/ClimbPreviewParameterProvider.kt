@@ -3,6 +3,7 @@ package io.openbeta.features.climb
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Pitch
+import io.openbeta.data.climb.Safety
 import io.openbeta.data.climb.Type
 import io.openbeta.data.location.Location
 import kotlinx.datetime.LocalDate
@@ -59,6 +60,7 @@ internal class ClimbPreviewParameterProvider : PreviewParameterProvider<Climb> {
       fa = "Joe Williams",
       types = listOf(Type.TRAD),
       grade = "5.9",
+      safety = Safety.R,
       pitches = listOf(
         Pitch(
           id = "1",

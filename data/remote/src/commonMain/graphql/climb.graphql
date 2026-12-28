@@ -19,6 +19,7 @@ fragment climbFragment on Climb {
   length
   boltsCount
   fa
+  safety
   type {
     ...typeFragment
   }

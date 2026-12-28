@@ -18,6 +18,7 @@ import kotlinx.datetime.LocalDate
  * @property fa First ascent party.
  * @property types Disciplines the climb can be climbed in.
  * @property grade Display grade of the climb.
+ * @property safety Safety rating of the climb, or null if it has none.
  * @property pitches Pitches of the climb if it is a multi-pitch climb.
  */
 data class Climb(
@@ -33,8 +34,14 @@ data class Climb(
   val fa: String,
   val types: List<Type>,
   val grade: String?,
+  val safety: Safety?,
   val pitches: List<Pitch>,
 ) {
+
+  /**
+   * Display grade of the climb followed by its safety rating.
+   */
+  val gradeText = grade?.withSafety(safety)
 
   /**
    * True if the climb is a boulder problem.

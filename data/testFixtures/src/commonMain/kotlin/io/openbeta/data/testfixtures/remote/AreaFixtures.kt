@@ -7,6 +7,7 @@ import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.data.remote.fragment.ClimbFragment
 import io.openbeta.data.remote.fragment.GradesFragment
 import io.openbeta.data.remote.fragment.TypeFragment
+import io.openbeta.data.remote.type.SafetyEnum
 
 /**
  * @return an [AreaFragment] for a crag with no climbs.
@@ -112,6 +113,7 @@ fun areaFragmentClimb(
   uuid: String = "climb-id",
   name: String = "Climb",
   grades: GradesFragment? = gradesFragment(yds = "5.10a"),
+  safety: SafetyEnum? = null,
   type: TypeFragment = typeFragment(sport = true),
   numberOfPitches: Int? = null,
   leftRightIndex: Int? = null,
@@ -119,6 +121,7 @@ fun areaFragmentClimb(
   __typename = "Climb",
   uuid = uuid,
   name = name,
+  safety = safety,
   grades = grades?.let { fragment ->
     AreaFragment.Grades(
       __typename = "GradeType",

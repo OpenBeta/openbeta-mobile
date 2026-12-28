@@ -1051,9 +1051,9 @@ private fun ClimbListItem(
       )
     },
     trailingContent = {
-      climb.grade?.let { grade ->
+      climb.gradeText?.let { gradeText ->
         Text(
-          text = grade,
+          text = gradeText,
           style = MaterialTheme.typography.labelLarge,
           color = textColor,
         )

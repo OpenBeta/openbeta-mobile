@@ -165,6 +165,7 @@ private fun climb(
 ) = Area.Climb(
   id = id,
   grade = grade,
+  safety = null,
   name = id,
   types = types,
   numberOfPitches = numberOfPitches,
