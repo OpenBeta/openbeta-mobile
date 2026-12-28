@@ -5,6 +5,7 @@ import com.github.michaelbull.result.Ok
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.climb.Pitch
+import io.openbeta.data.climb.Type
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.delay
@@ -44,6 +45,21 @@ class FakeClimbRepository(
       climb != null -> Ok(climb)
       else -> Err(Error.DbError.DataNotFound)
     }
+  }
+
+  override suspend fun updateClimbDetails(
+    id: String,
+    name: String,
+    types: List<Type>,
+    grade: String?,
+    length: Int?,
+  ): ErrorOr<Unit> = updateClimb(id) { savedClimb ->
+    savedClimb.copy(
+      name = name,
+      types = types,
+      grade = grade ?: savedClimb.grade,
+      length = length ?: savedClimb.length,
+    )
   }
 
   override suspend fun updateClimbDescription(

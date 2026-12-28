@@ -9,12 +9,16 @@ import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.get
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
+import io.openbeta.data.remote.UpdateClimbDetailsMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
 import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.data.remote.UpdateClimbProtectionMutation
 import io.openbeta.data.remote.testApolloClient
+import io.openbeta.data.remote.type.DisciplineType
 import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.data.testfixtures.remote.climbQueryClimb
+import io.openbeta.data.testfixtures.remote.gradesFragment
+import io.openbeta.data.testfixtures.remote.typeFragment
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -162,6 +166,42 @@ class ClimbApolloDataSourceTest {
         protection = "Bolts",
       ),
     )
+  }
+
+  @Test
+  fun detailsUpdateSucceedsWhenClimbIsReturned() = runTest {
+    val mutation = UpdateClimbDetailsMutation(
+      id = "climb",
+      name = "Bolt Line",
+      disciplines = DisciplineType(sport = Optional.present(true)),
+      grade = Optional.present("5.8"),
+      length = Optional.present(20),
+    )
+    apolloClient.enqueueTestResponse(
+      mutation,
+      UpdateClimbDetailsMutation.Data(
+        UpdateClimbDetailsMutation.UpdateClimb(
+          __typename = "Climb",
+          uuid = "climb",
+          name = "Bolt Line",
+          type = UpdateClimbDetailsMutation.Type(
+            __typename = "ClimbType",
+            typeFragment = typeFragment(sport = true),
+          ),
+          grades = UpdateClimbDetailsMutation.Grades(
+            __typename = "GradeType",
+            gradesFragment = gradesFragment(yds = "5.8"),
+          ),
+          length = 20,
+          authorMetadata = UpdateClimbDetailsMutation.AuthorMetadata(
+            __typename = "AuthorMetadata",
+            updatedAt = 0L,
+          ),
+        ),
+      ),
+    )
+
+    assertEquals(Ok(Unit), dataSource.updateClimbDetails(mutation))
   }
 
   @Test
