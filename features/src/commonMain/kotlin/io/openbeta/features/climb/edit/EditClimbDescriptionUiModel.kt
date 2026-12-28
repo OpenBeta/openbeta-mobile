@@ -48,23 +48,10 @@ internal class EditClimbDescriptionUiModel(
   override fun produceState(): EditClimbDescriptionUiState {
     val scope = retainCoroutineScope()
     val lengthUnit by settingsRepository.lengthUnit.collectAsStateWithLifecycle()
-    var climb by retain { mutableStateOf<Climb?>(null) }
-
-    LaunchedEffect(Unit) {
-      if (climb == null) {
-        climbRepository.getClimb(navKey.climbId).first()
-          .onOk { climb = it }
-          .onErr {
-            showErrorSnackbar()
-            navigator.goBack()
-          }
-      }
-    }
-
-    val loadedClimb = climb ?: return EditClimbDescriptionUiState.Loading(onCloseClick = navigator::goBack)
+    val climb = loadClimb() ?: return EditClimbDescriptionUiState.Loading(onCloseClick = navigator::goBack)
     val form = retain {
       ClimbDescriptionForm(
-        climb = loadedClimb,
+        climb = climb,
         lengthUnit = lengthUnit,
       )
     }
@@ -103,6 +90,24 @@ internal class EditClimbDescriptionUiModel(
         }
       },
     )
+  }
+
+  @Composable
+  private fun loadClimb(): Climb? {
+    var climb by retain { mutableStateOf<Climb?>(null) }
+
+    LaunchedEffect(Unit) {
+      if (climb == null) {
+        climbRepository.getClimb(navKey.climbId).first()
+          .onOk { climb = it }
+          .onErr {
+            showErrorSnackbar()
+            navigator.goBack()
+          }
+      }
+    }
+
+    return climb
   }
 
   private suspend fun save(form: ClimbDescriptionForm) {
