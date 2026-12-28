@@ -51,6 +51,7 @@ import io.openbeta.features.area.AreaUiAction.ShowAllImagesClick
 import io.openbeta.features.area.AreaUiAction.ViewOnMapClick
 import io.openbeta.features.area.edit.EditAreaContentType
 import io.openbeta.features.map.MapController
+import io.openbeta.features.map.toCragMapSelection
 import io.openbeta.file.FilePickerController
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.map.MapLauncher
@@ -256,7 +257,7 @@ internal class AreaUiModel(
   }
 
   private suspend fun viewOnMap(area: Area) {
-    mapController.centerOnLocation(area.location)
+    mapController.selectArea(area.toCragMapSelection())
     navigator.goToHome()
   }
 

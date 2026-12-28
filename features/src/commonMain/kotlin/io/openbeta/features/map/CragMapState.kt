@@ -31,8 +31,8 @@ fun rememberCragMapState(
   val textColor = getTextColor(satelliteEnabled)
   val haloColor = getTextHaloColor(satelliteEnabled)
 
-  val selectedFeature = remember {
-    mutableStateOf<Feature<Geometry?, JsonObject?>?>(null)
+  val selection = remember {
+    mutableStateOf<CragMapSelection?>(null)
   }
 
   val mapState = rememberMapState(
@@ -43,25 +43,24 @@ fun rememberCragMapState(
     CragLayer(
       textColor = textColor,
       haloColor = haloColor,
-      selectedFeature = selectedFeature.value,
+      selectedAreaId = selection.value?.area?.id,
       onFeatureClick = { feature ->
-        selectedFeature.value = feature
+        selection.value = feature.toCragMapSelection(areaParser)
       },
     )
 
     SelectedCragLayer(
-      selectedFeature = selectedFeature.value,
+      selection = selection.value,
       haloColor = haloColor,
     )
 
     LocationLayer(deviceLocation = deviceLocation)
   }
 
-  return remember(mapState, selectedFeature, areaParser) {
+  return remember(mapState, selection) {
     CragMapState(
       mapState = mapState,
-      mutableSelectedFeature = selectedFeature,
-      areaParser = areaParser,
+      mutableSelection = selection,
     )
   }
 }
@@ -69,26 +68,30 @@ fun rememberCragMapState(
 @Stable
 class CragMapState(
   val mapState: MapState,
-  private val mutableSelectedFeature: MutableState<Feature<Geometry?, JsonObject?>?>,
-  areaParser: CragMapAreaParser,
+  private val mutableSelection: MutableState<CragMapSelection?>,
 ) {
-  val selectedFeature: State<Feature<Geometry?, JsonObject?>?> =
-    mutableSelectedFeature
+  val selection: State<CragMapSelection?> = mutableSelection
 
   val selectedArea: State<CragMapArea?> = derivedStateOf {
-    selectedFeature.value
-      ?.properties
-      ?.let(areaParser::parseCragMapArea)
+    mutableSelection.value?.area
   }
 
-  fun selectFeature(feature: Feature<Geometry?, JsonObject?>?) {
-    mutableSelectedFeature.value = feature
+  fun select(selection: CragMapSelection) {
+    mutableSelection.value = selection
   }
 
   fun clearSelection() {
-    selectFeature(null)
+    mutableSelection.value = null
   }
 }
+
+private fun Feature<Geometry?, JsonObject?>.toCragMapSelection(areaParser: CragMapAreaParser) =
+  properties?.let { properties ->
+    CragMapSelection(
+      area = areaParser.parseCragMapArea(properties),
+      location = location,
+    )
+  }
 
 @Suppress("ComposeCompositionLocalUsage")
 val LocalCragMapState = staticCompositionLocalOf<CragMapState> {

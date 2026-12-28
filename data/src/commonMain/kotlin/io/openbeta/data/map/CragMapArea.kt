@@ -35,49 +35,16 @@ data class CragMapArea(
    * A climb in a [CragMapArea].
    *
    * @property name Display name of the climb.
-   * @property grade Grade of the climb.
-   * @property discipline Disciplines the climb can be climbed in.
+   * @property grade Display grade of the climb.
    */
-  @Serializable
   data class Climb(
-    @SerialName("name")
     val name: String,
-    @SerialName("grade")
-    val grade: Grade = Grade(),
-    @SerialName("discipline")
-    val discipline: Discipline = Discipline(),
+    val grade: String? = null,
   ) {
-
-    /**
-     * Grade of a [Climb].
-     *
-     * @property yds Yosemite Decimal System grade of the climb.
-     * @property vScale V-scale grade of the climb.
-     */
-    @Serializable
-    data class Grade(
-      @SerialName("yds")
-      val yds: String? = null,
-      @SerialName("vscale")
-      val vScale: String? = null,
-    )
-
-    /**
-     * Disciplines of a [Climb].
-     *
-     * @property bouldering True if the climb is a boulder problem.
-     */
-    @Serializable
-    data class Discipline(
-      @SerialName("bouldering")
-      val bouldering: Boolean? = null,
-    )
-
-    private val gradeText = if (discipline.bouldering == true) grade.vScale else grade.yds
 
     /**
      * Name of the climb followed by its grade, if it has one, formatted for display.
      */
-    val title = if (gradeText != null) "$name • $gradeText" else name
+    val title = if (grade != null) "$name • $grade" else name
   }
 }

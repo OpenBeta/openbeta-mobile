@@ -1,5 +1,7 @@
 package io.openbeta.data.map
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -24,16 +26,46 @@ class CragMapAreaParser(
     val contentString = jsonObject.getStringValue("content")
     val content: CragMapArea.Content = json.decodeFromString(contentString)
     val climbsString = jsonObject.getStringValue("climbs")
-    val climbs: List<CragMapArea.Climb> = json.decodeFromString(climbsString)
+    val climbs: List<TileClimb> = json.decodeFromString(climbsString)
 
     return CragMapArea(
       id = jsonObject.getStringValue("id"),
       name = jsonObject.getStringValue("name"),
       path = path.toList(),
       description = content.description,
-      climbs = climbs.toList(),
+      climbs = climbs.map { it.toDomainModel() },
     )
   }
 
   private fun JsonObject.getStringValue(key: String) = getValue(key).jsonPrimitive.content
+}
+
+@Serializable
+private data class TileClimb(
+  @SerialName("name")
+  val name: String,
+  @SerialName("grade")
+  val grade: Grade = Grade(),
+  @SerialName("discipline")
+  val discipline: Discipline = Discipline(),
+) {
+
+  @Serializable
+  data class Grade(
+    @SerialName("yds")
+    val yds: String? = null,
+    @SerialName("vscale")
+    val vScale: String? = null,
+  )
+
+  @Serializable
+  data class Discipline(
+    @SerialName("bouldering")
+    val bouldering: Boolean? = null,
+  )
+
+  fun toDomainModel() = CragMapArea.Climb(
+    name = name,
+    grade = if (discipline.bouldering == true) grade.vScale else grade.yds,
+  )
 }

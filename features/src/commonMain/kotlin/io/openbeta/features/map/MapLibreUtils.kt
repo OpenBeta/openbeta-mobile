@@ -57,13 +57,9 @@ internal suspend fun MapState.resetPitch() {
   )
 }
 
-internal suspend fun MapState.moveToLocation(location: Location) = moveToPosition(
-  position = location.toPosition(),
-)
-
-internal suspend fun MapState.moveToPosition(position: Position) = animateCamera(
+internal suspend fun MapState.moveToLocation(location: Location) = animateCamera(
   update = CameraUpdate(
-    center = position,
+    center = location.toPosition(),
     zoom = max(
       DEFAULT_ZOOM_AFTER_LOCATION_LOCK,
       cameraPosition.zoom,
@@ -74,7 +70,7 @@ internal suspend fun MapState.moveToPosition(position: Position) = animateCamera
   },
 )
 
-private fun Location.toPosition() = Position(
+internal fun Location.toPosition() = Position(
   longitude = longitude,
   latitude = latitude,
 )

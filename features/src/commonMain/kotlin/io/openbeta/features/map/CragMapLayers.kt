@@ -8,6 +8,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import io.openbeta.location.DeviceLocation
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import openbeta.features.generated.resources.Res
 import org.maplibre.compose.expression.dsl.asString
 import org.maplibre.compose.expression.dsl.const
@@ -25,6 +27,7 @@ import org.maplibre.compose.source.rememberGeoJsonSource
 import org.maplibre.compose.source.rememberVectorTileSource
 import org.maplibre.spatialk.geojson.Feature
 import org.maplibre.spatialk.geojson.Geometry
+import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.units.extensions.meters
 
 // The bare minimum accuracy we attempt to display is if we can determine location within 100 meters.
@@ -34,7 +37,7 @@ private const val ACCURACY_THRESHOLD_METERS = 100
 internal fun CragLayer(
   textColor: Color,
   haloColor: Color,
-  selectedFeature: Feature<Geometry?, JsonObject?>?,
+  selectedAreaId: String?,
   onFeatureClick: (Feature<Geometry?, JsonObject?>) -> Unit,
 ) {
   val cragVectorSource = rememberVectorTileSource(Res.getUri("files/crag-tileset.json"))
@@ -46,7 +49,7 @@ internal fun CragLayer(
     source = cragVectorSource,
     sourceLayer = "crags",
   ) {
-    filter = feature["id"].asString().neq(const(selectedFeature?.id?.toString().orEmpty()))
+    filter = feature["id"].asString().neq(const(selectedAreaId.orEmpty()))
     textField = feature["name"].asString()
     textAllowOverlap = const(false)
     textIgnorePlacement = const(false)
@@ -78,11 +81,11 @@ internal fun CragLayer(
 
 @Composable
 internal fun SelectedCragLayer(
-  selectedFeature: Feature<Geometry?, JsonObject?>?,
+  selection: CragMapSelection?,
   haloColor: Color,
 ) {
   val selectedCragSource = rememberGeoJsonSource(
-    data = selectedFeature?.let(GeoJsonData::Features)
+    data = selection?.let { GeoJsonData.Features(it.toFeature()) }
       ?: emptyFeatureCollection,
   ) {
     minZoom = 0
@@ -140,3 +143,13 @@ internal fun LocationLayer(deviceLocation: DeviceLocation?) {
     )
   }
 }
+
+private fun CragMapSelection.toFeature() = Feature(
+  geometry = Point(location.toPosition()),
+  properties = buildJsonObject {
+    put(
+      key = "name",
+      value = area.name,
+    )
+  },
+)

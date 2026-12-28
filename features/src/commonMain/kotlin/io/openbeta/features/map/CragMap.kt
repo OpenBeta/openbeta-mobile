@@ -35,14 +35,14 @@ internal fun CragMap(
   val mapController = koinInject<MapController>()
   val cragMapState = LocalCragMapState.current
   val mapState = cragMapState.mapState
-  val selectedFeature by cragMapState.selectedFeature
+  val selection by cragMapState.selection
 
   val textColor = getTextColor(satelliteEnabled = satelliteEnabled)
   val haloColor = getTextHaloColor(satelliteEnabled = satelliteEnabled)
   val mapLoadColor = getMapLoadColor(satelliteEnabled = satelliteEnabled)
 
-  LaunchedEffect(selectedFeature) {
-    selectedFeature?.let { mapState.moveToPosition(it.position) }
+  LaunchedEffect(selection) {
+    selection?.let { mapState.moveToLocation(it.location) }
   }
 
   LaunchedEffect(satelliteEnabled) {
@@ -56,6 +56,7 @@ internal fun CragMap(
           when (event) {
             ResetBearing -> mapState.resetBearing()
             is MapEvent.CenterOnLocation -> mapState.moveToLocation(event.location)
+            is MapEvent.SelectArea -> cragMapState.select(event.selection)
           }
         }
       }

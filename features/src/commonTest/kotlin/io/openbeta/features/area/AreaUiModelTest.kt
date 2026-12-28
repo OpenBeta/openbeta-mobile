@@ -9,6 +9,7 @@ import io.openbeta.data.area.DownloadedArea
 import io.openbeta.data.area.MAX_DOWNLOAD_CLIMB_COUNT
 import io.openbeta.data.climb.Type
 import io.openbeta.data.climbfilter.ClimbFilter
+import io.openbeta.data.map.CragMapArea
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.features.area.AreaUiAction.AddImageClick
@@ -37,6 +38,7 @@ import io.openbeta.features.area.edit.EditAreaContentNavKey
 import io.openbeta.features.area.edit.EditAreaContentType
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
+import io.openbeta.features.map.CragMapSelection
 import io.openbeta.features.map.MapController
 import io.openbeta.features.map.MapEvent
 import io.openbeta.features.organization.OrganizationNavKey
@@ -77,7 +79,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class AreaUiModelTest {
@@ -403,11 +404,29 @@ class AreaUiModelTest {
   }
 
   @Test
-  fun viewOnMapClickCentersMapAndGoesToHome() = testLoaded { uiState ->
+  fun viewOnMapClickSelectsAreaAndGoesToHome() = testLoaded { uiState ->
     uiState.onAction(ViewOnMapClick)
 
-    val event = assertIs<MapEvent.CenterOnLocation>(mapController.mapEvents.first())
-    assertEquals(area.location, event.location)
+    assertEquals(
+      MapEvent.SelectArea(
+        CragMapSelection(
+          area = CragMapArea(
+            id = area.id,
+            name = area.name,
+            path = area.path,
+            description = area.description,
+            climbs = listOf(
+              CragMapArea.Climb(
+                name = "Climb",
+                grade = "5.9",
+              ),
+            ),
+          ),
+          location = area.location,
+        ),
+      ),
+      mapController.mapEvents.first(),
+    )
     assertEquals(1, goToHomeCount)
   }
 

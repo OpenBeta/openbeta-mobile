@@ -22,4 +22,10 @@ class MapController {
 
     _mapEvents.send(MapEvent.CenterOnLocation(location))
   }
+
+  suspend fun selectArea(selection: CragMapSelection) {
+    log.i { "Selecting area" }
+
+    _mapEvents.send(MapEvent.SelectArea(selection))
+  }
 }
