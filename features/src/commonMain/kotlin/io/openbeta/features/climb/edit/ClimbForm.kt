@@ -2,7 +2,13 @@ package io.openbeta.features.climb.edit
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import io.openbeta.data.climb.Climb
+import io.openbeta.data.climb.Type
+import io.openbeta.data.grade.VScaleGrade
+import io.openbeta.data.grade.YdsGrade
 
 /**
  * Unsaved edits to the details of [climb].
@@ -13,10 +19,56 @@ internal class ClimbForm(
 ) {
 
   val nameState = TextFieldState(climb.name)
+  var types by mutableStateOf(climb.types)
+    private set
+  var grade by mutableStateOf(climb.grade)
+
+  val availableTypes = listOf(
+    Type.SPORT,
+    Type.TRAD,
+    Type.BOULDERING,
+    Type.TR,
+    Type.AID,
+    Type.ALPINE,
+    Type.ICE,
+    Type.MIXED,
+    Type.SNOW,
+    Type.DEEP_WATER_SOLO,
+  )
+
+  val isBoulder get() = Type.BOULDERING in types
+
+  private val savedGradeOnSelectedScale get() = climb.grade.takeIf { isBoulder == climb.isBoulder }
+
+  val grades: List<String>
+    get() {
+      val scale = if (isBoulder) {
+        VScaleGrade.entries.map { it.displayName }
+      } else {
+        YdsGrade.entries.map { it.displayName }
+      }
+      return listOfNotNull(savedGradeOnSelectedScale?.takeIf { it !in scale }) + scale
+    }
 
   val name get() = nameState.text.toString().trim()
 
   val isNameValid get() = name.isNotEmpty()
+  val areTypesValid get() = types.isNotEmpty()
 
-  val hasChanges get() = name != climb.name.trim()
+  /**
+   * False if a saved grade was removed, since grades can only be replaced.
+   */
+  val isGradeValid get() = grade != null || climb.grade == null
+
+  val isValid get() = isNameValid && areTypesValid && isGradeValid
+
+  val hasChanges
+    get() = name != climb.name.trim() ||
+      types.toSet() != climb.types.toSet() ||
+      grade != climb.grade
+
+  fun toggleType(type: Type) {
+    types = if (type in types) types - type else types + type
+    if (type == Type.BOULDERING) grade = savedGradeOnSelectedScale
+  }
 }
