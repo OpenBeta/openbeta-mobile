@@ -28,7 +28,9 @@ jobs:
     # Every published release fires this workflow, including Android ones.
     # Skip (rather than fail) unless the release tag is an iOS tag.
     if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'ios-v')
-    runs-on: xcode-27
+    # GitHub's macOS runners are short on capacity, so jobs can time out waiting:
+    # https://github.com/actions/runner-images/issues/15291
+    runs-on: blacksmith-6vcpu-macos-27
     timeout-minutes: 60
 
     steps:
@@ -92,7 +94,7 @@ jobs:
           ref: ${{ steps.version.outputs.tag }}
 
       # Pin Xcode so a runner image update cannot change the release toolchain.
-      # Bump this when GitHub retires the version from the xcode-27 image.
+      # Bump this when Blacksmith retires the version from the macOS 27 image.
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_27.1.app
 
