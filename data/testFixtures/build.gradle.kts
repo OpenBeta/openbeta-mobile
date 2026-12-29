@@ -15,6 +15,8 @@ kotlin {
       api(libs.androidx.datastore.preferences)
       api(libs.kotlin.result)
       api(libs.kotlinx.coroutines.core)
+
+      implementation(libs.apollo.api)
     }
   }
 }
