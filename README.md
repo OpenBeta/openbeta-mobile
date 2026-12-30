@@ -174,6 +174,10 @@ The app talks to the production API (`https://api.openbeta.io/`) by default. To 
 Notes:
 - Search still uses the production search index, so search results may link to areas or climbs that don't exist in your local database.
 - Remove `OPENBETA_API_URL` from `local.properties` before building a release, or the release will point at your local server.
+- `AddClimbLocalIntegrationTest` adds a climb to the local server when `OPENBETA_LOCAL_API` and `OPENBETA_LOCAL_AREA_ID` (an area with no sub-areas) are set. Without them, the test is skipped.
+  ```
+  OPENBETA_LOCAL_API=http://localhost:4000/ OPENBETA_LOCAL_AREA_ID=<area id> ./gradlew :data:remote:testAndroidHostTest --rerun
+  ```
 
 ### Style Guide
 The code generally follows the [official Kotlin Styleguide](https://kotlinlang.org/docs/coding-conventions.html) with some small exceptions. This is configured with [EditorConfig](https://editorconfig.org/) so be sure to enable this in your IDE. Formatting and style is enforce by [Ktlint](https://github.com/pinterest/ktlint) on every PR via a Github Actions workflow. You can automatically format your code by running `./gradlew ktlintformat`. 
