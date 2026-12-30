@@ -7,9 +7,17 @@ import java.util.Properties
 
 private val KOTLIN_KEYWORDS = setOf("data", "in", "is", "as", "object", "typealias", "val", "var", "fun", "package")
 
+/**
+ * Generates an internal `BuildKonfig` object for [packageName] whose fields are read from the root `local.properties`.
+ *
+ * @param fields map of generated field name to `local.properties` key.
+ * @param defaults map of generated field name to the value used when its `local.properties` key is missing or blank.
+ * Fields without a default resolve to an empty string.
+ */
 fun Project.registerBuildKonfig(
   packageName: String,
   fields: Map<String, String>,
+  defaults: Map<String, String> = emptyMap(),
 ): TaskProvider<*> {
   val packagePath = packageName.replace('.', '/')
   val task = tasks.register("generateBuildKonfig") {
@@ -22,8 +30,8 @@ fun Project.registerBuildKonfig(
       if (propsFile.exists()) propsFile.inputStream().use(::load)
     }
 
-    val resolvedFields = fields.mapValues { (_, propertyKey) ->
-      props.getProperty(propertyKey) ?: ""
+    val resolvedFields = fields.mapValues { (fieldName, propertyKey) ->
+      props.getProperty(propertyKey)?.takeIf { it.isNotBlank() } ?: defaults[fieldName] ?: ""
     }
 
     resolvedFields.forEach { (fieldName, value) ->
