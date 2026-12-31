@@ -38,6 +38,11 @@ class FakeClimbRepository(
    */
   var writeDelay: Duration = Duration.ZERO
 
+  /**
+   * Added climbs as pairs of area id and climb.
+   */
+  val addedClimbs = mutableListOf<Pair<String, Climb>>()
+
   override fun getClimb(id: String): Flow<ErrorOr<Climb>> = climbs.map { climbs ->
     val climb = climbs[id]
     when {
@@ -88,6 +93,16 @@ class FakeClimbRepository(
         pitch.copy(id = pitch.id ?: "new-pitch-$index")
       },
     )
+  }
+
+  override suspend fun addClimb(
+    areaId: String,
+    climb: Climb,
+  ): ErrorOr<String> {
+    delay(writeDelay)
+    writeError?.let { return Err(it) }
+    addedClimbs += areaId to climb
+    return Ok("new-climb-${addedClimbs.size}")
   }
 
   private suspend fun updateDescription(

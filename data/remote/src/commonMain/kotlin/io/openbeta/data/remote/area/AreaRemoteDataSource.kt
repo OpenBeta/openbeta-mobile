@@ -17,6 +17,13 @@ interface AreaRemoteDataSource {
   fun getArea(id: String): Flow<ErrorOr<AreaQuery.Area>>
 
   /**
+   * Fetches the area with the given [id] from the network, updating any [getArea] flows for it.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun refreshArea(id: String): ErrorOr<Unit>
+
+  /**
    * Fetches the area at the end of [ancestors] along with all of its sub-areas and climbs so that they are
    * available offline.
    *

@@ -6,6 +6,7 @@ import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDetailsMutation
 import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
+import io.openbeta.data.remote.type.SingleClimbChangeInput
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
@@ -48,6 +49,16 @@ class FakeClimbRemoteDataSource : ClimbRemoteDataSource {
    * Result returned by every update.
    */
   var updateResult: ErrorOr<Unit> = Ok(Unit)
+
+  /**
+   * Added climbs as pairs of area id and climb input.
+   */
+  val addedClimbs = mutableListOf<Pair<String, SingleClimbChangeInput>>()
+
+  /**
+   * Result returned by every add. Defaults to the id of the added climb.
+   */
+  var addResult: ErrorOr<String>? = null
 
   /**
    * Sets the [result] returned for the climb with the given [id].
@@ -95,5 +106,13 @@ class FakeClimbRemoteDataSource : ClimbRemoteDataSource {
   override suspend fun updateClimbPitches(mutation: UpdateClimbPitchesMutation): ErrorOr<Unit> {
     pitchUpdates += mutation
     return updateResult
+  }
+
+  override suspend fun addClimb(
+    areaId: String,
+    climb: SingleClimbChangeInput,
+  ): ErrorOr<String> {
+    addedClimbs += areaId to climb
+    return addResult ?: Ok("added-climb")
   }
 }

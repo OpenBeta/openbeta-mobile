@@ -6,6 +6,7 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.type.GradeTypeInput
 import io.openbeta.data.remote.type.PitchInput
+import io.openbeta.data.testfixtures.remote.FakeAreaRemoteDataSource
 import io.openbeta.data.testfixtures.remote.FakeClimbRemoteDataSource
 import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.data.testfixtures.remote.climbQueryClimb
@@ -18,9 +19,11 @@ import kotlin.test.assertEquals
 class DefaultClimbRepositoryTest {
 
   private val remoteDataSource = FakeClimbRemoteDataSource()
+  private val areaRemoteDataSource = FakeAreaRemoteDataSource()
   private val testDispatcher = UnconfinedTestDispatcher()
   private val repository = DefaultClimbRepository(
     remoteDataSource = remoteDataSource,
+    areaRemoteDataSource = areaRemoteDataSource,
     coroutineContext = testDispatcher,
   )
 
@@ -180,4 +183,47 @@ class DefaultClimbRepositoryTest {
       ),
     )
   }
+
+  @Test
+  fun addClimbRefreshesAreaAndReturnsClimbId() = runTest(testDispatcher) {
+    val result = repository.addClimb(
+      areaId = "area",
+      climb = newClimb(),
+    )
+
+    val (areaId, input) = remoteDataSource.addedClimbs.single()
+    assertEquals("area", areaId)
+    assertEquals(Optional.absent(), input.id)
+    assertEquals(Ok("added-climb"), result)
+    assertEquals(listOf("area"), areaRemoteDataSource.refreshes)
+  }
+
+  @Test
+  fun failedAddClimbDoesNotRefreshArea() = runTest(testDispatcher) {
+    remoteDataSource.addResult = Err(Error.Network)
+
+    val result = repository.addClimb(
+      areaId = "area",
+      climb = newClimb(),
+    )
+
+    assertEquals(Err(Error.Network), result)
+    assertEquals(emptyList<String>(), areaRemoteDataSource.refreshes)
+  }
+
+  private fun newClimb() = Climb(
+    name = "Bolt Line",
+    description = Climb.Description(
+      general = "",
+      location = "",
+      protection = "",
+    ),
+    length = null,
+    boltCount = null,
+    fa = "",
+    types = listOf(Type.SPORT),
+    grade = null,
+    safety = null,
+    pitches = emptyList(),
+  )
 }

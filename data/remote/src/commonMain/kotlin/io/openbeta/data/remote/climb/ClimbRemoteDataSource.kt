@@ -3,6 +3,7 @@ package io.openbeta.data.remote.climb
 import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.UpdateClimbDetailsMutation
 import io.openbeta.data.remote.UpdateClimbPitchesMutation
+import io.openbeta.data.remote.type.SingleClimbChangeInput
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
@@ -59,4 +60,14 @@ interface ClimbRemoteDataSource {
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun updateClimbPitches(mutation: UpdateClimbPitchesMutation): ErrorOr<Unit>
+
+  /**
+   * Creates [climb] in the area with the given [areaId]. The area must not have any sub-areas.
+   *
+   * @return an [ErrorOr] with the id of the created climb.
+   */
+  suspend fun addClimb(
+    areaId: String,
+    climb: SingleClimbChangeInput,
+  ): ErrorOr<String>
 }

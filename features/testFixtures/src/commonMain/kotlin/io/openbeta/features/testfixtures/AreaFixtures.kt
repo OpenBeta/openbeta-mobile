@@ -1,6 +1,7 @@
 package io.openbeta.features.testfixtures
 
 import io.openbeta.data.area.Area
+import io.openbeta.data.grade.GradeContext
 import io.openbeta.data.location.Location
 import kotlinx.datetime.LocalDate
 
@@ -19,6 +20,7 @@ fun area(
   children: List<Area.Child> = emptyList(),
   climbs: List<Area.Climb> = emptyList(),
   organizations: List<Area.Organization> = emptyList(),
+  gradeContext: GradeContext = GradeContext.US,
 ) = Area(
   id = id,
   metadata = Area.Metadata(
@@ -51,6 +53,7 @@ fun area(
   climbs = climbs,
   organizations = organizations,
   imageByteSum = 0,
+  gradeContext = gradeContext,
 )
 
 /**

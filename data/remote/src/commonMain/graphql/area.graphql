@@ -1,6 +1,7 @@
 fragment areaFragment on Area {
   uuid
   areaName
+  gradeContext
   imageByteSum
   content {
     description

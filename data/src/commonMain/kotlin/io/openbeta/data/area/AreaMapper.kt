@@ -1,5 +1,6 @@
 package io.openbeta.data.area
 
+import io.openbeta.data.grade.toGradeContext
 import io.openbeta.data.location.getLocationDomainModel
 import io.openbeta.data.location.getPolygonDomainModel
 import kotlin.jvm.JvmName
@@ -22,6 +23,7 @@ internal fun RemoteArea.toDomainModel() = Area(
   climbs = areaFragment.climbs?.toDomainModels().orEmpty(),
   organizations = areaFragment.organizations?.toDomainModels().orEmpty(),
   imageByteSum = areaFragment.imageByteSum.toLong(),
+  gradeContext = areaFragment.gradeContext.toGradeContext(),
 )
 
 @JvmName("remoteChildrenToDomainModels")

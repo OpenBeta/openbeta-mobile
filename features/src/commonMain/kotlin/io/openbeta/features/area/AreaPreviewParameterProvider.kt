@@ -4,6 +4,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.area.Area
 import io.openbeta.data.climb.Safety
 import io.openbeta.data.climb.Type
+import io.openbeta.data.grade.GradeContext
 import io.openbeta.data.location.Location
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -123,6 +124,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
         ),
       ),
       imageByteSum = 240_000_000L,
+      gradeContext = GradeContext.US,
     ),
     Area(
       id = "2",
@@ -182,6 +184,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
       children = emptyList(),
       organizations = emptyList(),
       imageByteSum = 6_300_000L,
+      gradeContext = GradeContext.US,
     ),
     Area(
       id = "3",
@@ -211,6 +214,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
       children = emptyList(),
       organizations = emptyList(),
       imageByteSum = 0L,
+      gradeContext = GradeContext.US,
     ),
   )
 }
