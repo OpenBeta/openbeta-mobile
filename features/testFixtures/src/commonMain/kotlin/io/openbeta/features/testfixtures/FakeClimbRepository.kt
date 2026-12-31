@@ -4,7 +4,6 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbRepository
-import io.openbeta.data.climb.NewClimb
 import io.openbeta.data.climb.Pitch
 import io.openbeta.data.climb.Type
 import io.openbeta.util.common.error.Error
@@ -42,7 +41,7 @@ class FakeClimbRepository(
   /**
    * Added climbs as pairs of area id and climb.
    */
-  val addedClimbs = mutableListOf<Pair<String, NewClimb>>()
+  val addedClimbs = mutableListOf<Pair<String, Climb>>()
 
   override fun getClimb(id: String): Flow<ErrorOr<Climb>> = climbs.map { climbs ->
     val climb = climbs[id]
@@ -98,7 +97,7 @@ class FakeClimbRepository(
 
   override suspend fun addClimb(
     areaId: String,
-    climb: NewClimb,
+    climb: Climb,
   ): ErrorOr<String> {
     delay(writeDelay)
     writeError?.let { return Err(it) }

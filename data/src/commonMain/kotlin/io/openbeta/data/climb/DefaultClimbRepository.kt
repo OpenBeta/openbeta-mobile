@@ -76,7 +76,7 @@ internal class DefaultClimbRepository(
 
   override suspend fun addClimb(
     areaId: String,
-    climb: NewClimb,
+    climb: Climb,
   ) = withContext(coroutineContext) {
     remoteDataSource.addClimb(
       areaId = areaId,

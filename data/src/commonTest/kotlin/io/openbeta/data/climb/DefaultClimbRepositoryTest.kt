@@ -188,10 +188,7 @@ class DefaultClimbRepositoryTest {
   fun addClimbRefreshesAreaAndReturnsClimbId() = runTest(testDispatcher) {
     val result = repository.addClimb(
       areaId = "area",
-      climb = NewClimb(
-        name = "Bolt Line",
-        types = setOf(Type.SPORT),
-      ),
+      climb = newClimb(),
     )
 
     val (areaId, input) = remoteDataSource.addedClimbs.single()
@@ -206,13 +203,26 @@ class DefaultClimbRepositoryTest {
 
     val result = repository.addClimb(
       areaId = "area",
-      climb = NewClimb(
-        name = "Bolt Line",
-        types = setOf(Type.SPORT),
-      ),
+      climb = newClimb(),
     )
 
     assertEquals(Err(Error.Network), result)
     assertEquals(emptyList<String>(), areaRemoteDataSource.refreshes)
   }
+
+  private fun newClimb() = Climb(
+    name = "Bolt Line",
+    description = Climb.Description(
+      general = "",
+      location = "",
+      protection = "",
+    ),
+    length = null,
+    boltCount = null,
+    fa = "",
+    types = listOf(Type.SPORT),
+    grade = null,
+    safety = null,
+    pitches = emptyList(),
+  )
 }

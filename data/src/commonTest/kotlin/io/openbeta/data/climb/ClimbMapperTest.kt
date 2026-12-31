@@ -1,6 +1,9 @@
 package io.openbeta.data.climb
 
+import com.apollographql.apollo.api.Optional
 import io.openbeta.data.location.Location
+import io.openbeta.data.remote.type.DisciplineType
+import io.openbeta.data.remote.type.GradeTypeInput
 import io.openbeta.data.remote.type.SafetyEnum
 import io.openbeta.data.testfixtures.remote.authorMetadataFragment
 import io.openbeta.data.testfixtures.remote.climbFragment
@@ -10,6 +13,7 @@ import io.openbeta.data.testfixtures.remote.typeFragment
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 
 class ClimbMapperTest {
@@ -302,4 +306,133 @@ class ClimbMapperTest {
   fun toTypesParsesNames() {
     assertEquals(listOf(Type.SPORT, Type.DEEP_WATER_SOLO), listOf("SPORT", "DEEP_WATER_SOLO").toTypes())
   }
+
+  @Test
+  fun minimalClimbInputOnlySetsNameAndDisciplines() {
+    val input = newClimb(name = "  Bolt Line ").toInput(climbId = "climb")
+
+    assertEquals(Optional.present("climb"), input.id)
+    assertEquals(Optional.present("Bolt Line"), input.name)
+    assertEquals(Optional.present(true), input.disciplines.getOrNull()?.sport)
+    assertEquals(Optional.present(false), input.disciplines.getOrNull()?.trad)
+    assertEquals(Optional.absent(), input.grade)
+    assertEquals(Optional.absent(), input.leftRightIndex)
+    assertEquals(Optional.absent(), input.length)
+    assertEquals(Optional.absent(), input.boltsCount)
+    assertEquals(Optional.absent(), input.description)
+    assertEquals(Optional.absent(), input.location)
+    assertEquals(Optional.absent(), input.protection)
+    assertEquals(Optional.absent(), input.fa)
+    assertEquals(Optional.absent(), input.pitches)
+  }
+
+  @Test
+  fun climbInputIgnoresIdOfClimb() {
+    val input = newClimb().copy(id = "ignored").toInput(climbId = "climb")
+
+    assertEquals(Optional.present("climb"), input.id)
+  }
+
+  @Test
+  fun allDisciplinesMapToClimbInputDisciplines() {
+    val input = newClimb(types = Type.entries).toInput(climbId = "climb")
+
+    val all = Optional.present(true)
+    assertEquals(
+      DisciplineType(
+        trad = all,
+        sport = all,
+        bouldering = all,
+        deepwatersolo = all,
+        alpine = all,
+        snow = all,
+        ice = all,
+        mixed = all,
+        aid = all,
+        tr = all,
+      ),
+      input.disciplines.getOrNull(),
+    )
+  }
+
+  @Test
+  fun optionalClimbFieldsAreSentWhenSet() {
+    val input = newClimb().copy(
+      metadata = Climb.Metadata(leftRightIndex = 3),
+      grade = "5.10a",
+      length = 25,
+      boltCount = 8,
+      fa = "A. Climber, 1990",
+      description = Climb.Description(
+        general = "Fun",
+        location = "Left side",
+        protection = " ",
+      ),
+    ).toInput(climbId = "climb")
+
+    assertEquals(Optional.present("5.10a"), input.grade)
+    assertEquals(Optional.present(3), input.leftRightIndex)
+    assertEquals(Optional.present(25), input.length)
+    assertEquals(Optional.present(8), input.boltsCount)
+    assertEquals(Optional.present("A. Climber, 1990"), input.fa)
+    assertEquals(Optional.present("Fun"), input.description)
+    assertEquals(Optional.present("Left side"), input.location)
+    assertEquals(Optional.absent(), input.protection)
+  }
+
+  @Test
+  fun climbInputPitchesReferenceClimbAndGetNewIds() {
+    val input = newClimb(types = listOf(Type.TRAD)).copy(
+      pitches = listOf(
+        newPitch(pitchNumber = 1, grade = "5.8").copy(id = "old-pitch", length = 30, boltCount = 0),
+        newPitch(pitchNumber = 2, grade = "5.9").copy(description = "Traverse left"),
+        newPitch(pitchNumber = 3),
+      ),
+    ).toInput(climbId = "climb")
+
+    val pitches = input.pitches.getOrNull().orEmpty().filterNotNull()
+    assertEquals(listOf(1, 2, 3), pitches.map { it.pitchNumber })
+    assertEquals(listOf("climb", "climb", "climb"), pitches.map { it.parentId.getOrNull() })
+    assertEquals(3, pitches.map { it.id }.toSet().size)
+    pitches.forEach { pitch ->
+      assertNotEquals("climb", pitch.id.getOrNull())
+      assertNotEquals("old-pitch", pitch.id.getOrNull())
+    }
+    assertEquals(Optional.present(GradeTypeInput(yds = Optional.present("5.8"))), pitches[0].grades)
+    assertEquals(Optional.present(30), pitches[0].length)
+    assertEquals(Optional.present("Traverse left"), pitches[1].description)
+    assertEquals(Optional.absent(), pitches[2].grades)
+  }
+
+  private fun newClimb(
+    name: String = "Bolt Line",
+    types: List<Type> = listOf(Type.SPORT),
+  ) = Climb(
+    name = name,
+    description = Climb.Description(
+      general = "",
+      location = "",
+      protection = "",
+    ),
+    length = null,
+    boltCount = null,
+    fa = "",
+    types = types,
+    grade = null,
+    safety = null,
+    pitches = emptyList(),
+  )
+
+  private fun newPitch(
+    pitchNumber: Int,
+    grade: String? = null,
+  ) = Pitch(
+    id = null,
+    pitchNumber = pitchNumber,
+    description = "",
+    length = null,
+    boltCount = null,
+    grade = grade,
+    types = listOf(Type.TRAD),
+  )
 }

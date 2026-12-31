@@ -6,8 +6,8 @@ import kotlinx.datetime.LocalDate
 /**
  * A climb, such as a route or boulder problem.
  *
- * @property id Unique id of the climb.
- * @property metadata Creation and sorting metadata for the climb.
+ * @property id Unique id of the climb, or empty if it has not been saved yet.
+ * @property metadata Creation and sorting metadata for the climb. Only the sort order is set before it is saved.
  * @property name Display name of the climb.
  * @property pathTokens Names of the areas from the root area down to the area the climb is in.
  * @property location Coordinates of the climb.
@@ -22,12 +22,12 @@ import kotlinx.datetime.LocalDate
  * @property pitches Pitches of the climb if it is a multi-pitch climb.
  */
 data class Climb(
-  val id: String,
-  val metadata: Metadata,
+  val id: String = "",
+  val metadata: Metadata = Metadata(),
   val name: String,
-  val pathTokens: List<String>,
-  val location: Location?,
-  val ancestorIds: List<String>,
+  val pathTokens: List<String> = emptyList(),
+  val location: Location? = null,
+  val ancestorIds: List<String> = emptyList(),
   val description: Description,
   val length: Int?,
   val boltCount: Int?,
@@ -61,9 +61,9 @@ data class Climb(
    * @property updatedAt Date the climb was last updated.
    */
   data class Metadata(
-    val leftRightIndex: Int?,
-    val createdAt: LocalDate?,
-    val updatedAt: LocalDate?,
+    val leftRightIndex: Int? = null,
+    val createdAt: LocalDate? = null,
+    val updatedAt: LocalDate? = null,
   )
 
   /**
