@@ -138,6 +138,7 @@ class DefaultBookmarkRepositoryTest {
       latitude = 40.0,
       longitude = -105.0,
     ),
+    polygon = emptyList(),
     climbCount = Area.ClimbCount(
       total = 0,
       sport = 0,

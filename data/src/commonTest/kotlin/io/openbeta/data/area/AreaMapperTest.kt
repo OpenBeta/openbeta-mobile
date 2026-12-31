@@ -41,6 +41,12 @@ class AreaMapperTest {
         lng = -105.0,
         leaf = true,
         leftRightIndex = 3,
+        polygon = listOf(
+          listOf(-105.1, 39.9),
+          null,
+          listOf(-104.9, null),
+          listOf(-104.9, 40.1),
+        ),
         totalClimbs = 1,
       ),
     ).toDomainModel()
@@ -63,6 +69,16 @@ class AreaMapperTest {
         location = Location(
           latitude = 40.0,
           longitude = -105.0,
+        ),
+        polygon = listOf(
+          Location(
+            latitude = 39.9,
+            longitude = -105.1,
+          ),
+          Location(
+            latitude = 40.1,
+            longitude = -104.9,
+          ),
         ),
         climbCount = Area.ClimbCount(
           total = 1,

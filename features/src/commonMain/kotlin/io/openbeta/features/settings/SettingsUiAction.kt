@@ -12,4 +12,6 @@ internal sealed interface SettingsUiAction : UiAction {
   data class DynamicColorSchemeCheckChange(val enabled: Boolean) : SettingsUiAction
 
   data class LengthUnitSelected(val lengthUnit: LengthUnit) : SettingsUiAction
+
+  data class AreaOutlineCheckChange(val enabled: Boolean) : SettingsUiAction
 }

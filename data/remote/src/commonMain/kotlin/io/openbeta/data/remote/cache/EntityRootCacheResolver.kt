@@ -18,6 +18,10 @@ private val mediaPaginationTypenameByParent = mapOf(
   "Climb" to "ClimbMedia",
 )
 
+// Areas downloaded before these fields were queried don't have them, and a cache miss would make those areas unreadable
+// offline.
+private val fieldsMissingFromOldDownloads = setOf("safety", "polygon")
+
 @Suppress("detekt:ReturnCount", "detekt:StringLiteralDuplication")
 internal class EntityRootCacheResolver : CacheResolver {
 
@@ -47,8 +51,7 @@ internal class EntityRootCacheResolver : CacheResolver {
       )?.let { return it }
     }
 
-    // Areas downloaded before safety was queried don't have it, and a cache miss would make them unreadable offline.
-    if (field.name == "safety") return context.parent[context.getFieldKey()]
+    if (field.name in fieldsMissingFromOldDownloads) return context.parent[context.getFieldKey()]
 
     return DefaultCacheResolver.resolveField(context)
   }

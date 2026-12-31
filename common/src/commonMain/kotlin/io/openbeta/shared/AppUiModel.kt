@@ -35,6 +35,7 @@ internal class AppUiModel(
     val theme by settingsRepository.theme.collectAsStateWithLifecycle()
     val dynamicColorSchemeEnabled by settingsRepository.dynamicColorSchemeEnabled.collectAsStateWithLifecycle()
     val satelliteEnabled by mapSettingsRepository.satelliteEnabled.collectAsStateWithLifecycle()
+    val areaOutlineEnabled by mapSettingsRepository.areaOutlineEnabled.collectAsStateWithLifecycle()
     val deviceLocation by locationService.deviceLocation.collectAsStateWithLifecycle(initialValue = null)
     val imageUploadInProgress by imageUploadService.uploadInProgress.collectAsStateWithLifecycle()
     val areaDownloadInProgress by areaDownloadService.downloadInProgress.collectAsStateWithLifecycle()
@@ -65,6 +66,7 @@ internal class AppUiModel(
       theme = theme,
       dynamicColorSchemeEnabled = dynamicColorSchemeEnabled,
       satelliteEnabled = satelliteEnabled,
+      areaOutlineEnabled = areaOutlineEnabled,
       deviceLocation = deviceLocation,
       bannerState = when {
         imageUploadInProgress -> BannerState.Visible(

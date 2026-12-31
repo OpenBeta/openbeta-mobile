@@ -23,6 +23,7 @@ import org.maplibre.spatialk.geojson.Geometry
 @Composable
 fun rememberCragMapState(
   satelliteEnabled: Boolean,
+  areaOutlineEnabled: Boolean,
   deviceLocation: DeviceLocation? = null,
 ): CragMapState {
   val areaParser = koinInject<CragMapAreaParser>()
@@ -40,6 +41,8 @@ fun rememberCragMapState(
     styleOptions = getMapStyleOptions(satelliteEnabled),
     initialCameraPosition = defaultMapCameraPosition,
   ) {
+    SelectedAreaOutlineLayer(selection = selection.value.takeIf { areaOutlineEnabled })
+
     CragLayer(
       textColor = textColor,
       haloColor = haloColor,
@@ -90,6 +93,7 @@ private fun Feature<Geometry?, JsonObject?>.toCragMapSelection(areaParser: CragM
     CragMapSelection(
       area = areaParser.parseCragMapArea(properties),
       location = location,
+      polygon = emptyList(),
     )
   }
 

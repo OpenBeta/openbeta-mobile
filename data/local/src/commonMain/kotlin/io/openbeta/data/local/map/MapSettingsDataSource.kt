@@ -14,9 +14,21 @@ interface MapSettingsDataSource {
   val satelliteEnabled: Flow<Boolean>
 
   /**
+   * Flow of whether the selected area is outlined on the map.
+   */
+  val areaOutlineEnabled: Flow<Boolean>
+
+  /**
    * Saves whether the satellite map style is [enabled].
    *
    * @return an [ErrorOr] indicating whether the operation was successful.
    */
   suspend fun setSatelliteEnabled(enabled: Boolean): ErrorOr<Unit>
+
+  /**
+   * Saves whether outlining the selected area on the map is [enabled].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun setAreaOutlineEnabled(enabled: Boolean): ErrorOr<Unit>
 }

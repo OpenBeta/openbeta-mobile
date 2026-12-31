@@ -13,13 +13,24 @@ internal class MapSettingsDataStore(
 ) : MapSettingsDataSource {
 
   private val satelliteEnabledKey = booleanPreferencesKey("satellite-enabled")
+  private val areaOutlineEnabledKey = booleanPreferencesKey("area-outline-enabled")
 
   override val satelliteEnabled = dataStore.data
     .mapNotNull { it[satelliteEnabledKey] }
 
+  override val areaOutlineEnabled = dataStore.data
+    .mapNotNull { it[areaOutlineEnabledKey] }
+
   override suspend fun setSatelliteEnabled(enabled: Boolean): ErrorOr<Unit> {
     dataStore.edit {
       it[satelliteEnabledKey] = enabled
+    }
+    return Ok(Unit)
+  }
+
+  override suspend fun setAreaOutlineEnabled(enabled: Boolean): ErrorOr<Unit> {
+    dataStore.edit {
+      it[areaOutlineEnabledKey] = enabled
     }
     return Ok(Unit)
   }

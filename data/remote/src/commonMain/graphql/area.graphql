@@ -17,6 +17,7 @@ fragment areaFragment on Area {
     isBoulder
     leaf
     leftRightIndex
+    polygon
   }
   aggregate {
     byGrade {

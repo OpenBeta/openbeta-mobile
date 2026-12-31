@@ -26,11 +26,28 @@ internal class DefaultMapSettingsRepository(
       initialValue = false,
     )
 
+  override val areaOutlineEnabled = dataSource.areaOutlineEnabled
+    .stateIn(
+      scope = coroutineScope,
+      started = Eagerly,
+      initialValue = true,
+    )
+
   override suspend fun setSatelliteEnabled(enabled: Boolean) = withContext(coroutineContext) {
     try {
       dataSource.setSatelliteEnabled(enabled)
     } catch (e: IOException) {
       log.e(e) { "Error setting satellite enabled: $enabled" }
+
+      Err(Error.DbError.WriteError)
+    }
+  }
+
+  override suspend fun setAreaOutlineEnabled(enabled: Boolean) = withContext(coroutineContext) {
+    try {
+      dataSource.setAreaOutlineEnabled(enabled)
+    } catch (e: IOException) {
+      log.e(e) { "Error setting area outline enabled: $enabled" }
 
       Err(Error.DbError.WriteError)
     }

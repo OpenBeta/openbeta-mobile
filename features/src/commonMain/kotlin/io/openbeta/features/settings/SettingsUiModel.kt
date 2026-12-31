@@ -4,9 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.michaelbull.result.onErr
+import io.openbeta.data.map.MapSettingsRepository
 import io.openbeta.data.settings.LengthUnit
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.settings.Theme
+import io.openbeta.features.settings.SettingsUiAction.AreaOutlineCheckChange
 import io.openbeta.features.settings.SettingsUiAction.BackClick
 import io.openbeta.features.settings.SettingsUiAction.DynamicColorSchemeCheckChange
 import io.openbeta.features.settings.SettingsUiAction.LengthUnitSelected
@@ -22,6 +24,7 @@ import openbeta.features.generated.resources.common_generic_error_message
 internal class SettingsUiModel(
   private val navigator: SettingsNavigator,
   private val settingsRepository: SettingsRepository,
+  private val mapSettingsRepository: MapSettingsRepository,
   private val snackbarManager: SnackbarManager,
 ) : UiModel<SettingsUiState> {
 
@@ -31,11 +34,13 @@ internal class SettingsUiModel(
     val theme by settingsRepository.theme.collectAsStateWithLifecycle()
     val dynamicColorSchemeEnabled by settingsRepository.dynamicColorSchemeEnabled.collectAsStateWithLifecycle()
     val lengthUnit by settingsRepository.lengthUnit.collectAsStateWithLifecycle()
+    val areaOutlineEnabled by mapSettingsRepository.areaOutlineEnabled.collectAsStateWithLifecycle()
 
     return SettingsUiState(
       theme = theme,
       dynamicColorSchemeEnabled = dynamicColorSchemeEnabled,
       lengthUnit = lengthUnit,
+      areaOutlineEnabled = areaOutlineEnabled,
       onAction = { action ->
         log.i { "Ui Action: $action" }
         when (action) {
@@ -43,6 +48,7 @@ internal class SettingsUiModel(
           is ThemeSelected -> scope.launch { setTheme(action.theme) }
           is DynamicColorSchemeCheckChange -> scope.launch { setDynamicColorSchemeEnabled(action.enabled) }
           is LengthUnitSelected -> scope.launch { setLengthUnit(action.lengthUnit) }
+          is AreaOutlineCheckChange -> scope.launch { setAreaOutlineEnabled(action.enabled) }
         }
       },
     )
@@ -68,6 +74,14 @@ internal class SettingsUiModel(
     settingsRepository.setLengthUnit(lengthUnit)
       .onErr {
         log.e { "Failed to save length unit" }
+        showErrorSnackbar()
+      }
+  }
+
+  private suspend fun setAreaOutlineEnabled(enabled: Boolean) {
+    mapSettingsRepository.setAreaOutlineEnabled(enabled)
+      .onErr {
+        log.e { "Failed to save area outline" }
         showErrorSnackbar()
       }
   }

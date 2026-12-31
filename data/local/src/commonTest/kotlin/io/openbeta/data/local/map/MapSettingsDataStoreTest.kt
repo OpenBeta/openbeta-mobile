@@ -23,4 +23,17 @@ class MapSettingsDataStoreTest {
       assertEquals(false, awaitItem())
     }
   }
+
+  @Test
+  fun areaOutlineEnabledEmitsOnlyOnceSet() = runTest {
+    mapSettings.areaOutlineEnabled.test {
+      expectNoEvents()
+
+      assertEquals(Ok(Unit), mapSettings.setAreaOutlineEnabled(false))
+      assertEquals(false, awaitItem())
+
+      mapSettings.setAreaOutlineEnabled(true)
+      assertEquals(true, awaitItem())
+    }
+  }
 }

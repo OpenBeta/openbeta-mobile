@@ -9,6 +9,7 @@ internal data class AppUiState(
   val theme: Theme,
   val dynamicColorSchemeEnabled: Boolean,
   val satelliteEnabled: Boolean,
+  val areaOutlineEnabled: Boolean,
   val deviceLocation: DeviceLocation?,
   val bannerState: BannerState,
 ) : UiState

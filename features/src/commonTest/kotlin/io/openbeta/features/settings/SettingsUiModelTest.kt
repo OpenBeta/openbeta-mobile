@@ -3,10 +3,12 @@ package io.openbeta.features.settings
 import app.cash.turbine.test
 import io.openbeta.data.settings.LengthUnit
 import io.openbeta.data.settings.Theme
+import io.openbeta.features.settings.SettingsUiAction.AreaOutlineCheckChange
 import io.openbeta.features.settings.SettingsUiAction.BackClick
 import io.openbeta.features.settings.SettingsUiAction.DynamicColorSchemeCheckChange
 import io.openbeta.features.settings.SettingsUiAction.LengthUnitSelected
 import io.openbeta.features.settings.SettingsUiAction.ThemeSelected
+import io.openbeta.features.testfixtures.FakeMapSettingsRepository
 import io.openbeta.features.testfixtures.FakeSettingsRepository
 import io.openbeta.features.testfixtures.uiStates
 import io.openbeta.notification.snackbar.SnackbarEvent
@@ -23,17 +25,20 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SettingsUiModelTest {
 
   private val testDispatcher = UnconfinedTestDispatcher()
   private val settingsRepository = FakeSettingsRepository()
+  private val mapSettingsRepository = FakeMapSettingsRepository()
   private val snackbarManager = SnackbarManager()
   private var goBackCount = 0
   private val uiModel = SettingsUiModel(
     navigator = SettingsNavigator(onGoBack = { goBackCount++ }),
     settingsRepository = settingsRepository,
+    mapSettingsRepository = mapSettingsRepository,
     snackbarManager = snackbarManager,
   )
 
@@ -52,6 +57,7 @@ class SettingsUiModelTest {
     settingsRepository.theme.value = Theme.Light
     settingsRepository.dynamicColorSchemeEnabled.value = true
     settingsRepository.lengthUnit.value = LengthUnit.Imperial
+    mapSettingsRepository.areaOutlineEnabled.value = false
 
     uiModel.uiStates().test {
       val uiState = awaitItem()
@@ -59,6 +65,7 @@ class SettingsUiModelTest {
       assertEquals(Theme.Light, uiState.theme)
       assertTrue(uiState.dynamicColorSchemeEnabled)
       assertEquals(LengthUnit.Imperial, uiState.lengthUnit)
+      assertFalse(uiState.areaOutlineEnabled)
     }
   }
 
@@ -142,6 +149,32 @@ class SettingsUiModelTest {
 
       snackbarManager.snackbarEvents.test {
         uiState.onAction(DynamicColorSchemeCheckChange(enabled = true))
+
+        assertEquals(SnackbarEvent(Res.string.common_generic_error_message), awaitItem())
+      }
+      expectNoEvents()
+    }
+  }
+
+  @Test
+  fun areaOutlineCheckChangeSavesAreaOutline() = runTest(testDispatcher) {
+    uiModel.uiStates().test {
+      awaitItem().onAction(AreaOutlineCheckChange(enabled = false))
+
+      assertFalse(awaitItem().areaOutlineEnabled)
+      assertFalse(mapSettingsRepository.areaOutlineEnabled.value)
+    }
+  }
+
+  @Test
+  fun areaOutlineSaveErrorShowsSnackbar() = runTest(testDispatcher) {
+    mapSettingsRepository.writeError = Error.DbError.WriteError
+
+    uiModel.uiStates().test {
+      val uiState = awaitItem()
+
+      snackbarManager.snackbarEvents.test {
+        uiState.onAction(AreaOutlineCheckChange(enabled = false))
 
         assertEquals(SnackbarEvent(Res.string.common_generic_error_message), awaitItem())
       }

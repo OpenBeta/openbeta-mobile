@@ -18,6 +18,7 @@ import kotlinx.datetime.LocalDate
  * @property ancestorIds Ids of the areas from the root area down to this area.
  * @property gradeMap Number of climbs in this area and its sub-areas for each grade label.
  * @property location Coordinates of the area.
+ * @property polygon Vertices of the convex hull around the area, or empty if it is unknown.
  * @property climbCount Number of climbs in this area and its sub-areas by discipline.
  * @property children Direct sub-areas of this area, sorted by name.
  * @property climbs Climbs that belong directly to this area.
@@ -34,6 +35,7 @@ data class Area(
   val ancestorIds: List<String>,
   val gradeMap: Map<String, Int>,
   val location: Location,
+  val polygon: List<Location>,
   val climbCount: ClimbCount,
   val children: List<Child>,
   val climbs: List<Climb>,

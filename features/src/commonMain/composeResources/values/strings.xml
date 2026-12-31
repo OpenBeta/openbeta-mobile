@@ -210,6 +210,8 @@
   <string name="settings_screen_appearance_header">Appearance</string>
   <string name="settings_screen_color_header">Color</string>
   <string name="settings_screen_dynamic_color_scheme_label">Dynamic Color Scheme</string>
+  <string name="settings_screen_map_header">Map</string>
+  <string name="settings_screen_outline_selected_area_label">Outline Selected Area</string>
   <string name="settings_screen_theme_light_label">Light</string>
   <string name="settings_screen_theme_dark_label">Dark</string>
   <string name="settings_screen_theme_system_label">System</string>
