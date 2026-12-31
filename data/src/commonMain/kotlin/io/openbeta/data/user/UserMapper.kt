@@ -2,7 +2,7 @@
 
 package io.openbeta.data.user
 
-import io.openbeta.data.media.MEDIA_BASE_URL
+import io.openbeta.data.media.toAvatarUrl
 import io.openbeta.data.local.user.User as LocalUser
 import io.openbeta.data.remote.UserByUsernameQuery.Profile as RemoteProfile
 import io.openbeta.data.remote.UserQuery.GetUserPublicProfileByUuid as RemoteUser
@@ -12,7 +12,7 @@ internal fun RemoteProfile.toDomainModel() = User(
   name = displayName.orEmpty(),
   username = username,
   bio = bio.orEmpty(),
-  profileImage = avatar?.let { "$MEDIA_BASE_URL$it" },
+  profileImage = avatar?.toAvatarUrl(),
 )
 
 internal fun RemoteUser.toDomainModel() = User(
@@ -20,7 +20,7 @@ internal fun RemoteUser.toDomainModel() = User(
   name = displayName.orEmpty(),
   username = username,
   bio = bio.orEmpty(),
-  profileImage = avatar?.let { "$MEDIA_BASE_URL$it" },
+  profileImage = avatar?.toAvatarUrl(),
 )
 
 internal fun User.toLocalModel() = LocalUser(
