@@ -9,6 +9,7 @@ internal fun RemoteImage.toDomainModel(targetId: String) = Image(
   url = "$MEDIA_BASE_URL$mediaUrl",
   username = user?.username.orEmpty(),
   userId = user?.userUuid.orEmpty(),
+  description = description,
   tags = entityTags?.toDomainModels()
     ?.filter { it.targetId != targetId }
     .orEmpty(),

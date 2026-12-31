@@ -51,10 +51,14 @@ internal class EntityRootCacheResolver : CacheResolver {
       )?.let { return it }
     }
 
-    if (field.name in fieldsMissingFromOldDownloads) return context.parent[context.getFieldKey()]
+    if (field.name in fieldsMissingFromOldDownloads || context.isMediaDescription()) {
+      return context.parent[context.getFieldKey()]
+    }
 
     return DefaultCacheResolver.resolveField(context)
   }
+
+  private fun ResolverContext.isMediaDescription() = parentType == "MediaWithTags" && field.name == "description"
 
   private fun resolveMediaPagination(
     field: CompiledField,

@@ -15,6 +15,7 @@ class ImageMapperTest {
       mediaUrl = "/photo.jpg",
       userId = "user",
       username = "climber",
+      description = "Topo of the main wall",
       entityTags = listOf(
         mediaEntityTag(
           id = "climb-tag",
@@ -38,6 +39,7 @@ class ImageMapperTest {
         url = "$MEDIA_BASE_URL/photo.jpg",
         username = "climber",
         userId = "user",
+        description = "Topo of the main wall",
         tags = listOf(
           Image.Tag(
             id = "climb-tag",

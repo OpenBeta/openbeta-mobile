@@ -10,11 +10,13 @@ fun mediaFragment(
   mediaUrl: String = "/image.jpg",
   userId: String? = "user-id",
   username: String = "username",
+  description: String? = null,
   entityTags: List<MediaFragment.EntityTag?>? = null,
 ) = MediaFragment(
   __typename = "MediaWithTags",
   mediaUrl = mediaUrl,
   size = 0,
+  description = description,
   user = userId?.let { userUuid ->
     MediaFragment.User(
       __typename = "UserPublicProfile",

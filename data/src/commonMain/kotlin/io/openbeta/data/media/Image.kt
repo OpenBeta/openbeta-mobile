@@ -7,6 +7,7 @@ package io.openbeta.data.media
  * @property url Full url of the image.
  * @property username Username of the user who uploaded the image.
  * @property userId Id of the user who uploaded the image.
+ * @property description Plain text description written by the uploader, or null if there is none.
  * @property tags Climbs and areas the image is tagged with.
  */
 data class Image(
@@ -14,6 +15,7 @@ data class Image(
   val url: String,
   val username: String,
   val userId: String,
+  val description: String?,
   val tags: List<Tag>,
 ) {
 

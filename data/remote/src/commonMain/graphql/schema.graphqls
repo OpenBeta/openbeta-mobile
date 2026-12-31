@@ -1236,6 +1236,11 @@ type MediaWithTags implements IMediaMetadata {
 
   size: Int!
 
+  """
+  Description written by the uploader
+  """
+  description: String
+
   entityTags: [EntityTag]
 }
 
