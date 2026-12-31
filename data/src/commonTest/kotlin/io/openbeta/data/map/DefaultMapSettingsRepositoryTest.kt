@@ -43,4 +43,25 @@ class DefaultMapSettingsRepositoryTest {
       expectNoEvents()
     }
   }
+
+  @Test
+  fun areaOutlineIsEnabledUntilDisabled() = runTest(testDispatcher) {
+    repository.areaOutlineEnabled.test {
+      assertEquals(true, awaitItem())
+
+      assertEquals(Ok(Unit), repository.setAreaOutlineEnabled(false))
+      assertEquals(false, awaitItem())
+    }
+  }
+
+  @Test
+  fun setAreaOutlineEnabledWriteErrorReturnsWriteError() = runTest(testDispatcher) {
+    repository.areaOutlineEnabled.test {
+      assertEquals(true, awaitItem())
+
+      dataSource.writeError = IOException("disk full")
+      assertEquals(Err(Error.DbError.WriteError), repository.setAreaOutlineEnabled(false))
+      expectNoEvents()
+    }
+  }
 }

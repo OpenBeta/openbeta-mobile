@@ -63,6 +63,7 @@ fun App() {
 
   val cragMapState = rememberCragMapState(
     satelliteEnabled = uiState.satelliteEnabled,
+    areaOutlineEnabled = uiState.areaOutlineEnabled,
     deviceLocation = uiState.deviceLocation,
   )
 

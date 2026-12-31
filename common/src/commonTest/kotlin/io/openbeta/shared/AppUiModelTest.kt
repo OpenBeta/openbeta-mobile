@@ -109,6 +109,17 @@ class AppUiModelTest {
   }
 
   @Test
+  fun areaOutlineComesFromMapSettings() = runTest(testDispatcher) {
+    uiModel.uiStates().test {
+      assertTrue(awaitItem().areaOutlineEnabled)
+
+      mapSettingsRepository.areaOutlineEnabled.value = false
+
+      assertFalse(awaitItem().areaOutlineEnabled)
+    }
+  }
+
+  @Test
   fun deviceLocationComesFromLocationService() = runTest(testDispatcher) {
     val location = DeviceLocation(
       longitude = -105.28,

@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +25,7 @@ import io.openbeta.data.settings.LengthUnit
 import io.openbeta.data.settings.Theme
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
+import io.openbeta.features.settings.SettingsUiAction.AreaOutlineCheckChange
 import io.openbeta.features.settings.SettingsUiAction.BackClick
 import io.openbeta.features.settings.SettingsUiAction.DynamicColorSchemeCheckChange
 import io.openbeta.features.settings.SettingsUiAction.LengthUnitSelected
@@ -33,6 +36,8 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.settings_screen_appearance_header
 import openbeta.features.generated.resources.settings_screen_color_header
 import openbeta.features.generated.resources.settings_screen_dynamic_color_scheme_label
+import openbeta.features.generated.resources.settings_screen_map_header
+import openbeta.features.generated.resources.settings_screen_outline_selected_area_label
 import openbeta.features.generated.resources.settings_screen_theme_dark_label
 import openbeta.features.generated.resources.settings_screen_theme_light_label
 import openbeta.features.generated.resources.settings_screen_theme_system_label
@@ -47,7 +52,8 @@ internal fun SettingsScreen(uiState: SettingsUiState) = Scaffold(
   topBar = { TopAppBar(onBackClick = { uiState.onAction(BackClick) }) },
 ) { paddingValues ->
   Column(
-    modifier = Modifier.padding(paddingValues)
+    modifier = Modifier.verticalScroll(rememberScrollState())
+      .padding(paddingValues)
       .padding(16.dp),
   ) {
     AppearanceHeader()
@@ -66,6 +72,13 @@ internal fun SettingsScreen(uiState: SettingsUiState) = Scaffold(
     UnitsHeader(modifier = Modifier.padding(top = 16.dp))
 
     LengthUnitOptions(uiState = uiState)
+
+    MapHeader(modifier = Modifier.padding(top = 16.dp))
+
+    AreaOutlineOption(
+      modifier = Modifier.fillMaxWidth(),
+      uiState = uiState,
+    )
   }
 }
 
@@ -244,6 +257,33 @@ private fun ImperialRadioButton(
   )
 }
 
+@Composable
+private fun MapHeader(modifier: Modifier = Modifier) = Text(
+  modifier = modifier,
+  text = stringResource(Res.string.settings_screen_map_header),
+  style = MaterialTheme.typography.titleSmall,
+  color = MaterialTheme.colorScheme.primary,
+)
+
+@Composable
+private fun AreaOutlineOption(
+  uiState: SettingsUiState,
+  modifier: Modifier = Modifier,
+) = Row(
+  modifier = modifier,
+  verticalAlignment = Alignment.CenterVertically,
+  horizontalArrangement = Arrangement.SpaceBetween,
+) {
+  Text(
+    text = stringResource(Res.string.settings_screen_outline_selected_area_label),
+    style = MaterialTheme.typography.bodyLarge,
+  )
+  Switch(
+    checked = uiState.areaOutlineEnabled,
+    onCheckedChange = { uiState.onAction(AreaOutlineCheckChange(it)) },
+  )
+}
+
 @PreviewLightDark
 @Composable
 private fun SettingsScreenPreview() = OpenBetaTheme {
@@ -252,6 +292,7 @@ private fun SettingsScreenPreview() = OpenBetaTheme {
       theme = Theme.Light,
       dynamicColorSchemeEnabled = false,
       lengthUnit = LengthUnit.Metric,
+      areaOutlineEnabled = true,
       onAction = {},
     ),
   )

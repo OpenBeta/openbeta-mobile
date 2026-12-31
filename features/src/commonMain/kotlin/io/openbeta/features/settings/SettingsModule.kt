@@ -1,6 +1,7 @@
 package io.openbeta.features.settings
 
 import androidx.lifecycle.compose.dropUnlessResumed
+import io.openbeta.data.map.MapSettingsRepository
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.features.home.homeMenuPopTransition
 import io.openbeta.features.home.homeMenuTransition
@@ -27,6 +28,7 @@ internal val settingsModule = module {
     SettingsUiModel(
       navigator = parameters.get<SettingsNavigator>(),
       settingsRepository = get<SettingsRepository>(),
+      mapSettingsRepository = get<MapSettingsRepository>(),
       snackbarManager = get<SnackbarManager>(),
     )
   }
