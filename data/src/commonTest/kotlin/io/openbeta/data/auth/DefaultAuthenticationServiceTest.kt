@@ -86,6 +86,65 @@ class DefaultAuthenticationServiceTest {
   }
 
   @Test
+  fun getPasskeyChallengeReturnsChallenge() = runTest(testDispatcher) {
+    assertEquals(
+      Ok(
+        PasskeyChallenge(
+          session = "session",
+          requestJson = "{}",
+        ),
+      ),
+      authenticationService.getPasskeyChallenge(),
+    )
+  }
+
+  @Test
+  fun getPasskeyChallengeReturnsError() = runTest(testDispatcher) {
+    tokenService.passkeyChallengeResult = Err(Error.Network)
+
+    assertEquals(Err(Error.Network), authenticationService.getPasskeyChallenge())
+  }
+
+  @Test
+  fun signInWithPasskeySetsUserFromIdToken() = runTest(testDispatcher) {
+    tokenService.tokenResult = Ok(
+      Token(
+        accessToken = "access",
+        refreshToken = "refresh",
+        idToken = idToken("id"),
+      ),
+    )
+    userRemoteDataSource.setUserById("id", Ok(remoteUser("id")))
+
+    userRepository.currentlyLoggedInUser.test {
+      assertNull(awaitItem())
+
+      assertEquals(
+        Ok(Unit),
+        authenticationService.signInWithPasskey(
+          session = "session",
+          responseJson = "{}",
+        ),
+      )
+      assertEquals("id", awaitItem()?.id)
+    }
+    assertEquals(listOf("session" to "{}"), tokenService.passkeySignIns)
+  }
+
+  @Test
+  fun signInWithPasskeyReturnsTokenError() = runTest(testDispatcher) {
+    tokenService.tokenResult = Err(Error.HttpError.ForbiddenError)
+
+    assertEquals(
+      Err(Error.HttpError.ForbiddenError),
+      authenticationService.signInWithPasskey(
+        session = "session",
+        responseJson = "{}",
+      ),
+    )
+  }
+
+  @Test
   fun signOutDeletesUserAndTokens() = runTest(testDispatcher) {
     tokensDataSource.setAccessToken("access")
     userLocalDataSource.setUser(

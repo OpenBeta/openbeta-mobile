@@ -1,6 +1,7 @@
 package io.openbeta.data.testfixtures.auth
 
 import com.github.michaelbull.result.Ok
+import io.openbeta.data.auth.remote.PasskeyChallenge
 import io.openbeta.data.auth.remote.Token
 import io.openbeta.data.auth.remote.TokenService
 import io.openbeta.util.common.result.ErrorOr
@@ -18,6 +19,16 @@ class FakeTokenService : TokenService {
       accessToken = "access",
       refreshToken = "refresh",
       idToken = "id",
+    ),
+  )
+
+  /**
+   * Result of every passkey challenge request.
+   */
+  var passkeyChallengeResult: ErrorOr<PasskeyChallenge> = Ok(
+    PasskeyChallenge(
+      session = "session",
+      requestJson = "{}",
     ),
   )
 
@@ -42,11 +53,26 @@ class FakeTokenService : TokenService {
    */
   val signIns = mutableListOf<Pair<String, String>>()
 
+  /**
+   * Session and response of every passkey sign in.
+   */
+  val passkeySignIns = mutableListOf<Pair<String, String>>()
+
   override suspend fun getToken(
     username: String,
     password: String,
   ): ErrorOr<Token> {
     signIns += username to password
+    return tokenResult
+  }
+
+  override suspend fun getPasskeyChallenge(): ErrorOr<PasskeyChallenge> = passkeyChallengeResult
+
+  override suspend fun getTokenWithPasskey(
+    session: String,
+    responseJson: String,
+  ): ErrorOr<Token> {
+    passkeySignIns += session to responseJson
     return tokenResult
   }
 

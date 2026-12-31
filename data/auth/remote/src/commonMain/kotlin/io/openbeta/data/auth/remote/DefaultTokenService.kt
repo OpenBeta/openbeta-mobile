@@ -7,11 +7,14 @@ import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import kotlin.coroutines.CoroutineContext
 
 internal class DefaultTokenService(
   private val tokenApi: TokenApi,
   private val logoutApi: LogoutApi,
+  private val passkeyApi: PasskeyApi,
   private val tokensDataSource: TokensDataSource,
   private val coroutineContext: CoroutineContext,
 ) : TokenService {
@@ -36,6 +39,44 @@ internal class DefaultTokenService(
     } catch (e: Exception) {
       val error = e.toApiError()
       logger.e(e) { "Error getting token: $error" }
+
+      Err(error)
+    }
+  }
+
+  @Suppress("detekt:TooGenericExceptionCaught", "detekt:SuspendFunSwallowedCancellation")
+  override suspend fun getPasskeyChallenge(): ErrorOr<PasskeyChallenge> = withContext(coroutineContext) {
+    return@withContext try {
+      val challenge = passkeyApi.getChallenge()
+        .toPasskeyChallenge()
+
+      Ok(challenge)
+    } catch (e: Exception) {
+      val error = e.toApiError()
+      logger.e(e) { "Error getting passkey challenge: $error" }
+
+      Err(error)
+    }
+  }
+
+  @Suppress("detekt:TooGenericExceptionCaught", "detekt:SuspendFunSwallowedCancellation")
+  override suspend fun getTokenWithPasskey(
+    session: String,
+    responseJson: String,
+  ) = withContext(coroutineContext) {
+    return@withContext try {
+      val request = PasskeyTokenRequest(
+        authSession = session,
+        authnResponse = Json.parseToJsonElement(responseJson).jsonObject,
+      )
+      val token = passkeyApi.getToken(body = request)
+        .toToken()
+        .also { saveToken(it) }
+
+      Ok(token)
+    } catch (e: Exception) {
+      val error = e.toApiError()
+      logger.e(e) { "Error getting token with passkey: $error" }
 
       Err(error)
     }

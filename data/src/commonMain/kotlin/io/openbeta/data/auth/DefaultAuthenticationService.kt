@@ -4,9 +4,11 @@ import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.map
 import com.github.michaelbull.result.onOk
 import io.openbeta.data.auth.local.TokensDataSource
+import io.openbeta.data.auth.remote.Token
 import io.openbeta.data.auth.remote.TokenService
 import io.openbeta.data.remote.user.IdTokenParser
 import io.openbeta.data.user.UserRepository
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
@@ -25,12 +27,25 @@ internal class DefaultAuthenticationService(
     tokenService.getToken(
       username = email,
       password = password,
-    ).map { token ->
-      val idToken = token.idToken
-      idTokenParser.parseUserIdFromIdToken(idToken)
-    }.andThen { userId ->
-      userRepository.setCurrentUser(userId)
+    ).setCurrentUser()
+  }
+
+  override suspend fun getPasskeyChallenge() = tokenService.getPasskeyChallenge()
+    .map { challenge ->
+      PasskeyChallenge(
+        session = challenge.session,
+        requestJson = challenge.requestJson,
+      )
     }
+
+  override suspend fun signInWithPasskey(
+    session: String,
+    responseJson: String,
+  ) = withContext(coroutineContext) {
+    tokenService.getTokenWithPasskey(
+      session = session,
+      responseJson = responseJson,
+    ).setCurrentUser()
   }
 
   override suspend fun signOut() = userRepository.deleteUser()
@@ -38,4 +53,10 @@ internal class DefaultAuthenticationService(
       tokenService.revokeToken()
       tokensDataSource.clearTokens()
     }
+
+  private suspend fun ErrorOr<Token>.setCurrentUser() = map { token ->
+    idTokenParser.parseUserIdFromIdToken(token.idToken)
+  }.andThen { userId ->
+    userRepository.setCurrentUser(userId)
+  }
 }

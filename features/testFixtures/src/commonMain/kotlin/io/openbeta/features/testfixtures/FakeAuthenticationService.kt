@@ -3,6 +3,7 @@ package io.openbeta.features.testfixtures
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.auth.AuthenticationService
+import io.openbeta.data.auth.PasskeyChallenge
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.delay
@@ -17,6 +18,19 @@ class FakeAuthenticationService : AuthenticationService {
    * Successful sign ins, oldest first.
    */
   val signIns = mutableListOf<SignIn>()
+
+  /**
+   * Successful passkey sign ins, oldest first.
+   */
+  val passkeySignIns = mutableListOf<PasskeySignIn>()
+
+  /**
+   * Challenge returned by every passkey challenge request.
+   */
+  var passkeyChallenge = PasskeyChallenge(
+    session = "session",
+    requestJson = "{}",
+  )
 
   /**
    * Number of successful sign outs.
@@ -47,6 +61,24 @@ class FakeAuthenticationService : AuthenticationService {
     return Ok(Unit)
   }
 
+  override suspend fun getPasskeyChallenge(): ErrorOr<PasskeyChallenge> {
+    error?.let { return Err(it) }
+    return Ok(passkeyChallenge)
+  }
+
+  override suspend fun signInWithPasskey(
+    session: String,
+    responseJson: String,
+  ): ErrorOr<Unit> {
+    delay(signInDelay)
+    error?.let { return Err(it) }
+    passkeySignIns += PasskeySignIn(
+      session = session,
+      responseJson = responseJson,
+    )
+    return Ok(Unit)
+  }
+
   override suspend fun signOut(): ErrorOr<Unit> {
     error?.let { return Err(it) }
     signOutCount++
@@ -62,5 +94,16 @@ class FakeAuthenticationService : AuthenticationService {
   data class SignIn(
     val email: String,
     val password: String,
+  )
+
+  /**
+   * Arguments of a [signInWithPasskey] call.
+   *
+   * @property session Session of the signed challenge.
+   * @property responseJson WebAuthn response the user signed in with.
+   */
+  data class PasskeySignIn(
+    val session: String,
+    val responseJson: String,
   )
 }
