@@ -2,6 +2,7 @@ package io.openbeta.features.map
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.unit.dp
@@ -19,6 +20,8 @@ import org.maplibre.compose.expression.dsl.neq
 import org.maplibre.compose.expression.dsl.textOffset
 import org.maplibre.compose.expression.value.SymbolAnchor
 import org.maplibre.compose.interaction.ClickResult
+import org.maplibre.compose.layer.FillLayer
+import org.maplibre.compose.layer.LineLayer
 import org.maplibre.compose.layer.SymbolLayer
 import org.maplibre.compose.location.LocationPuckLayer
 import org.maplibre.compose.location.LocationPuckStyle
@@ -32,6 +35,8 @@ import org.maplibre.spatialk.units.extensions.meters
 
 // The bare minimum accuracy we attempt to display is if we can determine location within 100 meters.
 private const val ACCURACY_THRESHOLD_METERS = 100
+
+private const val OUTLINE_FILL_OPACITY = 0.1f
 
 @Composable
 internal fun CragLayer(
@@ -76,6 +81,32 @@ internal fun CragLayer(
         ClickResult.Consume
       }
     }
+  }
+}
+
+@Composable
+internal fun SelectedAreaOutlineLayer(selection: CragMapSelection?) {
+  val outline = remember(selection) {
+    selection?.polygon?.toRoundedPolygon()
+      ?.let { GeoJsonData.Features(it) }
+      ?: emptyFeatureCollection
+  }
+  val outlineSource = rememberGeoJsonSource(data = outline)
+
+  FillLayer(
+    id = "selected-area-fill",
+    source = outlineSource,
+  ) {
+    color = const(selectedAreaColor)
+    opacity = const(OUTLINE_FILL_OPACITY)
+  }
+
+  LineLayer(
+    id = "selected-area-outline",
+    source = outlineSource,
+  ) {
+    color = const(selectedAreaColor)
+    width = const(2.dp)
   }
 }
 

@@ -57,6 +57,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
         "5.13" to 1,
       ),
       location = location,
+      polygon = emptyList(),
       climbCount = Area.ClimbCount(
         total = 247,
         sport = 90,
@@ -150,6 +151,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
         "5.8" to 1,
       ),
       location = location,
+      polygon = emptyList(),
       climbCount = Area.ClimbCount(
         total = 2,
         sport = 2,
@@ -197,6 +199,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
       ancestorIds = emptyList(),
       gradeMap = emptyMap(),
       location = location,
+      polygon = emptyList(),
       climbCount = Area.ClimbCount(
         total = 0,
         sport = 0,

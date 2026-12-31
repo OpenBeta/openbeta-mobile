@@ -9,10 +9,12 @@ import io.openbeta.data.map.CragMapArea
  *
  * @property area Details of the selected area.
  * @property location Coordinates of the selected area.
+ * @property polygon Vertices of the shape to outline on the map, or empty if the area has no outline.
  */
 data class CragMapSelection(
   val area: CragMapArea,
   val location: Location,
+  val polygon: List<Location>,
 )
 
 internal fun Area.toCragMapSelection() = CragMapSelection(
@@ -29,4 +31,6 @@ internal fun Area.toCragMapSelection() = CragMapSelection(
     },
   ),
   location = location,
+  // The polygon of a leaf area is only a small box around its coordinates.
+  polygon = if (metadata.isLeaf) emptyList() else polygon,
 )

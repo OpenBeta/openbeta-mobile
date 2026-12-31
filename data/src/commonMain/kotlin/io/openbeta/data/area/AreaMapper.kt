@@ -1,6 +1,7 @@
 package io.openbeta.data.area
 
 import io.openbeta.data.location.getLocationDomainModel
+import io.openbeta.data.location.getPolygonDomainModel
 import kotlin.jvm.JvmName
 import io.openbeta.data.remote.AreaQuery.Area as RemoteArea
 import io.openbeta.data.remote.AreaQuery.Child as RemoteAreaChild
@@ -15,6 +16,7 @@ internal fun RemoteArea.toDomainModel() = Area(
   ancestorIds = areaFragment.ancestors.filterNotNull().toList(),
   gradeMap = areaFragment.getGradeMap(),
   location = areaFragment.metadata.getLocationDomainModel(),
+  polygon = areaFragment.metadata.getPolygonDomainModel(),
   children = children?.toDomainModels().orEmpty(),
   climbCount = areaFragment.getClimbCountDomainModel(),
   climbs = areaFragment.climbs?.toDomainModels().orEmpty(),

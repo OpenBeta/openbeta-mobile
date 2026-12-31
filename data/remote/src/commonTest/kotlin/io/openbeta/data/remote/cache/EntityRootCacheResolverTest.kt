@@ -1,6 +1,8 @@
 package io.openbeta.data.remote.cache
 
 import com.apollographql.apollo.api.CompiledField
+import com.apollographql.apollo.api.CompiledListType
+import com.apollographql.apollo.api.CompiledType
 import com.apollographql.apollo.api.Executable
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.testing.enqueueTestResponse
@@ -17,6 +19,7 @@ import io.openbeta.data.remote.BulkAreaQuery
 import io.openbeta.data.remote.ClimbImagesQuery
 import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.data.remote.testApolloClient
+import io.openbeta.data.remote.type.GraphQLFloat
 import io.openbeta.data.remote.type.SafetyEnum
 import io.openbeta.data.testfixtures.remote.areaFragment
 import io.openbeta.data.testfixtures.remote.mediaFragment
@@ -182,11 +185,35 @@ class EntityRootCacheResolverTest {
     assertEquals("R", resolveSafety(parent = mapOf("safety" to "R")))
   }
 
-  private fun resolveSafety(parent: Map<String, Any?>) = EntityRootCacheResolver().resolveField(
+  @Test
+  fun missingPolygonIsNotACacheMiss() {
+    val polygon = listOf(listOf(-105.0, 40.0))
+
+    assertNull(resolvePolygon(parent = emptyMap()))
+    assertEquals(polygon, resolvePolygon(parent = mapOf("polygon" to polygon)))
+  }
+
+  private fun resolveSafety(parent: Map<String, Any?>) = resolveField(
+    name = "safety",
+    type = SafetyEnum.type,
+    parent = parent,
+  )
+
+  private fun resolvePolygon(parent: Map<String, Any?>) = resolveField(
+    name = "polygon",
+    type = CompiledListType(CompiledListType(GraphQLFloat.type)),
+    parent = parent,
+  )
+
+  private fun resolveField(
+    name: String,
+    type: CompiledType,
+    parent: Map<String, Any?>,
+  ) = EntityRootCacheResolver().resolveField(
     ResolverContext(
       field = CompiledField.Builder(
-        name = "safety",
-        type = SafetyEnum.type,
+        name = name,
+        type = type,
       ).build(),
       variables = Executable.Variables(emptyMap()),
       parent = parent,

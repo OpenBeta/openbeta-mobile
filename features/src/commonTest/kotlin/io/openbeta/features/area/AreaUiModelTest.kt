@@ -425,6 +425,7 @@ class AreaUiModelTest {
             ),
           ),
           location = area.location,
+          polygon = emptyList(),
         ),
       ),
       mapController.mapEvents.first(),
