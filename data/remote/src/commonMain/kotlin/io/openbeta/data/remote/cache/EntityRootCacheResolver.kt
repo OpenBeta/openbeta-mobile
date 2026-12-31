@@ -20,7 +20,7 @@ private val mediaPaginationTypenameByParent = mapOf(
 
 // Areas downloaded before these fields were queried don't have them, and a cache miss would make those areas unreadable
 // offline.
-private val fieldsMissingFromOldDownloads = setOf("safety", "polygon")
+private val fieldsMissingFromOldDownloads = setOf("safety", "polygon", "rating")
 
 @Suppress("detekt:ReturnCount", "detekt:StringLiteralDuplication")
 internal class EntityRootCacheResolver : CacheResolver {

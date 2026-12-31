@@ -20,6 +20,9 @@ fragment climbFragment on Climb {
   boltsCount
   fa
   safety
+  rating {
+    ...ratingFragment
+  }
   type {
     ...typeFragment
   }

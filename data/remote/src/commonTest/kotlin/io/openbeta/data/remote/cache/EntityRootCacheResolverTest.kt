@@ -20,6 +20,7 @@ import io.openbeta.data.remote.BulkAreaQuery
 import io.openbeta.data.remote.ClimbImagesQuery
 import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.data.remote.testApolloClient
+import io.openbeta.data.remote.type.ClimbRatingSummary
 import io.openbeta.data.remote.type.GraphQLFloat
 import io.openbeta.data.remote.type.GraphQLString
 import io.openbeta.data.remote.type.SafetyEnum
@@ -197,6 +198,14 @@ class EntityRootCacheResolverTest {
   }
 
   @Test
+  fun missingRatingIsNotACacheMiss() {
+    val rating = CacheKey("Climb:id.rating")
+
+    assertNull(resolveRating(parent = emptyMap()))
+    assertEquals(rating, resolveRating(parent = mapOf("rating" to rating)))
+  }
+
+  @Test
   fun missingMediaDescriptionIsNotACacheMiss() {
     assertNull(resolveDescription(parentType = "MediaWithTags", parent = emptyMap()))
     assertEquals(
@@ -231,6 +240,12 @@ class EntityRootCacheResolverTest {
   private fun resolvePolygon(parent: Map<String, Any?>) = resolveField(
     name = "polygon",
     type = CompiledListType(CompiledListType(GraphQLFloat.type)),
+    parent = parent,
+  )
+
+  private fun resolveRating(parent: Map<String, Any?>) = resolveField(
+    name = "rating",
+    type = ClimbRatingSummary.type,
     parent = parent,
   )
 

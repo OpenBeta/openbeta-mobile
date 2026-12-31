@@ -4,6 +4,7 @@ import io.openbeta.data.remote.ClimbQuery
 import io.openbeta.data.remote.fragment.AuthorMetadataFragment
 import io.openbeta.data.remote.fragment.ClimbFragment
 import io.openbeta.data.remote.fragment.GradesFragment
+import io.openbeta.data.remote.fragment.RatingFragment
 import io.openbeta.data.remote.fragment.TypeFragment
 import io.openbeta.data.remote.type.SafetyEnum
 
@@ -64,6 +65,18 @@ fun authorMetadataFragment(
 )
 
 /**
+ * @return a [RatingFragment] with the given [average] and [count].
+ */
+fun ratingFragment(
+  average: Double = 3.5,
+  count: Int = 2,
+) = RatingFragment(
+  __typename = "ClimbRatingSummary",
+  average = average,
+  count = count,
+)
+
+/**
  * @return a [ClimbFragment] for a single pitch sport climb.
  */
 fun climbFragment(
@@ -84,6 +97,7 @@ fun climbFragment(
   type: TypeFragment = typeFragment(sport = true),
   grades: GradesFragment? = gradesFragment(yds = "5.10a"),
   safety: SafetyEnum? = null,
+  rating: RatingFragment? = null,
   pitches: List<ClimbFragment.Pitch?>? = null,
 ) = ClimbFragment(
   __typename = "Climb",
@@ -111,6 +125,12 @@ fun climbFragment(
   boltsCount = boltsCount,
   fa = fa,
   safety = safety,
+  rating = rating?.let { fragment ->
+    ClimbFragment.Rating(
+      __typename = "ClimbRatingSummary",
+      ratingFragment = fragment,
+    )
+  },
   type = ClimbFragment.Type(
     __typename = "ClimbType",
     typeFragment = type,

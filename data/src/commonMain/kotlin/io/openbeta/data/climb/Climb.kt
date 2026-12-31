@@ -19,6 +19,7 @@ import kotlinx.datetime.LocalDate
  * @property types Disciplines the climb can be climbed in.
  * @property grade Display grade of the climb.
  * @property safety Safety rating of the climb, or null if it has none.
+ * @property rating Star rating of the climb by all users, or null if nobody has rated it.
  * @property pitches Pitches of the climb if it is a multi-pitch climb.
  */
 data class Climb(
@@ -35,6 +36,7 @@ data class Climb(
   val types: List<Type>,
   val grade: String?,
   val safety: Safety?,
+  val rating: Rating?,
   val pitches: List<Pitch>,
 ) {
 
@@ -77,5 +79,16 @@ data class Climb(
     val general: String,
     val location: String,
     val protection: String,
+  )
+
+  /**
+   * Star rating of a [Climb] by all users.
+   *
+   * @property average Average number of stars from 1 to 4, rounded to the nearest half star.
+   * @property count Number of users who rated the climb.
+   */
+  data class Rating(
+    val average: Double,
+    val count: Int,
   )
 }

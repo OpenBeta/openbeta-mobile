@@ -61,6 +61,10 @@ internal class ClimbPreviewParameterProvider : PreviewParameterProvider<Climb> {
       types = listOf(Type.TRAD),
       grade = "5.9",
       safety = Safety.R,
+      rating = Climb.Rating(
+        average = 3.5,
+        count = 12,
+      ),
       pitches = listOf(
         Pitch(
           id = "1",

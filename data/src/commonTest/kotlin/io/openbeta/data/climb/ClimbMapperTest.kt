@@ -6,6 +6,7 @@ import io.openbeta.data.testfixtures.remote.authorMetadataFragment
 import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.data.testfixtures.remote.climbFragmentPitch
 import io.openbeta.data.testfixtures.remote.gradesFragment
+import io.openbeta.data.testfixtures.remote.ratingFragment
 import io.openbeta.data.testfixtures.remote.typeFragment
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -40,6 +41,10 @@ class ClimbMapperTest {
         vscale = "V0",
       ),
       safety = SafetyEnum.PG13,
+      rating = ratingFragment(
+        average = 3.5,
+        count = 2,
+      ),
     )
 
     assertEquals(
@@ -68,6 +73,10 @@ class ClimbMapperTest {
         types = listOf(Type.SPORT),
         grade = "5.10a",
         safety = Safety.PG13,
+        rating = Climb.Rating(
+          average = 3.5,
+          count = 2,
+        ),
         pitches = emptyList(),
       ),
       fragment.toDomainModel(),
@@ -114,6 +123,7 @@ class ClimbMapperTest {
     assertNull(climb.length)
     assertEquals("", climb.fa)
     assertNull(climb.grade)
+    assertNull(climb.rating)
   }
 
   @Test

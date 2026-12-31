@@ -45,5 +45,6 @@ fun climb(
   types = types,
   grade = grade,
   safety = null,
+  rating = null,
   pitches = pitches,
 )
