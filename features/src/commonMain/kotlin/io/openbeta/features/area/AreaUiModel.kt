@@ -24,9 +24,8 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.climbfilter.filter
 import io.openbeta.data.media.Image
-import io.openbeta.data.media.ImageUploadService
-import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.user.UserRepository
+import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.area.AreaUiAction.AddImageClick
 import io.openbeta.features.area.AreaUiAction.AreaClick
 import io.openbeta.features.area.AreaUiAction.BackClick
@@ -52,7 +51,6 @@ import io.openbeta.features.area.AreaUiAction.ViewOnMapClick
 import io.openbeta.features.area.edit.EditAreaContentType
 import io.openbeta.features.map.MapController
 import io.openbeta.features.map.toCragMapSelection
-import io.openbeta.file.FilePickerController
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -86,9 +84,8 @@ internal class AreaUiModel(
   private val shareLauncher: ShareLauncher,
   private val snackbarManager: SnackbarManager,
   private val mapController: MapController,
-  private val imageUploadService: ImageUploadService,
-  private val filePickerController: FilePickerController,
   private val imagePagingSourceFactory: AreaImagePagingSourceFactory,
+  private val addImagePicker: AddImagePicker,
 ) : UiModel<AreaUiState> {
 
   @Suppress("detekt:CyclomaticComplexMethod")
@@ -357,20 +354,13 @@ internal class AreaUiModel(
     ).onErr { showErrorSnackbar() }
   }
 
+  private suspend fun addImage() {
+    if (addImagePicker.pickImage()) navigator.goToAddImage(navKey.id)
+  }
+
   private suspend fun share() {
     shareLauncher.launchShareMenu("$AREA_URL/${navKey.id}")
       .onErr { showErrorSnackbar() }
-  }
-
-  private suspend fun addImage() {
-    filePickerController.pickImage()?.let { source ->
-      imageUploadService.uploadImage(
-        source = source,
-        entityId = navKey.id,
-        entityType = MediaEntityType.Area,
-        description = null,
-      )
-    }
   }
 
   private suspend fun showErrorSnackbar() {

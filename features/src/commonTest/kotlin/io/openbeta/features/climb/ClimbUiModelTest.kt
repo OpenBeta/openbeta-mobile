@@ -5,6 +5,8 @@ import app.cash.turbine.test
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.settings.LengthUnit
 import io.openbeta.featureflags.FeatureFlag
+import io.openbeta.features.addimage.AddImageNavKey
+import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
@@ -29,8 +31,6 @@ import io.openbeta.features.testfixtures.FakeClimbImagePagingSourceFactory
 import io.openbeta.features.testfixtures.FakeClimbRepository
 import io.openbeta.features.testfixtures.FakeFeatureFlagRepository
 import io.openbeta.features.testfixtures.FakeFilePickerController
-import io.openbeta.features.testfixtures.FakeImageUploadService
-import io.openbeta.features.testfixtures.FakeImageUploadService.Upload
 import io.openbeta.features.testfixtures.FakeMapLauncher
 import io.openbeta.features.testfixtures.FakeSettingsRepository
 import io.openbeta.features.testfixtures.FakeShareLauncher
@@ -72,8 +72,6 @@ class ClimbUiModelTest {
   private val mapLauncher = FakeMapLauncher()
   private val shareLauncher = FakeShareLauncher()
   private val snackbarManager = SnackbarManager()
-  private val imageUploadService = FakeImageUploadService()
-  private val filePickerController = FakeFilePickerController()
   private val imagePagingSourceFactory = FakeClimbImagePagingSourceFactory()
   private val settingsRepository = FakeSettingsRepository()
   private val featureFlagRepository = FakeFeatureFlagRepository()
@@ -82,6 +80,8 @@ class ClimbUiModelTest {
   private val tickListClimbIds = mutableListOf<String>()
   private val areaNavKeys = mutableListOf<AreaNavKey>()
   private val galleryIds = mutableListOf<String>()
+  private val filePickerController = FakeFilePickerController()
+  private val addImageNavKeys = mutableListOf<AddImageNavKey>()
   private val imageViewerNavKeys = mutableListOf<ImageViewerNavKey>()
   private val editClimbIds = mutableListOf<String>()
   private val editNavKeys = mutableListOf<EditClimbContentNavKey>()
@@ -98,6 +98,7 @@ class ClimbUiModelTest {
       onGoToTickList = { tickListClimbIds += it },
       onGoToArea = { areaNavKeys += it },
       onGoToGallery = { galleryIds += it },
+      onGoToAddImage = { addImageNavKeys += it },
       onGoToImageViewer = { imageViewerNavKeys += it },
       onGoToEditClimb = { editClimbIds += it },
       onGoToEditClimbContent = { editNavKeys += it },
@@ -109,11 +110,10 @@ class ClimbUiModelTest {
     mapLauncher = mapLauncher,
     shareLauncher = shareLauncher,
     snackbarManager = snackbarManager,
-    imageUploadService = imageUploadService,
-    filePickerController = filePickerController,
     imagePagingSourceFactory = imagePagingSourceFactory,
     settingsRepository = settingsRepository,
     featureFlagRepository = featureFlagRepository,
+    addImagePicker = AddImagePicker(filePickerController),
   )
 
   @BeforeTest
@@ -328,30 +328,26 @@ class ClimbUiModelTest {
   }
 
   @Test
-  fun addImageClickUploadsPickedImage() = testLoaded { uiState ->
-    val pickedImage = Buffer()
-    filePickerController.image = pickedImage
-
+  fun pickedImageGoesToAddImage() = testLoaded { uiState ->
+    filePickerController.image = Buffer()
     uiState.onAction(AddImageClick)
 
     assertEquals(
       listOf(
-        Upload(
-          source = pickedImage,
+        AddImageNavKey(
           entityId = "climb",
           entityType = MediaEntityType.Climb,
-          description = null,
         ),
       ),
-      imageUploadService.uploads,
+      addImageNavKeys,
     )
   }
 
   @Test
-  fun cancelledImagePickerUploadsNothing() = testLoaded { uiState ->
+  fun cancelledImagePickerStaysOnScreen() = testLoaded { uiState ->
     uiState.onAction(AddImageClick)
 
-    assertEquals(emptyList(), imageUploadService.uploads)
+    assertEquals(emptyList(), addImageNavKeys)
   }
 
   @Test

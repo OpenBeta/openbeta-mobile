@@ -7,6 +7,9 @@
   <string name="about_screen_get_involved_message">All contributions are welcome! You can help by sharing climbing photos, adding new routes, fixing a bug, and more. By contributing to the OpenBeta project, you can help ensure that the knowledge of rock climbing remains accessible to everyone. Whether you're a beginner or an experienced climber, your contributions will make a real difference!</string>
   <string name="about_screen_title">About</string>
 
+  <string name="add_image_screen_description_placeholder">Add a description…</string>
+  <string name="add_image_screen_upload_button_content_description">Upload</string>
+
   <string name="area_screen_bookmark_error_message">Failed to bookmark area</string>
   <string name="area_screen_description_header">Description</string>
   <string name="area_screen_description_placeholder_signed_in">Looks like we are missing some beta. Be the first to add a description for this area.</string>

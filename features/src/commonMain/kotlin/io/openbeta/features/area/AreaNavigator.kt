@@ -1,5 +1,7 @@
 package io.openbeta.features.area
 
+import io.openbeta.data.media.MediaEntityType
+import io.openbeta.features.addimage.AddImageNavKey
 import io.openbeta.features.area.edit.EditAreaContentNavKey
 import io.openbeta.features.area.edit.EditAreaContentType
 import io.openbeta.features.climb.ClimbNavKey
@@ -16,6 +18,7 @@ internal class AreaNavigator(
   private val onGoToOrganization: (OrganizationNavKey) -> Unit,
   private val onGoToClimbFilter: (Boolean) -> Unit,
   private val onGoToGallery: (String) -> Unit,
+  private val onGoToAddImage: (AddImageNavKey) -> Unit,
   private val onGoToImageViewer: (ImageViewerNavKey) -> Unit,
   private val onGoToEditAreaContent: (EditAreaContentNavKey) -> Unit,
   private val onGoToDownloads: () -> Unit,
@@ -67,6 +70,13 @@ internal class AreaNavigator(
   fun goToClimbFilter(isBoulderingArea: Boolean) = onGoToClimbFilter(isBoulderingArea)
 
   fun goToGallery(areaId: String) = onGoToGallery(areaId)
+
+  fun goToAddImage(areaId: String) = onGoToAddImage(
+    AddImageNavKey(
+      entityId = areaId,
+      entityType = MediaEntityType.Area,
+    ),
+  )
 
   fun goToImageViewer(
     areaId: String,

@@ -12,6 +12,8 @@ import io.openbeta.data.climbfilter.ClimbFilter
 import io.openbeta.data.map.CragMapArea
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.MediaEntityType
+import io.openbeta.features.addimage.AddImageNavKey
+import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.area.AreaUiAction.AddImageClick
 import io.openbeta.features.area.AreaUiAction.AreaClick
 import io.openbeta.features.area.AreaUiAction.BackClick
@@ -49,8 +51,6 @@ import io.openbeta.features.testfixtures.FakeAreaRepository
 import io.openbeta.features.testfixtures.FakeBookmarkRepository
 import io.openbeta.features.testfixtures.FakeClimbFilterRepository
 import io.openbeta.features.testfixtures.FakeFilePickerController
-import io.openbeta.features.testfixtures.FakeImageUploadService
-import io.openbeta.features.testfixtures.FakeImageUploadService.Upload
 import io.openbeta.features.testfixtures.FakeMapLauncher
 import io.openbeta.features.testfixtures.FakeShareLauncher
 import io.openbeta.features.testfixtures.FakeUserRepository
@@ -124,8 +124,6 @@ class AreaUiModelTest {
   private val shareLauncher = FakeShareLauncher()
   private val snackbarManager = SnackbarManager()
   private val mapController = MapController()
-  private val imageUploadService = FakeImageUploadService()
-  private val filePickerController = FakeFilePickerController()
   private val imagePagingSourceFactory = FakeAreaImagePagingSourceFactory()
   private var goBackCount = 0
   private var goToHomeCount = 0
@@ -135,6 +133,8 @@ class AreaUiModelTest {
   private val organizationNavKeys = mutableListOf<OrganizationNavKey>()
   private val climbFilterIsBoulderingArea = mutableListOf<Boolean>()
   private val galleryIds = mutableListOf<String>()
+  private val filePickerController = FakeFilePickerController()
+  private val addImageNavKeys = mutableListOf<AddImageNavKey>()
   private val imageViewerNavKeys = mutableListOf<ImageViewerNavKey>()
   private val editNavKeys = mutableListOf<EditAreaContentNavKey>()
   private val uiModel = uiModel(areaRepository)
@@ -343,30 +343,26 @@ class AreaUiModelTest {
   }
 
   @Test
-  fun addImageClickUploadsPickedImage() = testLoaded { uiState ->
-    val pickedImage = Buffer()
-    filePickerController.image = pickedImage
-
+  fun pickedImageGoesToAddImage() = testLoaded { uiState ->
+    filePickerController.image = Buffer()
     uiState.onAction(AddImageClick)
 
     assertEquals(
       listOf(
-        Upload(
-          source = pickedImage,
+        AddImageNavKey(
           entityId = "area",
           entityType = MediaEntityType.Area,
-          description = null,
         ),
       ),
-      imageUploadService.uploads,
+      addImageNavKeys,
     )
   }
 
   @Test
-  fun cancelledImagePickerUploadsNothing() = testLoaded { uiState ->
+  fun cancelledImagePickerStaysOnScreen() = testLoaded { uiState ->
     uiState.onAction(AddImageClick)
 
-    assertEquals(emptyList(), imageUploadService.uploads)
+    assertEquals(emptyList(), addImageNavKeys)
   }
 
   @Test
@@ -625,6 +621,7 @@ class AreaUiModelTest {
       onGoToOrganization = { organizationNavKeys += it },
       onGoToClimbFilter = { climbFilterIsBoulderingArea += it },
       onGoToGallery = { galleryIds += it },
+      onGoToAddImage = { addImageNavKeys += it },
       onGoToImageViewer = { imageViewerNavKeys += it },
       onGoToEditAreaContent = { editNavKeys += it },
       onGoToDownloads = { goToDownloadsCount++ },
@@ -638,8 +635,7 @@ class AreaUiModelTest {
     shareLauncher = shareLauncher,
     snackbarManager = snackbarManager,
     mapController = mapController,
-    imageUploadService = imageUploadService,
-    filePickerController = filePickerController,
     imagePagingSourceFactory = imagePagingSourceFactory,
+    addImagePicker = AddImagePicker(filePickerController),
   )
 }

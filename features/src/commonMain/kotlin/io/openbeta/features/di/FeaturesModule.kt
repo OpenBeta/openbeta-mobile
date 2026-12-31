@@ -1,6 +1,7 @@
 package io.openbeta.features.di
 
 import io.openbeta.features.about.aboutModule
+import io.openbeta.features.addimage.addImageModule
 import io.openbeta.features.area.areaModule
 import io.openbeta.features.bookmarks.bookmarksModule
 import io.openbeta.features.climb.climbModule
@@ -25,6 +26,7 @@ val featuresModule = module {
 
   includes(
     aboutModule,
+    addImageModule,
     areaModule,
     bookmarksModule,
     climbModule,

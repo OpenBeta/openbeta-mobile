@@ -1,5 +1,7 @@
 package io.openbeta.features.climb
 
+import io.openbeta.data.media.MediaEntityType
+import io.openbeta.features.addimage.AddImageNavKey
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.edit.EditClimbContentNavKey
 import io.openbeta.features.climb.edit.EditClimbContentType
@@ -16,6 +18,7 @@ internal class ClimbNavigator(
   private val onGoToTickList: (String) -> Unit,
   private val onGoToArea: (AreaNavKey) -> Unit,
   private val onGoToGallery: (String) -> Unit,
+  private val onGoToAddImage: (AddImageNavKey) -> Unit,
   private val onGoToImageViewer: (ImageViewerNavKey) -> Unit,
   private val onGoToEditClimb: (String) -> Unit,
   private val onGoToEditClimbContent: (EditClimbContentNavKey) -> Unit,
@@ -54,6 +57,13 @@ internal class ClimbNavigator(
   )
 
   fun goToGallery(climbId: String) = onGoToGallery(climbId)
+
+  fun goToAddImage(climbId: String) = onGoToAddImage(
+    AddImageNavKey(
+      entityId = climbId,
+      entityType = MediaEntityType.Climb,
+    ),
+  )
 
   fun goToImageViewer(
     climbId: String,

@@ -32,9 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
@@ -58,10 +56,12 @@ import coil3.size.Size.Companion.ORIGINAL
 import io.openbeta.data.media.Image
 import io.openbeta.features.common.ImagePlaceholder
 import io.openbeta.features.common.ImageTag
+import io.openbeta.features.common.ScrimFadeHeight
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.features.common.icons.filled.BrokenImage
 import io.openbeta.features.common.icons.outlined.Person
+import io.openbeta.features.common.scrim
 import io.openbeta.features.imageviewer.ImageViewerUiAction.BackClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.ScreenClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.TagClick
@@ -74,8 +74,6 @@ import me.saket.telephoto.zoomable.ZoomableContentLocation.Companion.scaledInsid
 import me.saket.telephoto.zoomable.ZoomableState
 import me.saket.telephoto.zoomable.rememberZoomableState
 import me.saket.telephoto.zoomable.zoomable
-
-private val ScrimFadeHeight = 32.dp
 
 @Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
@@ -216,15 +214,6 @@ private fun ImageDetails(
     userId = image.userId,
     tags = image.tags,
     onAction = onAction,
-  )
-}
-
-private fun Modifier.scrim() = drawBehind {
-  drawRect(
-    Brush.verticalGradient(
-      colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)),
-      endY = ScrimFadeHeight.toPx(),
-    ),
   )
 }
 

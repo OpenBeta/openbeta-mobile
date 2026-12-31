@@ -2,6 +2,8 @@ package io.openbeta.features.gallery
 
 import app.cash.turbine.test
 import io.openbeta.data.media.MediaEntityType
+import io.openbeta.features.addimage.AddImageNavKey
+import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.gallery.GalleryUiAction.AddImageClick
 import io.openbeta.features.gallery.GalleryUiAction.BackClick
 import io.openbeta.features.gallery.GalleryUiAction.ImageClick
@@ -9,8 +11,6 @@ import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.testfixtures.FakeAreaImagePagingSourceFactory
 import io.openbeta.features.testfixtures.FakeClimbImagePagingSourceFactory
 import io.openbeta.features.testfixtures.FakeFilePickerController
-import io.openbeta.features.testfixtures.FakeImageUploadService
-import io.openbeta.features.testfixtures.FakeImageUploadService.Upload
 import io.openbeta.features.testfixtures.FakeUserImagePagingSourceFactory
 import io.openbeta.features.testfixtures.FakeUserRepository
 import io.openbeta.features.testfixtures.uiStates
@@ -36,9 +36,9 @@ class GalleryUiModelTest {
   private val climbImagePagingSourceFactory = FakeClimbImagePagingSourceFactory()
   private val userImagePagingSourceFactory = FakeUserImagePagingSourceFactory()
   private val userRepository = FakeUserRepository()
-  private val imageUploadService = FakeImageUploadService()
-  private val filePickerController = FakeFilePickerController()
   private var goBackCount = 0
+  private val filePickerController = FakeFilePickerController()
+  private val addImageNavKeys = mutableListOf<AddImageNavKey>()
   private val imageViewerNavKeys = mutableListOf<ImageViewerNavKey>()
 
   @BeforeTest
@@ -130,33 +130,28 @@ class GalleryUiModelTest {
   }
 
   @Test
-  fun addImageClickUploadsPickedImage() = runTest(testDispatcher) {
-    val pickedImage = Buffer()
-    filePickerController.image = pickedImage
+  fun pickedImageGoesToAddImage() = runTest(testDispatcher) {
+    filePickerController.image = Buffer()
 
     uiModel(Source.Area).uiStates().test { awaitItem().onAction(AddImageClick) }
     uiModel(Source.Climb).uiStates().test { awaitItem().onAction(AddImageClick) }
 
     assertEquals(
       listOf(MediaEntityType.Area, MediaEntityType.Climb).map { entityType ->
-        Upload(
-          source = pickedImage,
+        AddImageNavKey(
           entityId = "id",
           entityType = entityType,
-          description = null,
         )
       },
-      imageUploadService.uploads,
+      addImageNavKeys,
     )
   }
 
   @Test
-  fun cancelledImagePickerUploadsNothing() = runTest(testDispatcher) {
-    uiModel(Source.Area).uiStates().test {
-      awaitItem().onAction(AddImageClick)
+  fun cancelledImagePickerStaysOnScreen() = runTest(testDispatcher) {
+    uiModel(Source.Area).uiStates().test { awaitItem().onAction(AddImageClick) }
 
-      assertEquals(emptyList(), imageUploadService.uploads)
-    }
+    assertEquals(emptyList(), addImageNavKeys)
   }
 
   private fun uiModel(source: Source) = GalleryUiModel(
@@ -166,13 +161,13 @@ class GalleryUiModelTest {
     ),
     navigator = GalleryNavigator(
       onGoBack = { goBackCount++ },
+      onGoToAddImage = { addImageNavKeys += it },
       onGoToImageViewer = { imageViewerNavKeys += it },
     ),
     userRepository = userRepository,
     areaImagePagingSourceFactory = areaImagePagingSourceFactory,
     climbImagePagingSourceFactory = climbImagePagingSourceFactory,
     userImagePagingSourceFactory = userImagePagingSourceFactory,
-    imageUploadService = imageUploadService,
-    filePickerController = filePickerController,
+    addImagePicker = AddImagePicker(filePickerController),
   )
 }
