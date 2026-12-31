@@ -143,6 +143,7 @@ class GalleryUiModelTest {
           source = pickedImage,
           entityId = "id",
           entityType = entityType,
+          description = null,
         )
       },
       imageUploadService.uploads,

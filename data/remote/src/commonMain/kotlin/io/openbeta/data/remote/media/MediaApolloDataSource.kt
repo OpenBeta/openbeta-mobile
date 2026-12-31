@@ -26,6 +26,7 @@ class MediaApolloDataSource(
     url: String,
     entityId: String,
     entityType: Int,
+    description: String?,
   ): ErrorOr<Unit> {
     log.i { "Adding image to entity $entityId with type $entityType" }
 
@@ -36,6 +37,7 @@ class MediaApolloDataSource(
       format = "jpeg",
       size = 0, // not needed by the server
       mediaUrl = url,
+      description = Optional.presentIfNotNull(description),
       entityTag = Optional.present(
         EmbeddedEntityInput(
           entityId = entityId,

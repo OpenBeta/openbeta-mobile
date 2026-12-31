@@ -30,11 +30,13 @@ class FakeImageUploadService : ImageUploadService {
     source: RawSource,
     entityId: String,
     entityType: MediaEntityType,
+    description: String?,
   ) {
     uploads += Upload(
       source = source,
       entityId = entityId,
       entityType = entityType,
+      description = description,
     )
   }
 
@@ -48,10 +50,12 @@ class FakeImageUploadService : ImageUploadService {
    * @property source Image to upload.
    * @property entityId Id of the area or climb the image is for.
    * @property entityType Whether the image is for an area or a climb.
+   * @property description Description of the image, or null if there is none.
    */
   data class Upload(
     val source: RawSource,
     val entityId: String,
     val entityType: MediaEntityType,
+    val description: String?,
   )
 }

@@ -1257,6 +1257,11 @@ input NewMediaObjectInput {
 
   mediaUrl: String!
 
+  """
+  Optional plain text description. HTML tags are removed.
+  """
+  description: String
+
   entityTag: EmbeddedEntityInput
 }
 

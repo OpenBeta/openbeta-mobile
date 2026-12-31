@@ -355,6 +355,7 @@ class AreaUiModelTest {
           source = pickedImage,
           entityId = "area",
           entityType = MediaEntityType.Area,
+          description = null,
         ),
       ),
       imageUploadService.uploads,

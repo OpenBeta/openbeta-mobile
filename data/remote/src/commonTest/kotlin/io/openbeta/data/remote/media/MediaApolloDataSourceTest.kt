@@ -26,6 +26,7 @@ private val addMediaMutation = AddMediaMutation(
         format = "jpeg",
         size = 0,
         mediaUrl = "/image.jpg",
+        description = Optional.present("Topo"),
         entityTag = Optional.present(
           EmbeddedEntityInput(
             entityId = "climb",
@@ -64,6 +65,7 @@ class MediaApolloDataSourceTest {
         url = "/image.jpg",
         entityId = "climb",
         entityType = 0,
+        description = "Topo",
       ),
     )
   }
@@ -79,6 +81,7 @@ class MediaApolloDataSourceTest {
         url = "/image.jpg",
         entityId = "climb",
         entityType = 0,
+        description = "Topo",
       ),
     )
   }

@@ -92,6 +92,7 @@ internal class GalleryUiModel(
         source = imageSource,
         entityId = navKey.id,
         entityType = source.toMediaEntityType(),
+        description = null,
       )
     }
   }

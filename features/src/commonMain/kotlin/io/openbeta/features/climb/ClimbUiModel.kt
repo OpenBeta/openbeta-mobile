@@ -254,6 +254,7 @@ internal class ClimbUiModel(
         source = source,
         entityId = navKey.id,
         entityType = MediaEntityType.Climb,
+        description = null,
       )
     }
   }

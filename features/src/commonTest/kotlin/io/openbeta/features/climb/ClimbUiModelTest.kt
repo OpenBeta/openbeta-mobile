@@ -340,6 +340,7 @@ class ClimbUiModelTest {
           source = pickedImage,
           entityId = "climb",
           entityType = MediaEntityType.Climb,
+          description = null,
         ),
       ),
       imageUploadService.uploads,

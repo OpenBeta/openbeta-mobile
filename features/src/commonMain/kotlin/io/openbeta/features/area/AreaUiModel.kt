@@ -368,6 +368,7 @@ internal class AreaUiModel(
         source = source,
         entityId = navKey.id,
         entityType = MediaEntityType.Area,
+        description = null,
       )
     }
   }
