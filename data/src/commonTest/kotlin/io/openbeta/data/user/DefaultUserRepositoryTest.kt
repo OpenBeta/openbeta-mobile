@@ -89,7 +89,13 @@ class DefaultUserRepositoryTest {
     assertEquals(Ok(Unit), repository.updateProfileImage("/u/id/image.jpg"))
     assertEquals(mapOf("id" to "/u/id/image.jpg"), remoteDataSource.profileImagePaths)
     assertEquals(
-      user.copy(profileImage = "$MEDIA_BASE_URL/u/id/image.jpg"),
+      User(
+        id = "id",
+        name = "Display Name",
+        username = "username",
+        bio = "Bio",
+        profileImage = "$MEDIA_BASE_URL/u/id/image.jpg",
+      ),
       repository.currentlyLoggedInUser.value,
     )
   }

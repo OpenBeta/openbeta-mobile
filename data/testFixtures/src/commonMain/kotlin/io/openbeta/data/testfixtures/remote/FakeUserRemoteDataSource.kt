@@ -53,9 +53,14 @@ class FakeUserRemoteDataSource : UserRemoteDataSource {
   override suspend fun updateProfileImage(
     id: String,
     path: String,
-  ): ErrorOr<Unit> {
+  ): ErrorOr<UserFragment> {
     updateError?.let { return Err(it) }
     profileImagePaths[id] = path
-    return Ok(Unit)
+    return Ok(
+      userFragment(
+        userUuid = id,
+        avatar = path,
+      ),
+    )
   }
 }

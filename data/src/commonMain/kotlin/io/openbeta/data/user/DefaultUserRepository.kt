@@ -7,7 +7,6 @@ import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.get
 import com.github.michaelbull.result.map
 import io.openbeta.data.local.user.UserLocalDataSource
-import io.openbeta.data.media.MEDIA_BASE_URL
 import io.openbeta.data.remote.user.UserRemoteDataSource
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
@@ -70,7 +69,7 @@ internal class DefaultUserRepository(
     remoteDataSource.updateProfileImage(
       id = user.id,
       path = path,
-    ).andThen { setCurrentUser(user.copy(profileImage = "$MEDIA_BASE_URL$path")) }
+    ).andThen { setCurrentUser(it.toDomainModel()) }
   }
 
   override fun getUserImagesPaginated(userId: String) = Pager(

@@ -2,7 +2,7 @@ package io.openbeta.data.remote.user
 
 import com.apollographql.apollo.ApolloClient
 import com.github.michaelbull.result.Err
-import com.github.michaelbull.result.map
+import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.mapError
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
@@ -56,7 +56,7 @@ internal class UserApolloDataSource(
   override suspend fun updateProfileImage(
     id: String,
     path: String,
-  ): ErrorOr<Unit> {
+  ): ErrorOr<UserFragment> {
     log.i { "Updating profile image of user with id: $id" }
 
     val mutation = UpdateUserAvatarMutation(
@@ -69,7 +69,7 @@ internal class UserApolloDataSource(
       .toResult()
       .onErr { e -> log.e(e) { "Error updating profile image of user with id: $id" } }
       .mapError { it.toApiError() }
+      .andThen { data -> data.updateUser?.userFragment.toResultOr { Error.HttpError.NotFoundError } }
       .onOk { log.i { "Successfully updated profile image of user with id: $id" } }
-      .map { }
   }
 }

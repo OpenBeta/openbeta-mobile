@@ -19,6 +19,11 @@ private val userQuery = UserQuery("user")
 
 private val usernameQuery = UserByUsernameQuery("climber")
 
+private val updateAvatarMutation = UpdateUserAvatarMutation(
+  userUuid = "user",
+  avatar = "/u/user/image.jpg",
+)
+
 class UserApolloDataSourceTest {
 
   private val apolloClient = testApolloClient()
@@ -90,17 +95,28 @@ class UserApolloDataSourceTest {
   }
 
   @Test
-  fun profileImageIsUpdated() = runTest {
-    apolloClient.enqueueTestResponse(
-      UpdateUserAvatarMutation(
-        userUuid = "user",
-        avatar = "/u/user/image.jpg",
-      ),
-      UpdateUserAvatarMutation.Data(updateUserProfile = true),
+  fun updateProfileImageReturnsUpdatedUser() = runTest {
+    val user = userFragment(
+      userUuid = "user",
+      avatar = "/u/user/image.jpg",
     )
+    apolloClient.enqueueTestResponse(updateAvatarMutation, updateAvatarData(user))
 
     assertEquals(
-      Ok(Unit),
+      Ok(user),
+      dataSource.updateProfileImage(
+        id = "user",
+        path = "/u/user/image.jpg",
+      ),
+    )
+  }
+
+  @Test
+  fun updateProfileImageOfMissingUserReturnsNotFound() = runTest {
+    apolloClient.enqueueTestResponse(updateAvatarMutation, UpdateUserAvatarMutation.Data(updateUser = null))
+
+    assertEquals(
+      Err(Error.HttpError.NotFoundError),
       dataSource.updateProfileImage(
         id = "user",
         path = "/u/user/image.jpg",
@@ -123,6 +139,14 @@ class UserApolloDataSourceTest {
 
   private fun userQueryData(user: UserFragment) = UserQuery.Data(
     UserQuery.GetUserPublicProfileByUuid(
+      __typename = "UserPublicProfile",
+      userUuid = user.userUuid,
+      userFragment = user,
+    ),
+  )
+
+  private fun updateAvatarData(user: UserFragment) = UpdateUserAvatarMutation.Data(
+    UpdateUserAvatarMutation.UpdateUser(
       __typename = "UserPublicProfile",
       userUuid = user.userUuid,
       userFragment = user,

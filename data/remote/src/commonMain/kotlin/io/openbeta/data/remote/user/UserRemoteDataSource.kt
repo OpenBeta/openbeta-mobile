@@ -25,10 +25,10 @@ interface UserRemoteDataSource {
   /**
    * Sets the profile image of the user with the given [id] to the uploaded image at [path].
    *
-   * @return an [ErrorOr] indicating whether the operation was successful.
+   * @return an [ErrorOr] with the updated user.
    */
   suspend fun updateProfileImage(
     id: String,
     path: String,
-  ): ErrorOr<Unit>
+  ): ErrorOr<UserFragment>
 }
