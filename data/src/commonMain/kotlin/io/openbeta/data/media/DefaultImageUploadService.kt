@@ -49,6 +49,7 @@ internal class DefaultImageUploadService(
     source: RawSource,
     entityId: String,
     entityType: MediaEntityType,
+    description: String?,
   ) {
     onUploadStarted()
 
@@ -57,6 +58,7 @@ internal class DefaultImageUploadService(
         source = source,
         entityId = entityId,
         entityType = entityType,
+        description = description,
       )
       onUploadFinished(result)
     }
@@ -83,6 +85,7 @@ internal class DefaultImageUploadService(
     source: RawSource,
     entityId: String,
     entityType: MediaEntityType,
+    description: String?,
   ): ErrorOr<Unit> {
     val userId = currentlyLoggedInUser?.id ?: return Err(Error.HttpError.ForbiddenError)
 
@@ -93,6 +96,7 @@ internal class DefaultImageUploadService(
           url = path,
           entityId = entityId,
           entityType = entityType,
+          description = description,
         )
       }
   }
@@ -122,10 +126,12 @@ internal class DefaultImageUploadService(
     url: String,
     entityId: String,
     entityType: MediaEntityType,
+    description: String?,
   ) = mediaRemoteDataSource.addImage(
     userId = userId,
     url = url,
     entityId = entityId,
     entityType = entityType.toApiValue(),
+    description = description,
   )
 }

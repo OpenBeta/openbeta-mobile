@@ -26,11 +26,13 @@ interface ImageUploadService {
    * @param source [RawSource] of the image.
    * @param entityId The ID of the climb or area to tag.
    * @param entityType The type of entity (climb or area).
+   * @param description Plain text description of the image, or null if there is none.
    */
   fun uploadImage(
     source: RawSource,
     entityId: String,
     entityType: MediaEntityType,
+    description: String?,
   )
 
   /**

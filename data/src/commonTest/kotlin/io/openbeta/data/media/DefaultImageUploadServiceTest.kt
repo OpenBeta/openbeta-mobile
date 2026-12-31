@@ -26,6 +26,7 @@ class DefaultImageUploadServiceTest {
 
   private val testDispatcher = UnconfinedTestDispatcher()
   private val signedUrlService = FakeSignedUrlService()
+  private val mediaRemoteDataSource = FakeMediaRemoteDataSource()
   private val userRemoteDataSource = FakeUserRemoteDataSource()
   private val userRepository = DefaultUserRepository(
     localDataSource = FakeUserLocalDataSource(),
@@ -35,7 +36,7 @@ class DefaultImageUploadServiceTest {
   )
   private val service = DefaultImageUploadService(
     signedUrlService = signedUrlService,
-    mediaRemoteDataSource = UnusedMediaRemoteDataSource,
+    mediaRemoteDataSource = mediaRemoteDataSource,
     userRepository = userRepository,
     coroutineContext = testDispatcher,
   )
@@ -46,6 +47,34 @@ class DefaultImageUploadServiceTest {
     bio = "Bio",
     profileImage = null,
   )
+
+  @Test
+  fun uploadedImageIsAddedToEntityWithDescription() = runTest(testDispatcher) {
+    userRepository.setCurrentUser(user)
+
+    service.uploadResults.test {
+      service.uploadImage(
+        source = Buffer(),
+        entityId = "area",
+        entityType = MediaEntityType.Area,
+        description = "Topo",
+      )
+
+      assertEquals(Ok(Unit), awaitItem())
+    }
+    assertEquals(
+      listOf(
+        AddedImage(
+          userId = "id",
+          url = "/u/id/image.jpg",
+          entityId = "area",
+          entityType = 1,
+          description = "Topo",
+        ),
+      ),
+      mediaRemoteDataSource.addedImages,
+    )
+  }
 
   @Test
   fun uploadedProfileImageIsSetOnUser() = runTest(testDispatcher) {
@@ -96,14 +125,35 @@ class DefaultImageUploadServiceTest {
     }
   }
 
-  private object UnusedMediaRemoteDataSource : MediaRemoteDataSource {
+  private class FakeMediaRemoteDataSource : MediaRemoteDataSource {
+
+    val addedImages = mutableListOf<AddedImage>()
+
     override suspend fun addImage(
       userId: String,
       url: String,
       entityId: String,
       entityType: Int,
-    ): ErrorOr<Unit> = error("Not used")
+      description: String?,
+    ): ErrorOr<Unit> {
+      addedImages += AddedImage(
+        userId = userId,
+        url = url,
+        entityId = entityId,
+        entityType = entityType,
+        description = description,
+      )
+      return Ok(Unit)
+    }
   }
+
+  private data class AddedImage(
+    val userId: String,
+    val url: String,
+    val entityId: String,
+    val entityType: Int,
+    val description: String?,
+  )
 
   private object UnusedUserImagePagingSourceFactory : UserImagePagingSourceFactory {
     override fun createPagingSource(userId: String): PagingSource<ImagePageKey, Image> = error("Not used")

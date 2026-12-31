@@ -19,11 +19,10 @@ import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.media.Image
-import io.openbeta.data.media.ImageUploadService
-import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.featureflags.FeatureFlag
+import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
 import io.openbeta.features.climb.ClimbUiAction.BookmarkClick
@@ -40,7 +39,6 @@ import io.openbeta.features.climb.ClimbUiAction.ShowAllImagesClick
 import io.openbeta.features.climb.ClimbUiAction.TickClick
 import io.openbeta.features.climb.ClimbUiAction.ViewTicksClick
 import io.openbeta.features.climb.edit.EditClimbContentType
-import io.openbeta.file.FilePickerController
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.map.MapLauncher
 import io.openbeta.ui.common.share.ShareLauncher
@@ -71,11 +69,10 @@ internal class ClimbUiModel(
   private val mapLauncher: MapLauncher,
   private val shareLauncher: ShareLauncher,
   private val snackbarManager: SnackbarManager,
-  private val imageUploadService: ImageUploadService,
-  private val filePickerController: FilePickerController,
   private val imagePagingSourceFactory: ClimbImagePagingSourceFactory,
   private val settingsRepository: SettingsRepository,
   private val featureFlagRepository: FeatureFlagRepository,
+  private val addImagePicker: AddImagePicker,
 ) : UiModel<ClimbUiState> {
 
   @Suppress("detekt:CyclomaticComplexMethod")
@@ -243,19 +240,13 @@ internal class ClimbUiModel(
     ).onErr { showErrorSnackbar() }
   }
 
+  private suspend fun addImage() {
+    if (addImagePicker.pickImage()) navigator.goToAddImage(navKey.id)
+  }
+
   private suspend fun share() {
     shareLauncher.launchShareMenu("$CLIMB_URL/${navKey.id}")
       .onErr { showErrorSnackbar() }
-  }
-
-  private suspend fun addImage() {
-    filePickerController.pickImage()?.let { source ->
-      imageUploadService.uploadImage(
-        source = source,
-        entityId = navKey.id,
-        entityType = MediaEntityType.Climb,
-      )
-    }
   }
 
   private suspend fun showErrorSnackbar() {

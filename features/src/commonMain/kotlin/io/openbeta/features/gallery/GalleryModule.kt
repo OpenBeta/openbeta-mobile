@@ -5,14 +5,13 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation3.runtime.NavKey
 import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
-import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.data.user.UserRepository
+import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.profile.ProfileNavKey
-import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.navigation.navKey
@@ -39,6 +38,8 @@ internal val galleryModule = module {
   ) { navKey, backStack ->
     val navigator = GalleryNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
+      // Android returns the picked image before the screen is resumed, so dropUnlessResumed would ignore it.
+      onGoToAddImage = { addImageNavKey -> backStack.add(addImageNavKey) },
       onGoToImageViewer = dropUnlessResumed { imageViewerNavKey: ImageViewerNavKey ->
         backStack.add(imageViewerNavKey)
       },
@@ -61,8 +62,7 @@ internal val galleryModule = module {
       areaImagePagingSourceFactory = get<AreaImagePagingSourceFactory>(),
       climbImagePagingSourceFactory = get<ClimbImagePagingSourceFactory>(),
       userImagePagingSourceFactory = get<UserImagePagingSourceFactory>(),
-      imageUploadService = get<ImageUploadService>(),
-      filePickerController = get<FilePickerController>(),
+      addImagePicker = get<AddImagePicker>(),
     )
   }
 }

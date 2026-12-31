@@ -14,6 +14,7 @@ interface MediaRemoteDataSource {
    * @param url URL of the uploaded media.
    * @param entityId Entity ID (climb or area) to tag.
    * @param entityType Entity type (0 for climb, 1 for area).
+   * @param description Plain text description of the image, or null if there is none.
    *
    * @return [ErrorOr] indicating whether the operation was successful.
    */
@@ -22,5 +23,6 @@ interface MediaRemoteDataSource {
     url: String,
     entityId: String,
     entityType: Int,
+    description: String?,
   ): ErrorOr<Unit>
 }

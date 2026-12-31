@@ -12,17 +12,16 @@ import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImagePageKey
-import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.data.user.UserRepository
+import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.gallery.GalleryUiAction.AddImageClick
 import io.openbeta.features.gallery.GalleryUiAction.BackClick
 import io.openbeta.features.gallery.GalleryUiAction.ImageClick
 import io.openbeta.features.gallery.Source.Area
 import io.openbeta.features.gallery.Source.Climb
 import io.openbeta.features.gallery.Source.User
-import io.openbeta.file.FilePickerController
 import io.openbeta.ui.common.uimodel.UiModel
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.log.log
@@ -40,8 +39,7 @@ internal class GalleryUiModel(
   private val areaImagePagingSourceFactory: AreaImagePagingSourceFactory,
   private val climbImagePagingSourceFactory: ClimbImagePagingSourceFactory,
   private val userImagePagingSourceFactory: UserImagePagingSourceFactory,
-  private val imageUploadService: ImageUploadService,
-  private val filePickerController: FilePickerController,
+  private val addImagePicker: AddImagePicker,
 ) : UiModel<GalleryUiState> {
 
   private val source = Source.valueOf(navKey.source)
@@ -87,10 +85,9 @@ internal class GalleryUiModel(
   }
 
   private suspend fun addImage() {
-    filePickerController.pickImage()?.let { imageSource ->
-      imageUploadService.uploadImage(
-        source = imageSource,
-        entityId = navKey.id,
+    if (addImagePicker.pickImage()) {
+      navigator.goToAddImage(
+        id = navKey.id,
         entityType = source.toMediaEntityType(),
       )
     }

@@ -6,9 +6,9 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
 import io.openbeta.data.featureflag.FeatureFlagRepository
-import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.user.UserRepository
+import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.edit.EditClimbContentDialog
 import io.openbeta.features.climb.edit.EditClimbContentNavKey
@@ -26,7 +26,6 @@ import io.openbeta.features.gallery.GalleryNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.tick.TickNavKey
 import io.openbeta.features.ticklist.TickListNavKey
-import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.notification.snackbar.SnackbarManager
@@ -59,6 +58,8 @@ internal val climbModule = module {
           ),
         )
       },
+      // Android returns the picked image before the screen is resumed, so dropUnlessResumed would ignore it.
+      onGoToAddImage = { addImageNavKey -> backStack.add(addImageNavKey) },
       onGoToImageViewer = dropUnlessResumed { imageViewerScreen: ImageViewerNavKey ->
         backStack.add(imageViewerScreen)
       },
@@ -141,11 +142,10 @@ internal val climbModule = module {
       shareLauncher = get<ShareLauncher>(),
       snackbarManager = get<SnackbarManager>(),
       userRepository = get<UserRepository>(),
-      imageUploadService = get<ImageUploadService>(),
-      filePickerController = get<FilePickerController>(),
       imagePagingSourceFactory = get<ClimbImagePagingSourceFactory>(),
       settingsRepository = get<SettingsRepository>(),
       featureFlagRepository = get<FeatureFlagRepository>(),
+      addImagePicker = get<AddImagePicker>(),
     )
   }
 
