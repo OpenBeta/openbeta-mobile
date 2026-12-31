@@ -78,6 +78,7 @@ import io.openbeta.features.common.icons.filled.Edit
 import io.openbeta.features.common.icons.filled.Share
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.features.common.icons.rounded.WifiOff
+import io.openbeta.features.common.lengthText
 import io.openbeta.ui.common.compose.bold
 import io.openbeta.ui.common.compose.clickable
 import io.openbeta.ui.common.theme.OpenBetaTheme
@@ -216,7 +217,17 @@ private fun Content(
   val climb = content.climb
   val typeNames = stringArrayResource(Res.array.climb_types)
   val types = climb.types.joinToString(", ") { typeNames[it.ordinal] }
-  val subtitle = listOfNotNull(climb.gradeText, types).joinToString(" • ")
+  val length = climb.length?.takeIf { it > 0 }?.let { meters ->
+    lengthText(
+      meters = meters,
+      unit = uiState.lengthUnit,
+    )
+  }
+  val subtitle = listOfNotNull(
+    climb.gradeText,
+    types.takeIf { it.isNotEmpty() },
+    length,
+  ).joinToString(" • ")
 
   if (subtitle.isNotEmpty()) {
     Text(
@@ -258,15 +269,11 @@ private fun Content(
       ),
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
-    val isBoulder = climb.types.contains(Type.BOULDERING)
     MetadataCard(
       modifier = Modifier
         .fillMaxWidth(.75f)
         .wrapContentHeight()
         .padding(top = 16.dp),
-      isBoulder = isBoulder,
-      height = climb.length,
-      lengthUnit = uiState.lengthUnit,
       boltCount = climb.boltCount?.takeIf { it >= 0 },
       location = climb.location,
       firstAscent = climb.fa,

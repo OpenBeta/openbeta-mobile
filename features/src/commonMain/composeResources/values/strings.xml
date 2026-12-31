@@ -176,13 +176,7 @@
   <string name="metadata_card_bolts_title">Bolts:</string>
   <string name="metadata_card_created_title">Created:</string>
   <string name="metadata_card_fa_title">FA:</string>
-  <string name="metadata_card_height_title">Height:</string>
-  <string name="metadata_card_height_unknown">unknown</string>
   <string name="metadata_card_location_title">Lat, Lng:</string>
-  <plurals name="metadata_card_number_of_pitches">
-    <item quantity="one">%1$d Pitch</item>
-    <item quantity="other">%1$d Pitches</item>
-  </plurals>
   <string name="metadata_card_updated_title">Updated:</string>
 
   <string name="nav_drawer_about_button_label">About</string>

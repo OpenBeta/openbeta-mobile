@@ -20,12 +20,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.openbeta.data.location.Location
-import io.openbeta.data.settings.LengthUnit
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.filled.BoltHanger
 import io.openbeta.features.common.icons.filled.CalendarMonth
 import io.openbeta.features.common.icons.filled.EditCalendar
-import io.openbeta.features.common.icons.filled.Height
 import io.openbeta.features.common.icons.filled.LocationOn
 import io.openbeta.features.common.icons.filled.Person
 import io.openbeta.ui.common.compose.bold
@@ -39,21 +37,13 @@ import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.metadata_card_bolts_title
 import openbeta.features.generated.resources.metadata_card_created_title
 import openbeta.features.generated.resources.metadata_card_fa_title
-import openbeta.features.generated.resources.metadata_card_height_title
-import openbeta.features.generated.resources.metadata_card_height_unknown
 import openbeta.features.generated.resources.metadata_card_location_title
-import openbeta.features.generated.resources.metadata_card_number_of_pitches
 import openbeta.features.generated.resources.metadata_card_updated_title
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MetadataCard(
   modifier: Modifier = Modifier,
-  isBoulder: Boolean = false,
-  height: Int? = null,
-  lengthUnit: LengthUnit = LengthUnit.Metric,
-  pitches: Int? = null,
   boltCount: Int? = null,
   location: Location? = null,
   createdAt: String? = null,
@@ -67,16 +57,6 @@ internal fun MetadataCard(
     modifier = Modifier.padding(16.dp),
     verticalArrangement = spacedBy(8.dp),
   ) {
-    if (height != null || pitches != null) {
-      Height(
-        modifier = Modifier.fillMaxWidth(),
-        isBoulder = isBoulder,
-        height = height,
-        lengthUnit = lengthUnit,
-        pitches = pitches,
-      )
-    }
-
     boltCount?.let {
       Bolts(
         modifier = Modifier.fillMaxWidth(),
@@ -116,60 +96,6 @@ internal fun MetadataCard(
       )
     }
   }
-}
-
-@Composable
-private fun Height(
-  isBoulder: Boolean,
-  height: Int?,
-  lengthUnit: LengthUnit,
-  pitches: Int?,
-  modifier: Modifier = Modifier,
-) = Row(
-  modifier = modifier,
-  verticalAlignment = Alignment.Top,
-) {
-  val heightString = buildAnnotatedString {
-    bold { append(stringResource(Res.string.metadata_card_height_title)) }
-
-    append(" ")
-
-    height?.let {
-      append(
-        lengthText(
-          meters = height,
-          unit = lengthUnit,
-        ),
-      )
-    } ?: append(stringResource(Res.string.metadata_card_height_unknown))
-
-    pitches?.let {
-      if (isBoulder) return@let
-      append(" • ")
-      append(
-        pluralStringResource(
-          resource = Res.plurals.metadata_card_number_of_pitches,
-          quantity = pitches,
-          formatArgs = arrayOf(pitches),
-        ),
-      )
-    }
-  }
-
-  Icon(
-    modifier = Modifier.size(20.dp),
-    imageVector = Icons.Default.Height,
-    contentDescription = null,
-  )
-
-  Text(
-    modifier = Modifier.padding(start = 4.dp),
-    text = heightString,
-    style = MaterialTheme.typography.titleSmall,
-    maxLines = 1,
-    textAlign = TextAlign.Start,
-    overflow = TextOverflow.Ellipsis,
-  )
 }
 
 @Composable
