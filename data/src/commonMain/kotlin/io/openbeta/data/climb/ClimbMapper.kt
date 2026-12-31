@@ -22,7 +22,7 @@ internal fun RemoteClimb.toDomainModel() = Climb(
   pitches = pitches.toDomainModels(),
 )
 
-private fun RatingFragment.toDomainModel() = Climb.Rating(
+internal fun RatingFragment.toDomainModel() = Climb.Rating(
   average = average,
   count = count,
 )

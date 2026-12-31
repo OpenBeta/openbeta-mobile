@@ -17,6 +17,7 @@ internal fun RemoteArea.Climb.toDomainModel() = Area.Climb(
   id = uuid,
   grade = grades?.gradesFragment?.toGradeString(type.typeFragment.bouldering == true),
   safety = safety?.toDomainModel(),
+  rating = rating?.ratingFragment?.toDomainModel(),
   name = name,
   types = type.typeFragment.toDomainModels(),
   numberOfPitches = pitches?.count() ?: 1,

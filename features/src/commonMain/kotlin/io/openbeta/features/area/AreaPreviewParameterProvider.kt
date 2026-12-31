@@ -2,6 +2,7 @@ package io.openbeta.features.area
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.openbeta.data.area.Area
+import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Safety
 import io.openbeta.data.climb.Type
 import io.openbeta.data.location.Location
@@ -149,13 +150,14 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
       gradeMap = mapOf(
         "5.7" to 1,
         "5.8" to 1,
+        "5.9" to 1,
       ),
       location = location,
       polygon = emptyList(),
       climbCount = Area.ClimbCount(
-        total = 2,
+        total = 3,
         sport = 2,
-        trad = 0,
+        trad = 1,
         tr = 0,
         bouldering = 0,
       ),
@@ -165,6 +167,7 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
           name = "[Redacted]",
           grade = "5.8",
           safety = null,
+          rating = null,
           types = listOf(Type.SPORT),
           numberOfPitches = 1,
           leftRightIndex = null,
@@ -174,8 +177,25 @@ internal class AreaPreviewParameterProvider : PreviewParameterProvider<Area> {
           name = "Kitties Dihedral",
           grade = "5.7",
           safety = Safety.PG13,
+          rating = Climb.Rating(
+            average = 2.5,
+            count = 4,
+          ),
           types = listOf(Type.SPORT),
           numberOfPitches = 1,
+          leftRightIndex = null,
+        ),
+        Area.Climb(
+          id = "3",
+          name = "Glitter Crack",
+          grade = "5.9",
+          safety = null,
+          rating = Climb.Rating(
+            average = 4.0,
+            count = 1,
+          ),
+          types = listOf(Type.TRAD),
+          numberOfPitches = 2,
           leftRightIndex = null,
         ),
       ),

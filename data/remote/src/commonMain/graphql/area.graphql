@@ -44,6 +44,9 @@ fragment areaFragment on Area {
     uuid
     name
     safety
+    rating {
+      ...ratingFragment
+    }
     grades {
       ...gradesFragment
     }

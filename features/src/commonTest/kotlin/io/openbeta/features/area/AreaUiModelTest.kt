@@ -95,6 +95,7 @@ class AreaUiModelTest {
     id = "climb",
     grade = "5.9",
     safety = null,
+    rating = null,
     name = "Climb",
     types = listOf(Type.SPORT),
     numberOfPitches = 1,
