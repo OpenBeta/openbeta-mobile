@@ -12,7 +12,7 @@ import io.openbeta.data.grade.YdsGrade
 import io.openbeta.data.settings.LengthUnit
 
 /**
- * Unsaved edits to the details of [climb], with its height entered in [lengthUnit].
+ * Unsaved edits to the details of [climb], with its length entered in [lengthUnit].
  */
 @Stable
 internal class ClimbForm(
@@ -20,14 +20,14 @@ internal class ClimbForm(
   val lengthUnit: LengthUnit,
 ) {
 
-  private val savedHeight = climb.length ?: 0
-  private val heightForm = LengthForm(
-    savedMeters = savedHeight,
+  private val savedLength = climb.length ?: 0
+  private val lengthForm = LengthForm(
+    savedMeters = savedLength,
     unit = lengthUnit,
   )
 
   val nameState = TextFieldState(climb.name)
-  val heightState get() = heightForm.state
+  val lengthState get() = lengthForm.state
   private val savedBoltCount = climb.boltCount?.takeIf { it >= 0 }
   val boltCountState = TextFieldState(savedBoltCount?.toString().orEmpty())
   var types by mutableStateOf(climb.types)
@@ -62,13 +62,13 @@ internal class ClimbForm(
     }
 
   val name get() = nameState.text.toString().trim()
-  val height get() = if (heightState.text.isEmpty()) 0 else heightForm.meters
+  val length get() = if (lengthState.text.isEmpty()) 0 else lengthForm.meters
 
   /**
-   * The edited height, or null if it is unchanged. An unchanged height can be the total height of the pitches, which
+   * The edited length, or null if it is unchanged. An unchanged length can be the total length of the pitches, which
    * would stop following them if it was saved.
    */
-  val newHeight get() = height.takeIf { it != savedHeight }
+  val newLength get() = length.takeIf { it != savedLength }
 
   val boltCount get() = boltCountState.text.toString().toIntOrNull()
 
@@ -81,22 +81,22 @@ internal class ClimbForm(
   val isGradeValid get() = grade != null || climb.grade == null
 
   /**
-   * False if a saved height was removed, since heights can only be replaced.
+   * False if a saved length was removed, since lengths can only be replaced.
    */
-  val isHeightValid get() = height?.let { it > 0 || it == savedHeight } == true
+  val isLengthValid get() = length?.let { it > 0 || it == savedLength } == true
 
   /**
    * False if a saved bolt count was removed, since bolt counts can only be replaced.
    */
   val isBoltCountValid get() = boltCount != null || boltCountState.text.isEmpty() && savedBoltCount == null
 
-  val isValid get() = isNameValid && areTypesValid && isGradeValid && isHeightValid && isBoltCountValid
+  val isValid get() = isNameValid && areTypesValid && isGradeValid && isLengthValid && isBoltCountValid
 
   val hasChanges
     get() = name != climb.name.trim() ||
       types.toSet() != climb.types.toSet() ||
       grade != climb.grade ||
-      height != savedHeight ||
+      length != savedLength ||
       boltCount != savedBoltCount
 
   fun toggleType(type: Type) {

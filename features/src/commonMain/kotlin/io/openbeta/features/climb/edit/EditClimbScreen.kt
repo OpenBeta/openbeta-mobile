@@ -52,9 +52,9 @@ import openbeta.features.generated.resources.edit_climb_screen_bolts_error
 import openbeta.features.generated.resources.edit_climb_screen_bolts_label
 import openbeta.features.generated.resources.edit_climb_screen_grade_error
 import openbeta.features.generated.resources.edit_climb_screen_grade_label
-import openbeta.features.generated.resources.edit_climb_screen_height_error
-import openbeta.features.generated.resources.edit_climb_screen_height_feet_label
-import openbeta.features.generated.resources.edit_climb_screen_height_meters_label
+import openbeta.features.generated.resources.edit_climb_screen_length_error
+import openbeta.features.generated.resources.edit_climb_screen_length_feet_label
+import openbeta.features.generated.resources.edit_climb_screen_length_meters_label
 import openbeta.features.generated.resources.edit_climb_screen_name_error
 import openbeta.features.generated.resources.edit_climb_screen_name_label
 import openbeta.features.generated.resources.edit_climb_screen_title
@@ -152,7 +152,7 @@ private fun Form(
     GradeField(uiState = uiState)
   }
   Row(horizontalArrangement = spacedBy(16.dp)) {
-    HeightField(
+    LengthField(
       modifier = Modifier.weight(1f),
       uiState = uiState,
     )
@@ -240,22 +240,22 @@ private fun GradeField(
 }
 
 @Composable
-private fun HeightField(
+private fun LengthField(
   uiState: Loaded,
   modifier: Modifier = Modifier,
 ) {
-  val showError = uiState.showingErrors && !uiState.form.isHeightValid
+  val showError = uiState.showingErrors && !uiState.form.isLengthValid
   val label = when (uiState.form.lengthUnit) {
-    LengthUnit.Metric -> Res.string.edit_climb_screen_height_meters_label
-    LengthUnit.Imperial -> Res.string.edit_climb_screen_height_feet_label
+    LengthUnit.Metric -> Res.string.edit_climb_screen_length_meters_label
+    LengthUnit.Imperial -> Res.string.edit_climb_screen_length_feet_label
   }
 
   NumberField(
     modifier = modifier,
-    state = uiState.form.heightState,
+    state = uiState.form.lengthState,
     label = stringResource(label),
     enabled = !uiState.saving,
-    error = if (showError) stringResource(Res.string.edit_climb_screen_height_error) else null,
+    error = if (showError) stringResource(Res.string.edit_climb_screen_length_error) else null,
   )
 }
 
@@ -307,7 +307,7 @@ private fun ErrorsPreview(
       climb = climb.copy(name = "", types = emptyList(), boltCount = 8),
       lengthUnit = LengthUnit.Imperial,
     ).apply {
-      heightState.clearText()
+      lengthState.clearText()
       boltCountState.clearText()
     }
   }

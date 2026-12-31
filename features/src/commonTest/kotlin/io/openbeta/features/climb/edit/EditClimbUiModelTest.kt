@@ -79,7 +79,7 @@ class EditClimbUiModelTest {
     assertEquals(savedClimb.name, uiState.form.name)
     assertEquals(savedClimb.types, uiState.form.types)
     assertEquals(savedClimb.grade, uiState.form.grade)
-    assertEquals("25", uiState.form.heightState.text.toString())
+    assertEquals("25", uiState.form.lengthState.text.toString())
     assertEquals("8", uiState.form.boltCountState.text.toString())
     assertFalse(uiState.form.hasChanges)
     assertFalse(uiState.saving)
@@ -103,7 +103,7 @@ class EditClimbUiModelTest {
   @Test
   fun saveClickSavesChangesAndGoesBack() = testLoaded { uiState ->
     uiState.form.nameState.setTextAndPlaceCursorAtEnd(" New name ")
-    uiState.form.heightState.setTextAndPlaceCursorAtEnd("40")
+    uiState.form.lengthState.setTextAndPlaceCursorAtEnd("40")
     uiState.form.boltCountState.setTextAndPlaceCursorAtEnd("0")
     uiState.onAction(TypeClick(Type.TRAD))
     uiState.onAction(GradeChange("5.10a"))
@@ -159,12 +159,12 @@ class EditClimbUiModelTest {
   }
 
   @Test
-  fun saveClickWithoutSavedHeightShowsErrorsWithoutSaving() = testLoaded { uiState ->
-    uiState.form.heightState.setTextAndPlaceCursorAtEnd("0")
-    assertFalse(uiState.form.isHeightValid)
+  fun saveClickWithoutSavedLengthShowsErrorsWithoutSaving() = testLoaded { uiState ->
+    uiState.form.lengthState.setTextAndPlaceCursorAtEnd("0")
+    assertFalse(uiState.form.isLengthValid)
 
-    uiState.form.heightState.clearText()
-    assertFalse(uiState.form.isHeightValid)
+    uiState.form.lengthState.clearText()
+    assertFalse(uiState.form.isLengthValid)
     uiState.onAction(SaveClick)
 
     awaitLoaded { it.showingErrors }
@@ -184,13 +184,13 @@ class EditClimbUiModelTest {
   }
 
   @Test
-  fun heightIsEditedInPreferredUnit() {
+  fun lengthIsEditedInPreferredUnit() {
     settingsRepository.lengthUnit.value = LengthUnit.Imperial
 
     testLoaded { uiState ->
-      assertEquals("80", uiState.form.heightState.text.toString())
+      assertEquals("80", uiState.form.lengthState.text.toString())
 
-      uiState.form.heightState.setTextAndPlaceCursorAtEnd("100")
+      uiState.form.lengthState.setTextAndPlaceCursorAtEnd("100")
       uiState.onAction(SaveClick)
 
       assertSaved(savedClimb.copy(length = 30))
@@ -198,12 +198,12 @@ class EditClimbUiModelTest {
   }
 
   @Test
-  fun untouchedHeightIsNotSaved() {
+  fun untouchedLengthIsNotSaved() {
     settingsRepository.lengthUnit.value = LengthUnit.Imperial
 
     testLoaded { uiState ->
       uiState.form.nameState.setTextAndPlaceCursorAtEnd("New name")
-      assertNull(uiState.form.newHeight)
+      assertNull(uiState.form.newLength)
       uiState.onAction(SaveClick)
 
       assertSaved(savedClimb.copy(name = "New name"))
@@ -250,13 +250,13 @@ class EditClimbUiModelTest {
   }
 
   @Test
-  fun missingHeightDefaultsToZero() = testLoaded(climbWithoutOptionals) { uiState ->
+  fun missingLengthDefaultsToZero() = testLoaded(climbWithoutOptionals) { uiState ->
     val form = uiState.form
-    assertEquals("0", form.heightState.text.toString())
+    assertEquals("0", form.lengthState.text.toString())
     assertFalse(form.hasChanges)
 
-    form.heightState.clearText()
-    assertTrue(form.isHeightValid)
+    form.lengthState.clearText()
+    assertTrue(form.isLengthValid)
     assertFalse(form.hasChanges)
   }
 
