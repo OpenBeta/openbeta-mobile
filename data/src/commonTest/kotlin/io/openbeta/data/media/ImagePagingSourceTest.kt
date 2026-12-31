@@ -138,6 +138,7 @@ class ImagePagingSourceTest {
           url = "url",
           username = "username",
           userId = "user",
+          description = null,
           tags = emptyList(),
         )
       },

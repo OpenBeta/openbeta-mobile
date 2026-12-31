@@ -5,6 +5,7 @@ import com.apollographql.apollo.api.CompiledListType
 import com.apollographql.apollo.api.CompiledType
 import com.apollographql.apollo.api.Executable
 import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.exception.CacheMissException
 import com.apollographql.apollo.testing.enqueueTestResponse
 import com.apollographql.cache.normalized.FetchPolicy.CacheOnly
 import com.apollographql.cache.normalized.api.CacheHeaders
@@ -20,12 +21,14 @@ import io.openbeta.data.remote.ClimbImagesQuery
 import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.data.remote.testApolloClient
 import io.openbeta.data.remote.type.GraphQLFloat
+import io.openbeta.data.remote.type.GraphQLString
 import io.openbeta.data.remote.type.SafetyEnum
 import io.openbeta.data.testfixtures.remote.areaFragment
 import io.openbeta.data.testfixtures.remote.mediaFragment
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -193,6 +196,32 @@ class EntityRootCacheResolverTest {
     assertEquals(polygon, resolvePolygon(parent = mapOf("polygon" to polygon)))
   }
 
+  @Test
+  fun missingMediaDescriptionIsNotACacheMiss() {
+    assertNull(resolveDescription(parentType = "MediaWithTags", parent = emptyMap()))
+    assertEquals(
+      "Topo",
+      resolveDescription(parentType = "MediaWithTags", parent = mapOf("description" to "Topo")),
+    )
+  }
+
+  @Test
+  fun missingDescriptionOfOtherTypesIsACacheMiss() {
+    assertFailsWith<CacheMissException> {
+      resolveDescription(parentType = "AreaContent", parent = emptyMap())
+    }
+  }
+
+  private fun resolveDescription(
+    parentType: String,
+    parent: Map<String, Any?>,
+  ) = resolveField(
+    name = "description",
+    type = GraphQLString.type,
+    parent = parent,
+    parentType = parentType,
+  )
+
   private fun resolveSafety(parent: Map<String, Any?>) = resolveField(
     name = "safety",
     type = SafetyEnum.type,
@@ -209,6 +238,7 @@ class EntityRootCacheResolverTest {
     name: String,
     type: CompiledType,
     parent: Map<String, Any?>,
+    parentType: String = "Climb",
   ) = EntityRootCacheResolver().resolveField(
     ResolverContext(
       field = CompiledField.Builder(
@@ -217,8 +247,8 @@ class EntityRootCacheResolverTest {
       ).build(),
       variables = Executable.Variables(emptyMap()),
       parent = parent,
-      parentKey = CacheKey("Climb:climb"),
-      parentType = "Climb",
+      parentKey = CacheKey("$parentType:id"),
+      parentType = parentType,
       cacheHeaders = CacheHeaders.NONE,
       fieldKeyGenerator = DefaultFieldKeyGenerator,
       path = emptyList(),
