@@ -2,11 +2,15 @@ package io.openbeta.data.user
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.get
 import com.github.michaelbull.result.map
 import io.openbeta.data.local.user.UserLocalDataSource
+import io.openbeta.data.media.MEDIA_BASE_URL
 import io.openbeta.data.remote.user.UserRemoteDataSource
+import io.openbeta.util.common.error.Error
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flowOn
@@ -58,6 +62,15 @@ internal class DefaultUserRepository(
 
   override suspend fun setCurrentUser(user: User) = withContext(coroutineContext) {
     localDataSource.setUser(user.toLocalModel())
+  }
+
+  override suspend fun updateProfileImage(path: String): ErrorOr<Unit> = withContext(coroutineContext) {
+    val user = currentlyLoggedInUser.value ?: return@withContext Err(Error.HttpError.ForbiddenError)
+
+    remoteDataSource.updateProfileImage(
+      id = user.id,
+      path = path,
+    ).andThen { setCurrentUser(user.copy(profileImage = "$MEDIA_BASE_URL$path")) }
   }
 
   override fun getUserImagesPaginated(userId: String) = Pager(

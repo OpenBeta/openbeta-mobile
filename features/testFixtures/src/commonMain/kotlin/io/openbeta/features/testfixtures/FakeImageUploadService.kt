@@ -17,6 +17,11 @@ class FakeImageUploadService : ImageUploadService {
    */
   val uploads = mutableListOf<Upload>()
 
+  /**
+   * Profile images that were requested to be uploaded, oldest first.
+   */
+  val profileImageUploads = mutableListOf<RawSource>()
+
   override val uploadInProgress = MutableStateFlow(false)
 
   override val uploadResults = MutableSharedFlow<ErrorOr<Unit>>()
@@ -31,6 +36,10 @@ class FakeImageUploadService : ImageUploadService {
       entityId = entityId,
       entityType = entityType,
     )
+  }
+
+  override fun uploadProfileImage(source: RawSource) {
+    profileImageUploads += source
   }
 
   /**

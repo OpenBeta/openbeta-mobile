@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.io.RawSource
 
 /**
- * Service for uploading images of climbs and areas.
+ * Service for uploading images of climbs and areas, and profile images.
  */
 interface ImageUploadService {
 
@@ -32,4 +32,11 @@ interface ImageUploadService {
     entityId: String,
     entityType: MediaEntityType,
   )
+
+  /**
+   * Upload an image and set it as the profile image of the signed in user.
+   *
+   * @param source [RawSource] of the image.
+   */
+  fun uploadProfileImage(source: RawSource)
 }

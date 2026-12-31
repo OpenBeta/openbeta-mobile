@@ -16,7 +16,10 @@ import kotlinx.coroutines.flow.flowOf
  * In-memory [UserRepository] that starts signed out, with the given [users].
  */
 class FakeUserRepository(
-  private val users: List<User> = emptyList(),
+  /**
+   * Users that can be read.
+   */
+  var users: List<User> = emptyList(),
 ) : UserRepository {
 
   /**
@@ -39,6 +42,8 @@ class FakeUserRepository(
   override suspend fun setCurrentUser(id: String): ErrorOr<Unit> = error("Not faked")
 
   override suspend fun setCurrentUser(user: User): ErrorOr<Unit> = error("Not faked")
+
+  override suspend fun updateProfileImage(path: String): ErrorOr<Unit> = error("Not faked")
 
   override suspend fun deleteUser(): ErrorOr<Unit> = error("Not faked")
 

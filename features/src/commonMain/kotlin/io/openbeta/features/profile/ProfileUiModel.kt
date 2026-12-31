@@ -13,9 +13,11 @@ import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.media.Image
+import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.profile.ProfileUiAction.BackClick
+import io.openbeta.features.profile.ProfileUiAction.EditProfileImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
 import io.openbeta.features.profile.ProfileUiAction.RetryClick
@@ -23,6 +25,7 @@ import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.features.profile.ProfileUiAction.ViewLogbookClick
+import io.openbeta.file.FilePickerController
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.share.ShareLauncher
 import io.openbeta.ui.common.uimodel.UiModel
@@ -30,10 +33,10 @@ import io.openbeta.ui.common.uimodel.collectAsRetainedStateWithLifecycle
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -41,6 +44,7 @@ import io.openbeta.features.imageviewer.Source as ImageViewerSource
 
 private const val USER_URL = "https://openbeta.io/u"
 
+@Suppress("detekt:LongParameterList")
 internal class ProfileUiModel(
   private val navKey: ProfileNavKey,
   private val navigator: ProfileNavigator,
@@ -48,6 +52,8 @@ internal class ProfileUiModel(
   private val authenticationService: AuthenticationService,
   private val snackbarManager: SnackbarManager,
   private val shareLauncher: ShareLauncher,
+  private val imageUploadService: ImageUploadService,
+  private val filePickerController: FilePickerController,
 ) : UiModel<ProfileUiState> {
 
   init {
@@ -64,7 +70,11 @@ internal class ProfileUiModel(
       retryCount,
       initialValue = null,
     ) {
-      flow<ErrorOr<User>?> { emit(userRepository.getUserWithId(navKey.userId)) }
+      // Reloads the user after their profile image changes
+      userRepository.currentlyLoggedInUser
+        .map { it?.profileImage }
+        .distinctUntilChanged()
+        .map { userRepository.getUserWithId(navKey.userId) }
     }
 
     val content = userResult?.fold(
@@ -86,6 +96,7 @@ internal class ProfileUiModel(
         when (action) {
           BackClick -> navigator.goBack()
           ShareClick -> user?.let { scope.launch { share(it) } }
+          EditProfileImageClick -> scope.launch { editProfileImage() }
           is ImageClick -> if (user != null) {
             navigator.goToImageViewer(
               id = user.id,
@@ -108,6 +119,10 @@ internal class ProfileUiModel(
   private fun images(scope: CoroutineScope): Flow<PagingData<Image>> = retain {
     userRepository.getUserImagesPaginated(navKey.userId)
       .cachedIn(scope)
+  }
+
+  private suspend fun editProfileImage() {
+    filePickerController.pickImage()?.let { source -> imageUploadService.uploadProfileImage(source) }
   }
 
   private suspend fun share(user: User) {

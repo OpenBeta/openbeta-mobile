@@ -47,6 +47,13 @@ interface UserRepository {
   suspend fun setCurrentUser(user: User): ErrorOr<Unit>
 
   /**
+   * Sets the profile image of the currently signed in user to the uploaded image at [path].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun updateProfileImage(path: String): ErrorOr<Unit>
+
+  /**
    * Deletes the currently signed in user from local storage.
    *
    * @return an [ErrorOr] indicating whether the operation was successful.

@@ -2,10 +2,15 @@ package io.openbeta.data.remote.user
 
 import com.apollographql.apollo.ApolloClient
 import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.map
+import com.github.michaelbull.result.mapError
 import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import com.github.michaelbull.result.toResultOr
+import io.openbeta.data.remote.UpdateUserAvatarMutation
 import io.openbeta.data.remote.UserByUsernameQuery
 import io.openbeta.data.remote.UserQuery
+import io.openbeta.data.remote.toResult
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
@@ -45,5 +50,25 @@ internal class UserApolloDataSource(
     return response.dataAssertNoErrors.getUserPublicPage?.profile
       .toResultOr { Error.HttpError.NotFoundError }
       .onErr { log.e { "No user found with username $username" } }
+  }
+
+  override suspend fun updateProfileImage(
+    id: String,
+    path: String,
+  ): ErrorOr<Unit> {
+    log.i { "Updating profile image of user with id: $id" }
+
+    val mutation = UpdateUserAvatarMutation(
+      userUuid = id,
+      avatar = path,
+    )
+
+    return apolloClient.mutation(mutation)
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error updating profile image of user with id: $id" } }
+      .mapError { it.toApiError() }
+      .onOk { log.i { "Successfully updated profile image of user with id: $id" } }
+      .map { }
   }
 }

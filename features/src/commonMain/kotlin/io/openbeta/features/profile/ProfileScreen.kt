@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +34,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import co.touchlab.kermit.Logger
@@ -42,17 +45,20 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.openbeta.data.media.Image
+import io.openbeta.data.user.User
 import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.features.common.icons.automirrored.outlined.Logout
 import io.openbeta.features.common.icons.filled.AccountCircle
+import io.openbeta.features.common.icons.filled.Edit
 import io.openbeta.features.common.icons.filled.Share
 import io.openbeta.features.common.icons.outlined.Book
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.features.profile.ProfileUiAction.BackClick
+import io.openbeta.features.profile.ProfileUiAction.EditProfileImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
 import io.openbeta.features.profile.ProfileUiAction.RetryClick
@@ -60,9 +66,12 @@ import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.features.profile.ProfileUiAction.ViewLogbookClick
+import io.openbeta.ui.common.theme.OpenBetaTheme
+import kotlinx.coroutines.flow.flowOf
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
+import openbeta.features.generated.resources.profile_screen_edit_profile_image_button_content_description
 import openbeta.features.generated.resources.profile_screen_show_all_images_button_label
 import openbeta.features.generated.resources.profile_screen_sign_out_button_label
 import openbeta.features.generated.resources.profile_screen_view_logbook_button_label
@@ -139,7 +148,16 @@ private fun ProfileScreenContent(
     .padding(16.dp),
   horizontalAlignment = Alignment.CenterHorizontally,
 ) {
-  ProfileImage(url = content.user.profileImage)
+  Box {
+    ProfileImage(url = content.user.profileImage)
+
+    if (content.isCurrentUser) {
+      EditProfileImageButton(
+        modifier = Modifier.align(Alignment.BottomEnd),
+        onClick = { uiState.onAction(EditProfileImageClick) },
+      )
+    }
+  }
 
   Text(
     modifier = Modifier.padding(top = 16.dp),
@@ -239,6 +257,20 @@ private fun ProfileImage(
 }
 
 @Composable
+private fun EditProfileImageButton(
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) = FilledIconButton(
+  modifier = modifier,
+  onClick = onClick,
+) {
+  Icon(
+    imageVector = Icons.Filled.Edit,
+    contentDescription = stringResource(Res.string.profile_screen_edit_profile_image_button_content_description),
+  )
+}
+
+@Composable
 private fun UserImages(
   images: LazyPagingItems<Image>,
   uiState: ProfileUiState,
@@ -318,3 +350,24 @@ private fun onImageLoadingError(
   url: String,
   error: Throwable,
 ) = imageLogger.e(error) { "Error loading image $url" }
+
+@PreviewLightDark
+@Composable
+private fun ProfileScreenCurrentUserPreview() = OpenBetaTheme {
+  ProfileScreen(
+    uiState = ProfileUiState(
+      content = ProfileContent.Loaded(
+        user = User(
+          id = "id",
+          name = "Madam Honda",
+          username = "madamhonda",
+          bio = "Always looking for the next splitter crack.",
+          profileImage = null,
+        ),
+        isCurrentUser = true,
+      ),
+      images = flowOf(PagingData.empty()),
+      onAction = {},
+    ),
+  )
+}
