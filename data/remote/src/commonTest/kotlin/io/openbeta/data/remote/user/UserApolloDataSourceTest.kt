@@ -1,9 +1,11 @@
 package io.openbeta.data.remote.user
 
+import app.cash.turbine.test
 import com.apollographql.apollo.testing.enqueueTestNetworkError
 import com.apollographql.apollo.testing.enqueueTestResponse
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.get
 import io.openbeta.data.remote.UpdateUserAvatarMutation
 import io.openbeta.data.remote.UserByUsernameQuery
 import io.openbeta.data.remote.UserQuery
@@ -34,7 +36,7 @@ class UserApolloDataSourceTest {
     val user = userFragment(userUuid = "user")
     apolloClient.enqueueTestResponse(userQuery, userQueryData(user))
 
-    assertEquals(Ok(user), dataSource.getUserById("user"))
+    assertEquals(Ok(user), dataSource.fetchUserById("user"))
   }
 
   @Test
@@ -43,7 +45,7 @@ class UserApolloDataSourceTest {
 
     assertEquals(
       Err(Error.HttpError.NotFoundError),
-      dataSource.getUserById("user"),
+      dataSource.fetchUserById("user"),
     )
   }
 
@@ -51,7 +53,51 @@ class UserApolloDataSourceTest {
   fun userByIdNetworkFailureReturnsNetworkError() = runTest {
     apolloClient.enqueueTestNetworkError()
 
-    assertEquals(Err(Error.Network), dataSource.getUserById("user"))
+    assertEquals(Err(Error.Network), dataSource.fetchUserById("user"))
+  }
+
+  @Test
+  fun watchedUserEmitsAgainWhenProfileImageIsUpdated() = runTest {
+    apolloClient.enqueueTestResponse(
+      userQuery,
+      userQueryData(
+        userFragment(
+          userUuid = "user",
+          avatar = "/u/user/old.jpg",
+        ),
+      ),
+    )
+
+    dataSource.getUserById("user").test {
+      assertEquals("/u/user/old.jpg", awaitItem().get()?.avatar)
+
+      apolloClient.enqueueTestResponse(
+        updateAvatarMutation,
+        updateAvatarData(
+          userFragment(
+            userUuid = "user",
+            avatar = "/u/user/image.jpg",
+          ),
+        ),
+      )
+      dataSource.updateProfileImage(
+        id = "user",
+        path = "/u/user/image.jpg",
+      )
+
+      assertEquals("/u/user/image.jpg", awaitItem().get()?.avatar)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun watchedUserNetworkFailureEmitsNetworkError() = runTest {
+    apolloClient.enqueueTestNetworkError()
+
+    dataSource.getUserById("user").test {
+      assertEquals(Err(Error.Network), awaitItem())
+      cancelAndIgnoreRemainingEvents()
+    }
   }
 
   @Test

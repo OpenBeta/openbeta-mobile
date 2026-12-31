@@ -10,18 +10,21 @@ import com.github.michaelbull.result.toResultOr
 import io.openbeta.data.remote.UpdateUserAvatarMutation
 import io.openbeta.data.remote.UserByUsernameQuery
 import io.openbeta.data.remote.UserQuery
+import io.openbeta.data.remote.cache.watchCacheAndNetwork
 import io.openbeta.data.remote.fragment.UserFragment
 import io.openbeta.data.remote.toResult
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 internal class UserApolloDataSource(
   private val apolloClient: ApolloClient,
 ) : UserRemoteDataSource {
 
-  override suspend fun getUserById(id: String): ErrorOr<UserFragment> {
+  override suspend fun fetchUserById(id: String): ErrorOr<UserFragment> {
     log.i { "Fetching user with id: $id" }
 
     val query = UserQuery(id)
@@ -35,6 +38,21 @@ internal class UserApolloDataSource(
     return response.dataAssertNoErrors.getUserPublicProfileByUuid?.userFragment
       .toResultOr { Error.HttpError.NotFoundError }
       .onErr { log.e { "No user found with id $id" } }
+  }
+
+  override fun getUserById(id: String): Flow<ErrorOr<UserFragment>> {
+    log.i { "Watching user with id: $id" }
+
+    return apolloClient.query(UserQuery(id))
+      .watchCacheAndNetwork()
+      .map { response ->
+        response.toResult()
+          .onErr { e -> log.e(e) { "Error watching user with id: $id" } }
+          .mapError { it.toApiError() }
+          .andThen { data ->
+            data.getUserPublicProfileByUuid?.userFragment.toResultOr { Error.HttpError.NotFoundError }
+          }
+      }
   }
 
   override suspend fun getUserByUsername(username: String): ErrorOr<UserFragment> {

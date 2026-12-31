@@ -6,6 +6,7 @@ import io.openbeta.data.remote.fragment.UserFragment
 import io.openbeta.data.remote.user.UserRemoteDataSource
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
+import kotlinx.coroutines.flow.flow
 
 /**
  * In-memory [UserRemoteDataSource] where users that were not added are not found.
@@ -45,7 +46,9 @@ class FakeUserRemoteDataSource : UserRemoteDataSource {
     usersByUsername[username] = result
   }
 
-  override suspend fun getUserById(id: String) = usersById[id] ?: Err(Error.HttpError.NotFoundError)
+  override suspend fun fetchUserById(id: String) = usersById[id] ?: Err(Error.HttpError.NotFoundError)
+
+  override fun getUserById(id: String) = flow { emit(fetchUserById(id)) }
 
   override suspend fun getUserByUsername(username: String) =
     usersByUsername[username] ?: Err(Error.HttpError.NotFoundError)

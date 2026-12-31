@@ -17,11 +17,9 @@ interface UserRepository {
   val currentlyLoggedInUser: StateFlow<User?>
 
   /**
-   * Gets the [User] for the given [id].
-   *
-   * @return an [ErrorOr] with the user.
+   * @return a [Flow] of the [User] with the given [id].
    */
-  suspend fun getUserWithId(id: String): ErrorOr<User>
+  fun getUserWithId(id: String): Flow<ErrorOr<User>>
 
   /**
    * Get the [User] for the given [username].

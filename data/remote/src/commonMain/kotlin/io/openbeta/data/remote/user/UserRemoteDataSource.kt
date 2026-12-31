@@ -2,6 +2,7 @@ package io.openbeta.data.remote.user
 
 import io.openbeta.data.remote.fragment.UserFragment
 import io.openbeta.util.common.result.ErrorOr
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Data source for fetching and updating user data on the server.
@@ -13,7 +14,12 @@ interface UserRemoteDataSource {
    *
    * @return an [ErrorOr] with the user.
    */
-  suspend fun getUserById(id: String): ErrorOr<UserFragment>
+  suspend fun fetchUserById(id: String): ErrorOr<UserFragment>
+
+  /**
+   * @return a [Flow] of the user object with the given [id], which emits again when the user is updated.
+   */
+  fun getUserById(id: String): Flow<ErrorOr<UserFragment>>
 
   /**
    * Get the user object for the given [username].

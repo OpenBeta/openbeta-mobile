@@ -11,6 +11,7 @@ import io.openbeta.data.testfixtures.local.FakeUserLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeUserRemoteDataSource
 import io.openbeta.data.testfixtures.remote.userFragment
 import io.openbeta.util.common.error.Error
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -40,7 +41,7 @@ class DefaultUserRepositoryTest {
   fun getUserWithIdMapsRemoteUser() = runTest(testDispatcher) {
     remoteDataSource.setUserById("id", Ok(remoteUser()))
 
-    assertEquals(Ok(user), repository.getUserWithId("id"))
+    assertEquals(Ok(user), repository.getUserWithId("id").first())
   }
 
   @Test

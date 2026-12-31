@@ -41,14 +41,13 @@ internal class DefaultUserRepository(
     )
 
   override suspend fun setCurrentUser(id: String) = withContext(coroutineContext) {
-    getUserWithId(id)
-      .andThen { setCurrentUser(it) }
+    remoteDataSource.fetchUserById(id)
+      .andThen { setCurrentUser(it.toDomainModel()) }
   }
 
-  override suspend fun getUserWithId(id: String) = withContext(coroutineContext) {
-    remoteDataSource.getUserById(id)
-      .map { it.toDomainModel() }
-  }
+  override fun getUserWithId(id: String) = remoteDataSource.getUserById(id)
+    .map { result -> result.map { it.toDomainModel() } }
+    .flowOn(coroutineContext)
 
   override suspend fun getUserWithUsername(username: String) = withContext(coroutineContext) {
     remoteDataSource.getUserByUsername(username)
