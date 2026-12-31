@@ -193,7 +193,8 @@ class DefaultClimbRepositoryTest {
 
     val (areaId, input) = remoteDataSource.addedClimbs.single()
     assertEquals("area", areaId)
-    assertEquals(Ok(input.id.getOrNull().toString()), result)
+    assertEquals(Optional.absent(), input.id)
+    assertEquals(Ok("added-climb"), result)
     assertEquals(listOf("area"), areaRemoteDataSource.refreshes)
   }
 

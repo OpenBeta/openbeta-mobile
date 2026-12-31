@@ -3,8 +3,6 @@ package io.openbeta.data.climb
 import com.apollographql.apollo.api.Optional
 import io.openbeta.data.location.getLocationDomainModel
 import io.openbeta.data.remote.type.SingleClimbChangeInput
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 import io.openbeta.data.remote.fragment.ClimbFragment as RemoteClimb
 
 internal fun RemoteClimb.toDomainModel() = Climb(
@@ -34,11 +32,11 @@ private fun RemoteClimb.getLength(): Int? {
 }
 
 /**
- * @return the input that creates this climb with the given [climbId]. The climb's own id, path, location and safety are
- * ignored, and every pitch gets a new id.
+ * @return the input that creates this climb. The ids of the climb and its pitches are left out so the server assigns
+ * them, and the climb's path, location and safety are ignored.
  */
-internal fun Climb.toInput(climbId: String) = SingleClimbChangeInput(
-  id = Optional.present(climbId),
+internal fun Climb.toInput() = SingleClimbChangeInput(
+  id = Optional.absent(),
   name = Optional.present(name.trim()),
   disciplines = Optional.present(types.toInput()),
   grade = Optional.presentIfNotNull(grade),
@@ -53,20 +51,9 @@ internal fun Climb.toInput(climbId: String) = SingleClimbChangeInput(
     Optional.absent()
   } else {
     Optional.present(
-      pitches.map { pitch ->
-        pitch.toPitchInput().copy(
-          id = Optional.present(newId()),
-          parentId = Optional.present(climbId),
-        )
-      },
+      pitches.map { pitch -> pitch.toPitchInput().copy(id = Optional.absent()) },
     )
   },
 )
-
-/**
- * @return a new random climb or pitch id.
- */
-@OptIn(ExperimentalUuidApi::class)
-internal fun newId() = Uuid.random().toString()
 
 private fun String.toOptionalContent() = trim().takeIf { it.isNotEmpty() }.let { Optional.presentIfNotNull(it) }

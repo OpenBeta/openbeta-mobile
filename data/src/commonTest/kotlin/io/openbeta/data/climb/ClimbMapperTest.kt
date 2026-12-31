@@ -13,7 +13,6 @@ import io.openbeta.data.testfixtures.remote.typeFragment
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 
 class ClimbMapperTest {
@@ -309,9 +308,9 @@ class ClimbMapperTest {
 
   @Test
   fun minimalClimbInputOnlySetsNameAndDisciplines() {
-    val input = newClimb(name = "  Bolt Line ").toInput(climbId = "climb")
+    val input = newClimb(name = "  Bolt Line ").toInput()
 
-    assertEquals(Optional.present("climb"), input.id)
+    assertEquals(Optional.absent(), input.id)
     assertEquals(Optional.present("Bolt Line"), input.name)
     assertEquals(Optional.present(true), input.disciplines.getOrNull()?.sport)
     assertEquals(Optional.present(false), input.disciplines.getOrNull()?.trad)
@@ -327,15 +326,15 @@ class ClimbMapperTest {
   }
 
   @Test
-  fun climbInputIgnoresIdOfClimb() {
-    val input = newClimb().copy(id = "ignored").toInput(climbId = "climb")
+  fun climbInputLeavesOutIdOfClimb() {
+    val input = newClimb().copy(id = "ignored").toInput()
 
-    assertEquals(Optional.present("climb"), input.id)
+    assertEquals(Optional.absent(), input.id)
   }
 
   @Test
   fun allDisciplinesMapToClimbInputDisciplines() {
-    val input = newClimb(types = Type.entries).toInput(climbId = "climb")
+    val input = newClimb(types = Type.entries).toInput()
 
     val all = Optional.present(true)
     assertEquals(
@@ -368,7 +367,7 @@ class ClimbMapperTest {
         location = "Left side",
         protection = " ",
       ),
-    ).toInput(climbId = "climb")
+    ).toInput()
 
     assertEquals(Optional.present("5.10a"), input.grade)
     assertEquals(Optional.present(3), input.leftRightIndex)
@@ -381,22 +380,20 @@ class ClimbMapperTest {
   }
 
   @Test
-  fun climbInputPitchesReferenceClimbAndGetNewIds() {
+  fun climbInputPitchesLeaveOutIds() {
     val input = newClimb(types = listOf(Type.TRAD)).copy(
       pitches = listOf(
         newPitch(pitchNumber = 1, grade = "5.8").copy(id = "old-pitch", length = 30, boltCount = 0),
         newPitch(pitchNumber = 2, grade = "5.9").copy(description = "Traverse left"),
         newPitch(pitchNumber = 3),
       ),
-    ).toInput(climbId = "climb")
+    ).toInput()
 
     val pitches = input.pitches.getOrNull().orEmpty().filterNotNull()
     assertEquals(listOf(1, 2, 3), pitches.map { it.pitchNumber })
-    assertEquals(listOf("climb", "climb", "climb"), pitches.map { it.parentId.getOrNull() })
-    assertEquals(3, pitches.map { it.id }.toSet().size)
     pitches.forEach { pitch ->
-      assertNotEquals("climb", pitch.id.getOrNull())
-      assertNotEquals("old-pitch", pitch.id.getOrNull())
+      assertEquals(Optional.absent(), pitch.id)
+      assertEquals(Optional.absent(), pitch.parentId)
     }
     assertEquals(Optional.present(GradeTypeInput(yds = Optional.present("5.8"))), pitches[0].grades)
     assertEquals(Optional.present(30), pitches[0].length)

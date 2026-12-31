@@ -113,6 +113,6 @@ class FakeClimbRemoteDataSource : ClimbRemoteDataSource {
     climb: SingleClimbChangeInput,
   ): ErrorOr<String> {
     addedClimbs += areaId to climb
-    return addResult ?: Ok(climb.id.getOrNull() ?: "added-climb")
+    return addResult ?: Ok("added-climb")
   }
 }

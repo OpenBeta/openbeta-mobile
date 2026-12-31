@@ -80,7 +80,7 @@ internal class DefaultClimbRepository(
   ) = withContext(coroutineContext) {
     remoteDataSource.addClimb(
       areaId = areaId,
-      climb = climb.toInput(climbId = newId()),
+      climb = climb.toInput(),
     ).onOk {
       // TODO: Drop this refresh once the addClimb mutation returns the created climb instead of just its id.
       areaRemoteDataSource.refreshArea(areaId)
