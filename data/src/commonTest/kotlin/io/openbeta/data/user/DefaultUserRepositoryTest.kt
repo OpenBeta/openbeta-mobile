@@ -6,6 +6,7 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImagePageKey
+import io.openbeta.data.media.MEDIA_BASE_URL
 import io.openbeta.data.remote.UserByUsernameQuery
 import io.openbeta.data.remote.UserQuery
 import io.openbeta.data.testfixtures.local.FakeUserLocalDataSource
@@ -80,6 +81,35 @@ class DefaultUserRepositoryTest {
     localDataSource.writeError = Error.DbError.WriteError
 
     assertEquals(Err(Error.DbError.WriteError), repository.setCurrentUser(user))
+  }
+
+  @Test
+  fun updateProfileImageUpdatesRemoteAndCurrentUser() = runTest(testDispatcher) {
+    repository.setCurrentUser(user)
+
+    assertEquals(Ok(Unit), repository.updateProfileImage("/u/id/image.jpg"))
+    assertEquals(mapOf("id" to "/u/id/image.jpg"), remoteDataSource.profileImagePaths)
+    assertEquals(
+      user.copy(profileImage = "$MEDIA_BASE_URL/u/id/image.jpg"),
+      repository.currentlyLoggedInUser.value,
+    )
+  }
+
+  @Test
+  fun updateProfileImageErrorKeepsCurrentUser() = runTest(testDispatcher) {
+    repository.setCurrentUser(user)
+    remoteDataSource.updateError = Error.Network
+
+    assertEquals(Err(Error.Network), repository.updateProfileImage("/u/id/image.jpg"))
+    assertEquals(user, repository.currentlyLoggedInUser.value)
+  }
+
+  @Test
+  fun updateProfileImageIsForbiddenWhenSignedOut() = runTest(testDispatcher) {
+    assertEquals(
+      Err(Error.HttpError.ForbiddenError),
+      repository.updateProfileImage("/u/id/image.jpg"),
+    )
   }
 
   private fun remoteUser() = UserQuery.GetUserPublicProfileByUuid(

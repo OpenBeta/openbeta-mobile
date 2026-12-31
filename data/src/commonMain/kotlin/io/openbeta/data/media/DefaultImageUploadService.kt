@@ -2,6 +2,7 @@ package io.openbeta.data.media
 
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.andThen
+import com.github.michaelbull.result.map
 import io.ktor.utils.io.ByteReadChannel
 import io.openbeta.data.remote.media.MediaRemoteDataSource
 import io.openbeta.data.remote.media.SignedUrlService
@@ -49,7 +50,7 @@ internal class DefaultImageUploadService(
     entityId: String,
     entityType: MediaEntityType,
   ) {
-    uploadCount.update { count -> count + 1 }
+    onUploadStarted()
 
     coroutineScope.launch {
       val result = upload(
@@ -57,9 +58,25 @@ internal class DefaultImageUploadService(
         entityId = entityId,
         entityType = entityType,
       )
-      uploadCount.update { count -> count - 1 }
-      uploadResults.emit(result)
+      onUploadFinished(result)
     }
+  }
+
+  override fun uploadProfileImage(source: RawSource) {
+    onUploadStarted()
+
+    coroutineScope.launch {
+      val result = uploadFile(source)
+        .andThen { path -> userRepository.updateProfileImage(path) }
+      onUploadFinished(result)
+    }
+  }
+
+  private fun onUploadStarted() = uploadCount.update { count -> count + 1 }
+
+  private suspend fun onUploadFinished(result: ErrorOr<Unit>) {
+    uploadCount.update { count -> count - 1 }
+    uploadResults.emit(result)
   }
 
   private suspend fun upload(
@@ -69,21 +86,24 @@ internal class DefaultImageUploadService(
   ): ErrorOr<Unit> {
     val userId = currentlyLoggedInUser?.id ?: return Err(Error.HttpError.ForbiddenError)
 
-    return signedUrlService.getSignedUrl()
-      .andThen { response ->
-        uploadFile(
-          signedUrl = response.url,
-          source = source,
-        ).andThen {
-          addImage(
-            userId = userId,
-            url = response.fullFileName,
-            entityId = entityId,
-            entityType = entityType,
-          )
-        }
+    return uploadFile(source)
+      .andThen { path ->
+        addImage(
+          userId = userId,
+          url = path,
+          entityId = entityId,
+          entityType = entityType,
+        )
       }
   }
+
+  private suspend fun uploadFile(source: RawSource): ErrorOr<String> = signedUrlService.getSignedUrl()
+    .andThen { response ->
+      uploadFile(
+        signedUrl = response.url,
+        source = source,
+      ).map { response.fullFileName }
+    }
 
   private suspend fun uploadFile(
     signedUrl: String,

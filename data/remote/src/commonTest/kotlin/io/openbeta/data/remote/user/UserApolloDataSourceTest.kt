@@ -4,6 +4,7 @@ import com.apollographql.apollo.testing.enqueueTestNetworkError
 import com.apollographql.apollo.testing.enqueueTestResponse
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import io.openbeta.data.remote.UpdateUserAvatarMutation
 import io.openbeta.data.remote.UserByUsernameQuery
 import io.openbeta.data.remote.UserQuery
 import io.openbeta.data.remote.testApolloClient
@@ -79,5 +80,37 @@ class UserApolloDataSourceTest {
     apolloClient.enqueueTestNetworkError()
 
     assertEquals(Err(Error.Network), dataSource.getUserByUsername("climber"))
+  }
+
+  @Test
+  fun profileImageIsUpdated() = runTest {
+    apolloClient.enqueueTestResponse(
+      UpdateUserAvatarMutation(
+        userUuid = "user",
+        avatar = "/u/user/image.jpg",
+      ),
+      UpdateUserAvatarMutation.Data(updateUserProfile = true),
+    )
+
+    assertEquals(
+      Ok(Unit),
+      dataSource.updateProfileImage(
+        id = "user",
+        path = "/u/user/image.jpg",
+      ),
+    )
+  }
+
+  @Test
+  fun updateProfileImageNetworkFailureReturnsNetworkError() = runTest {
+    apolloClient.enqueueTestNetworkError()
+
+    assertEquals(
+      Err(Error.Network),
+      dataSource.updateProfileImage(
+        id = "user",
+        path = "/u/user/image.jpg",
+      ),
+    )
   }
 }

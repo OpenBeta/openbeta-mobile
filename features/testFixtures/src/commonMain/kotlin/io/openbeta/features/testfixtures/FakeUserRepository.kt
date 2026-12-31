@@ -40,6 +40,8 @@ class FakeUserRepository(
 
   override suspend fun setCurrentUser(user: User): ErrorOr<Unit> = error("Not faked")
 
+  override suspend fun updateProfileImage(path: String): ErrorOr<Unit> = error("Not faked")
+
   override suspend fun deleteUser(): ErrorOr<Unit> = error("Not faked")
 
   override fun getUserImagesPaginated(userId: String): Flow<PagingData<Image>> {
