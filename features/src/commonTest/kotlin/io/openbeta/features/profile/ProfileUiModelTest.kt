@@ -7,6 +7,7 @@ import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.profile.ProfileUiAction.BackClick
+import io.openbeta.features.profile.ProfileUiAction.EditProfileImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
 import io.openbeta.features.profile.ProfileUiAction.RetryClick
@@ -15,6 +16,8 @@ import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.features.profile.ProfileUiAction.ViewLogbookClick
 import io.openbeta.features.testfixtures.FakeAuthenticationService
+import io.openbeta.features.testfixtures.FakeFilePickerController
+import io.openbeta.features.testfixtures.FakeImageUploadService
 import io.openbeta.features.testfixtures.FakeShareLauncher
 import io.openbeta.features.testfixtures.FakeUserRepository
 import io.openbeta.features.testfixtures.awaitState
@@ -30,6 +33,8 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.io.Buffer
+import kotlinx.io.RawSource
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import org.jetbrains.compose.resources.StringResource
@@ -48,6 +53,8 @@ class ProfileUiModelTest {
   private val authenticationService = FakeAuthenticationService()
   private val snackbarManager = SnackbarManager()
   private val shareLauncher = FakeShareLauncher()
+  private val imageUploadService = FakeImageUploadService()
+  private val filePickerController = FakeFilePickerController()
   private var goBackCount = 0
   private val imageViewerNavKeys = mutableListOf<ImageViewerNavKey>()
   private val areaNavKeys = mutableListOf<AreaNavKey>()
@@ -68,6 +75,8 @@ class ProfileUiModelTest {
     authenticationService = authenticationService,
     snackbarManager = snackbarManager,
     shareLauncher = shareLauncher,
+    imageUploadService = imageUploadService,
+    filePickerController = filePickerController,
   )
 
   @BeforeTest
@@ -103,6 +112,38 @@ class ProfileUiModelTest {
 
       assertTrue((content as ProfileContent.Loaded).isCurrentUser)
     }
+  }
+
+  @Test
+  fun userIsReloadedWhenTheirProfileImageChanges() = runTest(testDispatcher) {
+    userRepository.currentlyLoggedInUser.value = user
+
+    uiModel.uiStates().test {
+      awaitState { it.content is ProfileContent.Loaded }
+
+      val updatedUser = user.copy(profileImage = "https://image")
+      userRepository.users = listOf(updatedUser)
+      userRepository.currentlyLoggedInUser.value = updatedUser
+
+      awaitState { (it.content as ProfileContent.Loaded).user == updatedUser }
+    }
+  }
+
+  @Test
+  fun editProfileImageClickUploadsPickedImage() = testLoaded { uiState ->
+    val pickedImage = Buffer()
+    filePickerController.image = pickedImage
+
+    uiState.onAction(EditProfileImageClick)
+
+    assertEquals(listOf<RawSource>(pickedImage), imageUploadService.profileImageUploads)
+  }
+
+  @Test
+  fun cancelledImagePickerUploadsNothing() = testLoaded { uiState ->
+    uiState.onAction(EditProfileImageClick)
+
+    assertEquals(emptyList(), imageUploadService.profileImageUploads)
   }
 
   @Test

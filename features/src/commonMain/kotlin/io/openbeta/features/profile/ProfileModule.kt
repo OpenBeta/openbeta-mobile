@@ -2,6 +2,7 @@ package io.openbeta.features.profile
 
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.auth.AuthenticationService
+import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbNavKey
@@ -10,6 +11,7 @@ import io.openbeta.features.home.homeMenuPopTransition
 import io.openbeta.features.home.homeMenuTransition
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.logbook.LogbookNavKey
+import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.notification.snackbar.SnackbarManager
@@ -59,6 +61,8 @@ internal val profileModule = module {
       authenticationService = get<AuthenticationService>(),
       snackbarManager = get<SnackbarManager>(),
       shareLauncher = get<ShareLauncher>(),
+      imageUploadService = get<ImageUploadService>(),
+      filePickerController = get<FilePickerController>(),
     )
   }
 }

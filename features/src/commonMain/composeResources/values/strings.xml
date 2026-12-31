@@ -195,6 +195,7 @@
   <string name="organization_dialog_facebook_button_title">Facebook</string>
   <string name="organization_dialog_instagram_button_title">Instagram</string>
 
+  <string name="profile_screen_edit_profile_image_button_content_description">Edit profile image</string>
   <string name="profile_screen_show_all_images_button_label">Show All</string>
   <string name="profile_screen_sign_out_button_label">Sign out</string>
   <string name="profile_screen_view_logbook_button_label">View log book</string>
