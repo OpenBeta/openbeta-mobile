@@ -7,6 +7,8 @@ import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -15,11 +17,13 @@ class DefaultTokenServiceTest {
 
   private val tokenApi = FakeTokenApi()
   private val logoutApi = FakeLogoutApi()
+  private val passkeyApi = FakePasskeyApi()
   private val tokensDataSource = FakeTokensDataSource()
   private val testDispatcher = UnconfinedTestDispatcher()
   private val tokenService = DefaultTokenService(
     tokenApi = tokenApi,
     logoutApi = logoutApi,
+    passkeyApi = passkeyApi,
     tokensDataSource = tokensDataSource,
     coroutineContext = testDispatcher,
   )
@@ -64,6 +68,71 @@ class DefaultTokenServiceTest {
       tokenService.getToken(
         username = "climber",
         password = "secret",
+      ),
+    )
+    assertNull(tokensDataSource.getAccessToken())
+  }
+
+  @Test
+  fun getPasskeyChallengeReturnsRequestAsJson() = runTest(testDispatcher) {
+    assertEquals(
+      Ok(
+        PasskeyChallenge(
+          session = "session",
+          requestJson = """{"challenge":"challenge"}""",
+        ),
+      ),
+      tokenService.getPasskeyChallenge(),
+    )
+  }
+
+  @Test
+  fun getPasskeyChallengeFailureReturnsApiError() = runTest(testDispatcher) {
+    passkeyApi.error = IOException("offline")
+
+    assertEquals(Err(Error.Network), tokenService.getPasskeyChallenge())
+  }
+
+  @Test
+  fun getTokenWithPasskeyReturnsAndSavesToken() = runTest(testDispatcher) {
+    val result = tokenService.getTokenWithPasskey(
+      session = "session",
+      responseJson = """{"id":"passkey"}""",
+    )
+
+    assertEquals(
+      Ok(
+        Token(
+          accessToken = "access",
+          refreshToken = "refresh",
+          idToken = "id",
+        ),
+      ),
+      result,
+    )
+    assertEquals(
+      listOf(
+        PasskeyTokenRequest(
+          authSession = "session",
+          authnResponse = JsonObject(mapOf("id" to JsonPrimitive("passkey"))),
+        ),
+      ),
+      passkeyApi.tokenRequests,
+    )
+    assertEquals("access", tokensDataSource.getAccessToken())
+    assertEquals("refresh", tokensDataSource.getRefreshToken())
+    assertEquals("id", tokensDataSource.getIdToken())
+  }
+
+  @Test
+  fun getTokenWithPasskeyFailureReturnsApiError() = runTest(testDispatcher) {
+    passkeyApi.error = IOException("offline")
+
+    assertEquals(
+      Err(Error.Network),
+      tokenService.getTokenWithPasskey(
+        session = "session",
+        responseJson = "{}",
       ),
     )
     assertNull(tokensDataSource.getAccessToken())

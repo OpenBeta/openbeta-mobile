@@ -8,6 +8,11 @@ internal fun TokenResponse.toToken() = Token(
   idToken = idToken,
 )
 
+internal fun PasskeyChallengeResponse.toPasskeyChallenge() = PasskeyChallenge(
+  session = authSession,
+  requestJson = publicKeyParams.toString(),
+)
+
 internal fun Token.toBearerTokens() = BearerTokens(
   accessToken = accessToken,
   refreshToken = refreshToken,

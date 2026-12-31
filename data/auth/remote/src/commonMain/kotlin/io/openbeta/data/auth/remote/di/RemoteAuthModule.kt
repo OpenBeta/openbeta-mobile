@@ -12,12 +12,15 @@ import io.ktor.client.plugins.logging.Logging
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import io.openbeta.data.auth.local.TokensDataSource
+import io.openbeta.data.auth.remote.AUTH0_URL
 import io.openbeta.data.auth.remote.BearerTokenProvider
 import io.openbeta.data.auth.remote.DefaultTokenService
 import io.openbeta.data.auth.remote.LogoutApi
+import io.openbeta.data.auth.remote.PasskeyApi
 import io.openbeta.data.auth.remote.TokenApi
 import io.openbeta.data.auth.remote.TokenService
 import io.openbeta.data.auth.remote.createLogoutApi
+import io.openbeta.data.auth.remote.createPasskeyApi
 import io.openbeta.data.auth.remote.createTokenApi
 import io.openbeta.util.coroutines.di.IoContext
 import io.openbeta.util.network.KermitKtorLogger
@@ -111,6 +114,17 @@ val remoteAuthModule = module {
     get<Ktorfit>().createLogoutApi()
   }
 
+  single<PasskeyApi> {
+    Ktorfit.Builder()
+      .httpClient(get<HttpClient>(Unauthenticated))
+      .baseUrl(
+        url = AUTH0_URL,
+        checkUrl = false,
+      )
+      .build()
+      .createPasskeyApi()
+  }
+
   single<BearerTokenProvider> {
     BearerTokenProvider(
       tokensDataSource = get<TokensDataSource>(),
@@ -122,6 +136,7 @@ val remoteAuthModule = module {
     DefaultTokenService(
       tokenApi = get<TokenApi>(),
       logoutApi = get<LogoutApi>(),
+      passkeyApi = get<PasskeyApi>(),
       tokensDataSource = get<TokensDataSource>(),
       coroutineContext = get<CoroutineContext>(IoContext),
     )
