@@ -45,6 +45,11 @@ class FakeClimbRemoteDataSource : ClimbRemoteDataSource {
   val pitchUpdates = mutableListOf<UpdateClimbPitchesMutation>()
 
   /**
+   * Rating updates as pairs of climb id and new rating, which is null for removed ratings.
+   */
+  val ratingUpdates = mutableListOf<Pair<String, Int?>>()
+
+  /**
    * Result returned by every update.
    */
   var updateResult: ErrorOr<Unit> = Ok(Unit)
@@ -94,6 +99,19 @@ class FakeClimbRemoteDataSource : ClimbRemoteDataSource {
 
   override suspend fun updateClimbPitches(mutation: UpdateClimbPitchesMutation): ErrorOr<Unit> {
     pitchUpdates += mutation
+    return updateResult
+  }
+
+  override suspend fun rateClimb(
+    id: String,
+    rating: Int,
+  ): ErrorOr<Unit> {
+    ratingUpdates += id to rating
+    return updateResult
+  }
+
+  override suspend fun removeClimbRating(id: String): ErrorOr<Unit> {
+    ratingUpdates += id to null
     return updateResult
   }
 }

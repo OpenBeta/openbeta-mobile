@@ -77,9 +77,10 @@ class ClimbMapperTest {
           average = 3.5,
           count = 2,
         ),
+        userRating = 4,
         pitches = emptyList(),
       ),
-      fragment.toDomainModel(),
+      fragment.toDomainModel(userRating = 4),
     )
   }
 
@@ -124,6 +125,7 @@ class ClimbMapperTest {
     assertEquals("", climb.fa)
     assertNull(climb.grade)
     assertNull(climb.rating)
+    assertNull(climb.userRating)
   }
 
   @Test

@@ -90,6 +90,13 @@ class FakeClimbRepository(
     )
   }
 
+  override suspend fun rateClimb(
+    id: String,
+    rating: Int,
+  ): ErrorOr<Unit> = updateClimb(id) { it.copy(userRating = rating) }
+
+  override suspend fun removeClimbRating(id: String): ErrorOr<Unit> = updateClimb(id) { it.copy(userRating = null) }
+
   private suspend fun updateDescription(
     id: String,
     transform: (Climb.Description) -> Climb.Description,

@@ -4,7 +4,7 @@ import io.openbeta.data.location.getLocationDomainModel
 import io.openbeta.data.remote.fragment.RatingFragment
 import io.openbeta.data.remote.fragment.ClimbFragment as RemoteClimb
 
-internal fun RemoteClimb.toDomainModel() = Climb(
+internal fun RemoteClimb.toDomainModel(userRating: Int? = null) = Climb(
   id = uuid,
   metadata = getMetadataDomainModel(),
   name = name,
@@ -19,6 +19,7 @@ internal fun RemoteClimb.toDomainModel() = Climb(
   grade = grades?.gradesFragment?.toGradeString(type.typeFragment.bouldering == true),
   safety = safety?.toDomainModel(),
   rating = rating?.ratingFragment?.toDomainModel(),
+  userRating = userRating,
   pitches = pitches.toDomainModels(),
 )
 

@@ -26,6 +26,7 @@ fun climb(
   boltCount: Int? = null,
   types: List<Type> = listOf(Type.SPORT),
   grade: String? = "5.9",
+  userRating: Int? = null,
   pitches: List<Pitch> = emptyList(),
 ) = Climb(
   id = id,
@@ -46,5 +47,6 @@ fun climb(
   grade = grade,
   safety = null,
   rating = null,
+  userRating = userRating,
   pitches = pitches,
 )

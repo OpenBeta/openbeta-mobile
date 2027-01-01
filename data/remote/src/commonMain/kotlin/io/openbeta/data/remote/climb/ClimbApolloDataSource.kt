@@ -11,6 +11,8 @@ import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import com.github.michaelbull.result.toResultOr
 import io.openbeta.data.remote.ClimbQuery
+import io.openbeta.data.remote.RateClimbMutation
+import io.openbeta.data.remote.RemoveClimbRatingMutation
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbDetailsMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
@@ -143,6 +145,40 @@ internal class ClimbApolloDataSource(
       .mapError { it.toApiError() }
       .andThen { data -> data.updateClimb.toResultOr { Error.HttpError.NotFoundError } }
       .onOk { log.i { "Successfully updated pitches of climb $id" } }
+      .map { }
+  }
+
+  override suspend fun rateClimb(
+    id: String,
+    rating: Int,
+  ): ErrorOr<Unit> {
+    log.i { "Rating climb $id" }
+
+    val mutation = RateClimbMutation(
+      climbId = id,
+      rating = rating,
+    )
+
+    return apolloClient.mutation(mutation)
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error rating climb $id" } }
+      .mapError { it.toApiError() }
+      .andThen { data -> data.rateClimb.toResultOr { Error.HttpError.NotFoundError } }
+      .onOk { log.i { "Successfully rated climb $id" } }
+      .map { }
+  }
+
+  override suspend fun removeClimbRating(id: String): ErrorOr<Unit> {
+    log.i { "Removing rating of climb $id" }
+
+    return apolloClient.mutation(RemoveClimbRatingMutation(id))
+      .execute()
+      .toResult()
+      .onErr { e -> log.e(e) { "Error removing rating of climb $id" } }
+      .mapError { it.toApiError() }
+      .andThen { data -> data.removeClimbRating.toResultOr { Error.HttpError.NotFoundError } }
+      .onOk { log.i { "Successfully removed rating of climb $id" } }
       .map { }
   }
 }

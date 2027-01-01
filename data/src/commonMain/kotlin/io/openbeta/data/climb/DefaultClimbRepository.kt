@@ -15,7 +15,7 @@ internal class DefaultClimbRepository(
 ) : ClimbRepository {
 
   override fun getClimb(id: String) = remoteDataSource.getClimb(id)
-    .map { result -> result.map { it.climbFragment.toDomainModel() } }
+    .map { result -> result.map { it.climbFragment.toDomainModel(userRating = it.myRating) } }
     .flowOn(coroutineContext)
 
   override suspend fun updateClimbDetails(
@@ -69,4 +69,14 @@ internal class DefaultClimbRepository(
       pitches = pitches.map { it.toPitchInput() },
     ),
   )
+
+  override suspend fun rateClimb(
+    id: String,
+    rating: Int,
+  ) = remoteDataSource.rateClimb(
+    id = id,
+    rating = rating,
+  )
+
+  override suspend fun removeClimbRating(id: String) = remoteDataSource.removeClimbRating(id)
 }

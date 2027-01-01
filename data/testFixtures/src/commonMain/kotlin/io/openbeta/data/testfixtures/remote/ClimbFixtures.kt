@@ -176,10 +176,14 @@ fun climbFragmentPitch(
 )
 
 /**
- * @return the [ClimbQuery.Climb] for [climbFragment].
+ * @return the [ClimbQuery.Climb] for [climbFragment] that the signed in user gave [myRating] stars.
  */
-fun climbQueryClimb(climbFragment: ClimbFragment = climbFragment()) = ClimbQuery.Climb(
+fun climbQueryClimb(
+  climbFragment: ClimbFragment = climbFragment(),
+  myRating: Int? = null,
+) = ClimbQuery.Climb(
   __typename = "Climb",
   uuid = climbFragment.uuid,
+  myRating = myRating,
   climbFragment = climbFragment,
 )
