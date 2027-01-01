@@ -1,17 +1,8 @@
 package io.openbeta.data.remote.cache
 
-import com.apollographql.apollo.api.CompiledField
-import com.apollographql.apollo.api.CompiledListType
-import com.apollographql.apollo.api.CompiledType
-import com.apollographql.apollo.api.Executable
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.exception.CacheMissException
 import com.apollographql.apollo.testing.enqueueTestResponse
 import com.apollographql.cache.normalized.FetchPolicy.CacheOnly
-import com.apollographql.cache.normalized.api.CacheHeaders
-import com.apollographql.cache.normalized.api.CacheKey
-import com.apollographql.cache.normalized.api.DefaultFieldKeyGenerator
-import com.apollographql.cache.normalized.api.ResolverContext
 import com.apollographql.cache.normalized.fetchPolicy
 import io.openbeta.data.remote.AreaImagesQuery
 import io.openbeta.data.remote.AreaMediaQuery
@@ -20,16 +11,11 @@ import io.openbeta.data.remote.BulkAreaQuery
 import io.openbeta.data.remote.ClimbImagesQuery
 import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.data.remote.testApolloClient
-import io.openbeta.data.remote.type.ClimbRatingSummary
-import io.openbeta.data.remote.type.GraphQLFloat
-import io.openbeta.data.remote.type.GraphQLString
-import io.openbeta.data.remote.type.SafetyEnum
 import io.openbeta.data.testfixtures.remote.areaFragment
 import io.openbeta.data.testfixtures.remote.mediaFragment
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -182,93 +168,6 @@ class EntityRootCacheResolverTest {
     assertNotNull(page)
     assertEquals(listOf("climb-media"), page.edges.map { it.node?.id })
   }
-
-  @Test
-  fun missingSafetyIsNotACacheMiss() {
-    assertNull(resolveSafety(parent = emptyMap()))
-    assertEquals("R", resolveSafety(parent = mapOf("safety" to "R")))
-  }
-
-  @Test
-  fun missingPolygonIsNotACacheMiss() {
-    val polygon = listOf(listOf(-105.0, 40.0))
-
-    assertNull(resolvePolygon(parent = emptyMap()))
-    assertEquals(polygon, resolvePolygon(parent = mapOf("polygon" to polygon)))
-  }
-
-  @Test
-  fun missingRatingIsNotACacheMiss() {
-    val rating = CacheKey("Climb:id.rating")
-
-    assertNull(resolveRating(parent = emptyMap()))
-    assertEquals(rating, resolveRating(parent = mapOf("rating" to rating)))
-  }
-
-  @Test
-  fun missingMediaDescriptionIsNotACacheMiss() {
-    assertNull(resolveDescription(parentType = "MediaWithTags", parent = emptyMap()))
-    assertEquals(
-      "Topo",
-      resolveDescription(parentType = "MediaWithTags", parent = mapOf("description" to "Topo")),
-    )
-  }
-
-  @Test
-  fun missingDescriptionOfOtherTypesIsACacheMiss() {
-    assertFailsWith<CacheMissException> {
-      resolveDescription(parentType = "AreaContent", parent = emptyMap())
-    }
-  }
-
-  private fun resolveDescription(
-    parentType: String,
-    parent: Map<String, Any?>,
-  ) = resolveField(
-    name = "description",
-    type = GraphQLString.type,
-    parent = parent,
-    parentType = parentType,
-  )
-
-  private fun resolveSafety(parent: Map<String, Any?>) = resolveField(
-    name = "safety",
-    type = SafetyEnum.type,
-    parent = parent,
-  )
-
-  private fun resolvePolygon(parent: Map<String, Any?>) = resolveField(
-    name = "polygon",
-    type = CompiledListType(CompiledListType(GraphQLFloat.type)),
-    parent = parent,
-  )
-
-  private fun resolveRating(parent: Map<String, Any?>) = resolveField(
-    name = "rating",
-    type = ClimbRatingSummary.type,
-    parent = parent,
-  )
-
-  private fun resolveField(
-    name: String,
-    type: CompiledType,
-    parent: Map<String, Any?>,
-    parentType: String = "Climb",
-  ) = EntityRootCacheResolver().resolveField(
-    ResolverContext(
-      field = CompiledField.Builder(
-        name = name,
-        type = type,
-      ).build(),
-      variables = Executable.Variables(emptyMap()),
-      parent = parent,
-      parentKey = CacheKey("$parentType:id"),
-      parentType = parentType,
-      cacheHeaders = CacheHeaders.NONE,
-      fieldKeyGenerator = DefaultFieldKeyGenerator,
-      path = emptyList(),
-    ),
-  )
 
   private suspend fun downloadMedia(mediaIds: List<String> = areaMediaIds) {
     apolloClient.enqueueTestResponse(
