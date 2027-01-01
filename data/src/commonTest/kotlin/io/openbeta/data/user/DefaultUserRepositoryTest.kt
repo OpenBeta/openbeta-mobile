@@ -7,10 +7,9 @@ import com.github.michaelbull.result.Ok
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImagePageKey
 import io.openbeta.data.media.MEDIA_BASE_URL
-import io.openbeta.data.remote.UserByUsernameQuery
-import io.openbeta.data.remote.UserQuery
 import io.openbeta.data.testfixtures.local.FakeUserLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeUserRemoteDataSource
+import io.openbeta.data.testfixtures.remote.userFragment
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -46,7 +45,7 @@ class DefaultUserRepositoryTest {
 
   @Test
   fun getUserWithUsernameMapsRemoteUser() = runTest(testDispatcher) {
-    remoteDataSource.setUserByUsername("climber", Ok(remoteProfile()))
+    remoteDataSource.setUserByUsername("climber", Ok(remoteUser()))
 
     assertEquals(Ok(user), repository.getUserWithUsername("climber"))
   }
@@ -112,24 +111,11 @@ class DefaultUserRepositoryTest {
     )
   }
 
-  private fun remoteUser() = UserQuery.GetUserPublicProfileByUuid(
-    __typename = "UserPublicProfile",
-    avatar = null,
-    bio = "Bio",
-    displayName = "Climber",
+  private fun remoteUser() = userFragment(
     userUuid = "id",
     username = "climber",
-    website = null,
-  )
-
-  private fun remoteProfile() = UserByUsernameQuery.Profile(
-    __typename = "UserPublicProfile",
-    avatar = null,
-    bio = "Bio",
     displayName = "Climber",
-    userUuid = "id",
-    username = "climber",
-    website = null,
+    avatar = null,
   )
 
   private object UnusedUserImagePagingSourceFactory : UserImagePagingSourceFactory {

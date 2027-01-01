@@ -10,6 +10,7 @@ import com.github.michaelbull.result.toResultOr
 import io.openbeta.data.remote.UpdateUserAvatarMutation
 import io.openbeta.data.remote.UserByUsernameQuery
 import io.openbeta.data.remote.UserQuery
+import io.openbeta.data.remote.fragment.UserFragment
 import io.openbeta.data.remote.toResult
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
@@ -20,7 +21,7 @@ internal class UserApolloDataSource(
   private val apolloClient: ApolloClient,
 ) : UserRemoteDataSource {
 
-  override suspend fun getUserById(id: String): ErrorOr<UserQuery.GetUserPublicProfileByUuid> {
+  override suspend fun getUserById(id: String): ErrorOr<UserFragment> {
     log.i { "Fetching user with id: $id" }
 
     val query = UserQuery(id)
@@ -31,12 +32,12 @@ internal class UserApolloDataSource(
       return Err(e.toApiError())
     }
 
-    return response.dataAssertNoErrors.getUserPublicProfileByUuid
+    return response.dataAssertNoErrors.getUserPublicProfileByUuid?.userFragment
       .toResultOr { Error.HttpError.NotFoundError }
       .onErr { log.e { "No user found with id $id" } }
   }
 
-  override suspend fun getUserByUsername(username: String): ErrorOr<UserByUsernameQuery.Profile> {
+  override suspend fun getUserByUsername(username: String): ErrorOr<UserFragment> {
     log.i { "Fetching user with username: $username" }
 
     val query = UserByUsernameQuery(username)
@@ -47,7 +48,7 @@ internal class UserApolloDataSource(
       return Err(e.toApiError())
     }
 
-    return response.dataAssertNoErrors.getUserPublicPage?.profile
+    return response.dataAssertNoErrors.getUserPublicPage?.profile?.userFragment
       .toResultOr { Error.HttpError.NotFoundError }
       .onErr { log.e { "No user found with username $username" } }
   }

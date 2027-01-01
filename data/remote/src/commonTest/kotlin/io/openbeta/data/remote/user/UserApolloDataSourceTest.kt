@@ -7,9 +7,9 @@ import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.UpdateUserAvatarMutation
 import io.openbeta.data.remote.UserByUsernameQuery
 import io.openbeta.data.remote.UserQuery
+import io.openbeta.data.remote.fragment.UserFragment
 import io.openbeta.data.remote.testApolloClient
-import io.openbeta.data.testfixtures.remote.userByUsernameProfile
-import io.openbeta.data.testfixtures.remote.userQueryProfile
+import io.openbeta.data.testfixtures.remote.userFragment
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -26,10 +26,10 @@ class UserApolloDataSourceTest {
 
   @Test
   fun userIsFetchedById() = runTest {
-    val profile = userQueryProfile(userUuid = "user")
-    apolloClient.enqueueTestResponse(userQuery, UserQuery.Data(profile))
+    val user = userFragment(userUuid = "user")
+    apolloClient.enqueueTestResponse(userQuery, userQueryData(user))
 
-    assertEquals(Ok(profile), dataSource.getUserById("user"))
+    assertEquals(Ok(user), dataSource.getUserById("user"))
   }
 
   @Test
@@ -51,18 +51,25 @@ class UserApolloDataSourceTest {
 
   @Test
   fun userIsFetchedByUsername() = runTest {
-    val profile = userByUsernameProfile(username = "climber")
+    val user = userFragment(
+      userUuid = "user",
+      username = "climber",
+    )
     apolloClient.enqueueTestResponse(
       usernameQuery,
       UserByUsernameQuery.Data(
         UserByUsernameQuery.GetUserPublicPage(
           __typename = "UserPublicPage",
-          profile = profile,
+          profile = UserByUsernameQuery.Profile(
+            __typename = "UserPublicProfile",
+            userUuid = "user",
+            userFragment = user,
+          ),
         ),
       ),
     )
 
-    assertEquals(Ok(profile), dataSource.getUserByUsername("climber"))
+    assertEquals(Ok(user), dataSource.getUserByUsername("climber"))
   }
 
   @Test
@@ -113,4 +120,12 @@ class UserApolloDataSourceTest {
       ),
     )
   }
+
+  private fun userQueryData(user: UserFragment) = UserQuery.Data(
+    UserQuery.GetUserPublicProfileByUuid(
+      __typename = "UserPublicProfile",
+      userUuid = user.userUuid,
+      userFragment = user,
+    ),
+  )
 }

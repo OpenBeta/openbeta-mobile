@@ -8,7 +8,7 @@ import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImagePageKey
 import io.openbeta.data.testfixtures.local.FakeUserLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeUserRemoteDataSource
-import io.openbeta.data.testfixtures.remote.userQueryProfile
+import io.openbeta.data.testfixtures.remote.userFragment
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -41,7 +41,7 @@ class UserUpdaterTest {
     remoteDataSource.setUserById(
       "id",
       Ok(
-        userQueryProfile(
+        userFragment(
           userUuid = "id",
           username = "climber",
           displayName = "New Name",
@@ -88,7 +88,7 @@ class UserUpdaterTest {
 
   @Test
   fun nothingIsStoredWithoutSignedInUser() = runTest(testDispatcher) {
-    remoteDataSource.setUserById("id", Ok(userQueryProfile(userUuid = "id")))
+    remoteDataSource.setUserById("id", Ok(userFragment(userUuid = "id")))
 
     UserUpdater(
       userRepository = userRepository,

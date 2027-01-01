@@ -1,8 +1,7 @@
 package io.openbeta.data.user
 
 import io.openbeta.data.media.MEDIA_BASE_URL
-import io.openbeta.data.testfixtures.remote.userByUsernameProfile
-import io.openbeta.data.testfixtures.remote.userQueryProfile
+import io.openbeta.data.testfixtures.remote.userFragment
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -12,29 +11,7 @@ class UserMapperTest {
 
   @Test
   fun mapsUserProfile() {
-    val user = userQueryProfile(
-      userUuid = "id",
-      username = "climber",
-      displayName = "Climber",
-      bio = "Bio",
-      avatar = "/avatar.jpg",
-    ).toDomainModel()
-
-    assertEquals(
-      User(
-        id = "id",
-        name = "Climber",
-        username = "climber",
-        bio = "Bio",
-        profileImage = "$MEDIA_BASE_URL/avatar.jpg",
-      ),
-      user,
-    )
-  }
-
-  @Test
-  fun mapsUsernameProfile() {
-    val user = userByUsernameProfile(
+    val user = userFragment(
       userUuid = "id",
       username = "climber",
       displayName = "Climber",
@@ -56,7 +33,7 @@ class UserMapperTest {
 
   @Test
   fun missingProfileFieldsMapToDefaults() {
-    val user = userQueryProfile(
+    val user = userFragment(
       displayName = null,
       bio = null,
       avatar = null,

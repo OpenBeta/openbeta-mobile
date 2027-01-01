@@ -1,7 +1,6 @@
 package io.openbeta.data.remote.user
 
-import io.openbeta.data.remote.UserByUsernameQuery
-import io.openbeta.data.remote.UserQuery
+import io.openbeta.data.remote.fragment.UserFragment
 import io.openbeta.util.common.result.ErrorOr
 
 /**
@@ -14,14 +13,14 @@ interface UserRemoteDataSource {
    *
    * @return an [ErrorOr] with the user.
    */
-  suspend fun getUserById(id: String): ErrorOr<UserQuery.GetUserPublicProfileByUuid>
+  suspend fun getUserById(id: String): ErrorOr<UserFragment>
 
   /**
    * Get the user object for the given [username].
    *
    * @return an [ErrorOr] with the user.
    */
-  suspend fun getUserByUsername(username: String): ErrorOr<UserByUsernameQuery.Profile>
+  suspend fun getUserByUsername(username: String): ErrorOr<UserFragment>
 
   /**
    * Sets the profile image of the user with the given [id] to the uploaded image at [path].
