@@ -83,6 +83,8 @@
   <string name="climb_screen_protection_header">Protection</string>
   <string name="climb_screen_protection_placeholder_signed_in">No protection information. Be the first to add protection for this climb.</string>
   <string name="climb_screen_protection_placeholder_signed_out">No protection information. Sign in to edit this climb.</string>
+  <string name="climb_screen_rate_button_label">Rate</string>
+  <string name="climb_screen_rating_dialog_title">Rate climb</string>
   <string name="climb_screen_show_all_images_button_label">Show All</string>
   <string name="climb_screen_updated_title">Updated:</string>
 
@@ -107,6 +109,7 @@
   <string name="common_privacy_policy_label">Privacy Policy</string>
   <string name="common_retry_label">Retry</string>
   <string name="common_share_button_label">Share</string>
+  <string name="common_star_rating_button_content_description">%1$d out of %2$d stars</string>
   <string name="common_star_rating_content_description">Rated %1$s out of %2$d stars</string>
   <string name="common_save_button_label">Save</string>
   <string name="common_terms_of_use_label">Terms of Use</string>

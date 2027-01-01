@@ -59,6 +59,7 @@ import io.openbeta.features.climb.ClimbUiAction.EditProtectionClick
 import io.openbeta.features.climb.ClimbUiAction.ImageClick
 import io.openbeta.features.climb.ClimbUiAction.LocationClick
 import io.openbeta.features.climb.ClimbUiAction.PathSectionClick
+import io.openbeta.features.climb.ClimbUiAction.RateClick
 import io.openbeta.features.climb.ClimbUiAction.RetryClick
 import io.openbeta.features.climb.ClimbUiAction.ShareClick
 import io.openbeta.features.climb.ClimbUiAction.ShowAllImagesClick
@@ -77,6 +78,7 @@ import io.openbeta.features.common.icons.filled.Bookmark
 import io.openbeta.features.common.icons.filled.BookmarkBorder
 import io.openbeta.features.common.icons.filled.Edit
 import io.openbeta.features.common.icons.filled.Share
+import io.openbeta.features.common.icons.filled.Star
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.features.common.lengthText
@@ -98,6 +100,7 @@ import openbeta.features.generated.resources.climb_screen_location_placeholder_s
 import openbeta.features.generated.resources.climb_screen_protection_header
 import openbeta.features.generated.resources.climb_screen_protection_placeholder_signed_in
 import openbeta.features.generated.resources.climb_screen_protection_placeholder_signed_out
+import openbeta.features.generated.resources.climb_screen_rate_button_label
 import openbeta.features.generated.resources.climb_screen_show_all_images_button_label
 import openbeta.features.generated.resources.climb_types
 import openbeta.features.generated.resources.common_bookmark_button_label
@@ -123,11 +126,21 @@ internal fun ClimbScreen(uiState: ClimbUiState) = ClimbScreenScaffold(
   val images = uiState.images.collectAsLazyPagingItems()
 
   when (val content = uiState.content) {
-    is ClimbContent.Loaded -> Content(
-      content = content,
-      images = images,
-      uiState = uiState,
-    )
+    is ClimbContent.Loaded -> {
+      Content(
+        content = content,
+        images = images,
+        uiState = uiState,
+      )
+
+      if (uiState.ratingDialog != null) {
+        RatingDialog(
+          state = uiState.ratingDialog,
+          userRating = uiState.userRating,
+          onAction = uiState.onAction,
+        )
+      }
+    }
 
     ClimbContent.Loading -> Loading()
     ClimbContent.NetworkError -> NetworkError(uiState = uiState)
@@ -240,13 +253,14 @@ private fun Content(
     )
   }
 
-  climb.rating?.let { rating ->
+  val stars = uiState.userRating?.toDouble() ?: climb.rating?.average
+  if (stars != null) {
     StarRating(
       modifier = Modifier.padding(
         top = 8.dp,
         start = 16.dp,
       ),
-      stars = rating.average,
+      stars = stars,
     )
   }
 
@@ -446,6 +460,13 @@ private fun ButtonRow(
         )
       }
     }
+    if (uiState.canRate) {
+      item {
+        RateButton(
+          onClick = { uiState.onAction(RateClick) },
+        )
+      }
+    }
     item {
       BookmarkButton(
         isBookmarked = isBookmarked,
@@ -470,6 +491,18 @@ private fun TickButton(onClick: () -> Unit) = AssistChip(
     )
   },
   label = { Text("Tick") },
+)
+
+@Composable
+private fun RateButton(onClick: () -> Unit) = AssistChip(
+  onClick = { onClick() },
+  leadingIcon = {
+    Icon(
+      imageVector = Icons.Filled.Star,
+      contentDescription = null,
+    )
+  },
+  label = { Text(stringResource(Res.string.climb_screen_rate_button_label)) },
 )
 
 @Composable
@@ -767,6 +800,8 @@ private fun LoadingPreview(
         canEdit = true,
         canEditDetails = true,
         canAddImage = true,
+        canRate = false,
+        userRating = null,
         onAction = {},
       ),
     )
@@ -819,6 +854,8 @@ private fun MultiPitchDescriptionPreview() = OpenBetaTheme {
         canEdit = true,
         canEditDetails = true,
         canAddImage = false,
+        canRate = true,
+        userRating = 3,
         onAction = {},
       ),
     )
@@ -847,6 +884,8 @@ private fun ClimbScreenPreview(
         canEdit = true,
         canEditDetails = true,
         canAddImage = false,
+        canRate = true,
+        userRating = 3,
         onAction = {},
       ),
     )

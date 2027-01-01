@@ -3,6 +3,7 @@ package io.openbeta.features.climb
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,6 +32,10 @@ import io.openbeta.features.climb.ClimbUiAction.EditProtectionClick
 import io.openbeta.features.climb.ClimbUiAction.ImageClick
 import io.openbeta.features.climb.ClimbUiAction.LocationClick
 import io.openbeta.features.climb.ClimbUiAction.PathSectionClick
+import io.openbeta.features.climb.ClimbUiAction.RateClick
+import io.openbeta.features.climb.ClimbUiAction.RatingDialogDismiss
+import io.openbeta.features.climb.ClimbUiAction.RatingSaveClick
+import io.openbeta.features.climb.ClimbUiAction.RatingStarsChange
 import io.openbeta.features.climb.ClimbUiAction.RetryClick
 import io.openbeta.features.climb.ClimbUiAction.ShareClick
 import io.openbeta.features.climb.ClimbUiAction.ShowAllImagesClick
@@ -81,6 +86,7 @@ internal class ClimbUiModel(
     val lengthUnit by settingsRepository.lengthUnit.collectAsStateWithLifecycle()
     val images = images(scope)
     var retryCount by retain { mutableIntStateOf(0) }
+    var ratingDialog by retain { mutableStateOf<RatingDialogState?>(null) }
     val climbResult by collectAsRetainedStateWithLifecycle(
       retryCount,
       initialValue = null,
@@ -102,6 +108,7 @@ internal class ClimbUiModel(
     ) ?: ClimbContent.Loading
 
     val climb = (content as? ClimbContent.Loaded)?.climb
+    val userRating = if (isUserLoggedIn) climb?.userRating else null
     return ClimbUiState(
       name = climb?.name ?: navKey.name,
       path = climb?.pathTokens ?: navKey.path,
@@ -112,6 +119,9 @@ internal class ClimbUiModel(
       canEdit = isUserLoggedIn,
       canEditDetails = isUserLoggedIn && climb != null,
       canAddImage = isUserLoggedIn,
+      canRate = isUserLoggedIn,
+      userRating = userRating,
+      ratingDialog = ratingDialog,
       onAction = { action ->
         log.i { "Ui Action: $action" }
         when (action) {
@@ -158,6 +168,16 @@ internal class ClimbUiModel(
 
           ViewTicksClick -> navigator.goToTickList(navKey.id)
           ShareClick -> scope.launch { share() }
+
+          RateClick -> ratingDialog = RatingDialogState(stars = userRating)
+          is RatingStarsChange -> ratingDialog = RatingDialogState(stars = action.stars)
+
+          RatingSaveClick -> {
+            ratingDialog?.stars?.let { stars -> scope.launch { rate(stars) } }
+            ratingDialog = null
+          }
+
+          RatingDialogDismiss -> ratingDialog = null
           AddImageClick -> scope.launch { addImage() }
           BookmarkClick -> if (climb != null) {
             scope.launch {
@@ -196,6 +216,13 @@ internal class ClimbUiModel(
       bookmarkRepository.bookmarkClimb(climb)
         .onErr { snackbarManager.showSnackbar(Res.string.climb_screen_bookmark_error_message) }
     }
+  }
+
+  private suspend fun rate(stars: Int) {
+    climbRepository.rateClimb(
+      id = navKey.id,
+      rating = stars,
+    ).onErr { showErrorSnackbar() }
   }
 
   private fun goToArea(
