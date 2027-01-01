@@ -8,6 +8,7 @@ import io.openbeta.features.imageviewer.ImageViewerUiAction.BackClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.ScreenClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.TagClick
 import io.openbeta.features.imageviewer.ImageViewerUiAction.UsernameClick
+import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.features.testfixtures.FakeAreaImagePagingSourceFactory
 import io.openbeta.features.testfixtures.FakeClimbImagePagingSourceFactory
 import io.openbeta.features.testfixtures.FakeUserImagePagingSourceFactory
@@ -35,7 +36,7 @@ class ImageViewerUiModelTest {
   private var goBackCount = 0
   private val areaNavKeys = mutableListOf<AreaNavKey>()
   private val climbNavKeys = mutableListOf<ClimbNavKey>()
-  private val profileUserIds = mutableListOf<String>()
+  private val profileNavKeys = mutableListOf<ProfileNavKey>()
 
   @BeforeTest
   fun setUp() {
@@ -143,10 +144,31 @@ class ImageViewerUiModelTest {
 
   @Test
   fun usernameClickGoesToProfile() = runTest(testDispatcher) {
-    uiModel().uiStates().test {
-      awaitItem().onAction(UsernameClick("user"))
+    val image = Image(
+      id = "image",
+      url = "https://image",
+      userId = "user",
+      userDisplayName = "User",
+      username = "username",
+      userAvatar = "https://avatar",
+      description = null,
+      tags = emptyList(),
+    )
 
-      assertEquals(listOf("user"), profileUserIds)
+    uiModel().uiStates().test {
+      awaitItem().onAction(UsernameClick(image))
+
+      assertEquals(
+        listOf(
+          ProfileNavKey(
+            userId = "user",
+            name = "User",
+            username = "username",
+            profileImage = "https://avatar",
+          ),
+        ),
+        profileNavKeys,
+      )
     }
   }
 
@@ -160,7 +182,7 @@ class ImageViewerUiModelTest {
       onGoBack = { goBackCount++ },
       onGoToArea = { areaNavKeys += it },
       onGoToClimb = { climbNavKeys += it },
-      onGoToProfile = { profileUserIds += it },
+      onGoToProfile = { profileNavKeys += it },
     ),
     areaImagePagingSourceFactory = areaImagePagingSourceFactory,
     climbImagePagingSourceFactory = climbImagePagingSourceFactory,

@@ -1,13 +1,15 @@
 package io.openbeta.features.imageviewer
 
+import io.openbeta.data.media.Image
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbNavKey
+import io.openbeta.features.profile.ProfileNavKey
 
 internal class ImageViewerNavigator(
   private val onGoBack: () -> Unit,
   private val onGoToArea: (AreaNavKey) -> Unit,
   private val onGoToClimb: (ClimbNavKey) -> Unit,
-  private val onGoToProfile: (String) -> Unit,
+  private val onGoToProfile: (ProfileNavKey) -> Unit,
 ) {
   fun goBack() = onGoBack()
 
@@ -35,5 +37,12 @@ internal class ImageViewerNavigator(
     ),
   )
 
-  fun goToProfile(userId: String) = onGoToProfile(userId)
+  fun goToProfile(image: Image) = onGoToProfile(
+    ProfileNavKey(
+      userId = image.userId,
+      name = image.userDisplayName.orEmpty(),
+      username = image.username,
+      profileImage = image.userAvatar,
+    ),
+  )
 }

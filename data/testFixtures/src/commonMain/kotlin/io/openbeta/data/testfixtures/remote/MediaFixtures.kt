@@ -9,7 +9,9 @@ fun mediaFragment(
   id: String = "media-id",
   mediaUrl: String = "/image.jpg",
   userId: String? = "user-id",
+  displayName: String? = "Display Name",
   username: String = "username",
+  avatar: String? = null,
   description: String? = null,
   entityTags: List<MediaFragment.EntityTag?>? = null,
 ) = MediaFragment(
@@ -21,7 +23,9 @@ fun mediaFragment(
     MediaFragment.User(
       __typename = "UserPublicProfile",
       userUuid = userUuid,
+      displayName = displayName,
       username = username,
+      avatar = avatar,
     )
   },
   entityTags = entityTags,

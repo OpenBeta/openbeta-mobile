@@ -7,6 +7,9 @@ import io.openbeta.ui.common.uimodel.UiState
 import kotlinx.coroutines.flow.Flow
 
 internal data class ProfileUiState(
+  val name: String,
+  val username: String,
+  val profileImage: String?,
   val content: ProfileContent,
   val images: Flow<PagingData<Image>>,
   val onAction: (ProfileUiAction) -> Unit,

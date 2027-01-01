@@ -13,6 +13,7 @@ import io.openbeta.features.navdrawer.NavDrawerUiAction.RateAppClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.SettingsClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.SignInClick
 import io.openbeta.features.navdrawer.NavDrawerUiAction.VersionClick
+import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.features.testfixtures.FakeAppStoreLauncher
 import io.openbeta.features.testfixtures.FakeEmailLauncher
 import io.openbeta.features.testfixtures.FakeEmailLauncher.Email
@@ -51,7 +52,7 @@ class NavDrawerUiModelTest {
   private val snackbarManager = SnackbarManager()
   private val featureFlagRepository = FakeFeatureFlagRepository()
   private val logbookUserIds = mutableListOf<String>()
-  private val profileUserIds = mutableListOf<String>()
+  private val profileNavKeys = mutableListOf<ProfileNavKey>()
   private var goToBookmarksCount = 0
   private var goToDownloadsCount = 0
   private var goToSettingsCount = 0
@@ -61,7 +62,7 @@ class NavDrawerUiModelTest {
   private val uiModel = NavDrawerUiModel(
     navigator = NavDrawerNavigator(
       onGoToLogbook = { logbookUserIds += it },
-      onGoToProfile = { profileUserIds += it },
+      onGoToProfile = { profileNavKeys += it },
       onGoToBookmarks = { goToBookmarksCount++ },
       onGoToDownloads = { goToDownloadsCount++ },
       onGoToSettings = { goToSettingsCount++ },
@@ -191,12 +192,22 @@ class NavDrawerUiModelTest {
 
   @Test
   fun profileClickGoesToProfileOfUser() = runTest(testDispatcher) {
-    userRepository.currentlyLoggedInUser.value = user("user")
+    userRepository.currentlyLoggedInUser.value = user("user").copy(profileImage = "https://image")
 
     uiModel.uiStates().test {
       awaitItem().onAction(ProfileClick)
 
-      assertEquals(listOf("user"), profileUserIds)
+      assertEquals(
+        listOf(
+          ProfileNavKey(
+            userId = "user",
+            name = "User",
+            username = "username",
+            profileImage = "https://image",
+          ),
+        ),
+        profileNavKeys,
+      )
     }
   }
 

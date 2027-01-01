@@ -210,9 +210,7 @@ private fun ImageDetails(
     )
   }
   Tags(
-    username = image.username,
-    userId = image.userId,
-    tags = image.tags,
+    image = image,
     onAction = onAction,
   )
 }
@@ -232,18 +230,16 @@ private fun Description(
 
 @Composable
 private fun Tags(
-  userId: String,
-  username: String,
-  tags: List<Image.Tag>,
+  image: Image,
   onAction: (ImageViewerUiAction) -> Unit,
   modifier: Modifier = Modifier,
 ) = Column(modifier = modifier) {
   ImageTag(
-    name = username,
+    name = image.username,
     icon = Icons.Outlined.Person,
-    onClick = { onAction(UsernameClick(userId)) },
+    onClick = { onAction(UsernameClick(image)) },
   )
-  for (tag in tags) {
+  for (tag in image.tags) {
     ImageTag(
       name = tag.name,
       onClick = { onAction(TagClick(tag)) },
@@ -284,8 +280,10 @@ private fun ImageViewerPreview(description: String?) = OpenBetaTheme {
   val image = Image(
     id = "1",
     url = "",
-    username = "madam honda",
     userId = "1",
+    userDisplayName = "Madam Honda",
+    username = "madamhonda",
+    userAvatar = null,
     description = description,
     tags = listOf(
       Image.Tag(

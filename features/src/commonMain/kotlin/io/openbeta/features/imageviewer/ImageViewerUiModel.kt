@@ -66,7 +66,7 @@ internal class ImageViewerUiModel(
           BackClick -> navigator.goBack()
           ScreenClick -> uiVisible = !uiVisible
           is TagClick -> onTagClick(action.tag)
-          is UsernameClick -> navigator.goToProfile(action.userId)
+          is UsernameClick -> navigator.goToProfile(action.image)
         }
       },
     )

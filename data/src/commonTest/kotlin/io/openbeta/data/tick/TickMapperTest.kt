@@ -38,7 +38,8 @@ class TickMapperTest {
         climbId = "climb",
         isBoulder = false,
         userId = "user",
-        userName = "Climber",
+        userDisplayName = "Climber",
+        username = "climber",
         userAvatar = "$MEDIA_BASE_URL/avatar.png",
         name = "Crack",
         path = listOf("USA", "Utah"),
@@ -61,7 +62,6 @@ class TickMapperTest {
       style = null,
       attemptType = null,
       displayName = null,
-      username = "climber",
     ).toDomainModel()
 
     assertNull(tick.climbId)
@@ -70,7 +70,7 @@ class TickMapperTest {
     assertEquals("", tick.notes)
     assertNull(tick.style)
     assertNull(tick.attemptType)
-    assertEquals("climber", tick.userName)
+    assertNull(tick.userDisplayName)
   }
 
   @Test

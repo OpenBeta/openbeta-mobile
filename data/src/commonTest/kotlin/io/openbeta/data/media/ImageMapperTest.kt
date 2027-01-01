@@ -6,6 +6,7 @@ import io.openbeta.data.testfixtures.remote.mediaTagArea
 import io.openbeta.data.testfixtures.remote.mediaTagClimb
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class ImageMapperTest {
 
@@ -15,7 +16,9 @@ class ImageMapperTest {
       id = "id",
       mediaUrl = "/photo.jpg",
       userId = "user",
+      displayName = "Climber",
       username = "climber",
+      avatar = "/avatar.png",
       description = "Topo of the main wall",
       entityTags = listOf(
         mediaEntityTag(
@@ -42,8 +45,10 @@ class ImageMapperTest {
       Image(
         id = "id",
         url = "$MEDIA_BASE_URL/photo.jpg",
-        username = "climber",
         userId = "user",
+        userDisplayName = "Climber",
+        username = "climber",
+        userAvatar = "$MEDIA_BASE_URL/avatar.png",
         description = "Topo of the main wall",
         tags = listOf(
           Image.Tag(
@@ -87,6 +92,8 @@ class ImageMapperTest {
 
     assertEquals("", image.username)
     assertEquals("", image.userId)
+    assertNull(image.userDisplayName)
+    assertNull(image.userAvatar)
     assertEquals(emptyList(), image.tags)
   }
 
