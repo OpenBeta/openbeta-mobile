@@ -136,8 +136,10 @@ class ImagePagingSourceTest {
         Image(
           id = id,
           url = "url",
-          username = "username",
           userId = "user",
+          userDisplayName = null,
+          username = "username",
+          userAvatar = null,
           description = null,
           tags = emptyList(),
         )

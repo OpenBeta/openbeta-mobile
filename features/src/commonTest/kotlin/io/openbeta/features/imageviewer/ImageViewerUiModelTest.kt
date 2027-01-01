@@ -144,19 +144,27 @@ class ImageViewerUiModelTest {
 
   @Test
   fun usernameClickGoesToProfile() = runTest(testDispatcher) {
+    val image = Image(
+      id = "image",
+      url = "https://image",
+      userId = "user",
+      userDisplayName = "User",
+      username = "username",
+      userAvatar = "https://avatar",
+      description = null,
+      tags = emptyList(),
+    )
+
     uiModel().uiStates().test {
-      awaitItem().onAction(
-        UsernameClick(
-          userId = "user",
-          username = "username",
-        ),
-      )
+      awaitItem().onAction(UsernameClick(image))
 
       assertEquals(
         listOf(
           ProfileNavKey(
             userId = "user",
+            name = "User",
             username = "username",
+            profileImage = "https://avatar",
           ),
         ),
         profileNavKeys,

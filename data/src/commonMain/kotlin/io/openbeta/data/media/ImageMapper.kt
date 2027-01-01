@@ -7,8 +7,10 @@ import io.openbeta.data.remote.fragment.MediaFragment as RemoteImage
 internal fun RemoteImage.toDomainModel(targetId: String) = Image(
   id = id,
   url = "$MEDIA_BASE_URL$mediaUrl",
-  username = user?.username.orEmpty(),
   userId = user?.userUuid.orEmpty(),
+  userDisplayName = user?.displayName,
+  username = user?.username.orEmpty(),
+  userAvatar = user?.avatar?.toAvatarUrl(),
   description = description,
   tags = entityTags?.toDomainModels()
     ?.filter { it.targetId != targetId }

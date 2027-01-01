@@ -4,7 +4,9 @@ fragment mediaFragment on MediaWithTags {
   description
   user {
     userUuid
+    displayName
     username
+    avatar
   }
   entityTags {
     id

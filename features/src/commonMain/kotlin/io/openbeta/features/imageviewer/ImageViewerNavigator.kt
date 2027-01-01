@@ -1,5 +1,6 @@
 package io.openbeta.features.imageviewer
 
+import io.openbeta.data.media.Image
 import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.profile.ProfileNavKey
@@ -36,13 +37,12 @@ internal class ImageViewerNavigator(
     ),
   )
 
-  fun goToProfile(
-    userId: String,
-    username: String,
-  ) = onGoToProfile(
+  fun goToProfile(image: Image) = onGoToProfile(
     ProfileNavKey(
-      userId = userId,
-      username = username,
+      userId = image.userId,
+      name = image.userDisplayName.orEmpty(),
+      username = image.username,
+      profileImage = image.userAvatar,
     ),
   )
 }
