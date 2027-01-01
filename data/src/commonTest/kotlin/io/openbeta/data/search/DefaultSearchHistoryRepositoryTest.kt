@@ -30,6 +30,16 @@ class DefaultSearchHistoryRepositoryTest {
   }
 
   @Test
+  fun queriesAreTrimmed() = runTest(testDispatcher) {
+    repository.searchHistory.test {
+      assertEquals(emptyList(), awaitItem())
+
+      repository.addSearchQuery(" red rocks ")
+      assertEquals(listOf("red rocks"), awaitItem())
+    }
+  }
+
+  @Test
   fun blankQueriesAreIgnored() = runTest(testDispatcher) {
     repository.searchHistory.test {
       assertEquals(emptyList(), awaitItem())

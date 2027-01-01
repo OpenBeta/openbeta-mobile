@@ -27,6 +27,6 @@ internal class DefaultSearchHistoryRepository(
   override suspend fun addSearchQuery(query: String) = withContext(coroutineContext) {
     if (query.isBlank()) return@withContext
 
-    dataSource.addSearchQuery(query)
+    dataSource.addSearchQuery(query.trim())
   }
 }
