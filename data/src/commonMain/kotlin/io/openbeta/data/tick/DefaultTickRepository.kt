@@ -13,7 +13,9 @@ import io.openbeta.data.remote.tick.TickRemoteDataSource
 import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.util.common.log.log
+import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
@@ -23,7 +25,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -80,6 +84,15 @@ internal class DefaultTickRepository(
       .cachedIn(scope)
       .combine(hiddenTickIds) { ticks, hiddenIds -> ticks.filter { tick -> tick.id !in hiddenIds } }
   }
+
+  @OptIn(ExperimentalCoroutinesApi::class)
+  override fun getTickStatsForUser(userId: String): Flow<ErrorOr<TickStats>> = ticksChanged
+    .onSubscription { emit(Unit) }
+    .mapLatest { remoteDataSource.getTickDatesForUser(userId) }
+    .combine(hiddenTickIds) { result, hiddenIds ->
+      result.map { ticks -> ticks.filter { it._id !in hiddenIds }.toTickStats() }
+    }
+    .flowOn(coroutineContext)
 
   override suspend fun getTicksForClimb(climbId: String) = withContext(coroutineContext) {
     remoteDataSource.getTicksForClimb(climbId)

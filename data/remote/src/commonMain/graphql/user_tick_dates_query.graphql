@@ -1,0 +1,6 @@
+query UserTickDatesQuery($userId: MUUID, $limit: Int, $offset: Int) {
+  userTicks(userId: $userId, limit: $limit, offset: $offset) {
+    _id
+    dateClimbed
+  }
+}

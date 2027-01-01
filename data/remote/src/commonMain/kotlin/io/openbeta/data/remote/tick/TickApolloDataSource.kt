@@ -9,6 +9,7 @@ import com.apollographql.cache.normalized.fetchPolicy
 import com.apollographql.cache.normalized.memoryCacheOnly
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.getOrElse
 import com.github.michaelbull.result.map
 import com.github.michaelbull.result.mapError
 import com.github.michaelbull.result.onErr
@@ -17,12 +18,16 @@ import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.ClimbTicksQuery
 import io.openbeta.data.remote.DeleteTickMutation
 import io.openbeta.data.remote.UpdateTickMutation
+import io.openbeta.data.remote.UserTickDatesQuery
 import io.openbeta.data.remote.UserTicksQuery
 import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.data.remote.toResult
 import io.openbeta.util.common.log.log
 import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
+
+// The largest page the api returns
+private const val TICK_DATES_PAGE_SIZE = 500
 
 internal class TickApolloDataSource(
   private val apolloClient: ApolloClient,
@@ -69,6 +74,30 @@ internal class TickApolloDataSource(
       .orEmpty()
 
     return Ok(ticks)
+  }
+
+  override suspend fun getTickDatesForUser(userId: String): ErrorOr<List<UserTickDatesQuery.UserTick>> {
+    log.i { "Fetching all tick dates for user $userId" }
+
+    val ticks = mutableListOf<UserTickDatesQuery.UserTick?>()
+    do {
+      val query = UserTickDatesQuery(
+        userId = Optional.present(userId),
+        limit = Optional.present(TICK_DATES_PAGE_SIZE),
+        offset = Optional.present(ticks.size),
+      )
+      val page = apolloClient.query(query)
+        .fetchPolicy(NetworkOnly)
+        .execute()
+        .toResult()
+        .onErr { e -> log.e(e) { "Error fetching tick dates for user $userId" } }
+        .mapError { it.toApiError() }
+        .map { it.userTicks.orEmpty() }
+        .getOrElse { return Err(it) }
+      ticks += page
+    } while (page.size == TICK_DATES_PAGE_SIZE)
+
+    return Ok(ticks.filterNotNull())
   }
 
   override suspend fun getTicksForClimb(climbId: String): ErrorOr<List<TickFragment>> {

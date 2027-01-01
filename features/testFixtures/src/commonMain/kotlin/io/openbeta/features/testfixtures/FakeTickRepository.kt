@@ -5,12 +5,14 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
+import io.openbeta.data.tick.TickStats
 import io.openbeta.data.tick.TickUpdate
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlin.time.Duration
 
@@ -42,6 +44,11 @@ class FakeTickRepository(
   val scheduledDeletions = mutableListOf<String>()
 
   /**
+   * Results of every tick stats request. Nothing is returned until the first result is emitted.
+   */
+  val tickStats = MutableSharedFlow<ErrorOr<TickStats>>(replay = 1)
+
+  /**
    * Error returned by every read while set.
    */
   var readError: Error? = null
@@ -70,6 +77,8 @@ class FakeTickRepository(
     requestedUserIds += userId
     return flowOf(PagingData.empty())
   }
+
+  override fun getTickStatsForUser(userId: String): Flow<ErrorOr<TickStats>> = tickStats
 
   override fun scheduleDeletion(
     tickId: String,

@@ -10,6 +10,7 @@ import com.github.michaelbull.result.get
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.ClimbTicksQuery
 import io.openbeta.data.remote.DeleteTickMutation
+import io.openbeta.data.remote.UserTickDatesQuery
 import io.openbeta.data.remote.UserTicksQuery
 import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.data.remote.testApolloClient
@@ -65,6 +66,37 @@ class TickApolloDataSourceTest {
         limit = 10,
       ),
     )
+  }
+
+  @Test
+  fun tickDatesForUserAreLoadedFromEveryPage() = runTest {
+    val ticks = List(501) { index ->
+      UserTickDatesQuery.UserTick(
+        __typename = "TickType",
+        _id = "tick-$index",
+        dateClimbed = 1_700_000_000_000L,
+      )
+    }
+    enqueueTickDates(
+      offset = 0,
+      ticks = ticks.take(500),
+    )
+    enqueueTickDates(
+      offset = 500,
+      ticks = ticks.drop(500),
+    )
+
+    assertEquals(
+      ticks.map { it._id },
+      dataSource.getTickDatesForUser("user").get()?.map { it._id },
+    )
+  }
+
+  @Test
+  fun tickDatesForUserNetworkFailureReturnsNetworkError() = runTest {
+    apolloClient.enqueueTestNetworkError()
+
+    assertEquals(Err(Error.Network), dataSource.getTickDatesForUser("user"))
   }
 
   @Test
@@ -185,6 +217,20 @@ class TickApolloDataSourceTest {
           )
         },
       ),
+    )
+  }
+
+  private fun enqueueTickDates(
+    offset: Int,
+    ticks: List<UserTickDatesQuery.UserTick>,
+  ) {
+    apolloClient.enqueueTestResponse(
+      UserTickDatesQuery(
+        userId = Optional.present("user"),
+        limit = Optional.present(500),
+        offset = Optional.present(offset),
+      ),
+      UserTickDatesQuery.Data(ticks),
     )
   }
 

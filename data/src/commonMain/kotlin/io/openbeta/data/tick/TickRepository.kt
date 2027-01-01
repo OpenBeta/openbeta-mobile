@@ -36,6 +36,12 @@ interface TickRepository {
   ): Flow<PagingData<Tick>>
 
   /**
+   * @return a [Flow] of statistics about all ticks recorded by the user with the given [userId]. Ticks scheduled for
+   * deletion are left out, and the statistics reload when a tick is added or updated.
+   */
+  fun getTickStatsForUser(userId: String): Flow<ErrorOr<TickStats>>
+
+  /**
    * @return the ticks recorded by all users for the climb with the given [climbId], most recent first.
    */
   suspend fun getTicksForClimb(climbId: String): ErrorOr<List<Tick>>

@@ -4,6 +4,7 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.UpdateTickMutation
+import io.openbeta.data.remote.UserTickDatesQuery
 import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.data.remote.tick.TickRemoteDataSource
 import io.openbeta.util.common.error.Error
@@ -82,6 +83,17 @@ class FakeTickRemoteDataSource : TickRemoteDataSource {
       .take(limit)
       .toList(),
   )
+
+  override suspend fun getTickDatesForUser(userId: String): ErrorOr<List<UserTickDatesQuery.UserTick>> =
+    userTicksError?.let { Err(it) } ?: Ok(
+      ticksByUser[userId].orEmpty().map { tick ->
+        UserTickDatesQuery.UserTick(
+          __typename = "TickType",
+          _id = tick._id,
+          dateClimbed = tick.dateClimbed,
+        )
+      },
+    )
 
   override suspend fun getTicksForClimb(climbId: String) = climbTicks
 

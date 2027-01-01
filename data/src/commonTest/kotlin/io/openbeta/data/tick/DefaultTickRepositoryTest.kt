@@ -136,6 +136,47 @@ class DefaultTickRepositoryTest {
   }
 
   @Test
+  fun tickStatsReloadWhenTickIsAdded() = runTest(testDispatcher) {
+    signIn()
+    remoteDataSource.setTicks("user", listOf(olderTick))
+
+    repository.getTickStatsForUser("user").test {
+      assertEquals(1, awaitItem().get()?.totalTicks)
+
+      remoteDataSource.setTicks("user", listOf(newerTick, olderTick))
+      repository.addTick(tickUpdate())
+      assertEquals(2, awaitItem().get()?.totalTicks)
+    }
+  }
+
+  @Test
+  fun tickStatsLeaveOutTicksScheduledForDeletion() = runTest(testDispatcher) {
+    remoteDataSource.setTicks("user", listOf(newerTick, olderTick))
+
+    repository.getTickStatsForUser("user").test {
+      assertEquals(2, awaitItem().get()?.totalTicks)
+
+      repository.scheduleDeletion(
+        tickId = "newer",
+        delay = 5.seconds,
+      )
+      assertEquals(1, awaitItem().get()?.totalTicks)
+
+      repository.cancelDeletion("newer")
+      assertEquals(2, awaitItem().get()?.totalTicks)
+    }
+  }
+
+  @Test
+  fun tickStatsErrorIsReturned() = runTest(testDispatcher) {
+    remoteDataSource.userTicksError = Error.Network
+
+    repository.getTickStatsForUser("user").test {
+      assertEquals(Err(Error.Network), awaitItem())
+    }
+  }
+
+  @Test
   fun ticksForClimbAreNewestFirst() = runTest(testDispatcher) {
     remoteDataSource.climbTicks = Ok(listOf(olderTick, newerTick))
 

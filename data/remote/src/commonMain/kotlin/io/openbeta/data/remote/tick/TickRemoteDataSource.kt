@@ -2,6 +2,7 @@ package io.openbeta.data.remote.tick
 
 import io.openbeta.data.remote.AddTickMutation
 import io.openbeta.data.remote.UpdateTickMutation
+import io.openbeta.data.remote.UserTickDatesQuery
 import io.openbeta.data.remote.fragment.TickFragment
 import io.openbeta.util.common.result.ErrorOr
 
@@ -33,6 +34,11 @@ interface TickRemoteDataSource {
     offset: Int,
     limit: Int,
   ): ErrorOr<List<TickFragment>>
+
+  /**
+   * @return the dates of all ticks recorded by the user with the given [userId], most recent first.
+   */
+  suspend fun getTickDatesForUser(userId: String): ErrorOr<List<UserTickDatesQuery.UserTick>>
 
   /**
    * @return the ticks for the climb with the given [climbId].
