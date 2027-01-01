@@ -1,5 +1,8 @@
 mutation AddMedia($input: [NewMediaObjectInput]) {
   addMediaObjects(input: $input) {
     ...mediaFragment
+    entityTags {
+      ancestors
+    }
   }
 }

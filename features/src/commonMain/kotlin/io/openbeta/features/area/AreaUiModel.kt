@@ -7,23 +7,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
 import com.github.michaelbull.result.fold
 import com.github.michaelbull.result.get
 import com.github.michaelbull.result.getOr
 import com.github.michaelbull.result.onErr
 import io.openbeta.data.area.Area
 import io.openbeta.data.area.AreaDownloadService
-import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.area.MAX_DOWNLOAD_CLIMB_COUNT
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
 import io.openbeta.data.climbfilter.filter
 import io.openbeta.data.media.Image
+import io.openbeta.data.media.ImageRepository
+import io.openbeta.data.paging.Paginator
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.area.AreaUiAction.AddImageClick
@@ -41,6 +38,7 @@ import io.openbeta.features.area.AreaUiAction.FilterClimbsClick
 import io.openbeta.features.area.AreaUiAction.HomeClick
 import io.openbeta.features.area.AreaUiAction.ImageClick
 import io.openbeta.features.area.AreaUiAction.ImageTagClick
+import io.openbeta.features.area.AreaUiAction.LoadMoreImages
 import io.openbeta.features.area.AreaUiAction.LocationClick
 import io.openbeta.features.area.AreaUiAction.OrganizationClick
 import io.openbeta.features.area.AreaUiAction.PathSectionClick
@@ -59,16 +57,12 @@ import io.openbeta.ui.common.uimodel.collectAsRetainedStateWithLifecycle
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.area_screen_bookmark_error_message
 import openbeta.features.generated.resources.common_generic_error_message
 
-private const val IMAGE_PAGE_SIZE = 5
-private const val IMAGE_INITIAL_LOAD_SIZE = IMAGE_PAGE_SIZE * 2
 private const val AREA_URL = "https://openbeta.io/area"
 
 @Suppress("detekt:LongParameterList")
@@ -84,7 +78,7 @@ internal class AreaUiModel(
   private val shareLauncher: ShareLauncher,
   private val snackbarManager: SnackbarManager,
   private val mapController: MapController,
-  private val imagePagingSourceFactory: AreaImagePagingSourceFactory,
+  private val imageRepository: ImageRepository,
   private val addImagePicker: AddImagePicker,
 ) : UiModel<AreaUiState> {
 
@@ -94,7 +88,13 @@ internal class AreaUiModel(
     val scope = retainCoroutineScope()
     val user by userRepository.currentlyLoggedInUser.collectAsStateWithLifecycle()
     val isUserLoggedIn = user != null
-    val images = images(scope)
+    val imagePaginator = retain {
+      Paginator(
+        scope = scope,
+        source = imageRepository.getAreaImages(navKey.id),
+      )
+    }
+    val images by imagePaginator.pagedList.collectAsStateWithLifecycle()
     val filter by climbFilterRepository.climbFilter.collectAsStateWithLifecycle()
     var retryCount by retain { mutableIntStateOf(0) }
     val areaResult by collectAsRetainedStateWithLifecycle(
@@ -223,21 +223,14 @@ internal class AreaUiModel(
             )
           }
 
-          RetryClick -> retryCount++
+          LoadMoreImages -> imagePaginator.loadMore()
+          RetryClick -> {
+            retryCount++
+            imagePaginator.refresh()
+          }
         }
       },
     )
-  }
-
-  @Composable
-  private fun images(scope: CoroutineScope): Flow<PagingData<Image>> = retain {
-    val pagingConfig = PagingConfig(
-      pageSize = IMAGE_PAGE_SIZE,
-      initialLoadSize = IMAGE_INITIAL_LOAD_SIZE,
-    )
-    Pager(pagingConfig) {
-      imagePagingSourceFactory.createPagingSource(areaId = navKey.id)
-    }.flow.cachedIn(scope)
   }
 
   private suspend fun toggleBookmark(

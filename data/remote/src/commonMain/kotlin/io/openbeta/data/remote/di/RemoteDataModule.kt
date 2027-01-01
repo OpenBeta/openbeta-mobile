@@ -18,6 +18,7 @@ import io.ktor.client.plugins.HttpTimeout
 import io.openbeta.data.auth.authModule
 import io.openbeta.data.remote.area.AreaApolloDataSource
 import io.openbeta.data.remote.area.AreaImageApolloDataSource
+import io.openbeta.data.remote.area.AreaImageCache
 import io.openbeta.data.remote.area.AreaImageRemoteDataSource
 import io.openbeta.data.remote.area.AreaRemoteDataSource
 import io.openbeta.data.remote.cache.Cache
@@ -127,6 +128,8 @@ val remoteDataModule = module {
   singleOf(::UserImageApolloDataSource) bind UserImageRemoteDataSource::class
 
   singleOf(::TickApolloDataSource) bind TickRemoteDataSource::class
+
+  singleOf(::AreaImageCache)
 
   singleOf(::AreaImageApolloDataSource) bind AreaImageRemoteDataSource::class
 

@@ -41,6 +41,8 @@ internal sealed interface AreaUiAction : UiAction {
 
   data class ImageTagClick(val tag: Image.Tag) : AreaUiAction
 
+  data object LoadMoreImages : AreaUiAction
+
   data object AddImageClick : AreaUiAction
 
   data object RetryClick : AreaUiAction
