@@ -115,6 +115,7 @@ class ImageViewerUiModelTest {
           AreaNavKey(
             id = "target",
             name = "Target",
+            path = listOf("USA", "Colorado"),
           ),
         ),
         areaNavKeys,
@@ -132,6 +133,7 @@ class ImageViewerUiModelTest {
           ClimbNavKey(
             id = "target",
             name = "Target",
+            path = listOf("USA", "Colorado"),
           ),
         ),
         climbNavKeys,

@@ -463,7 +463,7 @@ private fun Path(
   onPathSectionClick: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  // The path should never be empty except when clicking an image tag. Tags don't yet have a path.
+  // Deeplinks don't have a path.
   if (path.isEmpty()) return
 
   val pathString = buildAnnotatedString {
