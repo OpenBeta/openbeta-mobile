@@ -70,7 +70,7 @@ internal class NavDrawerUiModel(
           FeedbackClick -> scope.launch { openFeedbackEmail() }
           ForumsClick -> scope.launch { openForums() }
           LogBookClick -> navigator.goToLogbook(checkNotNull(user).id)
-          ProfileClick -> navigator.goToProfile(checkNotNull(user).id)
+          ProfileClick -> navigator.goToProfile(checkNotNull(user))
           RateAppClick -> scope.launch { appStoreLauncher.launchAppStore() }
           SettingsClick -> navigator.goToSettings()
           SignInClick -> navigator.goToSignIn()

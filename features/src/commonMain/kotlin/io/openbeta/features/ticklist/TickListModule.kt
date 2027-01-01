@@ -20,7 +20,7 @@ internal val tickListModule = module {
   ) { navKey, backStack ->
     val navigator = TickListNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
-      onGoToProfile = dropUnlessResumed { userId: String -> backStack.add(ProfileNavKey(userId = userId)) },
+      onGoToProfile = dropUnlessResumed { profileNavKey: ProfileNavKey -> backStack.add(profileNavKey) },
     )
     val uiModel = koinInject<TickListUiModel> {
       parametersOf(

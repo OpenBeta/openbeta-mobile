@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import io.openbeta.data.tick.AttemptType
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickStyle
+import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.features.testfixtures.FakeTickRepository
 import io.openbeta.features.testfixtures.awaitState
 import io.openbeta.features.testfixtures.uiStates
@@ -36,12 +37,12 @@ class TickListUiModelTest {
   private val testDispatcher = UnconfinedTestDispatcher()
   private val tickRepository = FakeTickRepository(listOf(climbTick, otherClimbTick))
   private var goBackCount = 0
-  private val profileUserIds = mutableListOf<String>()
+  private val profileNavKeys = mutableListOf<ProfileNavKey>()
   private val uiModel = TickListUiModel(
     navKey = TickListNavKey(climbId = "climb"),
     navigator = TickListNavigator(
       onGoBack = { goBackCount++ },
-      onGoToProfile = { profileUserIds += it },
+      onGoToProfile = { profileNavKeys += it },
     ),
     tickRepository = tickRepository,
   )
@@ -114,9 +115,19 @@ class TickListUiModelTest {
   @Test
   fun userClickGoesToProfile() = runTest(testDispatcher) {
     uiModel.uiStates().test {
-      awaitState { it.content == loaded }.onAction(UserClick("user"))
+      awaitState { it.content == loaded }.onAction(UserClick(climbTick))
 
-      assertEquals(listOf("user"), profileUserIds)
+      assertEquals(
+        listOf(
+          ProfileNavKey(
+            userId = "user",
+            name = "User",
+            username = "username",
+            profileImage = "https://avatar",
+          ),
+        ),
+        profileNavKeys,
+      )
     }
   }
 
@@ -128,8 +139,9 @@ class TickListUiModelTest {
     climbId = climbId,
     isBoulder = false,
     userId = "user",
-    userName = "User",
-    userAvatar = null,
+    userDisplayName = "User",
+    username = "username",
+    userAvatar = "https://avatar",
     name = "Climb",
     path = listOf("USA", "Colorado"),
     dateClimbed = 0,

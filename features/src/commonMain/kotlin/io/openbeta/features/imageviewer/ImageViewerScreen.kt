@@ -241,7 +241,14 @@ private fun Tags(
   ImageTag(
     name = username,
     icon = Icons.Outlined.Person,
-    onClick = { onAction(UsernameClick(userId)) },
+    onClick = {
+      onAction(
+        UsernameClick(
+          userId = userId,
+          username = username,
+        ),
+      )
+    },
   )
   for (tag in tags) {
     ImageTag(

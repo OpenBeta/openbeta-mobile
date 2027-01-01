@@ -60,7 +60,6 @@ internal fun RemoteTick.toDomainModel(): Tick {
   val domainAttemptType = attemptType?.toDomainAttemptType(domainStyle)
   val isBoulder = domainStyle == TickStyle.Boulder
 
-  val username = user.displayName ?: user.username
   return Tick(
     id = requireNotNull(_id),
     climbId = climb?.uuid,
@@ -73,7 +72,8 @@ internal fun RemoteTick.toDomainModel(): Tick {
     attemptType = domainAttemptType,
     notes = notes.orEmpty(),
     userId = user.userUuid,
-    userName = username,
+    userDisplayName = user.displayName,
+    username = user.username,
     userAvatar = user.avatar?.toAvatarUrl(),
   )
 }

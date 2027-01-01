@@ -45,7 +45,7 @@ internal class TickListUiModel(
         log.i { "Ui Action: $action" }
         when (action) {
           BackClick -> navigator.goBack()
-          is UserClick -> navigator.goToProfile(action.userId)
+          is UserClick -> navigator.goToProfile(action.tick)
           RetryClick -> retryCount++
         }
       },

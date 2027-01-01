@@ -62,7 +62,12 @@ class ProfileUiModelTest {
   private val galleryUserIds = mutableListOf<String>()
   private val logbookUserIds = mutableListOf<String>()
   private val uiModel = ProfileUiModel(
-    navKey = ProfileNavKey(userId = "user"),
+    navKey = ProfileNavKey(
+      userId = "user",
+      name = "Nav Key Name",
+      username = "nav-key-username",
+      profileImage = "https://nav-key-image",
+    ),
     navigator = ProfileNavigator(
       onGoBack = { goBackCount++ },
       onGoToImageViewer = { imageViewerNavKeys += it },
@@ -100,6 +105,21 @@ class ProfileUiModelTest {
         ),
         awaitItem().content,
       )
+    }
+  }
+
+  @Test
+  fun navKeyUserIsShownUntilUserIsLoaded() = runTest(testDispatcher) {
+    uiModel.uiStates().test {
+      val loadingState = awaitItem()
+      assertEquals("Nav Key Name", loadingState.name)
+      assertEquals("nav-key-username", loadingState.username)
+      assertEquals("https://nav-key-image", loadingState.profileImage)
+
+      val loadedState = awaitState { it.content is ProfileContent.Loaded }
+      assertEquals(user.name, loadedState.name)
+      assertEquals(user.username, loadedState.username)
+      assertEquals(user.profileImage, loadedState.profileImage)
     }
   }
 

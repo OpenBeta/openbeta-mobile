@@ -82,6 +82,9 @@ internal class ProfileUiModel(
 
     val user = (content as? ProfileContent.Loaded)?.user
     return ProfileUiState(
+      name = user?.name ?: navKey.name,
+      username = user?.username ?: navKey.username,
+      profileImage = if (user != null) user.profileImage else navKey.profileImage,
       content = content,
       images = images(scope),
       onAction = { action ->

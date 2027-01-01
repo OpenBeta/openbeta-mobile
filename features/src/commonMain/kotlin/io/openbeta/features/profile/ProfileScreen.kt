@@ -86,17 +86,26 @@ internal fun ProfileScreen(uiState: ProfileUiState) = Scaffold(
 ) { paddingValues ->
   val images = uiState.images.collectAsLazyPagingItems()
 
-  when (val content = uiState.content) {
-    is ProfileContent.Loading -> Loading()
-    is ProfileContent.Loaded -> ProfileScreenContent(
-      modifier = Modifier.padding(paddingValues),
-      content = content,
-      images = images,
-      uiState = uiState,
-    )
+  Column(
+    modifier = Modifier
+      .fillMaxSize()
+      .padding(paddingValues)
+      .padding(16.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Header(uiState = uiState)
 
-    is ProfileContent.NetworkError -> NetworkError(uiState = uiState)
-    is ProfileContent.UnknownError -> UnknownError(uiState = uiState)
+    when (val content = uiState.content) {
+      is ProfileContent.Loading -> Loading()
+      is ProfileContent.Loaded -> ProfileScreenContent(
+        content = content,
+        images = images,
+        uiState = uiState,
+      )
+
+      is ProfileContent.NetworkError -> NetworkError(uiState = uiState)
+      is ProfileContent.UnknownError -> UnknownError(uiState = uiState)
+    }
   }
 }
 
@@ -138,20 +147,17 @@ private fun Loading(modifier: Modifier = Modifier) = Box(
 }
 
 @Composable
-private fun ProfileScreenContent(
-  content: ProfileContent.Loaded,
-  images: LazyPagingItems<Image>,
+private fun Header(
   uiState: ProfileUiState,
   modifier: Modifier = Modifier,
 ) = Column(
-  modifier = modifier.fillMaxSize()
-    .padding(16.dp),
+  modifier = modifier,
   horizontalAlignment = Alignment.CenterHorizontally,
 ) {
   Box {
-    ProfileImage(url = content.user.profileImage)
+    ProfileImage(url = uiState.profileImage)
 
-    if (content.isCurrentUser) {
+    if (uiState.content is ProfileContent.Loaded && uiState.content.isCurrentUser) {
       EditProfileImageButton(
         modifier = Modifier.align(Alignment.BottomEnd),
         onClick = { uiState.onAction(EditProfileImageClick) },
@@ -161,7 +167,7 @@ private fun ProfileScreenContent(
 
   Text(
     modifier = Modifier.padding(top = 16.dp),
-    text = content.user.name,
+    text = uiState.name,
     style = MaterialTheme.typography.headlineMedium,
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
@@ -170,12 +176,23 @@ private fun ProfileScreenContent(
   Text(
     color = MaterialTheme.colorScheme.onSurface
       .copy(alpha = .5f),
-    text = content.user.username,
+    text = uiState.username,
     style = MaterialTheme.typography.headlineSmall,
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
   )
+}
 
+@Composable
+private fun ProfileScreenContent(
+  content: ProfileContent.Loaded,
+  images: LazyPagingItems<Image>,
+  uiState: ProfileUiState,
+  modifier: Modifier = Modifier,
+) = Column(
+  modifier = modifier.fillMaxSize(),
+  horizontalAlignment = Alignment.CenterHorizontally,
+) {
   if (content.user.bio.isNotBlank()) {
     Text(
       modifier = Modifier.padding(top = 16.dp),
@@ -356,6 +373,9 @@ private fun onImageLoadingError(
 private fun ProfileScreenCurrentUserPreview() = OpenBetaTheme {
   ProfileScreen(
     uiState = ProfileUiState(
+      name = "Madam Honda",
+      username = "madamhonda",
+      profileImage = null,
       content = ProfileContent.Loaded(
         user = User(
           id = "id",
@@ -366,6 +386,21 @@ private fun ProfileScreenCurrentUserPreview() = OpenBetaTheme {
         ),
         isCurrentUser = true,
       ),
+      images = flowOf(PagingData.empty()),
+      onAction = {},
+    ),
+  )
+}
+
+@PreviewLightDark
+@Composable
+private fun ProfileScreenLoadingPreview() = OpenBetaTheme {
+  ProfileScreen(
+    uiState = ProfileUiState(
+      name = "Madam Honda",
+      username = "madamhonda",
+      profileImage = null,
+      content = ProfileContent.Loading,
       images = flowOf(PagingData.empty()),
       onAction = {},
     ),

@@ -26,7 +26,7 @@ internal val imageViewerModule = module {
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
       onGoToArea = dropUnlessResumed { areaNavKey: AreaNavKey -> backStack.add(areaNavKey) },
       onGoToClimb = dropUnlessResumed { climbScreen: ClimbNavKey -> backStack.add(climbScreen) },
-      onGoToProfile = dropUnlessResumed { userId: String -> backStack.add(ProfileNavKey(userId = userId)) },
+      onGoToProfile = dropUnlessResumed { profileNavKey: ProfileNavKey -> backStack.add(profileNavKey) },
     )
     val uiModel = koinInject<ImageViewerUiModel> {
       parametersOf(

@@ -35,7 +35,7 @@ internal val homeModule = module {
     )
     val navDrawerNavigator = NavDrawerNavigator(
       onGoToLogbook = dropUnlessResumed { userId: String -> backStack.add(LogbookNavKey(userId = userId)) },
-      onGoToProfile = dropUnlessResumed { userId: String -> backStack.add(ProfileNavKey(userId = userId)) },
+      onGoToProfile = dropUnlessResumed { profileNavKey: ProfileNavKey -> backStack.add(profileNavKey) },
       onGoToBookmarks = dropUnlessResumed { backStack.add(BookmarksNavKey) },
       onGoToDownloads = dropUnlessResumed { backStack.add(DownloadsNavKey) },
       onGoToSettings = dropUnlessResumed { backStack.add(SettingsNavKey) },

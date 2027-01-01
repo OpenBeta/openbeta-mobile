@@ -169,32 +169,30 @@ private fun TickListItem(
 ) = ListItem(
   leadingContent = {
     ProfileImage(
-      url = tick.userAvatar,
-      userId = tick.userId,
+      tick = tick,
       uiState = uiState,
     )
   },
   supportingContent = { TickListItemSupportingContent(tick) },
 ) {
-  Text(tick.userName)
+  Text(tick.userDisplayName ?: tick.username)
 }
 
 @Composable
 private fun ProfileImage(
-  userId: String,
-  url: String?,
+  tick: Tick,
   uiState: TickListUiState,
   modifier: Modifier = Modifier,
 ) {
   val defaultProfileImagePainter = rememberVectorPainter(Icons.Filled.AccountCircle)
   val profileImageRequest = ImageRequest.Builder(LocalPlatformContext.current)
-    .data(url)
+    .data(tick.userAvatar)
     .crossfade(true)
     .build()
 
   AsyncImage(
     modifier = modifier
-      .clickable { uiState.onAction(UserClick(userId)) }
+      .clickable { uiState.onAction(UserClick(tick)) }
       .size(48.dp)
       .clip(CircleShape),
     model = profileImageRequest,
