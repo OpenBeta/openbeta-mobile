@@ -6,14 +6,18 @@ import org.maplibre.spatialk.geojson.Position
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.min
 import kotlin.math.sin
 
 private const val VERTEX_COUNT = 120
-private const val PADDING_RATIO = 0.1
+private const val PADDING_RATIO = 0.05
+private const val MAX_PADDING_KILOMETERS = 3
+private const val KILOMETERS_PER_DEGREE = 111.2
 private const val RADIANS_PER_DEGREE = PI / 180
 
 /**
- * Convex polygon with rounded corners that surrounds these locations, padded in proportion to their extent.
+ * Convex polygon with rounded corners that surrounds these locations, padded in proportion to their extent
+ * up to a maximum distance.
  *
  * Each vertex is the location farthest in one direction, moved outward by the padding. Sweeping that direction around a
  * full circle traces an arc around every corner.
@@ -29,10 +33,11 @@ internal fun List<Location>.toRoundedPolygon(): Polygon? {
 
   // A degree of longitude gets shorter away from the equator, which would squash the arcs.
   val longitudeScale = cos((south + north) / 2 * RADIANS_PER_DEGREE)
-  val padding = PADDING_RATIO * hypot(
+  val extent = hypot(
     x = width * longitudeScale,
     y = north - south,
   )
+  val padding = min(PADDING_RATIO * extent, MAX_PADDING_KILOMETERS / KILOMETERS_PER_DEGREE)
 
   val vertices = List(VERTEX_COUNT) { index ->
     val angle = 2 * PI * index / VERTEX_COUNT
