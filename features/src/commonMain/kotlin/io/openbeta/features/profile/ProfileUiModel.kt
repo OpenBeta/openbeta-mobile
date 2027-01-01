@@ -14,7 +14,6 @@ import com.github.michaelbull.result.onOk
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageUploadService
-import io.openbeta.data.user.User
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.profile.ProfileUiAction.BackClick
 import io.openbeta.features.profile.ProfileUiAction.EditProfileImageClick
@@ -89,7 +88,7 @@ internal class ProfileUiModel(
         log.i { "Ui Action: $action" }
         when (action) {
           BackClick -> navigator.goBack()
-          ShareClick -> user?.let { scope.launch { share(it) } }
+          ShareClick -> scope.launch { share() }
           EditProfileImageClick -> scope.launch { editProfileImage() }
           is ImageClick -> if (user != null) {
             navigator.goToImageViewer(
@@ -119,8 +118,8 @@ internal class ProfileUiModel(
     filePickerController.pickImage()?.let { source -> imageUploadService.uploadProfileImage(source) }
   }
 
-  private suspend fun share(user: User) {
-    shareLauncher.launchShareMenu("$USER_URL/${user.id}")
+  private suspend fun share() {
+    shareLauncher.launchShareMenu("$USER_URL/${navKey.userId}")
       .onErr { showErrorSnackbar() }
   }
 

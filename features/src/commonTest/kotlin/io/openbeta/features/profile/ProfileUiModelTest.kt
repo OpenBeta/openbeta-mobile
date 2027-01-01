@@ -198,6 +198,19 @@ class ProfileUiModelTest {
   }
 
   @Test
+  fun shareClickWhileLoadingSharesProfileUrl() = runTest(testDispatcher) {
+    uiModel.uiStates().test {
+      val loadingState = awaitItem()
+      assertEquals(ProfileContent.Loading, loadingState.content)
+
+      loadingState.onAction(ShareClick)
+
+      assertEquals(listOf("https://openbeta.io/u/user"), shareLauncher.sharedContent)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
   fun shareErrorShowsSnackbar() {
     shareLauncher.error = Error.AppNotFoundError
 
