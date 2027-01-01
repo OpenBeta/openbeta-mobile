@@ -11,16 +11,19 @@ import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
- * In-memory [UserRepository] that starts signed out, with the given [users].
+ * In-memory [UserRepository] that starts signed out, with the given [initialUsers].
  */
 class FakeUserRepository(
+  initialUsers: List<User> = emptyList(),
+) : UserRepository {
+
   /**
    * Users that can be read.
    */
-  var users: List<User> = emptyList(),
-) : UserRepository {
+  val users = MutableStateFlow(initialUsers)
 
   /**
    * Ids of users whose images were requested, oldest first.
@@ -34,8 +37,9 @@ class FakeUserRepository(
 
   override val currentlyLoggedInUser = MutableStateFlow<User?>(null)
 
-  override suspend fun getUserWithId(id: String): ErrorOr<User> =
+  override fun getUserWithId(id: String): Flow<ErrorOr<User>> = users.map { users ->
     readError?.let { Err(it) } ?: Ok(users.first { it.id == id })
+  }
 
   override suspend fun getUserWithUsername(username: String): ErrorOr<User> = error("Not faked")
 

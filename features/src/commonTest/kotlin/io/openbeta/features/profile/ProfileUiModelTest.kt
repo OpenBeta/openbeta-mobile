@@ -115,15 +115,12 @@ class ProfileUiModelTest {
   }
 
   @Test
-  fun userIsReloadedWhenTheirProfileImageChanges() = runTest(testDispatcher) {
-    userRepository.currentlyLoggedInUser.value = user
-
+  fun updatedUserIsShown() = runTest(testDispatcher) {
     uiModel.uiStates().test {
       awaitState { it.content is ProfileContent.Loaded }
 
       val updatedUser = user.copy(profileImage = "https://image")
-      userRepository.users = listOf(updatedUser)
-      userRepository.currentlyLoggedInUser.value = updatedUser
+      userRepository.users.value = listOf(updatedUser)
 
       awaitState { (it.content as ProfileContent.Loaded).user == updatedUser }
     }

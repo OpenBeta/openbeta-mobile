@@ -2,19 +2,19 @@ package io.openbeta.data.testfixtures.remote
 
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
-import io.openbeta.data.remote.UserByUsernameQuery
-import io.openbeta.data.remote.UserQuery
+import io.openbeta.data.remote.fragment.UserFragment
 import io.openbeta.data.remote.user.UserRemoteDataSource
 import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
+import kotlinx.coroutines.flow.flow
 
 /**
  * In-memory [UserRemoteDataSource] where users that were not added are not found.
  */
 class FakeUserRemoteDataSource : UserRemoteDataSource {
 
-  private val usersById = mutableMapOf<String, ErrorOr<UserQuery.GetUserPublicProfileByUuid>>()
-  private val usersByUsername = mutableMapOf<String, ErrorOr<UserByUsernameQuery.Profile>>()
+  private val usersById = mutableMapOf<String, ErrorOr<UserFragment>>()
+  private val usersByUsername = mutableMapOf<String, ErrorOr<UserFragment>>()
 
   /**
    * Paths of updated profile images by user id.
@@ -31,7 +31,7 @@ class FakeUserRemoteDataSource : UserRemoteDataSource {
    */
   fun setUserById(
     id: String,
-    result: ErrorOr<UserQuery.GetUserPublicProfileByUuid>,
+    result: ErrorOr<UserFragment>,
   ) {
     usersById[id] = result
   }
@@ -41,12 +41,14 @@ class FakeUserRemoteDataSource : UserRemoteDataSource {
    */
   fun setUserByUsername(
     username: String,
-    result: ErrorOr<UserByUsernameQuery.Profile>,
+    result: ErrorOr<UserFragment>,
   ) {
     usersByUsername[username] = result
   }
 
-  override suspend fun getUserById(id: String) = usersById[id] ?: Err(Error.HttpError.NotFoundError)
+  override suspend fun fetchUserById(id: String) = usersById[id] ?: Err(Error.HttpError.NotFoundError)
+
+  override fun getUserById(id: String) = flow { emit(fetchUserById(id)) }
 
   override suspend fun getUserByUsername(username: String) =
     usersByUsername[username] ?: Err(Error.HttpError.NotFoundError)
@@ -54,9 +56,14 @@ class FakeUserRemoteDataSource : UserRemoteDataSource {
   override suspend fun updateProfileImage(
     id: String,
     path: String,
-  ): ErrorOr<Unit> {
+  ): ErrorOr<UserFragment> {
     updateError?.let { return Err(it) }
     profileImagePaths[id] = path
-    return Ok(Unit)
+    return Ok(
+      userFragment(
+        userUuid = id,
+        avatar = path,
+      ),
+    )
   }
 }

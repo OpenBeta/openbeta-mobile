@@ -1,3 +1,5 @@
 mutation UpdateUserAvatar($userUuid: ID!, $avatar: String!) {
-  updateUserProfile(input: { userUuid: $userUuid, avatar: $avatar })
+  updateUser(input: { userUuid: $userUuid, avatar: $avatar }) {
+    ...userFragment
+  }
 }

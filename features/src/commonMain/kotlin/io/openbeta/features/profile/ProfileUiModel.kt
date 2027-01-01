@@ -35,8 +35,6 @@ import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.log.log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
@@ -70,11 +68,7 @@ internal class ProfileUiModel(
       retryCount,
       initialValue = null,
     ) {
-      // Reloads the user after their profile image changes
-      userRepository.currentlyLoggedInUser
-        .map { it?.profileImage }
-        .distinctUntilChanged()
-        .map { userRepository.getUserWithId(navKey.userId) }
+      userRepository.getUserWithId(navKey.userId)
     }
 
     val content = userResult?.fold(

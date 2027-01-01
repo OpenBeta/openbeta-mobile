@@ -1,0 +1,8 @@
+fragment userFragment on UserPublicProfile {
+  avatar
+  bio
+  displayName
+  userUuid
+  username
+  website
+}

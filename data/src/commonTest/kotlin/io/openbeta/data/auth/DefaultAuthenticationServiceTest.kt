@@ -7,12 +7,12 @@ import com.github.michaelbull.result.Ok
 import io.openbeta.data.auth.remote.Token
 import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImagePageKey
-import io.openbeta.data.remote.UserQuery
 import io.openbeta.data.remote.user.IdTokenParser
 import io.openbeta.data.testfixtures.auth.FakeTokenService
 import io.openbeta.data.testfixtures.auth.FakeTokensDataSource
 import io.openbeta.data.testfixtures.local.FakeUserLocalDataSource
 import io.openbeta.data.testfixtures.remote.FakeUserRemoteDataSource
+import io.openbeta.data.testfixtures.remote.userFragment
 import io.openbeta.data.user.DefaultUserRepository
 import io.openbeta.data.user.UserImagePagingSourceFactory
 import io.openbeta.util.common.error.Error
@@ -55,7 +55,7 @@ class DefaultAuthenticationServiceTest {
         idToken = idToken("id"),
       ),
     )
-    userRemoteDataSource.setUserById("id", Ok(remoteUser("id")))
+    userRemoteDataSource.setUserById("id", Ok(userFragment(userUuid = "id")))
 
     userRepository.currentlyLoggedInUser.test {
       assertNull(awaitItem())
@@ -114,7 +114,7 @@ class DefaultAuthenticationServiceTest {
         idToken = idToken("id"),
       ),
     )
-    userRemoteDataSource.setUserById("id", Ok(remoteUser("id")))
+    userRemoteDataSource.setUserById("id", Ok(userFragment(userUuid = "id")))
 
     userRepository.currentlyLoggedInUser.test {
       assertNull(awaitItem())
@@ -196,16 +196,6 @@ class DefaultAuthenticationServiceTest {
     val body = """{"https://tacos.openbeta.io/user_metadata":{"uuid":"$userId"}}"""
     return listOf("{}", body, "signature").joinToString(".") { base64.encode(it.encodeToByteArray()) }
   }
-
-  private fun remoteUser(id: String) = UserQuery.GetUserPublicProfileByUuid(
-    __typename = "UserPublicProfile",
-    avatar = null,
-    bio = null,
-    displayName = null,
-    userUuid = id,
-    username = "climber",
-    website = null,
-  )
 
   private object UnusedUserImagePagingSourceFactory : UserImagePagingSourceFactory {
     override fun createPagingSource(userId: String): PagingSource<ImagePageKey, Image> = error("Not used")
