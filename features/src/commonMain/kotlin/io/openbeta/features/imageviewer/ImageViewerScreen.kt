@@ -166,7 +166,7 @@ private fun ImageViewerContent(uiState: ImageViewerUiState) {
           model = ImageRequest.Builder(LocalPlatformContext.current)
             .data(image.url)
             .listener(ImageRequestLogger(image.url))
-            .placeholderMemoryCacheKey(image.url)
+            .placeholderMemoryCacheKey(image.mediumUrl)
             .size(ORIGINAL)
             .crossfade(true)
             .build(),
@@ -340,6 +340,7 @@ private fun ImageViewerPreview(
   val image = Image(
     id = "1",
     url = "",
+    mediumUrl = "",
     userId = "1",
     userDisplayName = "Madam Honda",
     username = "madamhonda",

@@ -147,6 +147,7 @@ class ImageViewerUiModelTest {
     val image = Image(
       id = "image",
       url = "https://image",
+      mediumUrl = "https://image/medium",
       userId = "user",
       userDisplayName = "User",
       username = "username",

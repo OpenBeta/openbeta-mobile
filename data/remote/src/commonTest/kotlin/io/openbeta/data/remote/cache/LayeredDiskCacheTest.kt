@@ -33,6 +33,21 @@ class LayeredDiskCacheTest {
   }
 
   @Test
+  fun resizedImageIsReadFromWritableCache() {
+    readOnly.keys += "image.jpg"
+    writable.keys += "image.jpg?w=1200"
+
+    assertEquals("writable/image.jpg?w=1200".toPath(), cache.openSnapshot("image.jpg?w=1200")?.data)
+  }
+
+  @Test
+  fun missingResizedImageFallsBackToOriginalInReadOnlyCache() {
+    readOnly.keys += "image.jpg"
+
+    assertEquals("read-only/image.jpg".toPath(), cache.openSnapshot("image.jpg?w=1200")?.data)
+  }
+
+  @Test
   fun unknownKeyIsNotFound() {
     assertNull(cache.openSnapshot("key"))
   }

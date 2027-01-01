@@ -99,7 +99,7 @@ internal fun GalleryScreen(uiState: GalleryUiState) {
       ) { index ->
         images[index]?.let { image ->
           Image(
-            url = image.url,
+            url = image.mediumUrl,
             onClick = { uiState.onAction(ImageClick(index)) },
           )
         } ?: ImagePlaceholder(

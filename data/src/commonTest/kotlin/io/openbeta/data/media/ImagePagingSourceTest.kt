@@ -136,6 +136,7 @@ class ImagePagingSourceTest {
         Image(
           id = id,
           url = "url",
+          mediumUrl = "mediumUrl",
           userId = "user",
           userDisplayName = null,
           username = "username",

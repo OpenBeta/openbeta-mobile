@@ -130,8 +130,8 @@ fun Image(
     loading = { ImagePlaceholder() },
     error = { ImagePlaceholder(icon = Icons.Default.BrokenImage) },
     model = ImageRequest.Builder(LocalPlatformContext.current)
-      .data(image.url)
-      .listener(ImageRequestLogger(image.url))
+      .data(image.mediumUrl)
+      .listener(ImageRequestLogger(image.mediumUrl))
       .crossfade(true)
       .build(),
     contentDescription = null,

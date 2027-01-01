@@ -4,7 +4,8 @@ package io.openbeta.data.media
  * An image uploaded by a user.
  *
  * @property id Unique id of the image.
- * @property url Full url of the image.
+ * @property url Full url of the image in its original size.
+ * @property mediumUrl Full url of a smaller version of the image, for showing it in part of the screen.
  * @property userId Id of the user who uploaded the image.
  * @property userDisplayName Full name of the user who uploaded the image, or null if they haven't set one.
  * @property username Username of the user who uploaded the image.
@@ -15,6 +16,7 @@ package io.openbeta.data.media
 data class Image(
   val id: String,
   val url: String,
+  val mediumUrl: String,
   val userId: String,
   val userDisplayName: String?,
   val username: String,

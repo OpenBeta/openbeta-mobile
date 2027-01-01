@@ -4,9 +4,13 @@ import io.openbeta.data.remote.fragment.MediaFragment.EntityTag
 import kotlin.jvm.JvmName
 import io.openbeta.data.remote.fragment.MediaFragment as RemoteImage
 
+private const val MEDIUM_IMAGE_MAX_SIZE = 1200
+private const val MEDIUM_IMAGE_QUALITY = 85
+
 internal fun RemoteImage.toDomainModel(targetId: String) = Image(
   id = id,
   url = "$MEDIA_BASE_URL$mediaUrl",
+  mediumUrl = "$MEDIA_BASE_URL$mediaUrl?w=$MEDIUM_IMAGE_MAX_SIZE&h=$MEDIUM_IMAGE_MAX_SIZE&q=$MEDIUM_IMAGE_QUALITY",
   userId = user?.userUuid.orEmpty(),
   userDisplayName = user?.displayName,
   username = user?.username.orEmpty(),
