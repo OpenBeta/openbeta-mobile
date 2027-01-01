@@ -9,6 +9,8 @@ internal sealed interface ProfileUiAction : UiAction {
 
   data object ShareClick : ProfileUiAction
 
+  data object EditProfileClick : ProfileUiAction
+
   data object EditProfileImageClick : ProfileUiAction
 
   data class ImageClick(val index: Int) : ProfileUiAction
