@@ -197,6 +197,14 @@ private fun TickList(
     modifier = modifier.fillMaxSize(),
     state = lazyListState,
   ) {
+    if (ticks.itemCount > 0) {
+      item("stats") {
+        LogbookStats(
+          stats = uiState.tickStats,
+          modifier = Modifier.padding(16.dp),
+        )
+      }
+    }
     items(
       count = ticks.itemCount,
       key = ticks.itemKey { it.id },
@@ -407,6 +415,7 @@ private fun LogbookScreenEmptyPreview() = OpenBetaTheme {
     uiState = LogbookUiState(
       username = null,
       isCurrentUser = true,
+      tickStats = null,
       ticks = ticks,
       onAction = {},
     ),
@@ -422,6 +431,7 @@ private fun LogbookScreenTicksPreview() = OpenBetaTheme {
     uiState = LogbookUiState(
       username = "madam honda",
       isCurrentUser = true,
+      tickStats = logbookPreviewTickStats,
       ticks = ticks,
       onAction = {},
     ),

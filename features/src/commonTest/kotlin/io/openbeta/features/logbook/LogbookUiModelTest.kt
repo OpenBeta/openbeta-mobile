@@ -1,6 +1,9 @@
 package io.openbeta.features.logbook
 
 import app.cash.turbine.test
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
+import io.openbeta.data.tick.TickStats
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.logbook.LogbookUiAction.BackClick
 import io.openbeta.features.logbook.LogbookUiAction.DeleteTick
@@ -14,11 +17,13 @@ import io.openbeta.features.testfixtures.user
 import io.openbeta.features.tick.TickNavKey
 import io.openbeta.notification.snackbar.SnackbarEvent
 import io.openbeta.notification.snackbar.SnackbarManager
+import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_undo_button_label
 import openbeta.features.generated.resources.logbook_screen_no_climb_found_error_message
@@ -28,6 +33,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class LogbookUiModelTest {
@@ -74,6 +80,26 @@ class LogbookUiModelTest {
       assertEquals("username", uiState.username)
       assertFalse(uiState.isCurrentUser)
       assertEquals(listOf("user"), tickRepository.requestedUserIds)
+    }
+  }
+
+  @Test
+  fun tickStatsAreKeptWhenReloadingFails() = runTest(testDispatcher) {
+    val stats = TickStats(
+      totalTicks = 3,
+      firstTickDate = LocalDate(2026, 12, 10),
+      climbingDays = 2,
+      longestStreak = 2,
+    )
+
+    uiModel.uiStates().test {
+      assertNull(awaitItem().tickStats)
+
+      tickRepository.tickStats.emit(Ok(stats))
+      assertEquals(stats, awaitItem().tickStats)
+
+      tickRepository.tickStats.emit(Err(Error.Network))
+      expectNoEvents()
     }
   }
 

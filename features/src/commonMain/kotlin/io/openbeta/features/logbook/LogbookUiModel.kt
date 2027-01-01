@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.retain.retain
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.michaelbull.result.get
 import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickRepository
+import io.openbeta.data.tick.TickStats
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.logbook.LogbookUiAction.BackClick
 import io.openbeta.features.logbook.LogbookUiAction.DeleteTick
@@ -14,8 +16,10 @@ import io.openbeta.features.logbook.LogbookUiAction.TickClick
 import io.openbeta.notification.snackbar.SnackbarAction
 import io.openbeta.notification.snackbar.SnackbarManager
 import io.openbeta.ui.common.uimodel.UiModel
+import io.openbeta.ui.common.uimodel.collectAsRetainedStateWithLifecycle
 import io.openbeta.ui.common.uimodel.retainCoroutineScope
 import io.openbeta.util.common.log.log
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_undo_button_label
@@ -40,10 +44,14 @@ internal class LogbookUiModel(
         scope = scope,
       )
     }
+    val tickStats by collectAsRetainedStateWithLifecycle<TickStats?>(initialValue = null) {
+      tickRepository.getTickStatsForUser(navKey.userId).mapNotNull { it.get() }
+    }
 
     return LogbookUiState(
       username = navKey.username,
       isCurrentUser = navKey.userId == user?.id,
+      tickStats = tickStats,
       ticks = ticks,
       onAction = { action ->
         log.i { "Ui Action: $action" }

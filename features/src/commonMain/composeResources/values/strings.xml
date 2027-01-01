@@ -176,6 +176,31 @@
   <string name="logbook_screen_empty_ticks_message">It looks like you haven't ticked any climbs yet! Any climbs you tick will show up here. You can import your ticks from Mountain Project at</string>
   <string name="logbook_screen_no_climb_found_error_message">No climb found for this tick!</string>
   <string name="logbook_screen_tick_deleted_message">Tick deleted</string>
+  <string name="logbook_screen_stats_total_title">Total</string>
+  <plurals name="logbook_screen_stats_sends">
+    <item quantity="one">send</item>
+    <item quantity="other">sends</item>
+  </plurals>
+  <string name="logbook_screen_stats_time_title">Time</string>
+  <plurals name="logbook_screen_stats_years">
+    <item quantity="one">%1$d year</item>
+    <item quantity="other">%1$d years</item>
+  </plurals>
+  <plurals name="logbook_screen_stats_months">
+    <item quantity="one">%1$d month</item>
+    <item quantity="other">%1$d months</item>
+  </plurals>
+  <plurals name="logbook_screen_stats_days">
+    <item quantity="one">%1$d day</item>
+    <item quantity="other">%1$d days</item>
+  </plurals>
+  <string name="logbook_screen_stats_since">since %1$s</string>
+  <string name="logbook_screen_stats_climbing_days_title">Climbing days</string>
+  <string name="logbook_screen_stats_longest_streak_title">Longest streak</string>
+  <plurals name="logbook_screen_stats_consecutive_days">
+    <item quantity="one">consecutive day</item>
+    <item quantity="other">consecutive days</item>
+  </plurals>
 
   <string name="metadata_card_bolts_title">Bolts:</string>
   <string name="metadata_card_created_title">Created:</string>

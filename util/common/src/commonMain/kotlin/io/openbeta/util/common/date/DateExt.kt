@@ -49,6 +49,17 @@ fun LocalDate.monthDayYearFormat() = LocalDate.Format {
 }.format(this)
 
 /**
+ * @return the date formatted with the full month name, e.g. "January 31, 2024".
+ */
+fun LocalDate.longMonthDayYearFormat() = LocalDate.Format {
+  monthName(MonthNames.ENGLISH_FULL)
+  char(' ')
+  day(padding = Padding.NONE)
+  chars(", ")
+  year()
+}.format(this)
+
+/**
  * @return the current offset of the system time zone from UTC in milliseconds.
  */
 @Suppress("detekt:MagicNumber")

@@ -40,4 +40,10 @@ class DateExtTest {
     assertEquals("1/31/2024", LocalDate(2024, 1, 31).monthDayYearFormat())
     assertEquals("12/25/2023", LocalDate(2023, 12, 25).monthDayYearFormat())
   }
+
+  @Test
+  fun longMonthDayYearFormatUsesFullMonthAndDoesNotPadDay() {
+    assertEquals("November 27, 2020", LocalDate(2020, 11, 27).longMonthDayYearFormat())
+    assertEquals("March 1, 2024", LocalDate(2024, 3, 1).longMonthDayYearFormat())
+  }
 }
