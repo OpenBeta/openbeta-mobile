@@ -4,7 +4,6 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.openbeta.data.media.MediaEntityType
 import io.openbeta.data.settings.LengthUnit
-import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.addimage.AddImageNavKey
 import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.area.AreaNavKey
@@ -29,7 +28,6 @@ import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.testfixtures.FakeBookmarkRepository
 import io.openbeta.features.testfixtures.FakeClimbImagePagingSourceFactory
 import io.openbeta.features.testfixtures.FakeClimbRepository
-import io.openbeta.features.testfixtures.FakeFeatureFlagRepository
 import io.openbeta.features.testfixtures.FakeFilePickerController
 import io.openbeta.features.testfixtures.FakeMapLauncher
 import io.openbeta.features.testfixtures.FakeSettingsRepository
@@ -74,7 +72,6 @@ class ClimbUiModelTest {
   private val snackbarManager = SnackbarManager()
   private val imagePagingSourceFactory = FakeClimbImagePagingSourceFactory()
   private val settingsRepository = FakeSettingsRepository()
-  private val featureFlagRepository = FakeFeatureFlagRepository()
   private var goBackCount = 0
   private val tickNavKeys = mutableListOf<TickNavKey>()
   private val tickListClimbIds = mutableListOf<String>()
@@ -112,7 +109,6 @@ class ClimbUiModelTest {
     snackbarManager = snackbarManager,
     imagePagingSourceFactory = imagePagingSourceFactory,
     settingsRepository = settingsRepository,
-    featureFlagRepository = featureFlagRepository,
     addImagePicker = AddImagePicker(filePickerController),
   )
 
@@ -186,13 +182,10 @@ class ClimbUiModelTest {
   }
 
   @Test
-  fun editingDetailsRequiresSignInAndFlag() = testLoaded { uiState ->
+  fun editingDetailsRequiresSignIn() = testLoaded { uiState ->
     assertFalse(uiState.canEditDetails)
 
     userRepository.currentlyLoggedInUser.value = user()
-    assertFalse(awaitState { it.canEdit }.canEditDetails)
-
-    featureFlagRepository.enable(FeatureFlag.ClimbEditing)
     awaitState { it.canEditDetails }
 
     userRepository.currentlyLoggedInUser.value = null

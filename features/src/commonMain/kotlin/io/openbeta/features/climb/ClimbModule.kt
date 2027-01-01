@@ -5,7 +5,6 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
-import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.addimage.AddImagePicker
@@ -144,7 +143,6 @@ internal val climbModule = module {
       userRepository = get<UserRepository>(),
       imagePagingSourceFactory = get<ClimbImagePagingSourceFactory>(),
       settingsRepository = get<SettingsRepository>(),
-      featureFlagRepository = get<FeatureFlagRepository>(),
       addImagePicker = get<AddImagePicker>(),
     )
   }

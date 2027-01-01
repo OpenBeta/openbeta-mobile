@@ -17,11 +17,9 @@ import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.ClimbImagePagingSourceFactory
 import io.openbeta.data.climb.ClimbRepository
-import io.openbeta.data.featureflag.FeatureFlagRepository
 import io.openbeta.data.media.Image
 import io.openbeta.data.settings.SettingsRepository
 import io.openbeta.data.user.UserRepository
-import io.openbeta.featureflags.FeatureFlag
 import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.climb.ClimbUiAction.AddImageClick
 import io.openbeta.features.climb.ClimbUiAction.BackClick
@@ -71,7 +69,6 @@ internal class ClimbUiModel(
   private val snackbarManager: SnackbarManager,
   private val imagePagingSourceFactory: ClimbImagePagingSourceFactory,
   private val settingsRepository: SettingsRepository,
-  private val featureFlagRepository: FeatureFlagRepository,
   private val addImagePicker: AddImagePicker,
 ) : UiModel<ClimbUiState> {
 
@@ -82,7 +79,6 @@ internal class ClimbUiModel(
     val user by userRepository.currentlyLoggedInUser.collectAsStateWithLifecycle()
     val isUserLoggedIn = user != null
     val lengthUnit by settingsRepository.lengthUnit.collectAsStateWithLifecycle()
-    val featureFlags by featureFlagRepository.featureFlags.collectAsStateWithLifecycle()
     val images = images(scope)
     var retryCount by retain { mutableIntStateOf(0) }
     val climbResult by collectAsRetainedStateWithLifecycle(
@@ -114,7 +110,7 @@ internal class ClimbUiModel(
       lengthUnit = lengthUnit,
       isUserLoggedIn = isUserLoggedIn,
       canEdit = isUserLoggedIn,
-      canEditDetails = isUserLoggedIn && climb != null && featureFlags[FeatureFlag.ClimbEditing] == true,
+      canEditDetails = isUserLoggedIn && climb != null,
       canAddImage = isUserLoggedIn,
       onAction = { action ->
         log.i { "Ui Action: $action" }
