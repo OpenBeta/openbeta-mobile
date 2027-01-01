@@ -5,13 +5,17 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -197,15 +201,15 @@ private fun ImageDetails(
     .then(if (image.description == null) Modifier else Modifier.scrim())
     .padding(top = ScrimFadeHeight)
     .navigationBarsPadding()
-    .padding(
-      start = 16.dp,
-      end = 16.dp,
-      bottom = 16.dp,
-    ),
+    .padding(bottom = 8.dp),
 ) {
   image.description?.let { description ->
     Description(
-      modifier = Modifier.padding(bottom = 8.dp),
+      modifier = Modifier.padding(
+        start = 16.dp,
+        end = 16.dp,
+        bottom = 8.dp,
+      ),
       description = description,
     )
   }
@@ -233,18 +237,42 @@ private fun Tags(
   image: Image,
   onAction: (ImageViewerUiAction) -> Unit,
   modifier: Modifier = Modifier,
-) = Column(modifier = modifier) {
+) = Column(
+  modifier = modifier,
+  // Chips have empty space around them for their touch target, so overlap it to bring the rows closer together.
+  verticalArrangement = spacedBy((-8).dp),
+) {
   ImageTag(
+    modifier = Modifier.padding(horizontal = 16.dp),
     name = image.username,
     icon = Icons.Outlined.Person,
     onClick = { onAction(UsernameClick(image)) },
   )
-  for (tag in image.tags) {
-    ImageTag(
-      name = tag.name,
-      onClick = { onAction(TagClick(tag)) },
-    )
+  if (image.tags.isEmpty()) return@Column
+
+  LazyRow(
+    contentPadding = PaddingValues(horizontal = 16.dp),
+    horizontalArrangement = spacedBy(8.dp),
+  ) {
+    items(
+      items = image.tags.sortedForDisplay(),
+      key = { it.id },
+    ) { tag ->
+      ImageTag(
+        name = tag.name,
+        onClick = { onAction(TagClick(tag)) },
+      )
+    }
   }
+}
+
+/*
+ * An image of several climbs is probably a picture of a wall or a topo, so the area describes it best. Otherwise the
+ * climb is more specific.
+ */
+private fun List<Image.Tag>.sortedForDisplay(): List<Image.Tag> {
+  val (climbTags, areaTags) = partition { it.type == Image.Tag.Type.Climb }
+  return if (climbTags.size > 1) areaTags + climbTags else climbTags + areaTags
 }
 
 private fun ZoomableState.setContentLocation(image: coil3.Image) {
@@ -274,9 +302,41 @@ private fun ImageViewerScreenLongDescriptionPreview() = ImageViewerPreview(
 @Composable
 private fun ImageViewerScreenNoDescriptionPreview() = ImageViewerPreview(description = null)
 
+@Preview
+@Composable
+private fun ImageViewerScreenManyTagsPreview() = ImageViewerPreview(
+  description = "Topo of the main wall",
+  tags = listOf(
+    previewTag(
+      id = "1",
+      type = Image.Tag.Type.Climb,
+      name = "Crimson Chrysalis",
+    ),
+    previewTag(
+      id = "2",
+      type = Image.Tag.Type.Climb,
+      name = "Cloud Tower",
+    ),
+    previewTag(
+      id = "3",
+      type = Image.Tag.Type.Area,
+      name = "Juniper Canyon",
+    ),
+  ),
+)
+
 @OptIn(ExperimentalCoilApi::class)
 @Composable
-private fun ImageViewerPreview(description: String?) = OpenBetaTheme {
+private fun ImageViewerPreview(
+  description: String?,
+  tags: List<Image.Tag> = listOf(
+    previewTag(
+      id = "1",
+      type = Image.Tag.Type.Area,
+      name = "Lower Devil's Canyon",
+    ),
+  ),
+) = OpenBetaTheme {
   val image = Image(
     id = "1",
     url = "",
@@ -285,15 +345,7 @@ private fun ImageViewerPreview(description: String?) = OpenBetaTheme {
     username = "madamhonda",
     userAvatar = null,
     description = description,
-    tags = listOf(
-      Image.Tag(
-        id = "1",
-        targetId = "1",
-        type = Image.Tag.Type.Area,
-        name = "Lower Devil's Canyon",
-        path = emptyList(),
-      ),
-    ),
+    tags = tags,
   )
   val previewHandler = AsyncImagePreviewHandler { _, request ->
     val photo = ColorImage(
@@ -322,3 +374,15 @@ private fun ImageViewerPreview(description: String?) = OpenBetaTheme {
     )
   }
 }
+
+private fun previewTag(
+  id: String,
+  type: Image.Tag.Type,
+  name: String,
+) = Image.Tag(
+  id = id,
+  targetId = id,
+  type = type,
+  name = name,
+  path = emptyList(),
+)
