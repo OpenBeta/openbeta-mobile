@@ -1,16 +1,27 @@
 package io.openbeta.features.logbook
 
 import io.openbeta.data.tick.Tick
+import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.tick.TickNavKey
 
 internal class LogbookNavigator(
   private val onGoBack: () -> Unit,
-  private val onGoToClimb: (String) -> Unit,
+  private val onGoToClimb: (ClimbNavKey) -> Unit,
   private val onGoToTick: (TickNavKey) -> Unit,
 ) {
   fun goBack() = onGoBack()
 
-  fun goToClimb(climbId: String) = onGoToClimb(climbId)
+  fun goToClimb(
+    id: String,
+    name: String,
+    path: List<String>,
+  ) = onGoToClimb(
+    ClimbNavKey(
+      id = id,
+      name = name,
+      path = path,
+    ),
+  )
 
   fun goToTick(tick: Tick) = onGoToTick(
     TickNavKey(

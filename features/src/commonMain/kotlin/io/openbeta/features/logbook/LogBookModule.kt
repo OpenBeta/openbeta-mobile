@@ -21,7 +21,7 @@ internal val logbookModule = module {
   ) { navKey, backStack ->
     val navigator = LogbookNavigator(
       onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
-      onGoToClimb = dropUnlessResumed { climbId: String -> backStack.add(ClimbNavKey(id = climbId)) },
+      onGoToClimb = dropUnlessResumed { climbNavKey: ClimbNavKey -> backStack.add(climbNavKey) },
       onGoToTick = dropUnlessResumed { tickNavKey: TickNavKey -> backStack.add(tickNavKey) },
     )
     val uiModel = koinInject<LogbookUiModel> {

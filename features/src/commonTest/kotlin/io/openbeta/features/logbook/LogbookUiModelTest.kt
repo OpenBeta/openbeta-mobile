@@ -1,6 +1,7 @@
 package io.openbeta.features.logbook
 
 import app.cash.turbine.test
+import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.logbook.LogbookUiAction.BackClick
 import io.openbeta.features.logbook.LogbookUiAction.DeleteTick
 import io.openbeta.features.logbook.LogbookUiAction.EditTickClick
@@ -38,7 +39,7 @@ class LogbookUiModelTest {
   private val userRepository = FakeUserRepository()
   private val snackbarManager = SnackbarManager()
   private var goBackCount = 0
-  private val climbIds = mutableListOf<String>()
+  private val climbNavKeys = mutableListOf<ClimbNavKey>()
   private val tickNavKeys = mutableListOf<TickNavKey>()
   private val uiModel = LogbookUiModel(
     navKey = LogbookNavKey(
@@ -47,7 +48,7 @@ class LogbookUiModelTest {
     ),
     navigator = LogbookNavigator(
       onGoBack = { goBackCount++ },
-      onGoToClimb = { climbIds += it },
+      onGoToClimb = { climbNavKeys += it },
       onGoToTick = { tickNavKeys += it },
     ),
     tickRepository = tickRepository,
@@ -99,7 +100,16 @@ class LogbookUiModelTest {
     uiModel.uiStates().test {
       awaitItem().onAction(TickClick(tick))
 
-      assertEquals(listOf("climb"), climbIds)
+      assertEquals(
+        listOf(
+          ClimbNavKey(
+            id = "climb",
+            name = tick.name,
+            path = tick.path,
+          ),
+        ),
+        climbNavKeys,
+      )
     }
   }
 
@@ -113,7 +123,7 @@ class LogbookUiModelTest {
 
         assertEquals(SnackbarEvent(Res.string.logbook_screen_no_climb_found_error_message), awaitItem())
       }
-      assertEquals(emptyList(), climbIds)
+      assertEquals(emptyList(), climbNavKeys)
     }
   }
 
