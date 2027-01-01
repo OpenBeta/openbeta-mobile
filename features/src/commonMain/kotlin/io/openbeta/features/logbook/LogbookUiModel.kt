@@ -52,7 +52,11 @@ internal class LogbookUiModel(
           is TickClick -> {
             val climbId = action.tick.climbId
             if (climbId != null) {
-              navigator.goToClimb(climbId)
+              navigator.goToClimb(
+                id = climbId,
+                name = action.tick.name,
+                path = action.tick.path,
+              )
             } else {
               scope.launch { showNoClimbFoundSnackbar() }
             }
