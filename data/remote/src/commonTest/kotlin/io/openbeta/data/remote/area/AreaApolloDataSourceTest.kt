@@ -4,7 +4,9 @@ import app.cash.turbine.test
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.testing.enqueueTestNetworkError
 import com.apollographql.apollo.testing.enqueueTestResponse
+import com.apollographql.cache.normalized.FetchPolicy.CacheOnly
 import com.apollographql.cache.normalized.apolloStore
+import com.apollographql.cache.normalized.fetchPolicy
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.get
@@ -24,10 +26,13 @@ import io.openbeta.data.testfixtures.remote.bulkAreaFragment
 import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.data.testfixtures.remote.mediaEntityTag
 import io.openbeta.data.testfixtures.remote.mediaFragment
+import io.openbeta.data.testfixtures.remote.mediaTagArea
+import io.openbeta.data.testfixtures.remote.mediaTagClimb
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 private val ancestors = listOf(
   "usa-id",
@@ -333,6 +338,7 @@ class AreaApolloDataSourceTest {
         "MediaWithTags:climb-media",
         "EntityTag:climb-media-climb",
         "EntityTag:climb-media-other",
+        "Climb:climb",
         "Area:other",
         "Area:other.aggregate",
         "Area:other.aggregate.byDiscipline",
@@ -342,6 +348,46 @@ class AreaApolloDataSourceTest {
       ),
       apolloClient.apolloStore.dump().values.flatMap { records -> records.keys.map { it.key } }.toSet(),
     )
+  }
+
+  @Test
+  fun removingCachedAreaKeepsTaggedAreaOutsideOfIt() = runTest {
+    cacheDownloads()
+    cacheMediaTaggedWithOtherArea()
+
+    dataSource.removeCachedArea(
+      id = "area",
+      mediaIds = listOf("area-media"),
+    )
+
+    val otherAreas = apolloClient.query(bulkAreaQuery(listOf("other")))
+      .fetchPolicy(CacheOnly)
+      .execute()
+      .data
+      ?.bulkAreas
+    assertEquals(listOf("other"), otherAreas?.map { it?.uuid })
+  }
+
+  @Test
+  fun removingTaggedAreaKeepsPathOfTag() = runTest {
+    cacheDownloads()
+    cacheMediaTaggedWithOtherArea()
+
+    dataSource.removeCachedArea(
+      id = "other",
+      mediaIds = emptyList(),
+    )
+
+    val media = apolloClient.query(areaMediaQuery)
+      .fetchPolicy(CacheOnly)
+      .execute()
+      .data
+      ?.bulkAreas
+      ?.single()
+      ?.media
+      ?.single()
+    val tag = assertNotNull(media).mediaFragment.entityTags?.single()
+    assertEquals(listOf("USA", "Other"), tag?.area?.pathTokens)
   }
 
   @Test
@@ -551,6 +597,39 @@ class AreaApolloDataSourceTest {
     )
   }
 
+  private suspend fun cacheMediaTaggedWithOtherArea() {
+    val media = AreaMediaQuery.Medium(
+      __typename = "MediaWithTags",
+      id = "area-media",
+      mediaFragment = mediaFragment(
+        id = "area-media",
+        entityTags = listOf(
+          mediaEntityTag(
+            area = mediaTagArea(
+              uuid = "other",
+              pathTokens = listOf("USA", "Other"),
+            ),
+          ),
+        ),
+      ),
+    )
+    apolloClient.enqueueTestResponse(
+      areaMediaQuery,
+      AreaMediaQuery.Data(
+        listOf(
+          mediaArea(
+            uuid = "area",
+            media = listOf(media),
+          ),
+        ),
+      ),
+    )
+    dataSource.downloadAreaMediaMetadata(
+      ancestors = ancestors,
+      areaId = "area",
+    )
+  }
+
   private fun taggedAreaMedium(
     id: String,
     targetId: String,
@@ -584,7 +663,8 @@ class AreaApolloDataSourceTest {
     entityTags = targetIds.map { targetId ->
       mediaEntityTag(
         id = "$id-$targetId",
-        targetId = targetId,
+        area = if (targetId == "climb") null else mediaTagArea(uuid = targetId),
+        climb = if (targetId == "climb") mediaTagClimb(uuid = targetId) else null,
       )
     },
   )

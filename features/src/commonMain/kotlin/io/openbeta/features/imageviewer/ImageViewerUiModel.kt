@@ -77,15 +77,13 @@ internal class ImageViewerUiModel(
       navigator.goToArea(
         id = tag.targetId,
         name = tag.name,
-        // Tags do not have path data right now
-        path = emptyList(),
+        path = tag.path,
       )
     } else {
       navigator.goToClimb(
         id = tag.targetId,
         name = tag.name,
-        // Tags do not have path data right now
-        path = emptyList(),
+        path = tag.path,
       )
     }
   }

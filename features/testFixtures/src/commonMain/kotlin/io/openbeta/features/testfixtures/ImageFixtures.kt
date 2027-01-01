@@ -10,5 +10,5 @@ fun imageTag(type: Image.Tag.Type) = Image.Tag(
   targetId = "target",
   type = type,
   name = "Target",
-  path = emptyList(),
+  path = listOf("USA", "Colorado"),
 )

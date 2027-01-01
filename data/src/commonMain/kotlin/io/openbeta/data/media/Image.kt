@@ -26,7 +26,8 @@ data class Image(
    * @property targetId Id of the tagged climb or area.
    * @property type Whether the tag is for a climb or area.
    * @property name Display name of the tagged climb or area.
-   * @property path Names of the areas from the root area down to the tagged climb or area.
+   * @property path Names of the areas from the root area down to the tagged area, or to the parent area of the tagged
+   * climb.
    */
   data class Tag(
     val id: String,
@@ -43,21 +44,6 @@ data class Image(
     enum class Type {
       Climb,
       Area,
-      ;
-
-      companion object {
-
-        /**
-         * @return the [Type] for the integer tag type used by the api.
-         *
-         * @throws IllegalArgumentException if [typeInt] is not a known tag type.
-         */
-        fun fromTypeInt(typeInt: Int) = when (typeInt) {
-          0 -> Climb
-          1 -> Area
-          else -> throw IllegalArgumentException("Unknown tag type $typeInt")
-        }
-      }
     }
   }
 }

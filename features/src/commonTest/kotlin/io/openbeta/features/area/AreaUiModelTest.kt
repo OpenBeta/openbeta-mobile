@@ -375,6 +375,7 @@ class AreaUiModelTest {
         AreaNavKey(
           id = "target",
           name = "Target",
+          path = listOf("USA", "Colorado"),
         ),
       ),
       areaNavKeys,
@@ -390,6 +391,7 @@ class AreaUiModelTest {
         ClimbNavKey(
           id = "target",
           name = "Target",
+          path = listOf("USA", "Colorado"),
         ),
       ),
       climbNavKeys,

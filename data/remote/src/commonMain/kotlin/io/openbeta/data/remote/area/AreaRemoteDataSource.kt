@@ -45,7 +45,7 @@ interface AreaRemoteDataSource {
 
   /**
    * Removes the area with the given [id], its sub-areas and climbs, and the media with the given [mediaIds] from the
-   * cache.
+   * cache. Areas and climbs that other cached media is tagged with are kept.
    */
   suspend fun removeCachedArea(
     id: String,
