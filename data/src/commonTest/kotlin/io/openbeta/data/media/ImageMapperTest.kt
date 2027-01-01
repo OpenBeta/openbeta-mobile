@@ -2,9 +2,10 @@ package io.openbeta.data.media
 
 import io.openbeta.data.testfixtures.remote.mediaEntityTag
 import io.openbeta.data.testfixtures.remote.mediaFragment
+import io.openbeta.data.testfixtures.remote.mediaTagArea
+import io.openbeta.data.testfixtures.remote.mediaTagClimb
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class ImageMapperTest {
 
@@ -19,16 +20,20 @@ class ImageMapperTest {
       entityTags = listOf(
         mediaEntityTag(
           id = "climb-tag",
-          targetId = "climb",
-          type = 0,
-          climbName = "Crack",
+          climb = mediaTagClimb(
+            uuid = "climb",
+            name = "Crack",
+            pathTokens = listOf("USA", "Main Wall"),
+          ),
         ),
         null,
         mediaEntityTag(
           id = "area-tag",
-          targetId = "area",
-          type = 1,
-          areaName = "Main Wall",
+          area = mediaTagArea(
+            uuid = "area",
+            areaName = "Main Wall",
+            pathTokens = listOf("USA", "Main Wall"),
+          ),
         ),
       ),
     ).toDomainModel(targetId = "other")
@@ -46,14 +51,14 @@ class ImageMapperTest {
             targetId = "climb",
             type = Image.Tag.Type.Climb,
             name = "Crack",
-            path = emptyList(),
+            path = listOf("USA", "Main Wall"),
           ),
           Image.Tag(
             id = "area-tag",
             targetId = "area",
             type = Image.Tag.Type.Area,
             name = "Main Wall",
-            path = emptyList(),
+            path = listOf("USA", "Main Wall"),
           ),
         ),
       ),
@@ -64,7 +69,10 @@ class ImageMapperTest {
   @Test
   fun tagForTargetIsRemoved() {
     val image = mediaFragment(
-      entityTags = listOf(mediaEntityTag(targetId = "climb"), mediaEntityTag(targetId = "other")),
+      entityTags = listOf(
+        mediaEntityTag(climb = mediaTagClimb(uuid = "climb")),
+        mediaEntityTag(climb = mediaTagClimb(uuid = "other")),
+      ),
     ).toDomainModel(targetId = "climb")
 
     assertEquals(listOf("other"), image.tags.map { it.targetId })
@@ -83,18 +91,10 @@ class ImageMapperTest {
   }
 
   @Test
-  fun climbTagWithoutClimbNameThrows() {
-    assertFailsWith<IllegalStateException> {
-      mediaEntityTag(
-        type = 0,
-        climbName = null,
-      ).toDomainModel()
-    }
-  }
+  fun tagOfMissingTargetIsRemoved() {
+    val image = mediaFragment(entityTags = listOf(mediaEntityTag())).toDomainModel(targetId = "other")
 
-  @Test
-  fun unknownTagTypeThrows() {
-    assertFailsWith<IllegalArgumentException> { mediaEntityTag(type = 2).toDomainModel() }
+    assertEquals(emptyList(), image.tags)
   }
 
   @Test

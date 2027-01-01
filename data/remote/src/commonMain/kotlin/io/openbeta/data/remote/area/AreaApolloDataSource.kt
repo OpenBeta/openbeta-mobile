@@ -8,6 +8,7 @@ import com.apollographql.cache.normalized.FetchPolicy.NetworkOnly
 import com.apollographql.cache.normalized.api.CacheHeaders
 import com.apollographql.cache.normalized.api.CacheKey
 import com.apollographql.cache.normalized.api.NormalizedCache
+import com.apollographql.cache.normalized.api.ReadOnlyNormalizedCache
 import com.apollographql.cache.normalized.api.Record
 import com.apollographql.cache.normalized.fetchPolicy
 import com.github.michaelbull.result.Err
@@ -33,6 +34,7 @@ import io.openbeta.util.common.result.ErrorOr
 import io.openbeta.util.network.toApiError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
 // The API returns at most 500 areas when no limit is given, so larger areas have to be downloaded in pages.
@@ -170,9 +172,13 @@ internal class AreaApolloDataSource(
     log.i { "Removing area $id and ${mediaIds.size} media from cache" }
 
     val rootKeys = listOf(CacheKey(AREA_TYPENAME, id)) + mediaIds.map { mediaId -> CacheKey(MEDIA_TYPENAME, mediaId) }
-    val cacheKeys = apolloStore.accessCache { cache -> cache.loadSubtree(rootKeys).map { record -> record.key } }
+    val cacheKeys = apolloStore.accessCache { cache ->
+      val subtreeKeys = cache.loadSubtree(rootKeys).map { record -> record.key }.toSet()
+      // Images become unreadable offline if the target of one of their tags is missing
+      subtreeKeys - cache.loadTagTargets(ignoredTags = subtreeKeys)
+    }
     apolloStore.remove(
-      cacheKeys = cacheKeys,
+      cacheKeys = cacheKeys.toList(),
       cascade = false,
     )
   }
@@ -239,8 +245,22 @@ private suspend fun NormalizedCache.loadSubtree(rootKeys: List<CacheKey>): List<
   return records
 }
 
-private fun CacheKey.isInSubtreeOf(record: Record) =
-  key.startsWith("${record.key.key}.") || subtreeTypenames.any { typename -> isOfType(typename) }
+private suspend fun NormalizedCache.loadTagTargets(ignoredTags: Set<CacheKey>): Set<CacheKey> {
+  val targets = mutableSetOf<CacheKey>()
+  generateSequence<ReadOnlyNormalizedCache>(this) { cache -> cache.nextCache }.forEach { cache ->
+    cache.loadAllRecords()
+      .filter { record -> record.key.isOfType(ENTITY_TAG_TYPENAME) && record.key !in ignoredTags }
+      .collect { tag -> targets += tag.referencedFields() }
+  }
+  return targets
+}
+
+// Tags can be for areas and climbs outside of the subtree
+private fun CacheKey.isInSubtreeOf(record: Record) = when {
+  key.startsWith("${record.key.key}.") -> true
+  record.key.isOfType(ENTITY_TAG_TYPENAME) -> false
+  else -> subtreeTypenames.any { typename -> isOfType(typename) }
+}
 
 private fun CacheKey.isOfType(typename: String) = key.startsWith("$typename:")
 
@@ -250,7 +270,9 @@ private suspend fun NormalizedCache.loadMedia(record: Record) = CachedMedia(
   targetIds = loadRecords(
     keys = record.referencedFields().filter { cacheKey -> cacheKey.isOfType(ENTITY_TAG_TYPENAME) },
     cacheHeaders = CacheHeaders.NONE,
-  ).map { tagRecord -> tagRecord.stringField("targetId") }.toSet(),
+  ).flatMap { tag -> tag.referencedFields() }
+    .map { cacheKey -> cacheKey.key.substringAfter(':') }
+    .toSet(),
 )
 
 private fun Record.stringField(name: String) = checkNotNull(fields[name] as? String) {

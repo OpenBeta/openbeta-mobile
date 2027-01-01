@@ -8,9 +8,15 @@ fragment mediaFragment on MediaWithTags {
   }
   entityTags {
     id
-    targetId
-    type
-    areaName
-    climbName
+    area {
+      uuid
+      areaName
+      pathTokens
+    }
+    climb {
+      uuid
+      name
+      pathTokens
+    }
   }
 }

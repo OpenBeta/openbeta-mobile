@@ -29,19 +29,43 @@ fun mediaFragment(
 )
 
 /**
- * @return a [MediaFragment.EntityTag] tagging media to an area or climb, where [type] 0 is a climb and 1 an area.
+ * @return a [MediaFragment.EntityTag] tagging media to the given [area] or [climb].
  */
 fun mediaEntityTag(
   id: String = "tag-id",
-  targetId: String = "target-id",
-  type: Int = 0,
-  areaName: String = "Area",
-  climbName: String? = "Climb",
+  area: MediaFragment.Area? = null,
+  climb: MediaFragment.Climb? = null,
 ) = MediaFragment.EntityTag(
   __typename = "EntityTag",
   id = id,
-  targetId = targetId,
-  type = type,
+  area = area,
+  climb = climb,
+)
+
+/**
+ * @return a [MediaFragment.Area] that media is tagged with.
+ */
+fun mediaTagArea(
+  uuid: String = "target-id",
+  areaName: String = "Area",
+  pathTokens: List<String?> = listOf("USA", "Area"),
+) = MediaFragment.Area(
+  __typename = "Area",
   areaName = areaName,
-  climbName = climbName,
+  pathTokens = pathTokens,
+  uuid = uuid,
+)
+
+/**
+ * @return a [MediaFragment.Climb] that media is tagged with.
+ */
+fun mediaTagClimb(
+  uuid: String = "target-id",
+  name: String = "Climb",
+  pathTokens: List<String>? = listOf("USA", "Area"),
+) = MediaFragment.Climb(
+  __typename = "Climb",
+  name = name,
+  pathTokens = pathTokens,
+  uuid = uuid,
 )

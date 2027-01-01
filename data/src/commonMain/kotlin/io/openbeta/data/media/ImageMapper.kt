@@ -17,16 +17,25 @@ internal fun RemoteImage.toDomainModel(targetId: String) = Image(
 
 @JvmName("remoteTagsToDomainModels")
 internal fun List<EntityTag?>.toDomainModels() = filterNotNull()
-  .map { it.toDomainModel() }
+  .mapNotNull { it.toDomainModel() }
 
-internal fun EntityTag.toDomainModel(): Image.Tag {
-  val type = Image.Tag.Type.fromTypeInt(this.type)
-  val name = checkNotNull(if (type == Image.Tag.Type.Area) areaName else climbName)
-  return Image.Tag(
+/**
+ * @return the domain model of this tag, or null if the tagged area or climb no longer exists.
+ */
+internal fun EntityTag.toDomainModel() = area?.let { area ->
+  Image.Tag(
     id = id,
-    targetId = targetId,
-    type = type,
-    name = name,
-    path = emptyList(),
+    targetId = area.uuid,
+    type = Image.Tag.Type.Area,
+    name = area.areaName,
+    path = area.pathTokens.filterNotNull(),
+  )
+} ?: climb?.let { climb ->
+  Image.Tag(
+    id = id,
+    targetId = climb.uuid,
+    type = Image.Tag.Type.Climb,
+    name = climb.name,
+    path = climb.pathTokens.orEmpty(),
   )
 }
