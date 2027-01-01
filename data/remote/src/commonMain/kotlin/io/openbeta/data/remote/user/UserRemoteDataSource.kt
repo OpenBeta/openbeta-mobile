@@ -1,6 +1,7 @@
 package io.openbeta.data.remote.user
 
 import io.openbeta.data.remote.fragment.UserFragment
+import io.openbeta.util.common.error.Error
 import io.openbeta.util.common.result.ErrorOr
 import kotlinx.coroutines.flow.Flow
 
@@ -36,5 +37,18 @@ interface UserRemoteDataSource {
   suspend fun updateProfileImage(
     id: String,
     path: String,
+  ): ErrorOr<UserFragment>
+
+  /**
+   * Sets the display [name], [username] and [bio] of the user with the given [id]. The saved username is kept if
+   * [username] is null.
+   *
+   * @return an [ErrorOr] with the updated user, or an [Error.UsernameError] if the server rejected the username.
+   */
+  suspend fun updateProfile(
+    id: String,
+    name: String,
+    username: String?,
+    bio: String,
   ): ErrorOr<UserFragment>
 }

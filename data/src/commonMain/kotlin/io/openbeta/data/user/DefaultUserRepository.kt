@@ -71,6 +71,21 @@ internal class DefaultUserRepository(
     ).andThen { setCurrentUser(it.toDomainModel()) }
   }
 
+  override suspend fun updateProfile(
+    name: String,
+    username: String?,
+    bio: String,
+  ): ErrorOr<Unit> = withContext(coroutineContext) {
+    val user = currentlyLoggedInUser.value ?: return@withContext Err(Error.HttpError.ForbiddenError)
+
+    remoteDataSource.updateProfile(
+      id = user.id,
+      name = name,
+      username = username,
+      bio = bio,
+    ).andThen { setCurrentUser(it.toDomainModel()) }
+  }
+
   override fun getUserImagesPaginated(userId: String) = Pager(
     config = pagingConfig,
     pagingSourceFactory = {
