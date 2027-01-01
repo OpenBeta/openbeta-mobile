@@ -6,10 +6,10 @@ on:
     branches: [develop]
   workflow_dispatch:
 
-# Automatically cancel in-progress workflows on the same PR when a new commit is pushed
+# Automatically cancel in-progress workflows on the same PR or on develop when a new commit is pushed
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -20,21 +20,34 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
+      actions: read
       contents: read
       pull-requests: read
     outputs:
       android: ${{ steps.filter.outputs.android }}
-      ios: ${{ steps.filter.outputs.ios }}
+      ios: ${{ github.event_name == 'pull_request' && steps.filter.outputs.ios-pr || steps.filter.outputs.ios }}
       ktlint: ${{ steps.lint-filter.outputs.ktlint }}
       detekt: ${{ steps.lint-filter.outputs.detekt }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # Comparing with the last successful run keeps changes from cancelled or
+      # failed runs in the diff, so a later merge can't skip their checks.
+      - name: Find last successful develop run
+        id: last-success
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=develop&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
       - name: Filter paths
         id: filter
         uses: dorny/paths-filter@v4
         with:
+          base: ${{ steps.last-success.outputs.sha }}
           predicate-quantifier: every
           filters: |
             android:
@@ -61,11 +74,20 @@ jobs:
               - '!scripts/**'
               - '!.github/workflows/deploy-*.yml'
               - '!.github/workflows/renovate.yml'
+            # Shared code rarely breaks only iOS, so PRs leave it to the develop build.
+            ios-pr:
+              - '{ios/**,common/**,**/src/iosMain/**,**/src/swift/**,*.gradle.kts,**/*.gradle.kts,gradle/**,gradle.properties,build-logic/**,.github/workflows/ci.yml,.github/actions/**}'
+              - '!android/**'
+              - '!ios/fastlane/**'
+              - '!ios/Gemfile*'
+              - '!**/src/androidMain/**'
+              - '!**/*.md'
 
       - name: Filter lint paths
         id: lint-filter
         uses: dorny/paths-filter@v4
         with:
+          base: ${{ steps.last-success.outputs.sha }}
           filters: |
             ktlint:
               - '**/*.{kt,kts}'
@@ -87,7 +109,7 @@ jobs:
   build-android:
     name: Build Android Debug
     needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.android == 'true'
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.android == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -117,7 +139,7 @@ jobs:
   ktlint:
     name: Ktlint Check
     needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.ktlint == 'true'
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.ktlint == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -145,7 +167,7 @@ jobs:
     if: >-
       !cancelled() &&
       needs.build-android.result != 'failure' &&
-      (github.event_name != 'pull_request' || needs.changes.outputs.detekt == 'true')
+      (github.event_name == 'workflow_dispatch' || needs.changes.outputs.detekt == 'true')
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -257,7 +279,7 @@ jobs:
   build-ios:
     name: Build iOS Debug
     needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.ios == 'true'
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.ios == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
