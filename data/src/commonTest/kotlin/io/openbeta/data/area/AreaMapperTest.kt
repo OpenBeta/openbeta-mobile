@@ -1,5 +1,6 @@
 package io.openbeta.data.area
 
+import io.openbeta.data.climb.Climb
 import io.openbeta.data.climb.Safety
 import io.openbeta.data.climb.Type
 import io.openbeta.data.location.Location
@@ -12,6 +13,7 @@ import io.openbeta.data.testfixtures.remote.areaQueryArea
 import io.openbeta.data.testfixtures.remote.areaQueryChild
 import io.openbeta.data.testfixtures.remote.authorMetadataFragment
 import io.openbeta.data.testfixtures.remote.gradesFragment
+import io.openbeta.data.testfixtures.remote.ratingFragment
 import io.openbeta.data.testfixtures.remote.typeFragment
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -168,6 +170,10 @@ class AreaMapperTest {
         vscale = "V5",
       ),
       safety = SafetyEnum.R,
+      rating = ratingFragment(
+        average = 3.5,
+        count = 2,
+      ),
       type = typeFragment(bouldering = true),
       numberOfPitches = 3,
       leftRightIndex = 4,
@@ -178,6 +184,10 @@ class AreaMapperTest {
         id = "id",
         grade = "V5",
         safety = Safety.R,
+        rating = Climb.Rating(
+          average = 3.5,
+          count = 2,
+        ),
         name = "Highball",
         types = listOf(Type.BOULDERING),
         numberOfPitches = 3,

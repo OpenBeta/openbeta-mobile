@@ -1,5 +1,6 @@
 package io.openbeta.data.area
 
+import io.openbeta.data.climb.Climb.Rating
 import io.openbeta.data.climb.Safety
 import io.openbeta.data.climb.Type
 import io.openbeta.data.climb.withSafety
@@ -108,6 +109,7 @@ data class Area(
    * @property id Unique id of the climb.
    * @property grade Display grade of the climb.
    * @property safety Safety rating of the climb, or null if it has none.
+   * @property rating Star rating of the climb by all users, or null if nobody has rated it.
    * @property name Display name of the climb.
    * @property types Disciplines the climb can be climbed in.
    * @property numberOfPitches Number of pitches the climb has.
@@ -117,6 +119,7 @@ data class Area(
     val id: String,
     val grade: String?,
     val safety: Safety?,
+    val rating: Rating?,
     val name: String,
     val types: List<Type>,
     val numberOfPitches: Int,

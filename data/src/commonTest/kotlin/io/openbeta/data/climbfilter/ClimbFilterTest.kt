@@ -166,6 +166,7 @@ private fun climb(
   id = id,
   grade = grade,
   safety = null,
+  rating = null,
   name = id,
   types = types,
   numberOfPitches = numberOfPitches,

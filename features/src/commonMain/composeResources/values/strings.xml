@@ -107,6 +107,7 @@
   <string name="common_privacy_policy_label">Privacy Policy</string>
   <string name="common_retry_label">Retry</string>
   <string name="common_share_button_label">Share</string>
+  <string name="common_star_rating_content_description">Rated %1$s out of %2$d stars</string>
   <string name="common_save_button_label">Save</string>
   <string name="common_terms_of_use_label">Terms of Use</string>
   <string name="common_undo_button_label">Undo</string>

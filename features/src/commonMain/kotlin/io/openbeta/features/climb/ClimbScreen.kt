@@ -68,6 +68,7 @@ import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
+import io.openbeta.features.common.StarRating
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.automirrored.filled.ArrowBack
 import io.openbeta.features.common.icons.automirrored.filled.ListAlt
@@ -236,6 +237,16 @@ private fun Content(
       ),
       text = subtitle,
       style = MaterialTheme.typography.titleLarge,
+    )
+  }
+
+  climb.rating?.let { rating ->
+    StarRating(
+      modifier = Modifier.padding(
+        top = 8.dp,
+        start = 16.dp,
+      ),
+      stars = rating.average,
     )
   }
 

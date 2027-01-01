@@ -6,6 +6,7 @@ import io.openbeta.data.remote.fragment.AuthorMetadataFragment
 import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.data.remote.fragment.ClimbFragment
 import io.openbeta.data.remote.fragment.GradesFragment
+import io.openbeta.data.remote.fragment.RatingFragment
 import io.openbeta.data.remote.fragment.TypeFragment
 import io.openbeta.data.remote.type.SafetyEnum
 
@@ -116,6 +117,7 @@ fun areaFragmentClimb(
   name: String = "Climb",
   grades: GradesFragment? = gradesFragment(yds = "5.10a"),
   safety: SafetyEnum? = null,
+  rating: RatingFragment? = null,
   type: TypeFragment = typeFragment(sport = true),
   numberOfPitches: Int? = null,
   leftRightIndex: Int? = null,
@@ -124,6 +126,12 @@ fun areaFragmentClimb(
   uuid = uuid,
   name = name,
   safety = safety,
+  rating = rating?.let { fragment ->
+    AreaFragment.Rating(
+      __typename = "ClimbRatingSummary",
+      ratingFragment = fragment,
+    )
+  },
   grades = grades?.let { fragment ->
     AreaFragment.Grades(
       __typename = "GradeType",

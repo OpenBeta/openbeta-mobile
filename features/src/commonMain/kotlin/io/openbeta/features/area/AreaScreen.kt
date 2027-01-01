@@ -47,6 +47,7 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.buildAnnotatedString
@@ -86,6 +87,7 @@ import io.openbeta.features.common.ErrorPlaceholder
 import io.openbeta.features.common.ImageCarousel
 import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.MetadataCard
+import io.openbeta.features.common.StarRating
 import io.openbeta.features.common.VScaleGradeGraph
 import io.openbeta.features.common.YdsGradeGraph
 import io.openbeta.features.common.icons.Icons
@@ -1051,12 +1053,24 @@ private fun ClimbListItem(
       )
     },
     trailingContent = {
-      climb.gradeText?.let { gradeText ->
-        Text(
-          text = gradeText,
-          style = MaterialTheme.typography.labelLarge,
-          color = textColor,
-        )
+      Column(
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = spacedBy(4.dp),
+      ) {
+        climb.gradeText?.let { gradeText ->
+          Text(
+            text = gradeText,
+            style = MaterialTheme.typography.labelLarge,
+            color = textColor,
+          )
+        }
+        climb.rating?.let { rating ->
+          StarRating(
+            modifier = Modifier.alpha(if (isFilteredOut) 0.5f else 1f),
+            stars = rating.average,
+            starSize = 16.dp,
+          )
+        }
       }
     },
   ) {
@@ -1193,6 +1207,28 @@ private fun AreaScreenPreview(
           isBookmarked = false,
         ),
         images = images,
+        canEdit = false,
+        canAddImage = false,
+        onAction = {},
+      ),
+    )
+  }
+}
+
+@PreviewLightDark
+@Composable
+private fun ClimbListPreview() = OpenBetaTheme {
+  val area = AreaPreviewParameterProvider().values.first { it.climbs.isNotEmpty() }
+
+  Surface {
+    ClimbList(
+      area = area,
+      filteredClimbIds = listOf("1", "2"),
+      uiState = AreaUiState(
+        name = area.name,
+        path = area.path,
+        content = AreaContent.Loading,
+        images = MutableStateFlow(PagingData.empty()),
         canEdit = false,
         canAddImage = false,
         onAction = {},
