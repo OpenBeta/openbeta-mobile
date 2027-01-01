@@ -45,6 +45,7 @@ class ImageMapperTest {
       Image(
         id = "id",
         url = "$MEDIA_BASE_URL/photo.jpg",
+        mediumUrl = "$MEDIA_BASE_URL/photo.jpg?w=1200&h=1200&q=85",
         userId = "user",
         userDisplayName = "Climber",
         username = "climber",

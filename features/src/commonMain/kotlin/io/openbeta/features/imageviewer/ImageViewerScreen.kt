@@ -340,6 +340,7 @@ private fun ImageViewerPreview(
   val image = Image(
     id = "1",
     url = "",
+    mediumUrl = "",
     userId = "1",
     userDisplayName = "Madam Honda",
     username = "madamhonda",
