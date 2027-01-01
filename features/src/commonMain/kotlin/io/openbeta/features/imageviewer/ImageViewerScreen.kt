@@ -166,7 +166,7 @@ private fun ImageViewerContent(uiState: ImageViewerUiState) {
           model = ImageRequest.Builder(LocalPlatformContext.current)
             .data(image.url)
             .listener(ImageRequestLogger(image.url))
-            .placeholderMemoryCacheKey(image.url)
+            .placeholderMemoryCacheKey(image.mediumUrl)
             .size(ORIGINAL)
             .crossfade(true)
             .build(),
