@@ -1,10 +1,10 @@
 [![License](https://img.shields.io/github/license/OpenBeta/openbeta-mobile)](LICENSE)
 
 ### Project Overview
-OpenBeta Mobile a mobile client for the [OpenBeta Climbing Route Catalog](https://github.com/OpenBeta/openbeta-graphql). The project is a [Kotlin Multiplatform](https://www.jetbrains.com/kotlin-multiplatform/) project using [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) for the UI. The codebase is written entirely in Kotlin and apart from the map view, nearly all the code is shared between iOS and Android. 
+OpenBeta Mobile is a mobile client for the [OpenBeta Climbing Route Catalog](https://github.com/OpenBeta/openbeta-graphql). The project is a [Kotlin Multiplatform](https://www.jetbrains.com/kotlin-multiplatform/) project using [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) for the UI. Nearly all the code is written in Kotlin and shared between iOS and Android. Platform-specific code is mostly limited to app entry points and small wrappers around system APIs.
 
 ### Want to help?
-This project was developed and is maintained entirely by volunteer effort. Fellow climbers and software engineers donate their time and skills to support and give back to the climbing community. If you are interested in helping this project be succesful, please reach out on [Discord](https://discord.gg/xcWha22BhT)! 
+This project was developed and is maintained entirely by volunteer effort. Fellow climbers and software engineers donate their time and skills to support and give back to the climbing community. If you are interested in helping this project be successful, please reach out on [Discord](https://discord.gg/xcWha22BhT)!
 
 ### Architecture 
 The App architecture can roughly be divided into two main layers, the Data layer and the UI layer. 
@@ -13,7 +13,9 @@ The App architecture can roughly be divided into two main layers, the Data layer
 flowchart LR
   subgraph Data
     Apollo[Apollo / GraphQL] --> DataSource[Data Source]
+    Typesense[Typesense / REST] --> DataSource
     Room[(Room)] --> DataSource
+    DataStore[(DataStore)] --> DataSource
     DataSource -->|ErrorOr| Repository
   end
   subgraph UI
@@ -25,7 +27,7 @@ flowchart LR
   Repository -->|Flow| UiModel
 ```
 
-The data layer has two major components: Repositories and Data Sources. Data sources are generally a lightweight wrapper around either Room, Android's SQL wrapper, or Apollo, the GraphQL client we use. The main job of Data Sources is to catch exceptions and map them to our custom `Error` sealed class and to wrap the resulting data in an `ErrorOr` result ([kotlin-result](https://github.com/michaelbull/kotlin-result)). This nicely separates out third party integrations from the core logic of our app and allows us to avoid using try/catch blocks throughout the UI layer. Repositories provide a layer of abstraction on top of Data Sources that allows consumers to be ignorant of whether data comes from the network or from a local source. Repositories can also combine data from multiple sources and they are responsible for defining which Dispatcher async operations run on. Wherever data can change, repositories expose it as an observable `Flow` so the UI updates automatically.
+The data layer has two major components: Repositories and Data Sources. Data sources are generally a lightweight wrapper around a single third party library or API: Apollo for the OpenBeta GraphQL API, Typesense for search, Room for the local database, or DataStore for settings and other small values. The main job of Data Sources is to catch exceptions and map them to our custom `Error` sealed interface and to wrap the resulting data in an `ErrorOr` result ([kotlin-result](https://github.com/michaelbull/kotlin-result)). This nicely separates out third party integrations from the core logic of our app and allows us to avoid using try/catch blocks throughout the UI layer. Repositories provide a layer of abstraction on top of Data Sources that allows consumers to be ignorant of whether data comes from the network or from a local source. Repositories can also combine data from multiple sources and they are responsible for defining which Dispatcher async operations run on. Wherever data can change, repositories expose it as an observable `Flow` so the UI updates automatically.
 
 The UI layer is built from Compose-based presenters on [Navigation 3](https://developer.android.com/guide/navigation/navigation-3). Each screen has the following pieces:
 
@@ -42,7 +44,7 @@ UiModels are written declaratively. Repositories expose `Flow`s, and the UiModel
 
 Every screen is registered in its feature's Koin module with `navDestination`, which wires the Navigator to the back stack and injects the UiModel.
 
-A typical screen looks like this:
+A simplified screen looks like this:
 ```kotlin
 @Serializable
 data object BookmarksNavKey : NavKey
@@ -53,42 +55,20 @@ internal data class BookmarksUiState(
 ) : UiState
 
 internal sealed interface BookmarksContent {
-
   data object Loading : BookmarksContent
-
-  data class Loaded(
-    val bookmarks: List<Bookmark>,
-  ) : BookmarksContent
-
+  data class Loaded(val bookmarks: List<Bookmark>) : BookmarksContent
   data object Error : BookmarksContent
 }
 
 internal sealed interface BookmarksUiAction : UiAction {
-
-  data object BackClick : BookmarksUiAction
-
-  data class BookmarkClick(val bookmark: Bookmark) : BookmarksUiAction
-
+  data class BookmarkClick(val id: String) : BookmarksUiAction
   data class DeleteBookmark(val id: String) : BookmarksUiAction
-
-  data object RetryClick : BookmarksUiAction
 }
 
 internal class BookmarksNavigator(
-  private val onGoBack: () -> Unit,
   private val onGoToArea: (AreaNavKey) -> Unit,
 ) {
-  fun goBack() = onGoBack()
-
-  fun goToArea(
-    id: String,
-    name: String,
-  ) = onGoToArea(
-    AreaNavKey(
-      id = id,
-      name = name,
-    ),
-  )
+  fun goToArea(id: String) = onGoToArea(AreaNavKey(id = id))
 }
 
 internal class BookmarksUiModel(
@@ -99,17 +79,12 @@ internal class BookmarksUiModel(
   @Composable
   override fun produceState(): BookmarksUiState {
     val scope = retainCoroutineScope()
-    var retryCount by retain { mutableIntStateOf(0) }
-    // Changing retryCount recreates the flow
-    val bookmarksResult by collectAsRetainedStateWithLifecycle(
-      retryCount,
-      initialValue = null,
-    ) {
+    val bookmarksResult by collectAsRetainedStateWithLifecycle(initialValue = null) {
       bookmarkRepository.bookmarks
     }
 
     val content = bookmarksResult?.fold(
-      success = { bookmarks -> BookmarksContent.Loaded(bookmarks = bookmarks) },
+      success = { bookmarks -> BookmarksContent.Loaded(bookmarks) },
       failure = { BookmarksContent.Error },
     ) ?: BookmarksContent.Loading
 
@@ -117,14 +92,8 @@ internal class BookmarksUiModel(
       content = content,
       onAction = { action ->
         when (action) {
-          BackClick -> navigator.goBack()
-          is BookmarkClick -> navigator.goToArea(
-            id = action.bookmark.id,
-            name = action.bookmark.name,
-          )
-
+          is BookmarkClick -> navigator.goToArea(action.id)
           is DeleteBookmark -> scope.launch { bookmarkRepository.removeBookmark(action.id) }
-          RetryClick -> retryCount++
         }
       },
     )
@@ -135,26 +104,10 @@ internal class BookmarksUiModel(
 internal fun BookmarksScreen(uiState: BookmarksUiState) {
   // Your composable UI code would go here
 }
-
-internal val bookmarksModule = module {
-  navDestination<BookmarksNavKey> { navKey, backStack ->
-    val navigator = BookmarksNavigator(
-      onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
-      onGoToArea = dropUnlessResumed { areaNavKey: AreaNavKey -> backStack.add(areaNavKey) },
-    )
-    val uiModel = koinInject<BookmarksUiModel> { parametersOf(navigator) }
-
-    BookmarksScreen(uiState = uiModel.produceState())
-  }
-
-  factory<BookmarksUiModel> { parameters ->
-    BookmarksUiModel(
-      navigator = parameters.get<BookmarksNavigator>(),
-      bookmarkRepository = get<BookmarkRepository>(),
-    )
-  }
-}
 ```
+
+### Maps
+Maps are rendered with [MapLibre Compose](https://github.com/maplibre/maplibre-compose). The base map styles, satellite imagery and terrain come from [MapTiler](https://www.maptiler.com/), and the crag data drawn on top comes from OpenBeta's own tile server.
 
 ### Local Backend
 The app talks to the production API (`https://api.openbeta.io/`) by default. To test changes that write data, such as adding climbs, point a debug build at a local [openbeta-graphql](https://github.com/OpenBeta/openbeta-graphql) server instead.
@@ -163,7 +116,7 @@ The app talks to the production API (`https://api.openbeta.io/`) by default. To 
    ```
    docker compose up -d
    yarn seed-db
-   LOCAL_DEV_BYPASS_AUTH=true yarn serve-dev
+   yarn serve-dev
    ```
 2. Add the server URL to `local.properties`. Use `http://10.0.2.2:4000/` for the Android emulator or `http://localhost:4000/` for the iOS simulator.
    ```
@@ -176,18 +129,32 @@ Notes:
 - Remove `OPENBETA_API_URL` from `local.properties` before building a release, or the release will point at your local server.
 
 ### Style Guide
-The code generally follows the [official Kotlin Styleguide](https://kotlinlang.org/docs/coding-conventions.html) with some small exceptions. This is configured with [EditorConfig](https://editorconfig.org/) so be sure to enable this in your IDE. Formatting and style is enforce by [Ktlint](https://github.com/pinterest/ktlint) on every PR via a Github Actions workflow. You can automatically format your code by running `./gradlew ktlintformat`. 
+The code generally follows the [official Kotlin Styleguide](https://kotlinlang.org/docs/coding-conventions.html) with some small exceptions. This is configured with [EditorConfig](https://editorconfig.org/) so be sure to enable this in your IDE. Formatting is enforced by [Ktlint](https://github.com/pinterest/ktlint) and static analysis by [Detekt](https://detekt.dev/). Both must pass in GitHub Actions before a PR can be merged. You can automatically format your code by running `./gradlew ktlintFormat`.
 
 A pre-commit hook runs Ktlint and Detekt before each commit that touches Kotlin files. Enable it once per clone with `git config core.hooksPath .githooks`.
 
 ### Contributing
-When contributing, please follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format for commit naming and descriptions. Branch names follow the same format, but use a / rather than :. For example the branch `feat/add-bookmarks-screen` might have a commit `feat: Setup bookmarks repository`. The following scopes are used for commits.
+When contributing, please follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format for commit naming and descriptions. Branch names follow the same format, but use a / rather than :. For example the branch `feat/add-bookmarks-screen` might have a commit `feat: Setup bookmarks repository`. The following types are used for commits.
 ```
 feat -> A new feature or enhancement
 build -> Build script changes
+ci -> CI and deployment workflow changes
 chore -> Refactoring or code cleanup
 fix -> A bug fix
 documentation -> Documentation or readme changes
 ```
-If none of these scopes fit, feel free to file an issue to propose a new scope. 
+If none of these types fit, feel free to file an issue to propose a new type.
+
 Please keep PRs and commits small and use multiple commits per PR if necessary. Provide detailed descriptions for PR and commit messages.
+
+#### Commit history
+PRs are merged into `develop` with a merge commit, never squashed, so every commit in your branch becomes part of the permanent history. Each commit should be one meaningful change that makes sense on its own.
+
+Keep the history clean with an interactive rebase. Fold review feedback, lint fixes and other corrections into the commit they belong to instead of adding commits like `fix: Address review comments`:
+```
+git commit --fixup <commit>
+git fetch origin
+git rebase -i --autosquash origin/develop
+git push --force-with-lease
+```
+To bring your branch up to date, rebase it on `develop` rather than merging `develop` into it.
