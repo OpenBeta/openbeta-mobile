@@ -3,6 +3,21 @@
 ### Project Overview
 OpenBeta Mobile a mobile client for the [OpenBeta Climbing Route Catalog](https://github.com/OpenBeta/openbeta-graphql). The project is a [Kotlin Multiplatform](https://www.jetbrains.com/kotlin-multiplatform/) project using [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) for the UI. The codebase is written entirely in Kotlin and apart from the map view, nearly all the code is shared between iOS and Android. 
 
+### Install on Android without the Play Store
+Android [releases](https://github.com/OpenBeta/openbeta-mobile/releases) include a signed APK named `openbeta-<version>.apk`. It has the same signature as the Play Store version, so you can install one over the other as a normal update and keep your data.
+
+To get updates automatically, add the app to [Obtainium](https://github.com/ImranR98/Obtainium):
+
+1. Add an app with the source URL `https://github.com/OpenBeta/openbeta-mobile`.
+2. Set **Filter release titles by regex** to `Android`, since iOS releases are in the same repository.
+3. Set **Version regex** to `\d+\.\d+\.\d+`.
+
+To check that an APK is genuine, run `apksigner verify --print-certs openbeta-<version>.apk` and compare the SHA-256 digest of the certificate with this fingerprint:
+```
+8E:38:28:3A:23:35:D3:08:57:4F:D2:33:42:33:A4:87:2D:16:6F:E0:DF:16:85:5A:7D:D6:E5:8D:DE:12:5B:D3
+```
+`apksigner` prints the digest in lowercase without colons.
+
 ### Want to help?
 This project was developed and is maintained entirely by volunteer effort. Fellow climbers and software engineers donate their time and skills to support and give back to the climbing community. If you are interested in helping this project be succesful, please reach out on [Discord](https://discord.gg/xcWha22BhT)! 
 

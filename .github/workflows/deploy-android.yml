@@ -37,6 +37,10 @@ jobs:
     name: Build & Deploy
     if: ${{ !startsWith(github.event.release.tag_name, 'ios-') }}
     runs-on: ubuntu-26.04
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version_name: ${{ steps.version.outputs.version_name }}
+      version_code: ${{ steps.version_code.outputs.version_code }}
 
     steps:
       - name: Resolve version from tag
@@ -134,3 +138,49 @@ jobs:
       - name: Clean up keystore
         if: always()
         run: rm -f "${GITHUB_WORKSPACE}/release.keystore"
+
+  attach-apk:
+    name: Attach APK to GitHub Release
+    needs: deploy
+    if: ${{ !inputs.dry_run && (inputs.track || 'production') == 'production' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      APK_PATH: ${{ github.workspace }}/openbeta-${{ needs.deploy.outputs.version_name }}.apk
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Ruby and install Fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: ios
+          bundler-cache: true
+
+      # Google Play signs this APK with the app signing key, so it can be
+      # installed over the Play Store version (and vice versa) as a normal update.
+      - name: Download signed APK from Google Play
+        working-directory: ios
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          SUPPLY_PACKAGE_NAME: io.openbeta
+          SUPPLY_VERSION_CODE: ${{ needs.deploy.outputs.version_code }}
+          DOWNLOAD_UNIVERSAL_APK_DESTINATION: ${{ env.APK_PATH }}
+          # Also published in the README
+          DOWNLOAD_UNIVERSAL_APK_CERTIFICATE_SHA256_HASH: 8E:38:28:3A:23:35:D3:08:57:4F:D2:33:42:33:A4:87:2D:16:6F:E0:DF:16:85:5A:7D:D6:E5:8D:DE:12:5B:D3
+        run: |
+          # Google Play can take a few minutes to generate the APK
+          for attempt in 1 2 3 4 5; do
+            bundle exec fastlane run download_universal_apk_from_google_play && exit 0
+            [ "$attempt" -lt 5 ] && sleep 60
+          done
+          exit 1
+
+      - name: Attach APK to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.deploy.outputs.tag }}
+        run: gh release upload "$TAG" "$APK_PATH" --clobber
