@@ -10,6 +10,7 @@ kotlin {
     commonMain.dependencies {
       api(libs.koin.core)
 
+      implementation(projects.util.coroutines)
       implementation(libs.kotlinx.coroutines.core)
       implementation(libs.kvault)
     }

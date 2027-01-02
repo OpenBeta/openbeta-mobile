@@ -36,6 +36,7 @@ kotlin {
       api(libs.ktor.serialization)
 
       implementation(projects.data.auth)
+      implementation(projects.util.coroutines)
       implementation(projects.util.network)
       implementation(libs.apollo.engine.ktor)
       implementation(libs.apollo.normalizedCacheSqlite)
