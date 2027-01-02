@@ -245,6 +245,8 @@
 
   <string name="tick_list_screen_empty_ticks_header">No ticks found</string>
   <string name="tick_list_screen_empty_ticks_message">It looks like nobody has ticked this climb yet. Be the first to record an attempt!</string>
+  <string name="tick_list_screen_own_ticks_empty_message">You haven't ticked this climb yet. Any attempts you record will show up here.</string>
+  <string name="tick_list_screen_own_ticks_filter_text">Only show my ticks</string>
   <string name="tick_list_screen_title">Ticks</string>
 
   <string-array name="climb_filter_pitches">

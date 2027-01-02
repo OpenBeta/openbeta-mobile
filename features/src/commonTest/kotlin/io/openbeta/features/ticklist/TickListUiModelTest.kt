@@ -6,9 +6,12 @@ import io.openbeta.data.tick.Tick
 import io.openbeta.data.tick.TickStyle
 import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.features.testfixtures.FakeTickRepository
+import io.openbeta.features.testfixtures.FakeUserRepository
 import io.openbeta.features.testfixtures.awaitState
 import io.openbeta.features.testfixtures.uiStates
+import io.openbeta.features.testfixtures.user
 import io.openbeta.features.ticklist.TickListUiAction.BackClick
+import io.openbeta.features.ticklist.TickListUiAction.OwnTicksFilterClick
 import io.openbeta.features.ticklist.TickListUiAction.RetryClick
 import io.openbeta.features.ticklist.TickListUiAction.UserClick
 import io.openbeta.util.common.error.Error
@@ -28,24 +31,27 @@ class TickListUiModelTest {
     id = "tick",
     climbId = "climb",
   )
+  private val otherUserTick = tick(
+    id = "otherUserTick",
+    climbId = "climb",
+    userId = "otherUser",
+  )
   private val otherClimbTick = tick(
     id = "otherTick",
     climbId = "otherClimb",
   )
-  private val loaded = TickListContent.Loaded(ticks = listOf(climbTick))
+  private val loaded = TickListContent.Loaded(
+    ticks = listOf(climbTick, otherUserTick),
+    ownTicksFilterVisible = false,
+    ownTicksFilterSelected = false,
+  )
 
   private val testDispatcher = UnconfinedTestDispatcher()
-  private val tickRepository = FakeTickRepository(listOf(climbTick, otherClimbTick))
+  private val tickRepository = FakeTickRepository(listOf(climbTick, otherUserTick, otherClimbTick))
+  private val userRepository = FakeUserRepository()
   private var goBackCount = 0
   private val profileNavKeys = mutableListOf<ProfileNavKey>()
-  private val uiModel = TickListUiModel(
-    navKey = TickListNavKey(climbId = "climb"),
-    navigator = TickListNavigator(
-      onGoBack = { goBackCount++ },
-      onGoToProfile = { profileNavKeys += it },
-    ),
-    tickRepository = tickRepository,
-  )
+  private val uiModel = createUiModel(climbId = "climb")
 
   @BeforeTest
   fun setUp() {
@@ -104,6 +110,54 @@ class TickListUiModelTest {
   }
 
   @Test
+  fun ownTicksFilterIsShownWhenSignedIn() = runTest(testDispatcher) {
+    userRepository.currentlyLoggedInUser.value = user()
+
+    uiModel.uiStates().test {
+      awaitState { it.content == loaded.copy(ownTicksFilterVisible = true) }
+    }
+  }
+
+  @Test
+  fun ownTicksFilterIsHiddenWhenClimbHasNoTicks() = runTest(testDispatcher) {
+    userRepository.currentlyLoggedInUser.value = user()
+
+    createUiModel(climbId = "untickedClimb").uiStates().test {
+      awaitState { it.content == loaded.copy(ticks = emptyList()) }
+    }
+  }
+
+  @Test
+  fun ownTicksFilterClickTogglesOwnTicks() = runTest(testDispatcher) {
+    userRepository.currentlyLoggedInUser.value = user()
+    val unfiltered = loaded.copy(ownTicksFilterVisible = true)
+    val filtered = TickListContent.Loaded(
+      ticks = listOf(climbTick),
+      ownTicksFilterVisible = true,
+      ownTicksFilterSelected = true,
+    )
+
+    uiModel.uiStates().test {
+      awaitState { it.content == unfiltered }.onAction(OwnTicksFilterClick)
+      awaitState { it.content == filtered }.onAction(OwnTicksFilterClick)
+      awaitState { it.content == unfiltered }
+    }
+  }
+
+  @Test
+  fun signingOutShowsAllTicks() = runTest(testDispatcher) {
+    userRepository.currentlyLoggedInUser.value = user()
+
+    uiModel.uiStates().test {
+      awaitState { it.content == loaded.copy(ownTicksFilterVisible = true) }.onAction(OwnTicksFilterClick)
+      awaitState { (it.content as? TickListContent.Loaded)?.ownTicksFilterSelected == true }
+
+      userRepository.currentlyLoggedInUser.value = null
+      awaitState { it.content == loaded }
+    }
+  }
+
+  @Test
   fun backClickGoesBack() = runTest(testDispatcher) {
     uiModel.uiStates().test {
       awaitState { it.content == loaded }.onAction(BackClick)
@@ -131,14 +185,25 @@ class TickListUiModelTest {
     }
   }
 
+  private fun createUiModel(climbId: String) = TickListUiModel(
+    navKey = TickListNavKey(climbId = climbId),
+    navigator = TickListNavigator(
+      onGoBack = { goBackCount++ },
+      onGoToProfile = { profileNavKeys += it },
+    ),
+    tickRepository = tickRepository,
+    userRepository = userRepository,
+  )
+
   private fun tick(
     id: String,
     climbId: String,
+    userId: String = "user",
   ) = Tick(
     id = id,
     climbId = climbId,
     isBoulder = false,
-    userId = "user",
+    userId = userId,
     userDisplayName = "User",
     username = "username",
     userAvatar = "https://avatar",

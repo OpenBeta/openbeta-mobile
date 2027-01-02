@@ -3,6 +3,7 @@ package io.openbeta.features.ticklist
 import androidx.compose.animation.togetherWith
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.tick.TickRepository
+import io.openbeta.data.user.UserRepository
 import io.openbeta.features.profile.ProfileNavKey
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
@@ -37,6 +38,7 @@ internal val tickListModule = module {
       navKey = parameters.get<TickListNavKey>(),
       navigator = parameters.get<TickListNavigator>(),
       tickRepository = get<TickRepository>(),
+      userRepository = get<UserRepository>(),
     )
   }
 }

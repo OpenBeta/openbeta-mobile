@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -52,6 +56,7 @@ import io.openbeta.features.common.icons.filled.AccountCircle
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.features.ticklist.TickListUiAction.BackClick
+import io.openbeta.features.ticklist.TickListUiAction.OwnTicksFilterClick
 import io.openbeta.features.ticklist.TickListUiAction.RetryClick
 import io.openbeta.features.ticklist.TickListUiAction.UserClick
 import io.openbeta.ui.common.compose.bold
@@ -63,6 +68,8 @@ import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
 import openbeta.features.generated.resources.tick_list_screen_empty_ticks_header
 import openbeta.features.generated.resources.tick_list_screen_empty_ticks_message
+import openbeta.features.generated.resources.tick_list_screen_own_ticks_empty_message
+import openbeta.features.generated.resources.tick_list_screen_own_ticks_filter_text
 import openbeta.features.generated.resources.tick_list_screen_title
 import org.jetbrains.compose.resources.stringResource
 
@@ -140,26 +147,66 @@ private fun LogBookContent(
   content: TickListContent.Loaded,
   uiState: TickListUiState,
   modifier: Modifier = Modifier,
-) = if (content.ticks.isEmpty()) {
-  EmptyContent(modifier = modifier)
-} else {
+) = Column(modifier = modifier.fillMaxSize()) {
+  if (content.ownTicksFilterVisible) {
+    OwnTicksFilter(
+      selected = content.ownTicksFilterSelected,
+      onClick = { uiState.onAction(OwnTicksFilterClick) },
+    )
+  }
   LazyColumn(
-    modifier = modifier.fillMaxSize(),
+    modifier = Modifier.fillMaxSize(),
     state = lazyListState,
   ) {
-    items(
-      items = content.ticks,
-      key = { it.id },
-    ) { item ->
-      TickListItem(
-        tick = item,
-        uiState = uiState,
-      )
-    }
-    item("nav-bar-padding") {
-      Spacer(modifier = Modifier.navigationBarsPadding())
+    if (content.ticks.isEmpty()) {
+      item("empty") {
+        EmptyContent(
+          modifier = Modifier.fillParentMaxSize(),
+          ownTicksFilterSelected = content.ownTicksFilterSelected,
+        )
+      }
+    } else {
+      items(
+        items = content.ticks,
+        key = { it.id },
+      ) { item ->
+        TickListItem(
+          tick = item,
+          uiState = uiState,
+        )
+      }
+      item("nav-bar-padding") {
+        Spacer(modifier = Modifier.navigationBarsPadding())
+      }
     }
   }
+}
+
+@Composable
+private fun OwnTicksFilter(
+  selected: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) = Row(
+  modifier = modifier
+    .fillMaxWidth()
+    .toggleable(
+      value = selected,
+      role = Role.Checkbox,
+      onValueChange = { onClick() },
+    )
+    .padding(
+      horizontal = 16.dp,
+      vertical = 12.dp,
+    ),
+  horizontalArrangement = Arrangement.spacedBy(12.dp),
+  verticalAlignment = Alignment.CenterVertically,
+) {
+  Checkbox(
+    checked = selected,
+    onCheckedChange = null,
+  )
+  Text(stringResource(Res.string.tick_list_screen_own_ticks_filter_text))
 }
 
 @Composable
@@ -230,7 +277,10 @@ private fun TickListItemSupportingContent(tick: Tick) {
 }
 
 @Composable
-private fun EmptyContent(modifier: Modifier = Modifier) = Column(
+private fun EmptyContent(
+  ownTicksFilterSelected: Boolean,
+  modifier: Modifier = Modifier,
+) = Column(
   modifier = modifier
     .fillMaxSize()
     .padding(16.dp),
@@ -252,7 +302,13 @@ private fun EmptyContent(modifier: Modifier = Modifier) = Column(
   )
   Text(
     modifier = Modifier.padding(horizontal = 16.dp),
-    text = stringResource(Res.string.tick_list_screen_empty_ticks_message),
+    text = stringResource(
+      if (ownTicksFilterSelected) {
+        Res.string.tick_list_screen_own_ticks_empty_message
+      } else {
+        Res.string.tick_list_screen_empty_ticks_message
+      },
+    ),
     style = MaterialTheme.typography.bodyMedium,
     textAlign = TextAlign.Center,
   )
