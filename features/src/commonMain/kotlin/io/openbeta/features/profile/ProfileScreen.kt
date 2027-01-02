@@ -58,6 +58,7 @@ import io.openbeta.features.common.icons.outlined.Book
 import io.openbeta.features.common.icons.rounded.Warning
 import io.openbeta.features.common.icons.rounded.WifiOff
 import io.openbeta.features.profile.ProfileUiAction.BackClick
+import io.openbeta.features.profile.ProfileUiAction.EditProfileClick
 import io.openbeta.features.profile.ProfileUiAction.EditProfileImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
@@ -71,6 +72,7 @@ import kotlinx.coroutines.flow.flowOf
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_generic_error_message
 import openbeta.features.generated.resources.common_network_error_message
+import openbeta.features.generated.resources.profile_screen_edit_profile_button_content_description
 import openbeta.features.generated.resources.profile_screen_edit_profile_image_button_content_description
 import openbeta.features.generated.resources.profile_screen_show_all_images_button_label
 import openbeta.features.generated.resources.profile_screen_sign_out_button_label
@@ -113,7 +115,12 @@ internal fun ProfileScreen(uiState: ProfileUiState) = Scaffold(
 private fun TopAppBar(uiState: ProfileUiState) = TopAppBar(
   title = { },
   navigationIcon = { BackButton(onClick = { uiState.onAction(BackClick) }) },
-  actions = { ShareButton(onClick = { uiState.onAction(ShareClick) }) },
+  actions = {
+    if (uiState.content is ProfileContent.Loaded && uiState.content.isCurrentUser) {
+      EditProfileButton(onClick = { uiState.onAction(EditProfileClick) })
+    }
+    ShareButton(onClick = { uiState.onAction(ShareClick) })
+  },
 )
 
 @Composable
@@ -123,6 +130,16 @@ private fun BackButton(onClick: () -> Unit) = IconButton(
   Icon(
     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
     contentDescription = null,
+  )
+}
+
+@Composable
+private fun EditProfileButton(onClick: () -> Unit) = IconButton(
+  onClick = onClick,
+) {
+  Icon(
+    imageVector = Icons.Filled.Edit,
+    contentDescription = stringResource(Res.string.profile_screen_edit_profile_button_content_description),
   )
 }
 

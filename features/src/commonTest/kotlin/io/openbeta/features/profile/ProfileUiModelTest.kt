@@ -7,6 +7,7 @@ import io.openbeta.features.area.AreaNavKey
 import io.openbeta.features.climb.ClimbNavKey
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.profile.ProfileUiAction.BackClick
+import io.openbeta.features.profile.ProfileUiAction.EditProfileClick
 import io.openbeta.features.profile.ProfileUiAction.EditProfileImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
@@ -15,6 +16,7 @@ import io.openbeta.features.profile.ProfileUiAction.ShareClick
 import io.openbeta.features.profile.ProfileUiAction.ShowAllImagesClick
 import io.openbeta.features.profile.ProfileUiAction.SignOutClick
 import io.openbeta.features.profile.ProfileUiAction.ViewLogbookClick
+import io.openbeta.features.profile.edit.EditProfileNavKey
 import io.openbeta.features.testfixtures.FakeAuthenticationService
 import io.openbeta.features.testfixtures.FakeFilePickerController
 import io.openbeta.features.testfixtures.FakeImageUploadService
@@ -61,6 +63,7 @@ class ProfileUiModelTest {
   private val climbNavKeys = mutableListOf<ClimbNavKey>()
   private val galleryUserIds = mutableListOf<String>()
   private val logbookUserIds = mutableListOf<String>()
+  private val editProfileNavKeys = mutableListOf<EditProfileNavKey>()
   private val uiModel = ProfileUiModel(
     navKey = ProfileNavKey(
       userId = "user",
@@ -75,6 +78,7 @@ class ProfileUiModelTest {
       onGoToClimb = { climbNavKeys += it },
       onGoToGallery = { galleryUserIds += it },
       onGoToLogbook = { logbookUserIds += it },
+      onGoToEditProfile = { editProfileNavKeys += it },
     ),
     userRepository = userRepository,
     authenticationService = authenticationService,
@@ -144,6 +148,22 @@ class ProfileUiModelTest {
 
       awaitState { (it.content as ProfileContent.Loaded).user == updatedUser }
     }
+  }
+
+  @Test
+  fun editProfileClickGoesToEditProfile() = testLoaded { uiState ->
+    uiState.onAction(EditProfileClick)
+
+    assertEquals(
+      listOf(
+        EditProfileNavKey(
+          name = user.name,
+          username = user.username,
+          bio = user.bio,
+        ),
+      ),
+      editProfileNavKeys,
+    )
   }
 
   @Test

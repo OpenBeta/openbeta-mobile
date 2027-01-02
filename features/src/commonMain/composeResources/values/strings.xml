@@ -170,6 +170,18 @@
   <string name="edit_climb_screen_title">Edit Climb</string>
   <string name="edit_climb_screen_types_error">Choose at least one type</string>
   <string name="edit_climb_screen_types_label">Type</string>
+  <string name="edit_profile_screen_bio_label">Bio</string>
+  <string name="edit_profile_screen_name_label">Display name</string>
+  <string name="edit_profile_screen_title">Edit Profile</string>
+  <string name="edit_profile_screen_username_format_error">Use 2 to 30 letters and numbers. Single periods, hyphens and underscores can be used between them.</string>
+  <string name="edit_profile_screen_username_label">Username</string>
+  <string name="edit_profile_screen_username_message">You can change your username once every 14 days.</string>
+  <string name="edit_profile_screen_username_reserved_error">Usernames can’t contain “openbeta”, “admin”, “null” or “undefined”.</string>
+  <string name="edit_profile_screen_username_taken_error">This username is already taken.</string>
+  <plurals name="edit_profile_screen_username_wait_error">
+    <item quantity="one">You changed your username recently. You can change it again in %1$d day.</item>
+    <item quantity="other">You changed your username recently. You can change it again in %1$d days.</item>
+  </plurals>
   <string name="feature_flags_screen_title">Feature Flags</string>
 
   <string name="logbook_screen_title">Log book</string>
@@ -202,6 +214,7 @@
   <string name="organization_dialog_facebook_button_title">Facebook</string>
   <string name="organization_dialog_instagram_button_title">Instagram</string>
 
+  <string name="profile_screen_edit_profile_button_content_description">Edit profile</string>
   <string name="profile_screen_edit_profile_image_button_content_description">Edit profile image</string>
   <string name="profile_screen_show_all_images_button_label">Show All</string>
   <string name="profile_screen_sign_out_button_label">Sign out</string>

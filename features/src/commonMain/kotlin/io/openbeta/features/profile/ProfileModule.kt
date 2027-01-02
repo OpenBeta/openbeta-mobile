@@ -1,5 +1,6 @@
 package io.openbeta.features.profile
 
+import androidx.compose.animation.togetherWith
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.auth.AuthenticationService
 import io.openbeta.data.media.ImageUploadService
@@ -11,10 +12,17 @@ import io.openbeta.features.home.homeMenuPopTransition
 import io.openbeta.features.home.homeMenuTransition
 import io.openbeta.features.imageviewer.ImageViewerNavKey
 import io.openbeta.features.logbook.LogbookNavKey
+import io.openbeta.features.profile.edit.EditProfileNavKey
+import io.openbeta.features.profile.edit.EditProfileNavigator
+import io.openbeta.features.profile.edit.EditProfileScreen
+import io.openbeta.features.profile.edit.EditProfileUiModel
 import io.openbeta.file.FilePickerController
 import io.openbeta.navigation.dropUnlessResumed
 import io.openbeta.navigation.navDestination
 import io.openbeta.notification.snackbar.SnackbarManager
+import io.openbeta.ui.common.animation.fadeIn
+import io.openbeta.ui.common.animation.fadeOut
+import io.openbeta.ui.common.animation.slideInUp
 import io.openbeta.ui.common.share.ShareLauncher
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
@@ -42,6 +50,9 @@ internal val profileModule = module {
         )
       },
       onGoToLogbook = dropUnlessResumed { userId: String -> backStack.add(LogbookNavKey(userId = userId)) },
+      onGoToEditProfile = dropUnlessResumed { editProfileNavKey: EditProfileNavKey ->
+        backStack.add(editProfileNavKey)
+      },
     )
     val uiModel = koinInject<ProfileUiModel> {
       parametersOf(
@@ -51,6 +62,23 @@ internal val profileModule = module {
     }
 
     ProfileScreen(uiState = uiModel.produceState())
+  }
+
+  navDestination<EditProfileNavKey>(
+    transition = { slideInUp() togetherWith fadeOut() },
+    popTransition = { fadeIn() togetherWith fadeOut() },
+  ) { navKey, backStack ->
+    val navigator = EditProfileNavigator(
+      onGoBack = dropUnlessResumed { backStack.removeLastOrNull() },
+    )
+    val uiModel = koinInject<EditProfileUiModel> {
+      parametersOf(
+        navKey,
+        navigator,
+      )
+    }
+
+    EditProfileScreen(uiState = uiModel.produceState())
   }
 
   factory<ProfileUiModel> { parameters ->
@@ -63,6 +91,15 @@ internal val profileModule = module {
       shareLauncher = get<ShareLauncher>(),
       imageUploadService = get<ImageUploadService>(),
       filePickerController = get<FilePickerController>(),
+    )
+  }
+
+  factory<EditProfileUiModel> { parameters ->
+    EditProfileUiModel(
+      navKey = parameters.get<EditProfileNavKey>(),
+      navigator = parameters.get<EditProfileNavigator>(),
+      userRepository = get<UserRepository>(),
+      snackbarManager = get<SnackbarManager>(),
     )
   }
 }

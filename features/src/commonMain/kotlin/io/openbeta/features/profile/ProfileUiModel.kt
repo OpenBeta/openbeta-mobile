@@ -16,6 +16,7 @@ import io.openbeta.data.media.Image
 import io.openbeta.data.media.ImageUploadService
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.profile.ProfileUiAction.BackClick
+import io.openbeta.features.profile.ProfileUiAction.EditProfileClick
 import io.openbeta.features.profile.ProfileUiAction.EditProfileImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageClick
 import io.openbeta.features.profile.ProfileUiAction.ImageTagClick
@@ -92,6 +93,14 @@ internal class ProfileUiModel(
         when (action) {
           BackClick -> navigator.goBack()
           ShareClick -> scope.launch { share() }
+          EditProfileClick -> if (user != null) {
+            navigator.goToEditProfile(
+              name = user.name,
+              username = user.username,
+              bio = user.bio,
+            )
+          }
+
           EditProfileImageClick -> scope.launch { editProfileImage() }
           is ImageClick -> if (user != null) {
             navigator.goToImageViewer(
