@@ -16,17 +16,20 @@ import com.apollographql.cache.normalized.cacheHeaders
 internal const val MEMORY_ONLY_WRITE_HEADER = "x-openbeta-memory-only-write"
 
 /**
+ * Cache headers with [MEMORY_ONLY_WRITE_HEADER].
+ */
+internal val memoryOnlyWriteHeaders = CacheHeaders.builder()
+  .addHeader(
+    headerName = MEMORY_ONLY_WRITE_HEADER,
+    headerValue = "true",
+  )
+  .build()
+
+/**
  * Adds [MEMORY_ONLY_WRITE_HEADER] to request cache headers when enabled.
  */
 internal fun <T> MutableExecutionOptions<T>.doNotWriteToDisk(): T {
-  cacheHeaders(
-    cacheHeaders = CacheHeaders.builder()
-      .addHeader(
-        headerName = MEMORY_ONLY_WRITE_HEADER,
-        headerValue = "true",
-      )
-      .build(),
-  )
+  cacheHeaders(memoryOnlyWriteHeaders)
 
   @Suppress("UNCHECKED_CAST")
   return this as T

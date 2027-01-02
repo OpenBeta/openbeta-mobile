@@ -7,6 +7,7 @@ import com.github.michaelbull.result.mapError
 import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import io.openbeta.data.remote.AddMediaMutation
+import io.openbeta.data.remote.area.AreaImageCache
 import io.openbeta.data.remote.toResult
 import io.openbeta.data.remote.type.EmbeddedEntityInput
 import io.openbeta.data.remote.type.NewMediaObjectInput
@@ -17,8 +18,9 @@ import io.openbeta.util.network.toApiError
 /**
  * Implementation of [MediaRemoteDataSource] backed by Apollo.
  */
-class MediaApolloDataSource(
+internal class MediaApolloDataSource(
   private val apolloClient: ApolloClient,
+  private val areaImageCache: AreaImageCache,
 ) : MediaRemoteDataSource {
 
   override suspend fun addImage(
@@ -54,6 +56,21 @@ class MediaApolloDataSource(
       .onErr { e -> log.e(e) { "Error adding image to entity $entityId with type $entityType" } }
       .mapError { it.toApiError() }
       .onOk { log.i { "Successfully added image to entity $entityId with type $entityType" } }
+      .onOk { data -> data.addMediaObjects?.firstOrNull()?.let { image -> addToCachedAreas(image) } }
       .map { }
+  }
+
+  private suspend fun addToCachedAreas(image: AddMediaMutation.AddMediaObject) {
+    image.entityTags.orEmpty()
+      .filterNotNull()
+      // The ancestors of an area include the area itself
+      .flatMap { tag -> tag.ancestors.split(",") }
+      .distinct()
+      .forEach { areaId ->
+        areaImageCache.addImage(
+          areaId = areaId,
+          image = image,
+        )
+      }
   }
 }

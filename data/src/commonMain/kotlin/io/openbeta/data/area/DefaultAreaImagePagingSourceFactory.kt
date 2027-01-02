@@ -1,12 +1,12 @@
 package io.openbeta.data.area
 
 import com.github.michaelbull.result.map
-import io.openbeta.data.media.IMAGE_PAGE_SIZE
 import io.openbeta.data.media.ImagePage
 import io.openbeta.data.media.ImagePagingSource
 import io.openbeta.data.media.toDomainModel
 import io.openbeta.data.remote.AreaImagesQuery
 import io.openbeta.data.remote.area.AreaImageRemoteDataSource
+import io.openbeta.data.remote.media.IMAGE_PAGE_SIZE
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.map

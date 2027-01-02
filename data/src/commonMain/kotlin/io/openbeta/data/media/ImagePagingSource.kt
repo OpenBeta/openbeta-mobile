@@ -14,11 +14,6 @@ import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.launch
 
 /**
- * Number of images in every page. Pages are cached by size, so all screens have to use the same one to share them.
- */
-internal const val IMAGE_PAGE_SIZE = 20
-
-/**
  * A page of images.
  *
  * @property images Images in the page.

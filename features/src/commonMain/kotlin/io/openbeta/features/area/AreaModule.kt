@@ -3,10 +3,10 @@ package io.openbeta.features.area
 import androidx.compose.animation.togetherWith
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.openbeta.data.area.AreaDownloadService
-import io.openbeta.data.area.AreaImagePagingSourceFactory
 import io.openbeta.data.area.AreaRepository
 import io.openbeta.data.bookmark.BookmarkRepository
 import io.openbeta.data.climbfilter.ClimbFilterRepository
+import io.openbeta.data.media.ImageRepository
 import io.openbeta.data.user.UserRepository
 import io.openbeta.features.addimage.AddImagePicker
 import io.openbeta.features.area.edit.EditAreaContentDialog
@@ -113,7 +113,7 @@ internal val areaModule = module {
       shareLauncher = get<ShareLauncher>(),
       snackbarManager = get<SnackbarManager>(),
       mapController = get<MapController>(),
-      imagePagingSourceFactory = get<AreaImagePagingSourceFactory>(),
+      imageRepository = get<ImageRepository>(),
       addImagePicker = get<AddImagePicker>(),
     )
   }
