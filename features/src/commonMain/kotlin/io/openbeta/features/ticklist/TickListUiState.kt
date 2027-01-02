@@ -14,6 +14,8 @@ internal sealed interface TickListContent {
 
   data class Loaded(
     val ticks: List<Tick>,
+    val ownTicksFilterVisible: Boolean,
+    val ownTicksFilterSelected: Boolean,
   ) : TickListContent
 
   data object NetworkError : TickListContent
