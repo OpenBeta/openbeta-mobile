@@ -7,6 +7,7 @@ import io.openbeta.data.remote.UpdateClimbPitchesMutation
 import io.openbeta.data.remote.climb.ClimbRemoteDataSource
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
 internal class DefaultClimbRepository(
@@ -25,58 +26,72 @@ internal class DefaultClimbRepository(
     grade: String?,
     length: Int?,
     boltCount: Int?,
-  ) = remoteDataSource.updateClimbDetails(
-    UpdateClimbDetailsMutation(
-      id = id,
-      name = name,
-      disciplines = types.toInput(),
-      grade = Optional.presentIfNotNull(grade),
-      length = Optional.presentIfNotNull(length),
-      boltsCount = Optional.presentIfNotNull(boltCount),
-    ),
-  )
+  ) = withContext(coroutineContext) {
+    remoteDataSource.updateClimbDetails(
+      UpdateClimbDetailsMutation(
+        id = id,
+        name = name,
+        disciplines = types.toInput(),
+        grade = Optional.presentIfNotNull(grade),
+        length = Optional.presentIfNotNull(length),
+        boltsCount = Optional.presentIfNotNull(boltCount),
+      ),
+    )
+  }
 
   override suspend fun updateClimbDescription(
     id: String,
     description: String,
-  ) = remoteDataSource.updateClimbDescription(
-    id = id,
-    description = description,
-  )
+  ) = withContext(coroutineContext) {
+    remoteDataSource.updateClimbDescription(
+      id = id,
+      description = description,
+    )
+  }
 
   override suspend fun updateClimbLocation(
     id: String,
     location: String,
-  ) = remoteDataSource.updateClimbLocation(
-    id = id,
-    location = location,
-  )
+  ) = withContext(coroutineContext) {
+    remoteDataSource.updateClimbLocation(
+      id = id,
+      location = location,
+    )
+  }
 
   override suspend fun updateClimbProtection(
     id: String,
     protection: String,
-  ) = remoteDataSource.updateClimbProtection(
-    id = id,
-    protection = protection,
-  )
+  ) = withContext(coroutineContext) {
+    remoteDataSource.updateClimbProtection(
+      id = id,
+      protection = protection,
+    )
+  }
 
   override suspend fun updateClimbPitches(
     climbId: String,
     pitches: List<Pitch>,
-  ) = remoteDataSource.updateClimbPitches(
-    UpdateClimbPitchesMutation(
-      id = climbId,
-      pitches = pitches.map { it.toPitchInput() },
-    ),
-  )
+  ) = withContext(coroutineContext) {
+    remoteDataSource.updateClimbPitches(
+      UpdateClimbPitchesMutation(
+        id = climbId,
+        pitches = pitches.map { it.toPitchInput() },
+      ),
+    )
+  }
 
   override suspend fun rateClimb(
     id: String,
     rating: Int,
-  ) = remoteDataSource.rateClimb(
-    id = id,
-    rating = rating,
-  )
+  ) = withContext(coroutineContext) {
+    remoteDataSource.rateClimb(
+      id = id,
+      rating = rating,
+    )
+  }
 
-  override suspend fun removeClimbRating(id: String) = remoteDataSource.removeClimbRating(id)
+  override suspend fun removeClimbRating(id: String) = withContext(coroutineContext) {
+    remoteDataSource.removeClimbRating(id)
+  }
 }

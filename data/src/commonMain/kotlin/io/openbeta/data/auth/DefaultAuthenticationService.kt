@@ -30,13 +30,15 @@ internal class DefaultAuthenticationService(
     ).setCurrentUser()
   }
 
-  override suspend fun getPasskeyChallenge() = tokenService.getPasskeyChallenge()
-    .map { challenge ->
-      PasskeyChallenge(
-        session = challenge.session,
-        requestJson = challenge.requestJson,
-      )
-    }
+  override suspend fun getPasskeyChallenge() = withContext(coroutineContext) {
+    tokenService.getPasskeyChallenge()
+      .map { challenge ->
+        PasskeyChallenge(
+          session = challenge.session,
+          requestJson = challenge.requestJson,
+        )
+      }
+  }
 
   override suspend fun signInWithPasskey(
     session: String,
@@ -48,11 +50,13 @@ internal class DefaultAuthenticationService(
     ).setCurrentUser()
   }
 
-  override suspend fun signOut() = userRepository.deleteUser()
-    .onOk {
-      tokenService.revokeToken()
-      tokensDataSource.clearTokens()
-    }
+  override suspend fun signOut() = withContext(coroutineContext) {
+    userRepository.deleteUser()
+      .onOk {
+        tokenService.revokeToken()
+        tokensDataSource.clearTokens()
+      }
+  }
 
   private suspend fun ErrorOr<Token>.setCurrentUser() = map { token ->
     idTokenParser.parseUserIdFromIdToken(token.idToken)
