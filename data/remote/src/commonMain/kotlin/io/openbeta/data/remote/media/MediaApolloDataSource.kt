@@ -32,10 +32,6 @@ class MediaApolloDataSource(
 
     val input = NewMediaObjectInput(
       userUuid = userId,
-      width = 0, // not needed by the server
-      height = 0, // not needed by the server
-      format = "jpeg",
-      size = 0, // not needed by the server
       mediaUrl = url,
       description = Optional.presentIfNotNull(description),
       entityTag = Optional.present(

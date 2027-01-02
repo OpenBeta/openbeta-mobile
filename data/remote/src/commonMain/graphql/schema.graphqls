@@ -16,8 +16,11 @@ type Query {
   areas(filter: Filter, sort: Sort, limit: Int, offset: Int): [Area]
 
   """
-  Bulk download an area and its children starting from ancestors paths (inclusive).
-  To keep payload at a reasonable size ancestors must have at least 2 elements.
+  Bulk download a target area and its descendants for an ancestors path (inclusive).
+  ancestors is the area hierarchy path from the root to the target area, made of UUIDs
+  matching Area.uuid/metadata.area_id (root first, target area last). It must contain at
+  least 2 elements, for example [countryUuid, stateUuid]. Results are paginated with
+  limit (default 500, max 2000) and offset.
   """
   bulkAreas(ancestors: [String!]!, limit: Int, offset: Int): [Area]
 
@@ -139,12 +142,14 @@ scalar Boolean
 A climbing route or a boulder problem
 """
 type Climb {
+  """
+  Climb UUID. Currently the same value as uuid and retained for backward compatibility;
+  prefer uuid for new integrations.
+  """
   id: ID!
 
   """
-  The UUID of the climb is the field used for identification.
-  The id field is used in internal database relations, most GQL
-  queries will use the uuid field.
+  Stable UUID identifier for this climb. Use this value with the climb(uuid:) query.
   """
   uuid: ID!
 
@@ -198,14 +203,15 @@ type Climb {
   content: Content!
 
   """
-  Area names traversing up the hierarchy from this climbs immediate
-  parent to the root area.
+  Area names for the parent area hierarchy path from the root area to this climb's
+  immediate parent area, inclusive (root first). Same order as ancestors.
   """
   pathTokens: [String!]
 
   """
-  Area UUIDs traversing up the heirarchy from this climbs immediate
-  parent to the root area.
+  Area UUIDs for the parent area hierarchy path from the root area to this climb's
+  immediate parent area, inclusive (root first). Values match Area.uuid/metadata.area_id,
+  not Area.id.
   """
   ancestors: [String!]
 
@@ -241,27 +247,12 @@ type Climb {
   Null when no user has rated the climb yet.
   """
   rating: ClimbRatingSummary
-}
-
-"""
-Aggregate star-rating summary for a climb or an area's descendant climbs.
-"""
-type ClimbRatingSummary {
-  """
-  Average star rating rounded to the nearest 0.5 (for example 3.5).
-  """
-  average: Float!
 
   """
-  Number of distinct users who rated the climb(s).
+  The authenticated user's own 1–4 star rating for this climb, if any.
+  Null when unauthenticated or when the user has not rated this climb.
   """
-  count: Int!
-
-  """
-  Bayesian-weighted quality index used for ranking/sorting:
-  (sum + 5 * globalAverage) / (count + 5).
-  """
-  qualityIndex: Float!
+  myRating: Int
 }
 
 """
@@ -300,8 +291,14 @@ type ClimbMetadata {
   """
   mp_id: String
 
+  """
+  Climb UUID (same value as climb.uuid).
+  """
   climb_id: ID!
 
+  """
+  Camel-case alias of climb_id (same value as climb.uuid).
+  """
   climbId: ID!
 }
 
@@ -434,6 +431,26 @@ type GradeType {
   uiaa: String
 
   """
+  Saxon grading system, used in parts of Central Europe.
+  """
+  saxon: String
+
+  """
+  Norwegian grading system.
+  """
+  norwegian: String
+
+  """
+  Aid climbing grade, e.g. "A1" or "C2+".
+  """
+  aid: String
+
+  """
+  Alpine ice grade, e.g. "AI2".
+  """
+  ai: String
+
+  """
   Water Ice Grading System
   https://en.wikipedia.org/wiki/Ice_climbing#WI-grades
   """
@@ -496,16 +513,242 @@ type Pitch {
   boltsCount: Int
 
   description: String
+
+  safety: SafetyEnum
+}
+
+type Mutation {
+  """
+  Create or update the authenticated user's 1–4 star rating for a climb.
+  Ratings are per user per climb and are independent of ticks/ascents.
+  Returns the climb with its updated rating and myRating.
+  """
+  rateClimb("Climb UUID" climbId: ID!, "Whole-star rating from 1 to 4 (Mountain Project scale)" rating: Int!, "Source of the rating. Defaults to OB (native OpenBeta rating)." source: ClimbRatingSource = OB): Climb
+
+  """
+  Remove the authenticated user's own rating for a climb.
+  Returns the climb with its updated rating and myRating, or null if the climb doesn't exist.
+  """
+  removeClimbRating("Climb UUID" climbId: ID!): Climb
+
+  """
+  Import or update multiple ratings for the authenticated user in one batch.
+  Intended for server-side importers (for example Mountain Project `Your Stars`).
+  All entries are validated before any write; duplicate climbIds are deduplicated
+  with the last entry winning. Returns the number of unique ratings upserted.
+  """
+  importClimbRatings("Rating entries (maximum 500 per request)" input: [ClimbRatingInput!]!): Int!
+
+  """
+  Add one or more media objects. Each media object may contain one tag.
+  """
+  addMediaObjects(input: [NewMediaObjectInput]): [MediaWithTags]
+
+  """
+  Update the description of a media object.
+  """
+  updateMediaObject(input: MediaUpdateInput!): MediaWithTags!
+
+  """
+  Delete one media object.
+  """
+  deleteMediaObject(input: MediaDeleteInput!): Boolean!
+
+  """
+  Add an entity tag to a media.  Calling this function with the same
+  mediaId, entityUuid, and entityType will update the topo data.
+  """
+  addEntityTag(input: MediaEntityTagInput): EntityTag!
+
+  """
+  Remove an entity tag from a media.
+  """
+  removeEntityTag(input: EntityTagDeleteInput!): Boolean!
+
+  """
+  Add an area
+  """
+  addArea(input: AreaInput): Area
+
+  """
+  Update area attributes
+  """
+  updateArea(input: AreEditableFieldsInput): Area
+
+  """
+  Set area destination flag
+  """
+  setDestinationFlag(input: DestinationFlagInput): Area
+
+  """
+  Remove an area
+  """
+  removeArea(input: RemoveAreaInput): Area
+
+  """
+  Update area sorting order in bulk
+  """
+  updateAreasSortingOrder(input: [AreaSortingInput]): [ID]
+
+  """
+  Add or update an area tree in bulk, including climbs (and their pitches).
+  You can start at any point in the tree given a valid parent area with its uuid.
+  If starting at the root level, the `countryCode` must be provided.
+  """
+  bulkImportAreas(input: BulkImportInput): BulkImportResult
+
+  """
+  Add an organization
+  """
+  addOrganization(input: AddOrganizationInput): Organization
+
+  """
+  Update organization attributes
+  """
+  updateOrganization(input: OrganizationEditableFieldsInput): Organization
+
+  """
+  Soft-delete an organization. Requires the `user_admin` role.
+  The organization is hidden from queries immediately and removed by MongoDB TTL cleanup.
+  """
+  deleteOrganization(input: DeleteOrganizationInput): Organization
+
+  """
+  Adds a tick to the MongoDB
+
+  NOTE: climbId is created from the hash function on the backend,
+  input the MP id into the function to create it, or just search for the climb on open beta
+
+  NOTE: source is either MP or OB, which stand for Mountain project and open beta respectively
+  the database will reject anything else. This allows us to determine where the tick was created
+  """
+  addTick(input: Tick): TickType
+
+  """
+  Deletes a tick from MongoDB by the _id property created in the database
+  """
+  deleteTick(_id: ID): DeleteSingleTickResult
+
+  """
+  Deletes all ticks created by a user by the userId,
+  mainly a dev feature for while we are working on getting the schema correct
+  """
+  deleteAllTicks(userId: String): DeleteAllTickResult
+
+  """
+  Imports a users ticks from mountain project.
+
+  By default (`append: false`) this deletes all ticks previously imported from mountain project
+  before importing them, allowing users to constantly update their ticks without creating duplicates.
+  Set `append: true` to add ticks without deleting existing imported ticks (used for chunked imports).
+  """
+  importTicks(input: [Tick], append: Boolean = false): [TickType]
+
+  editTick(input: TickFilter): TickType
+
+  """
+  Create or update one or more climbs. Returns the created or updated climbs.
+  """
+  updateClimbs(input: UpdateClimbsInput): [Climb]
+
+  """
+  Update a single climb by its ID. Unlike updateClimbs, this doesn't require the parent area ID.
+  """
+  updateClimb(input: SingleClimbInput!): Climb
+
+  """
+  Delete one or more climbs
+  """
+  deleteClimbs(input: DeleteManyClimbsInput): Int
+
+  """
+  Update a user profile or create a new profile if it doesn't exist.
+  Returns the updated profile.
+  Note:  The email field is required when creating a new profile and
+  will be ignore in subsequent update calls to prevent users from 
+  changing their email.  The frontend  calls this API whenever a new user 
+  logs in; their email therefore should have been verified at this point.
+  When we support email address change in the future, we will need to 
+  create a separate update-email mutation to make sure users take the
+  neccessary steps.
+  Rejected usernames return one of these error codes: USERNAME_INVALID,
+  USERNAME_TAKEN or USERNAME_CHANGED_TOO_RECENTLY (with the remaining days
+  in the daysToWait extension).
+  """
+  updateUser(input: UserProfileInput): UserPublicProfile
+
+  """
+  Same as updateUser, but only returns whether the update was successful.
+  """
+  updateUserProfile(input: UserProfileInput): Boolean @deprecated(reason: "Use updateUser, which returns the updated profile.")
+}
+
+"""
+One rating entry for batch import.
+"""
+input ClimbRatingInput {
+  """
+  Climb UUID
+  """
+  climbId: ID!
+
+  """
+  Whole-star rating from 1 to 4 (Mountain Project scale)
+  """
+  rating: Int!
+
+  """
+  Source of the rating. Defaults to MP for imports.
+  """
+  source: ClimbRatingSource = MP
+}
+
+enum ClimbRatingSource {
+  """
+  Native OpenBeta rating
+  """
+  OB
+
+  """
+  Imported from Mountain Project (Your Stars)
+  """
+  MP
+}
+
+"""
+Aggregate star-rating summary for a climb or an area's descendant climbs.
+"""
+type ClimbRatingSummary {
+  """
+  Average star rating rounded to the nearest 0.5 (for example 3.5).
+  """
+  average: Float!
+
+  """
+  Number of distinct users who rated the climb(s).
+  """
+  count: Int!
+
+  """
+  Bayesian-weighted quality index used for ranking/sorting:
+  (sum + 5 * globalAverage) / (count + 5).
+  """
+  qualityIndex: Float!
 }
 
 """
 A climbing area, wall or crag
 """
 type Area {
+  """
+  Internal MongoDB ObjectId as a 24-character hex string.
+  Use uuid for public API references; id is not the value found in ancestors.
+  """
   id: ID!
 
   """
-  We use UUID for identification of areas. The id field is used in internal database relations.
+  Stable UUID identifier for this area, also exposed as metadata.area_id and metadata.areaId.
+  Use this value with area(uuid:) and when building bulkAreas paths.
   """
   uuid: ID!
 
@@ -536,12 +779,14 @@ type Area {
   children: [Area]
 
   """
-  UUIDs of this areas parents, traversing up the heirarchy to the root area.
+  UUIDs of the area hierarchy path from the root area to this area, inclusive
+  (root first, this area last). Values match uuid/metadata.area_id, not id.
   """
   ancestors: [String]!
 
   """
-  areaNames of this areas parents, traversing up the heirarchy to the root area.
+  Names of the area hierarchy path from the root area to this area, inclusive
+  (root first, this area last). Same order and length as ancestors.
   """
   pathTokens: [String]!
 
@@ -604,6 +849,12 @@ type Area {
   current storage capacity.
   """
   imageByteSum: Int!
+
+  """
+  Aggregate star-rating summary across all climbs in this area's subtree.
+  Null when no climb in the subtree has been rated yet.
+  """
+  rating: ClimbRatingSummary
 }
 
 """
@@ -671,8 +922,14 @@ type AreaMetadata {
   """
   mp_id: String!
 
+  """
+  Stable area UUID (alias of Area.uuid). Use this value as the public area identifier.
+  """
   area_id: ID!
 
+  """
+  Camel-case alias of area_id (same value as Area.uuid).
+  """
   areaId: ID!
 
   """
@@ -753,6 +1010,38 @@ type AreaContent {
   description: String
 
   areaLocation: String
+
+  """
+  Indigenous/traditional names for this area, displayed alongside the common areaName.
+  Stored as a list to support multiple Nations/languages; exact UTF-8 orthography is preserved.
+  Returns an empty list when no names have been recorded.
+  """
+  indigenousNames: [IndigenousName!]!
+}
+
+"""
+An Indigenous or traditional name for an area.
+"""
+type IndigenousName {
+  """
+  The name in its exact orthography (UTF-8).
+  """
+  name: String!
+
+  """
+  Optional language name.
+  """
+  language: String
+
+  """
+  Optional Nation, people, or community associated with the name.
+  """
+  nation: String
+
+  """
+  Optional citation or source URL.
+  """
+  source: String
 }
 
 input Point {
@@ -934,134 +1223,6 @@ input ExcludedAreaIdsFilter {
 The `JSONObject` scalar type represents JSON objects as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
 """
 scalar JSONObject
-
-type Mutation {
-  """
-  Add one or more media objects. Each media object may contain one tag.
-  """
-  addMediaObjects(input: [NewMediaObjectInput]): [MediaWithTags]
-
-  """
-  Delete one media object.
-  """
-  deleteMediaObject(input: MediaDeleteInput!): Boolean!
-
-  """
-  Add an entity tag to a media.  Calling this function with the same
-  mediaId, entityUuid, and entityType will update the topo data.
-  """
-  addEntityTag(input: MediaEntityTagInput): EntityTag!
-
-  """
-  Remove an entity tag from a media.
-  """
-  removeEntityTag(input: EntityTagDeleteInput!): Boolean!
-
-  """
-  Add an area
-  """
-  addArea(input: AreaInput): Area
-
-  """
-  Update area attributes
-  """
-  updateArea(input: AreEditableFieldsInput): Area
-
-  """
-  Set area destination flag
-  """
-  setDestinationFlag(input: DestinationFlagInput): Area
-
-  """
-  Remove an area
-  """
-  removeArea(input: RemoveAreaInput): Area
-
-  """
-  Update area sorting order in bulk
-  """
-  updateAreasSortingOrder(input: [AreaSortingInput]): [ID]
-
-  """
-  Add or update an area tree in bulk, including climbs (and their pitches).
-  You can start at any point in the tree given a valid parent area with its uuid.
-  If starting at the root level, the `countryCode` must be provided.
-  """
-  bulkImportAreas(input: BulkImportInput): BulkImportResult
-
-  """
-  Add an organization
-  """
-  addOrganization(input: AddOrganizationInput): Organization
-
-  """
-  Update organization attributes
-  """
-  updateOrganization(input: OrganizationEditableFieldsInput): Organization
-
-  """
-  Adds a tick to the MongoDB
-
-  NOTE: climbId is created from the hash function on the backend,
-  input the MP id into the function to create it, or just search for the climb on open beta
-
-  NOTE: source is either MP or OB, which stand for Mountain project and open beta respectively
-  the database will reject anything else. This allows us to determine where the tick was created
-  """
-  addTick(input: Tick): TickType
-
-  """
-  Deletes a tick from MongoDB by the _id property created in the database
-  """
-  deleteTick(_id: ID): DeleteSingleTickResult
-
-  """
-  Deletes all ticks created by a user by the userId,
-  mainly a dev feature for while we are working on getting the schema correct
-  """
-  deleteAllTicks(userId: String): DeleteAllTickResult
-
-  """
-  Imports a users ticks from mountain project, this feature also deletes all ticks previously imported from mountain project
-  before importing them, allowing users to constantly update their ticks without creating duplicates
-  """
-  importTicks(input: [Tick]): [TickType]
-
-  editTick(input: TickFilter): TickType
-
-  """
-  Create or update one or more climbs.
-  """
-  updateClimbs(input: UpdateClimbsInput): [ID]
-
-  """
-  Update a single climb by its ID. Unlike updateClimbs, this doesn't require the parent area ID.
-  """
-  updateClimb(input: SingleClimbInput!): Climb
-
-  """
-  Delete one or more climbs
-  """
-  deleteClimbs(input: DeleteManyClimbsInput): Int
-
-  """
-  Update a user profile or create a new profile if it doesn't exist.
-  Returns the updated profile.
-  Note:  The email field is required when creating a new profile and
-  will be ignore in subsequent update calls to prevent users from 
-  changing their email.  The frontend  calls this API whenever a new user 
-  logs in; their email therefore should have been verified at this point.
-  When we support email address change in the future, we will need to 
-  create a separate update-email mutation to make sure users take the
-  neccessary steps.
-  """
-  updateUser(input: UserProfileInput): UserPublicProfile
-
-  """
-  Same as updateUser, but only returns whether the update was successful.
-  """
-  updateUserProfile(input: UserProfileInput): Boolean @deprecated(reason: "Use updateUser, which returns the updated profile.")
-}
 
 """
 User media cursor with pagination support.
@@ -1290,13 +1451,13 @@ type MediaWithTags implements IMediaMetadata {
 input NewMediaObjectInput {
   userUuid: ID!
 
-  width: Int!
+  width: Int @deprecated(reason: "Ignored. The server reads it from the uploaded file.")
 
-  height: Int!
+  height: Int @deprecated(reason: "Ignored. The server reads it from the uploaded file.")
 
-  format: String!
+  format: String @deprecated(reason: "Ignored. The server reads it from the uploaded file.")
 
-  size: Int!
+  size: Int @deprecated(reason: "Ignored. The server reads it from the uploaded file.")
 
   mediaUrl: String!
 
@@ -1359,6 +1520,18 @@ input EntityTagDeleteInput {
   mediaId: ID!
 
   tagId: ID!
+}
+
+"""
+Input parameters for updating a media
+"""
+input MediaUpdateInput {
+  mediaId: ID!
+
+  """
+  Plain text description. HTML tags are removed. Omit to keep the current value, send null or an empty string to clear it.
+  """
+  description: String
 }
 
 """
@@ -1471,6 +1644,16 @@ input AreaInput {
   isLeaf: Boolean
 
   isBoulder: Boolean
+
+  """
+  Latitude of the area (WGS 84). Must be sent together with lng. Defaults to the coordinates of the parent area.
+  """
+  lat: Float
+
+  """
+  Longitude of the area (WGS 84). Must be sent together with lat.
+  """
+  lng: Float
 
   experimentalAuthor: ExperimentalAuthorType
 }
@@ -1707,9 +1890,42 @@ input AreEditableFieldsInput {
 
   areaLocation: String
 
+  """
+  Indigenous/traditional names for this area. Whole-list replace when provided:
+  omit to leave unchanged and pass [] to clear the list.
+  """
+  indigenousNames: [IndigenousNameInput!]
+
   experimentalAuthor: ExperimentalAuthorType
 
   leftRightIndex: Int
+
+  """
+  The grade context for this area's climbs. One of ALSK, AU, BRZ, FIN, FR, HK, NWG, POL, SA, SWE, SX, UIAA, UK, US. New child areas inherit the value; existing child areas and climbs are not rewritten. Omit or pass null to keep the current value; grade contexts cannot be cleared.
+  """
+  gradeContext: String
+}
+
+input IndigenousNameInput {
+  """
+  The name in its exact orthography (UTF-8). Non-empty after trimming.
+  """
+  name: String!
+
+  """
+  Optional language name.
+  """
+  language: String
+
+  """
+  Optional Nation, people, or community associated with the name.
+  """
+  nation: String
+
+  """
+  Optional citation or source URL.
+  """
+  source: String
 }
 
 """
@@ -1725,6 +1941,10 @@ input AreaSortingInput {
   Left-to-right sorting index. The backend enforces uniqueness for value >= 0.  Use -1 to indicate unsorted order.
   """
   leftRightIndex: Int!
+}
+
+input DeleteOrganizationInput {
+  orgId: MUUID!
 }
 
 input AddOrganizationInput {
@@ -1958,7 +2178,9 @@ enum TickStyle {
 
 """
 This is our tick type input, containing the name,
-notes climbId, etc of the ticked climb, all fields are required
+notes climbId, etc of the ticked climb.
+
+`dateClimbed` may be null when the climber does not know when the ascent happened.
 
 NOTE: source must either be MP or OB which stand for Mountain Project, or Open Beta respectively
 """
@@ -1975,7 +2197,7 @@ input Tick {
 
   attemptType: TickAttemptType
 
-  dateClimbed: Date!
+  dateClimbed: Date
 
   grade: String
 
@@ -2140,6 +2362,16 @@ input SingleClimbChangeInput {
   boltsCount: Int
 
   """
+  Latitude of the climb (WGS 84). Must be sent together with lng. New climbs default to the coordinates of their area.
+  """
+  lat: Float
+
+  """
+  Longitude of the climb (WGS 84). Must be sent together with lat.
+  """
+  lng: Float
+
+  """
   List of Pitch objects representing individual pitches of a multi-pitch climb
   """
   pitches: [PitchInput]
@@ -2186,6 +2418,16 @@ input SingleClimbInput {
   boltsCount: Int
 
   """
+  Latitude of the climb (WGS 84). Must be sent together with lng.
+  """
+  lat: Float
+
+  """
+  Longitude of the climb (WGS 84). Must be sent together with lat.
+  """
+  lng: Float
+
+  """
   List of Pitch objects representing individual pitches of a multi-pitch climb
   """
   pitches: [PitchInput]
@@ -2207,6 +2449,16 @@ input GradeTypeInput {
   font: String
 
   uiaa: String
+
+  saxon: String
+
+  norwegian: String
+
+  aid: String
+
+  ai: String
+
+  wi: String
 }
 
 """
@@ -2244,6 +2496,11 @@ input PitchInput {
   boltsCount: Int
 
   description: String
+
+  """
+  Quality and spacing of the protection on the pitch
+  """
+  safety: SafetyEnum
 }
 
 input DisciplineType {
@@ -2665,22 +2922,22 @@ enum __DirectiveLocation {
 """
 Directs the executor to include this field or fragment only when the `if` argument is true.
 """
-directive @include ("Included when true." if: Boolean!) on FIELD|FRAGMENT_SPREAD|INLINE_FRAGMENT
+directive @include("Included when true." if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
 
 """
 Directs the executor to skip this field or fragment when the `if` argument is true.
 """
-directive @skip ("Skipped when true." if: Boolean!) on FIELD|FRAGMENT_SPREAD|INLINE_FRAGMENT
+directive @skip("Skipped when true." if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
 
 """
 Marks an element of a GraphQL schema as no longer supported.
 """
-directive @deprecated ("Explains why this element was deprecated, usually also including a suggestion for how to access supported similar data. Formatted using the Markdown syntax, as specified by [CommonMark](https://commonmark.org/)." reason: String = "No longer supported") on FIELD_DEFINITION|ARGUMENT_DEFINITION|INPUT_FIELD_DEFINITION|ENUM_VALUE
+directive @deprecated("Explains why this element was deprecated, usually also including a suggestion for how to access supported similar data. Formatted using the Markdown syntax, as specified by [CommonMark](https://commonmark.org/)." reason: String = "No longer supported") on FIELD_DEFINITION | ARGUMENT_DEFINITION | INPUT_FIELD_DEFINITION | ENUM_VALUE
 
 """
 Exposes a URL that specifies the behavior of this scalar.
 """
-directive @specifiedBy ("The URL that specifies the behavior of this scalar." url: String!) on SCALAR
+directive @specifiedBy("The URL that specifies the behavior of this scalar." url: String!) on SCALAR
 
 """
 Indicates exactly one field must be supplied and this field must not be `null`.
@@ -2691,3 +2948,4 @@ schema {
   query: Query
   mutation: Mutation
 }
+
