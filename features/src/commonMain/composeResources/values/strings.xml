@@ -97,6 +97,8 @@
   <string name="common_download_button_label">Download</string>
   <string name="common_downloaded_button_label">Downloaded</string>
   <string name="common_downloading_button_label">Downloading</string>
+  <string name="common_editor_edit_tab_label">Edit</string>
+  <string name="common_editor_preview_tab_label">Preview</string>
   <string name="common_feedback_email_subject">Mobile App Feedback</string>
   <string name="common_generic_error_message">Something went wrong</string>
   <string name="common_learn_more_button_label">Learn more</string>

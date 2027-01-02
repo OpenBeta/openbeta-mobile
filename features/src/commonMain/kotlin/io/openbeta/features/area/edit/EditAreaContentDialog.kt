@@ -1,5 +1,6 @@
 package io.openbeta.features.area.edit
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -10,6 +11,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -36,10 +39,15 @@ import io.openbeta.features.area.edit.EditAreaContentUiAction.CloseClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardConfirmClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.DiscardDismissClick
 import io.openbeta.features.area.edit.EditAreaContentUiAction.SaveClick
+import io.openbeta.features.area.edit.EditAreaContentUiAction.TabClick
 import io.openbeta.features.common.DiscardChangesDialog
+import io.openbeta.features.common.EditorTab
+import io.openbeta.features.common.EditorTabRow
+import io.openbeta.features.common.MarkdownView
 import io.openbeta.features.common.ThemedBasicTextField
 import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.outlined.Close
+import io.openbeta.ui.common.theme.OpenBetaTheme
 import kotlinx.coroutines.launch
 import openbeta.features.generated.resources.Res
 import openbeta.features.generated.resources.common_save_button_label
@@ -70,18 +78,52 @@ private fun Content(uiState: EditAreaContentUiState) = Scaffold(
   modifier = Modifier
     .fillMaxSize()
     .wrapContentHeight(),
-  topBar = { TopAppBar(uiState = uiState) },
+  topBar = {
+    Column {
+      TopAppBar(uiState = uiState)
+
+      if (uiState.type == Description) {
+        EditorTabRow(
+          selectedTab = uiState.selectedTab,
+          onTabClick = { uiState.onAction(TabClick(it)) },
+        )
+      }
+    }
+  },
 ) { padding ->
+  val contentModifier = Modifier.fillMaxSize()
+    .padding(padding)
+    .consumeWindowInsets(padding)
+
+  when (uiState.selectedTab) {
+    EditorTab.Edit -> ContentField(
+      modifier = contentModifier,
+      uiState = uiState,
+    )
+
+    EditorTab.Preview -> MarkdownView(
+      modifier = contentModifier
+        .verticalScroll(rememberScrollState())
+        .padding(16.dp),
+      text = uiState.contentState.text.toString(),
+    )
+  }
+}
+
+@Composable
+private fun ContentField(
+  uiState: EditAreaContentUiState,
+  modifier: Modifier = Modifier,
+) {
   val bringIntoViewRequester = remember { BringIntoViewRequester() }
   val coroutineScope = rememberCoroutineScope()
 
   ThemedBasicTextField(
-    modifier = Modifier.fillMaxSize()
-      .padding(padding)
-      .consumeWindowInsets(padding)
+    modifier = modifier
       .padding(horizontal = 16.dp)
       .imePadding()
       .verticalScroll(rememberScrollState())
+      .padding(vertical = 16.dp)
       .bringIntoViewRequester(bringIntoViewRequester),
     onTextLayout = { layoutResult ->
       layoutResult()?.getCursorRect(uiState.contentState.selection.start)?.let { cursorRect ->
@@ -150,3 +192,33 @@ private fun SaveButton(
     }
   }
 }
+
+@PreviewLightDark
+@Composable
+private fun EditTabPreview() = OpenBetaTheme {
+  Content(uiState = previewUiState(selectedTab = EditorTab.Edit))
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewTabPreview() = OpenBetaTheme {
+  Content(uiState = previewUiState(selectedTab = EditorTab.Preview))
+}
+
+private fun previewUiState(selectedTab: EditorTab) = EditAreaContentUiState(
+  contentState = TextFieldState(
+    """
+      ## Approach
+      Follow the **main trail** for about a mile, then turn *left* at the creek.
+
+      - Bring a 70m rope
+      - The walls get shade after noon
+    """.trimIndent(),
+  ),
+  type = Description,
+  selectedTab = selectedTab,
+  loading = false,
+  hasChanges = false,
+  showingDiscardDialog = false,
+  onAction = {},
+)

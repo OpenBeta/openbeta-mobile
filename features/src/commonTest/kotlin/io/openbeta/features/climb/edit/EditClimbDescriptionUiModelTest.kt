@@ -17,8 +17,10 @@ import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.ExpandPitchC
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchGradeChange
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.PitchTypeClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.SaveClick
+import io.openbeta.features.climb.edit.EditClimbDescriptionUiAction.TabClick
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loaded
 import io.openbeta.features.climb.edit.EditClimbDescriptionUiState.Loading
+import io.openbeta.features.common.EditorTab
 import io.openbeta.features.testfixtures.FakeClimbRepository
 import io.openbeta.features.testfixtures.FakeSettingsRepository
 import io.openbeta.features.testfixtures.awaitState
@@ -121,6 +123,19 @@ class EditClimbDescriptionUiModelTest {
       assertEquals(SnackbarEvent(Res.string.common_generic_error_message), awaitItem())
     }
     assertEquals(1, goBackCount)
+  }
+
+  @Test
+  fun tabClickSwitchesTabAndKeepsEdits() = testLoaded { uiState ->
+    assertEquals(EditorTab.Edit, uiState.selectedTab)
+    uiState.form.descriptionState.setTextAndPlaceCursorAtEnd("New description")
+
+    uiState.onAction(TabClick(EditorTab.Preview))
+    awaitLoaded { it.selectedTab == EditorTab.Preview }
+
+    uiState.onAction(TabClick(EditorTab.Edit))
+    val editState = awaitLoaded { it.selectedTab == EditorTab.Edit }
+    assertEquals("New description", editState.form.description)
   }
 
   @Test

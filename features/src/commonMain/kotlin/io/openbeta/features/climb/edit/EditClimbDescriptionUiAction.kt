@@ -1,6 +1,7 @@
 package io.openbeta.features.climb.edit
 
 import io.openbeta.data.climb.Type
+import io.openbeta.features.common.EditorTab
 import io.openbeta.ui.common.uimodel.UiAction
 
 internal sealed interface EditClimbDescriptionUiAction : UiAction {
@@ -11,6 +12,8 @@ internal sealed interface EditClimbDescriptionUiAction : UiAction {
   data object DiscardConfirmClick : EditClimbDescriptionUiAction
 
   data object DiscardDismissClick : EditClimbDescriptionUiAction
+
+  data class TabClick(val tab: EditorTab) : EditClimbDescriptionUiAction
 
   data object AddPitchClick : EditClimbDescriptionUiAction
 
