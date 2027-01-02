@@ -18,8 +18,13 @@ internal data class ClimbUiState(
   val canEdit: Boolean,
   val canEditDetails: Boolean,
   val canAddImage: Boolean,
+  val canRate: Boolean,
+  val userRating: Int?,
+  val ratingDialog: RatingDialogState? = null,
   val onAction: (ClimbUiAction) -> Unit,
 ) : UiState
+
+internal data class RatingDialogState(val stars: Int?)
 
 internal sealed interface ClimbContent {
 

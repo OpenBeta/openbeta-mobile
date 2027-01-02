@@ -6,11 +6,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.Role
@@ -24,6 +28,7 @@ import io.openbeta.features.common.icons.Icons
 import io.openbeta.features.common.icons.filled.Star
 import io.openbeta.ui.common.theme.OpenBetaTheme
 import openbeta.features.generated.resources.Res
+import openbeta.features.generated.resources.common_star_rating_button_content_description
 import openbeta.features.generated.resources.common_star_rating_content_description
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,10 +61,38 @@ internal fun StarRating(
 }
 
 @Composable
+internal fun StarRatingButtons(
+  selectedStars: Int?,
+  onStarsClick: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+) = Row(
+  modifier = modifier.selectableGroup(),
+) {
+  for (stars in 1..MAX_STARS) {
+    val description = stringResource(Res.string.common_star_rating_button_content_description, stars, MAX_STARS)
+
+    Star(
+      modifier = Modifier
+        .clip(CircleShape)
+        .selectable(
+          selected = stars == selectedStars,
+          role = Role.RadioButton,
+          onClick = { onStarsClick(stars) },
+        )
+        .semantics { contentDescription = description }
+        .padding(8.dp),
+      filledFraction = if (selectedStars != null && stars <= selectedStars) 1f else 0f,
+      size = 32.dp,
+    )
+  }
+}
+
+@Composable
 private fun Star(
   filledFraction: Float,
   size: Dp,
-) = Box {
+  modifier: Modifier = Modifier,
+) = Box(modifier = modifier) {
   Icon(
     modifier = Modifier.size(size),
     imageVector = Icons.Filled.Star,
@@ -91,6 +124,14 @@ private fun StarRatingPreview() = OpenBetaTheme {
       StarRating(stars = 1.0)
       StarRating(stars = 2.5)
       StarRating(stars = 4.0)
+      StarRatingButtons(
+        selectedStars = null,
+        onStarsClick = {},
+      )
+      StarRatingButtons(
+        selectedStars = 3,
+        onStarsClick = {},
+      )
     }
   }
 }

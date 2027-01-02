@@ -17,6 +17,10 @@ import io.openbeta.features.climb.ClimbUiAction.EditProtectionClick
 import io.openbeta.features.climb.ClimbUiAction.ImageClick
 import io.openbeta.features.climb.ClimbUiAction.LocationClick
 import io.openbeta.features.climb.ClimbUiAction.PathSectionClick
+import io.openbeta.features.climb.ClimbUiAction.RateClick
+import io.openbeta.features.climb.ClimbUiAction.RatingDialogDismiss
+import io.openbeta.features.climb.ClimbUiAction.RatingSaveClick
+import io.openbeta.features.climb.ClimbUiAction.RatingStarsChange
 import io.openbeta.features.climb.ClimbUiAction.RetryClick
 import io.openbeta.features.climb.ClimbUiAction.ShareClick
 import io.openbeta.features.climb.ClimbUiAction.ShowAllImagesClick
@@ -57,6 +61,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ClimbUiModelTest {
@@ -190,6 +195,73 @@ class ClimbUiModelTest {
 
     userRepository.currentlyLoggedInUser.value = null
     awaitState { !it.canEditDetails }
+  }
+
+  @Test
+  fun ratingRequiresSignIn() = testLoaded { uiState ->
+    assertFalse(uiState.canRate)
+
+    userRepository.currentlyLoggedInUser.value = user()
+    awaitState { it.canRate }
+
+    userRepository.currentlyLoggedInUser.value = null
+    awaitState { !it.canRate }
+  }
+
+  @Test
+  fun ratingDialogKeepsSelectedStarsUntilClosed() = testLoaded { uiState ->
+    assertNull(uiState.ratingDialog)
+
+    uiState.onAction(RateClick)
+    awaitState { it.ratingDialog == RatingDialogState(stars = null) }
+
+    uiState.onAction(RatingStarsChange(3))
+    awaitState { it.ratingDialog == RatingDialogState(stars = 3) }
+
+    uiState.onAction(RatingDialogDismiss)
+    awaitState { it.ratingDialog == null }
+  }
+
+  @Test
+  fun savingRatingClosesDialogAndShowsRating() = testLoaded { uiState ->
+    userRepository.currentlyLoggedInUser.value = user()
+    uiState.onAction(RateClick)
+    uiState.onAction(RatingStarsChange(3))
+    val ratingState = awaitState { it.canRate && it.ratingDialog == RatingDialogState(stars = 3) }
+
+    ratingState.onAction(RatingSaveClick)
+    val ratedState = awaitState { it.ratingDialog == null && it.userRating == 3 }
+
+    ratedState.onAction(RateClick)
+    awaitState { it.ratingDialog == RatingDialogState(stars = 3) }
+  }
+
+  @Test
+  fun userRatingIsHiddenAfterSigningOut() = testLoaded {
+    climbRepository.rateClimb(
+      id = "climb",
+      rating = 3,
+    )
+    userRepository.currentlyLoggedInUser.value = user()
+    awaitState { it.userRating == 3 }
+
+    userRepository.currentlyLoggedInUser.value = null
+    awaitState { it.userRating == null }
+  }
+
+  @Test
+  fun rateErrorShowsSnackbar() = testLoaded { uiState ->
+    climbRepository.writeError = Error.Network
+    uiState.onAction(RateClick)
+    uiState.onAction(RatingStarsChange(3))
+    val ratingState = awaitState { it.ratingDialog == RatingDialogState(stars = 3) }
+
+    snackbarManager.snackbarEvents.test {
+      ratingState.onAction(RatingSaveClick)
+
+      assertEquals(SnackbarEvent(Res.string.common_generic_error_message), awaitItem())
+    }
+    awaitState { it.ratingDialog == null }
   }
 
   @Test

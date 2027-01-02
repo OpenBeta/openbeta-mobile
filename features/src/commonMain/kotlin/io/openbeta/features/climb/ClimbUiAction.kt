@@ -25,6 +25,14 @@ internal sealed interface ClimbUiAction : UiAction {
 
   data object BookmarkClick : ClimbUiAction
 
+  data object RateClick : ClimbUiAction
+
+  data class RatingStarsChange(val stars: Int) : ClimbUiAction
+
+  data object RatingSaveClick : ClimbUiAction
+
+  data object RatingDialogDismiss : ClimbUiAction
+
   data object ShareClick : ClimbUiAction
 
   data class ImageClick(val index: Int) : ClimbUiAction
