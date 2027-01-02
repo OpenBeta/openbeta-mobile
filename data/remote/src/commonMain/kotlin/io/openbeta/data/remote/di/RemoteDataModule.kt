@@ -45,12 +45,14 @@ import io.openbeta.data.remote.user.UserApolloDataSource
 import io.openbeta.data.remote.user.UserImageApolloDataSource
 import io.openbeta.data.remote.user.UserImageRemoteDataSource
 import io.openbeta.data.remote.user.UserRemoteDataSource
+import io.openbeta.util.coroutines.di.IoContext
 import io.openbeta.util.network.di.networkUtilModule
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.maplibre.compose.network.MapResourceProvider
+import kotlin.coroutines.CoroutineContext
 
 private const val MEMORY_CACHE_SIZE_BYTES = 30 * 1024 * 1024 // 30MB
 private const val MAP_TILER_TIMEOUT_MS = 15_000L // 15 seconds
@@ -142,6 +144,7 @@ val remoteDataModule = module {
     CoilImageDownloadService(
       imageLoader = get(qualifier = imageDownloader),
       platformContext = get(),
+      coroutineContext = get<CoroutineContext>(IoContext),
     )
   }
 
