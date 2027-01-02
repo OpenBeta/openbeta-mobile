@@ -1,0 +1,9 @@
+mutation RateClimb($climbId: ID!, $rating: Int!) {
+  rateClimb(climbId: $climbId, rating: $rating) {
+    uuid
+    rating {
+      ...ratingFragment
+    }
+    myRating
+  }
+}

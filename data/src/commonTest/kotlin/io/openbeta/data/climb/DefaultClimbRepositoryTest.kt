@@ -30,10 +30,14 @@ class DefaultClimbRepositoryTest {
       uuid = "climb",
       name = "Bolt Line",
     )
-    remoteDataSource.setClimb("climb", Ok(climbQueryClimb(fragment)))
+    val climb = climbQueryClimb(
+      climbFragment = fragment,
+      myRating = 3,
+    )
+    remoteDataSource.setClimb("climb", Ok(climb))
 
     repository.getClimb("climb").test {
-      assertEquals(Ok(fragment.toDomainModel()), awaitItem())
+      assertEquals(Ok(fragment.toDomainModel(userRating = 3)), awaitItem())
 
       remoteDataSource.setClimb("climb", Err(Error.Network))
       assertEquals(Err(Error.Network), awaitItem())
@@ -76,6 +80,20 @@ class DefaultClimbRepositoryTest {
     assertEquals(listOf("climb" to "Fun"), remoteDataSource.descriptionUpdates)
     assertEquals(listOf("climb" to "Left"), remoteDataSource.locationUpdates)
     assertEquals(listOf("climb" to "Bolts"), remoteDataSource.protectionUpdates)
+  }
+
+  @Test
+  fun ratingUpdatesAreSentToRemote() = runTest(testDispatcher) {
+    assertEquals(
+      Ok(Unit),
+      repository.rateClimb(
+        id = "climb",
+        rating = 3,
+      ),
+    )
+    assertEquals(Ok(Unit), repository.removeClimbRating("climb"))
+
+    assertEquals(listOf("climb" to 3, "climb" to null), remoteDataSource.ratingUpdates)
   }
 
   @Test

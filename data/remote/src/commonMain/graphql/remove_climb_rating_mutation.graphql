@@ -1,0 +1,9 @@
+mutation RemoveClimbRating($climbId: ID!) {
+  removeClimbRating(climbId: $climbId) {
+    uuid
+    rating {
+      ...ratingFragment
+    }
+    myRating
+  }
+}

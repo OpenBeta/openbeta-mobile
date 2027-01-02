@@ -8,6 +8,8 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.get
 import io.openbeta.data.remote.ClimbQuery
+import io.openbeta.data.remote.RateClimbMutation
+import io.openbeta.data.remote.RemoveClimbRatingMutation
 import io.openbeta.data.remote.UpdateClimbDescriptionMutation
 import io.openbeta.data.remote.UpdateClimbDetailsMutation
 import io.openbeta.data.remote.UpdateClimbLocationMutation
@@ -18,11 +20,14 @@ import io.openbeta.data.remote.type.DisciplineType
 import io.openbeta.data.testfixtures.remote.climbFragment
 import io.openbeta.data.testfixtures.remote.climbQueryClimb
 import io.openbeta.data.testfixtures.remote.gradesFragment
+import io.openbeta.data.testfixtures.remote.ratingFragment
 import io.openbeta.data.testfixtures.remote.typeFragment
 import io.openbeta.util.common.error.Error
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 private val climbQuery = ClimbQuery(Optional.present("climb"))
 
@@ -228,6 +233,107 @@ class ClimbApolloDataSourceTest {
     )
 
     assertEquals(Ok(Unit), dataSource.updateClimbPitches(mutation))
+  }
+
+  @Test
+  fun ratingUpdatesTheWatchedClimb() = runTest {
+    val climb = climbQueryClimb(climbFragment(uuid = "climb"))
+    val rating = ratingFragment(
+      average = 3.0,
+      count = 1,
+    )
+    apolloClient.enqueueTestResponse(climbQuery, ClimbQuery.Data(climb))
+
+    dataSource.getClimb("climb").test {
+      assertEquals(Ok(climb), awaitItem())
+
+      apolloClient.enqueueTestResponse(
+        RateClimbMutation(
+          climbId = "climb",
+          rating = 3,
+        ),
+        RateClimbMutation.Data(
+          RateClimbMutation.RateClimb(
+            __typename = "Climb",
+            uuid = "climb",
+            rating = RateClimbMutation.Rating(
+              __typename = "ClimbRatingSummary",
+              ratingFragment = rating,
+            ),
+            myRating = 3,
+          ),
+        ),
+      )
+      assertEquals(
+        Ok(Unit),
+        dataSource.rateClimb(
+          id = "climb",
+          rating = 3,
+        ),
+      )
+
+      val ratedClimb = awaitItem().get()
+      assertEquals(rating, ratedClimb?.climbFragment?.rating?.ratingFragment)
+      assertEquals(3, ratedClimb?.myRating)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun removingTheLastRatingClearsTheWatchedClimb() = runTest {
+    val climb = climbQueryClimb(
+      climbFragment = climbFragment(
+        uuid = "climb",
+        rating = ratingFragment(),
+      ),
+      myRating = 3,
+    )
+    apolloClient.enqueueTestResponse(climbQuery, ClimbQuery.Data(climb))
+
+    dataSource.getClimb("climb").test {
+      assertEquals(Ok(climb), awaitItem())
+
+      apolloClient.enqueueTestResponse(
+        RemoveClimbRatingMutation("climb"),
+        RemoveClimbRatingMutation.Data(
+          RemoveClimbRatingMutation.RemoveClimbRating(
+            __typename = "Climb",
+            uuid = "climb",
+            rating = null,
+            myRating = null,
+          ),
+        ),
+      )
+      assertEquals(Ok(Unit), dataSource.removeClimbRating("climb"))
+
+      val unratedClimb = assertNotNull(awaitItem().get())
+      assertNull(unratedClimb.climbFragment.rating)
+      assertNull(unratedClimb.myRating)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun removingTheRatingOfAMissingClimbReturnsNotFoundError() = runTest {
+    apolloClient.enqueueTestResponse(
+      RemoveClimbRatingMutation("climb"),
+      RemoveClimbRatingMutation.Data(removeClimbRating = null),
+    )
+
+    assertEquals(Err(Error.HttpError.NotFoundError), dataSource.removeClimbRating("climb"))
+  }
+
+  @Test
+  fun ratingNetworkFailureReturnsNetworkError() = runTest {
+    apolloClient.enqueueTestNetworkError()
+
+    assertEquals(
+      Err(Error.Network),
+      dataSource.rateClimb(
+        id = "climb",
+        rating = 3,
+      ),
+    )
   }
 
   @Test

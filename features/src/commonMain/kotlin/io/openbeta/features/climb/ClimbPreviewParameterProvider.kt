@@ -65,6 +65,7 @@ internal class ClimbPreviewParameterProvider : PreviewParameterProvider<Climb> {
         average = 3.5,
         count = 12,
       ),
+      userRating = null,
       pitches = listOf(
         Pitch(
           id = "1",

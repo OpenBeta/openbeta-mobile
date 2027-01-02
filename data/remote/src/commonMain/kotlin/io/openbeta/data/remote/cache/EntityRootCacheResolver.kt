@@ -18,6 +18,9 @@ private val mediaPaginationTypenameByParent = mapOf(
   "Climb" to "ClimbMedia",
 )
 
+// The user's own rating is never downloaded, and a cache miss would make downloaded climbs unreadable offline.
+private const val USER_RATING_FIELD = "myRating"
+
 @Suppress("detekt:ReturnCount", "detekt:StringLiteralDuplication")
 internal class EntityRootCacheResolver : CacheResolver {
 
@@ -45,6 +48,10 @@ internal class EntityRootCacheResolver : CacheResolver {
         variables = variables,
         parent = context.parent,
       )?.let { return it }
+    }
+
+    if (field.name == USER_RATING_FIELD) {
+      return context.parent[context.getFieldKey()]
     }
 
     return DefaultCacheResolver.resolveField(context)

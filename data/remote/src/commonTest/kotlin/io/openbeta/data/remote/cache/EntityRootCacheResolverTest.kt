@@ -1,8 +1,14 @@
 package io.openbeta.data.remote.cache
 
+import com.apollographql.apollo.api.CompiledField
+import com.apollographql.apollo.api.Executable
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.testing.enqueueTestResponse
 import com.apollographql.cache.normalized.FetchPolicy.CacheOnly
+import com.apollographql.cache.normalized.api.CacheHeaders
+import com.apollographql.cache.normalized.api.CacheKey
+import com.apollographql.cache.normalized.api.DefaultFieldKeyGenerator
+import com.apollographql.cache.normalized.api.ResolverContext
 import com.apollographql.cache.normalized.fetchPolicy
 import io.openbeta.data.remote.AreaImagesQuery
 import io.openbeta.data.remote.AreaMediaQuery
@@ -11,6 +17,7 @@ import io.openbeta.data.remote.BulkAreaQuery
 import io.openbeta.data.remote.ClimbImagesQuery
 import io.openbeta.data.remote.fragment.BulkAreaFragment
 import io.openbeta.data.remote.testApolloClient
+import io.openbeta.data.remote.type.GraphQLInt
 import io.openbeta.data.testfixtures.remote.areaFragment
 import io.openbeta.data.testfixtures.remote.mediaFragment
 import kotlinx.coroutines.test.runTest
@@ -168,6 +175,28 @@ class EntityRootCacheResolverTest {
     assertNotNull(page)
     assertEquals(listOf("climb-media"), page.edges.map { it.node?.id })
   }
+
+  @Test
+  fun missingUserRatingIsNotACacheMiss() {
+    assertNull(resolveUserRating(parent = emptyMap()))
+    assertEquals(3, resolveUserRating(parent = mapOf("myRating" to 3)))
+  }
+
+  private fun resolveUserRating(parent: Map<String, Any?>) = EntityRootCacheResolver().resolveField(
+    ResolverContext(
+      field = CompiledField.Builder(
+        name = "myRating",
+        type = GraphQLInt.type,
+      ).build(),
+      variables = Executable.Variables(emptyMap()),
+      parent = parent,
+      parentKey = CacheKey("Climb:id"),
+      parentType = "Climb",
+      cacheHeaders = CacheHeaders.NONE,
+      fieldKeyGenerator = DefaultFieldKeyGenerator,
+      path = emptyList(),
+    ),
+  )
 
   private suspend fun downloadMedia(mediaIds: List<String> = areaMediaIds) {
     apolloClient.enqueueTestResponse(

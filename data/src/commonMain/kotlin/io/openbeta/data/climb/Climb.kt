@@ -20,6 +20,7 @@ import kotlinx.datetime.LocalDate
  * @property grade Display grade of the climb.
  * @property safety Safety rating of the climb, or null if it has none.
  * @property rating Star rating of the climb by all users, or null if nobody has rated it.
+ * @property userRating Number of stars from 1 to 4 the signed in user gave the climb, or null if they haven't rated it.
  * @property pitches Pitches of the climb if it is a multi-pitch climb.
  */
 data class Climb(
@@ -37,6 +38,7 @@ data class Climb(
   val grade: String?,
   val safety: Safety?,
   val rating: Rating?,
+  val userRating: Int?,
   val pitches: List<Pitch>,
 ) {
 

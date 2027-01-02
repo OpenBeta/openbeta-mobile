@@ -68,4 +68,21 @@ interface ClimbRepository {
     climbId: String,
     pitches: List<Pitch>,
   ): ErrorOr<Unit>
+
+  /**
+   * Sets the signed in user's rating of the climb with the given [id] to [rating] stars, from 1 to 4.
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun rateClimb(
+    id: String,
+    rating: Int,
+  ): ErrorOr<Unit>
+
+  /**
+   * Removes the signed in user's rating of the climb with the given [id].
+   *
+   * @return an [ErrorOr] indicating whether the operation was successful.
+   */
+  suspend fun removeClimbRating(id: String): ErrorOr<Unit>
 }

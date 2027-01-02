@@ -1,5 +1,6 @@
 query ClimbQuery($uuid: ID) {
   climb(uuid: $uuid) {
     ...climbFragment
+    myRating
   }
 }
