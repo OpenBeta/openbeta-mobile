@@ -21,10 +21,6 @@ private val addMediaMutation = AddMediaMutation(
     listOf(
       NewMediaObjectInput(
         userUuid = "user",
-        width = 0,
-        height = 0,
-        format = "jpeg",
-        size = 0,
         mediaUrl = "/image.jpg",
         description = Optional.present("Topo"),
         entityTag = Optional.present(
