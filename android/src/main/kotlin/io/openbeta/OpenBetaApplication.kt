@@ -1,6 +1,7 @@
 package io.openbeta
 
 import android.app.Application
+import android.os.StrictMode
 import co.touchlab.kermit.ExperimentalKermitApi
 import co.touchlab.kermit.LogcatWriter
 import co.touchlab.kermit.Logger
@@ -25,9 +26,23 @@ class OpenBetaApplication : Application(), KoinComponent {
   override fun onCreate() {
     super.onCreate()
 
+    configureStrictMode()
     configureLogging()
     setUpKoin()
     configureMapLibre()
+  }
+
+  private fun configureStrictMode() {
+    if (!BuildConfig.DEBUG) return
+
+    StrictMode.setThreadPolicy(
+      StrictMode.ThreadPolicy.Builder(StrictMode.getThreadPolicy())
+        .detectDiskReads()
+        .detectDiskWrites()
+        .detectCustomSlowCalls()
+        .penaltyLog()
+        .build(),
+    )
   }
 
   @OptIn(ExperimentalKermitApi::class)
