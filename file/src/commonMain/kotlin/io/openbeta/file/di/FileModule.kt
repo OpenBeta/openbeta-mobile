@@ -2,11 +2,15 @@ package io.openbeta.file.di
 
 import io.openbeta.file.FileKitFilePickerController
 import io.openbeta.file.FilePickerController
-import org.koin.core.module.dsl.singleOf
-import org.koin.dsl.bind
+import io.openbeta.util.coroutines.di.IoContext
 import org.koin.dsl.module
+import kotlin.coroutines.CoroutineContext
 
 val fileModule = module {
 
-  singleOf(::FileKitFilePickerController) bind FilePickerController::class
+  single<FilePickerController> {
+    FileKitFilePickerController(
+      coroutineContext = get<CoroutineContext>(IoContext),
+    )
+  }
 }
