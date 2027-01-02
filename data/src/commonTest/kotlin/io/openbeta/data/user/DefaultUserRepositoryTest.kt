@@ -118,6 +118,58 @@ class DefaultUserRepositoryTest {
     )
   }
 
+  @Test
+  fun updateProfileUpdatesCurrentUser() = runTest(testDispatcher) {
+    repository.setCurrentUser(user)
+
+    assertEquals(
+      Ok(Unit),
+      repository.updateProfile(
+        name = "New Name",
+        username = "new-username",
+        bio = "New bio",
+      ),
+    )
+    assertEquals(
+      User(
+        id = "id",
+        name = "New Name",
+        username = "new-username",
+        bio = "New bio",
+        profileImage = "$MEDIA_BASE_URL/avatar.jpg",
+      ),
+      repository.currentlyLoggedInUser.value,
+    )
+  }
+
+  @Test
+  fun updateProfileErrorKeepsCurrentUser() = runTest(testDispatcher) {
+    repository.setCurrentUser(user)
+    remoteDataSource.updateError = Error.UsernameError.Taken
+
+    assertEquals(
+      Err(Error.UsernameError.Taken),
+      repository.updateProfile(
+        name = "New Name",
+        username = "taken",
+        bio = "New bio",
+      ),
+    )
+    assertEquals(user, repository.currentlyLoggedInUser.value)
+  }
+
+  @Test
+  fun updateProfileIsForbiddenWhenSignedOut() = runTest(testDispatcher) {
+    assertEquals(
+      Err(Error.HttpError.ForbiddenError),
+      repository.updateProfile(
+        name = "New Name",
+        username = null,
+        bio = "New bio",
+      ),
+    )
+  }
+
   private fun remoteUser() = userFragment(
     userUuid = "id",
     username = "climber",

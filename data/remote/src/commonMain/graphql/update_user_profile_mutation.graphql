@@ -1,0 +1,5 @@
+mutation UpdateUserProfile($userUuid: ID!, $displayName: String!, $bio: String!, $username: String) {
+  updateUser(input: { userUuid: $userUuid, displayName: $displayName, bio: $bio, username: $username }) {
+    ...userFragment
+  }
+}

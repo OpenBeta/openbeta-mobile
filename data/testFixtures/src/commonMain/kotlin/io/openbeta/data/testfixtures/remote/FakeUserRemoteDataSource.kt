@@ -66,4 +66,21 @@ class FakeUserRemoteDataSource : UserRemoteDataSource {
       ),
     )
   }
+
+  override suspend fun updateProfile(
+    id: String,
+    name: String,
+    username: String?,
+    bio: String,
+  ): ErrorOr<UserFragment> {
+    updateError?.let { return Err(it) }
+    return Ok(
+      userFragment(
+        userUuid = id,
+        username = username ?: "username",
+        displayName = name,
+        bio = bio,
+      ),
+    )
+  }
 }

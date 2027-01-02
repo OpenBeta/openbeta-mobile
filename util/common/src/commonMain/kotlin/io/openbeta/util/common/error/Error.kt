@@ -71,4 +71,32 @@ sealed interface Error {
    * Represents invalid input.
    */
   data object InputValidationError : Error
+
+  /**
+   * Represents the reasons a username can't be used.
+   */
+  sealed interface UsernameError : Error {
+
+    /**
+     * The username has an invalid length or contains invalid characters.
+     */
+    data object InvalidFormat : UsernameError
+
+    /**
+     * The username contains a word that is reserved by OpenBeta.
+     */
+    data object Reserved : UsernameError
+
+    /**
+     * Another user has this username, or one that only differs in punctuation.
+     */
+    data object Taken : UsernameError
+
+    /**
+     * The user has to wait [daysToWait] days before they can change their username again.
+     *
+     * @property daysToWait Number of days until the username can be changed.
+     */
+    data class ChangedTooRecently(val daysToWait: Int) : UsernameError
+  }
 }
